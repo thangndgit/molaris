@@ -3,19 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Molaris</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <title>Molaris playground</title>
+    <link rel="stylesheet" href="/playground.css" />
+    <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
   </head>
   <body>
-    <main class="shell">
-      <p class="brand">Molaris</p>
-      <h1>Companion components for Polaris</h1>
-      <p class="lede">
-        Docs playground lands in Phase 4 — side-by-side <code>s-*</code> and <code>m-*</code> with
-        live controls and an event log.
+    <div class="docs-shell">
+      <p class="docs-brand">Molaris</p>
+      <p class="docs-lede">
+        Side-by-side playground for Polaris <code>s-*</code> and Molaris <code>m-*</code> — live
+        controls and an event log.
       </p>
-      <p class="meta">Scaffold <span id="version"></span></p>
-    </main>
+      <nav class="docs-nav" aria-label="Docs">
+        <a href="./">Playground</a>
+        <a href="./api/">API docs</a>
+        <a href="https://github.com/matitmui/molaris">GitHub</a>
+      </nav>
+      <molaris-playground class="mpg-root">
+        <p class="mpg-muted">Loading playground…</p>
+      </molaris-playground>
+    </div>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

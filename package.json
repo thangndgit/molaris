@@ -8,16 +8,23 @@
   "main": "./dist/molaris.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
+  "customElements": "dist/cem-analyzer/custom-elements.json",
   "exports": {
     ".": {
       "types": "./dist/esm/index.d.ts",
       "import": "./dist/esm/index.js"
     },
+    "./jsx": {
+      "types": "./jsx.d.ts"
+    },
+    "./custom-elements.json": "./custom-elements.json",
     "./dist/molaris.js": "./dist/molaris.js",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "custom-elements.json",
+    "jsx.d.ts",
     "LICENSE",
     "README.md"
   ],
@@ -27,8 +34,9 @@
   ],
   "scripts": {
     "build": "npm run build:lib && npm run build:docs",
-    "build:lib": "vite build && vite build --config vite.esm.config.ts && tsc -p tsconfig.build.json",
-    "build:docs": "vite build --config vite.docs.config.ts",
+    "build:lib": "vite build && vite build --config vite.esm.config.ts && tsc -p tsconfig.build.json && npm run generate:types",
+    "build:docs": "vite build --config vite.docs.config.ts && node scripts/copy-api-docs.mjs",
+    "generate:types": "node scripts/generate-types.mjs",
     "dev": "vite --config vite.docs.config.ts",
     "test": "vitest run",
     "test:chrome": "MOLARIS_TEST_CHANNEL=chrome vitest run",
@@ -40,11 +48,12 @@
     "size": "node scripts/size-budget.mjs",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build:lib && npm run size"
   },
-  "peerDependencies": {},
   "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
     "@eslint/js": "^9.39.1",
     "@types/node": "^22.19.1",
     "@vitest/browser-playwright": "^4.0.14",
+    "custom-elements-manifest": "^2.1.0",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "playwright": "^1.57.0",

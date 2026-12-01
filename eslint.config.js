@@ -11,6 +11,9 @@ export default tseslint.config(
       'molaris-canvas-theme-*/**',
       'prototype/**',
       'coverage/**',
+      'jsx.d.ts',
+      'custom-elements.json',
+      'docs/components/**',
     ],
   },
   js.configs.recommended,
@@ -33,6 +36,21 @@ export default tseslint.config(
       globals: {
         console: 'readonly',
         process: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['docs-site/**/*.{js,ts}'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        customElements: 'readonly',
+        HTMLElement: 'readonly',
+        AbortController: 'readonly',
+        localStorage: 'readonly',
+        Event: 'readonly',
+        console: 'readonly',
       },
     },
   },

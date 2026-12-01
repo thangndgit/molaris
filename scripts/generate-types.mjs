@@ -1,0 +1,400 @@
+#!/usr/bin/env node
+/**
+ * Builds custom-elements.json (CEM 2.1), jsx.d.ts, and docs/components/*.md
+ * from the compiled ESM classes' static props / events / colorProps.
+ *
+ * Run after `vite build --config vite.esm.config.ts` (or full build:lib).
+ */
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** @type {{ tag: string, path: string, className: string, summary: string, slots?: { name: string, description: string }[] }[]} */
+const ELEMENTS = [
+  {
+    tag: 'm-tone-context',
+    path: 'components/tone-context/tone-context.js',
+    className: 'MToneContext',
+    summary: 'Layout-free tone provider for descendant Molaris fields.',
+    slots: [{ name: '', description: 'Descendants that may inherit tone.' }],
+  },
+  {
+    tag: 'm-banner',
+    path: 'components/banner/banner.js',
+    className: 'MBanner',
+    summary: 'Status banner with optional dismiss and secondary actions.',
+    slots: [
+      { name: '', description: 'Message body.' },
+      { name: 'secondary-actions', description: 'Action buttons.' },
+    ],
+  },
+  {
+    tag: 'm-select',
+    path: 'components/select/select.js',
+    className: 'MSelect',
+    summary: 'Select field with tone, indicator badge, and loading.',
+    slots: [{ name: '', description: 's-option / option children.' }],
+  },
+  {
+    tag: 'm-text-field',
+    path: 'components/text-field/text-field.js',
+    className: 'MTextField',
+    summary: 'Single-line text field.',
+    slots: [{ name: 'accessory', description: 'Trailing accessory controls.' }],
+  },
+  {
+    tag: 'm-text-area',
+    path: 'components/text-area/text-area.js',
+    className: 'MTextArea',
+    summary: 'Multiline text field.',
+  },
+  {
+    tag: 'm-email-field',
+    path: 'components/email-field/email-field.js',
+    className: 'MEmailField',
+    summary: 'Email input field.',
+  },
+  {
+    tag: 'm-url-field',
+    path: 'components/url-field/url-field.js',
+    className: 'MUrlField',
+    summary: 'URL input field.',
+  },
+  {
+    tag: 'm-password-field',
+    path: 'components/password-field/password-field.js',
+    className: 'MPasswordField',
+    summary: 'Password field with show/hide.',
+  },
+  {
+    tag: 'm-search-field',
+    path: 'components/search-field/search-field.js',
+    className: 'MSearchField',
+    summary: 'Search field with clear control.',
+    slots: [{ name: 'accessory', description: 'Trailing accessory controls.' }],
+  },
+  {
+    tag: 'm-number-field',
+    path: 'components/number-field/number-field.js',
+    className: 'MNumberField',
+    summary: 'Number field with steppers.',
+  },
+  {
+    tag: 'm-money-field',
+    path: 'components/money-field/money-field.js',
+    className: 'MMoneyField',
+    summary: 'Money field with currency symbol.',
+  },
+  {
+    tag: 'm-badge',
+    path: 'components/badge/badge.js',
+    className: 'MBadge',
+    summary: 'Status badge with optional icon and loading.',
+    slots: [{ name: '', description: 'Label text.' }],
+  },
+  {
+    tag: 'm-progress',
+    path: 'components/progress/progress.js',
+    className: 'MProgress',
+    summary: 'Progress bar (determinate or indeterminate).',
+  },
+  {
+    tag: 'm-clickable-chip',
+    path: 'components/clickable-chip/clickable-chip.js',
+    className: 'MClickableChip',
+    summary: 'Clickable chip with optional remove and command targets.',
+    slots: [
+      { name: '', description: 'Chip label.' },
+      { name: 'graphic', description: 'Leading graphic (e.g. s-icon).' },
+    ],
+  },
+  {
+    tag: 'm-clickable-chip-group',
+    path: 'components/clickable-chip-group/clickable-chip-group.js',
+    className: 'MClickableChipGroup',
+    summary: 'Groups clickable chips; gap=none joins segments.',
+    slots: [{ name: '', description: 'm-clickable-chip children.' }],
+  },
+];
+
+function propType(def) {
+  if (typeof def === 'string') return def;
+  return def?.type ?? 'string';
+}
+
+function propDefault(def) {
+  if (typeof def === 'string') return undefined;
+  return def?.default;
+}
+
+function toCamel(s) {
+  return s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+}
+
+function eventPropName(type) {
+  return `on${type}`;
+}
+
+async function loadClass(rel) {
+  const abs = resolve(root, 'dist/esm', rel);
+  if (!existsSync(abs)) {
+    throw new Error(`[generate-types] missing ${abs} — run build:lib first`);
+  }
+  const mod = await import(pathToFileURL(abs).href);
+  return mod;
+}
+
+function buildDeclaration(entry, ctor) {
+  const props = { ...(ctor.props ?? {}) };
+  const colorProps = ctor.colorProps ?? {};
+  const events = ctor.events ?? [];
+
+  const attributes = [
+    ...Object.entries(props).map(([name, def]) => ({
+      name,
+      type: { text: propType(def) },
+      default: propDefault(def) !== undefined ? String(propDefault(def)) : undefined,
+      fieldName: toCamel(name),
+    })),
+    ...Object.keys(colorProps).map((name) => ({
+      name,
+      type: { text: 'string' },
+      fieldName: toCamel(name),
+      description: `Sets host CSS custom property ${colorProps[name]}.`,
+    })),
+  ].map((a) => {
+    if (a.default === undefined) delete a.default;
+    return a;
+  });
+
+  const members = [
+    ...attributes.map((a) => ({
+      kind: 'field',
+      name: a.fieldName,
+      type: a.type,
+      attribute: a.name,
+      description: a.description,
+    })),
+    ...events.map((type) => ({
+      kind: 'field',
+      name: eventPropName(type),
+      type: { text: `((event: Event) => void) | null` },
+      description: `Handler property for the \`${type}\` event.`,
+    })),
+  ];
+
+  return {
+    kind: 'class',
+    description: entry.summary,
+    name: entry.className,
+    tagName: entry.tag,
+    customElement: true,
+    attributes,
+    members,
+    events: events.map((type) => ({ name: type, type: { text: 'Event' } })),
+    slots: entry.slots ?? [],
+    superclass: {
+      name: 'MolarisElement',
+      module: 'src/internal/element.ts',
+    },
+  };
+}
+
+function cemFromDeclarations(modules) {
+  return {
+    schemaVersion: '2.1.0',
+    readme: '',
+    modules,
+  };
+}
+
+function jsxFromCem(cem) {
+  const lines = [
+    '/**',
+    ' * JSX IntrinsicElements for Molaris custom elements.',
+    ' * Generated by scripts/generate-types.mjs — do not edit by hand.',
+    ' *',
+    ' * Plain-JS React apps: add `"types": ["@matitmui/molaris/jsx"]` to jsconfig',
+    ' * or `/// <reference types="@matitmui/molaris/jsx" />` / `// @ts-check`.',
+    ' */',
+    '',
+    'export {};',
+    '',
+    'type MolarisBooleanish = boolean | `${boolean}` | "";',
+    '',
+    'type MolarisDOMAttributes = {',
+    '  children?: unknown;',
+    '  className?: string;',
+    '  class?: string;',
+    '  style?: unknown;',
+    '  slot?: string;',
+    '  ref?: unknown;',
+    '  key?: string | number | null;',
+    '};',
+    '',
+  ];
+
+  const decls = [];
+  for (const mod of cem.modules) {
+    for (const d of mod.declarations ?? []) {
+      if (d.tagName) decls.push(d);
+    }
+  }
+
+  for (const d of decls) {
+    const propsName = `${d.name}JSXProps`;
+    const attrs = (d.attributes ?? [])
+      .map((a) => {
+        const t =
+          a.type?.text === 'boolean'
+            ? 'MolarisBooleanish'
+            : a.type?.text === 'number'
+              ? 'number | string'
+              : 'string';
+        return `  "${a.name}"?: ${t};`;
+      })
+      .join('\n');
+    const camel = (d.attributes ?? [])
+      .map((a) => {
+        const t =
+          a.type?.text === 'boolean'
+            ? 'boolean'
+            : a.type?.text === 'number'
+              ? 'number'
+              : 'string';
+        return `  ${a.fieldName}?: ${t};`;
+      })
+      .join('\n');
+    const events = (d.events ?? [])
+      .map((e) => `  on${e.name}?: (event: Event) => void;`)
+      .join('\n');
+
+    lines.push(`export type ${propsName} = MolarisDOMAttributes & {`);
+    if (attrs) lines.push(attrs);
+    if (camel) lines.push(camel);
+    if (events) lines.push(events);
+    lines.push('};', '');
+  }
+
+  lines.push('declare module "react" {', '  namespace JSX {', '    interface IntrinsicElements {');
+  for (const d of decls) {
+    lines.push(`      "${d.tagName}": import("@matitmui/molaris/jsx").${d.name}JSXProps;`);
+  }
+  lines.push('    }', '  }', '}', '');
+
+  lines.push(
+    'declare namespace JSX {',
+    '  interface IntrinsicElements {',
+  );
+  for (const d of decls) {
+    lines.push(`    "${d.tagName}": import("@matitmui/molaris/jsx").${d.name}JSXProps;`);
+  }
+  lines.push('  }', '}', '');
+
+  return `${lines.join('\n')}\n`;
+}
+
+function mdForDeclaration(d) {
+  const rows = (d.attributes ?? [])
+    .map(
+      (a) =>
+        `| \`${a.name}\` | \`${a.fieldName}\` | \`${a.type?.text ?? 'string'}\` | ${a.default !== undefined ? `\`${a.default}\`` : '—'} | ${a.description ?? ''} |`,
+    )
+    .join('\n');
+  const events = (d.events ?? []).map((e) => `- \`${e.name}\``).join('\n') || '_None_';
+  const slots =
+    (d.slots ?? []).map((s) => `- \`${s.name || '(default)'}\`: ${s.description}`).join('\n') ||
+    '_None_';
+
+  return `# \`<${d.tagName}>\`
+
+${d.description}
+
+**Class:** \`${d.name}\`
+
+## Attributes / properties
+
+| Attribute | Property | Type | Default | Notes |
+|---|---|---|---|---|
+${rows || '| — | — | — | — | — |'}
+
+## Events
+
+${events}
+
+## Slots
+
+${slots}
+`;
+}
+
+async function maybeRunAnalyzer() {
+  // Keep the official analyzer in the toolchain. Authoritative CEM still comes from
+  // runtime static props below (our classes declare props via static fields, not Lit).
+  try {
+    const { execFileSync } = await import('node:child_process');
+    const bin = resolve(root, 'node_modules/.bin/cem');
+    execFileSync(
+      bin,
+      [
+        'analyze',
+        '--globs',
+        'src/components/**/*.ts',
+        '--outdir',
+        'dist/cem-analyzer',
+      ],
+      { cwd: root, stdio: 'pipe' },
+    );
+  } catch {
+    // Optional; static-props CEM is the published custom-elements.json.
+  }
+}
+
+async function main() {
+  await maybeRunAnalyzer();
+
+  const modules = [];
+  for (const entry of ELEMENTS) {
+    const mod = await loadClass(entry.path);
+    const ctor = mod[entry.className];
+    if (!ctor) throw new Error(`[generate-types] ${entry.className} missing from ${entry.path}`);
+    modules.push({
+      kind: 'javascript-module',
+      path: `src/${entry.path.replace(/\.js$/, '.ts')}`,
+      declarations: [buildDeclaration(entry, ctor)],
+      exports: [
+        { kind: 'js', name: entry.className, declaration: { name: entry.className, module: `src/${entry.path.replace(/\.js$/, '.ts')}` } },
+      ],
+    });
+  }
+
+  const cem = cemFromDeclarations(modules);
+  const cemPath = resolve(root, 'custom-elements.json');
+  writeFileSync(cemPath, `${JSON.stringify(cem, null, 2)}\n`);
+  writeFileSync(resolve(root, 'dist/custom-elements.json'), `${JSON.stringify(cem, null, 2)}\n`);
+
+  const jsx = jsxFromCem(cem);
+  writeFileSync(resolve(root, 'jsx.d.ts'), jsx);
+  writeFileSync(resolve(root, 'dist/jsx.d.ts'), jsx);
+
+  const docsDir = resolve(root, 'docs/components');
+  mkdirSync(docsDir, { recursive: true });
+  const indexLines = ['# Component API', '', 'Generated from `custom-elements.json`.', ''];
+  for (const mod of modules) {
+    const d = mod.declarations[0];
+    const file = `${d.tagName}.md`;
+    writeFileSync(resolve(docsDir, file), mdForDeclaration(d));
+    indexLines.push(`- [\`<${d.tagName}>\`](./${file}) — ${d.description}`);
+  }
+  writeFileSync(resolve(docsDir, 'README.md'), `${indexLines.join('\n')}\n`);
+
+  console.log(
+    `[generate-types] ${ELEMENTS.length} elements → custom-elements.json, jsx.d.ts, docs/components/`,
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

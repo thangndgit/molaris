@@ -1,4 +1,9 @@
-import { VERSION } from '../src/index';
+import { define } from '../src/index';
+import { PLAYGROUND_TAG } from './playground.js';
 
-const el = document.querySelector('#version');
-if (el) el.textContent = `v${VERSION}`;
+define('m');
+
+// Retain the playground module in the docs bundle (side-effect registration).
+if (typeof customElements !== 'undefined' && !customElements.get(PLAYGROUND_TAG)) {
+  console.warn(`[molaris docs] <${PLAYGROUND_TAG}> failed to register`);
+}

@@ -1,37 +1,55 @@
 /**
  * @matitmui/molaris — entry point.
  *
- * Phase 2 scaffold: version + safe define() only. Components land in Phase 3.
+ * A mod for Polaris web components: m-* elements that look and behave like their s-* twins and add a
+ * "magic" (AI) tone, highlighted fields with a corner badge, and loading shimmer.
+ *
+ * Load it after Polaris:
+ *   <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+ *   <script type="module" src="molaris.js"></script>        or   import '@matitmui/molaris';
+ *
+ * Modding API (also on `globalThis.Molaris`):
+ *   Molaris.registerTone(name, { surface, accent, text?, textSecondary?, fill?, fillHover?, fillActive?,
+ *                                onAccent?, border?, badge?: 'sparkle'|'info'|'check'|'alert'|svgString })
+ *   Molaris.ready            Promise<boolean>: resolves when Polaris elements are available
+ *   Molaris.define(prefix?)  registers the elements (done automatically as m-*; set
+ *                            `globalThis.MolarisConfig = { autoDefine: false }` before loading to opt out)
  */
-
-export const VERSION = '0.0.0';
-
-export type DefineOptions = {
-  /** Custom element prefix. Default: `'m'`. */
-  prefix?: string;
-};
-
-const definedPrefixes = new Set<string>();
-
-/**
- * Register Molaris custom elements. Safe to call more than once for the same prefix.
- * Components are registered in Phase 3; this stub is a no-op beyond tracking.
- */
-export function define(prefix = 'm'): void {
-  if (typeof customElements === 'undefined') return;
-  if (definedPrefixes.has(prefix)) return;
-  definedPrefixes.add(prefix);
-}
+import {
+  VERSION,
+  HAS_DOM,
+  DESKTOP_QUERY,
+  ready,
+  registerTone,
+  toneNames,
+} from './internal/core.js';
+import type { ToneSpec } from './internal/core.js';
+import { createContext, ContextProvider, ContextConsumer } from './internal/context.js';
+import { MolarisElement } from './internal/element.js';
+import { MToneContext } from './components/tone-context/tone-context.js';
+import { MBanner } from './components/banner/banner.js';
+import { MSelect } from './components/select/select.js';
+import { MTextField } from './components/text-field/text-field.js';
+import { MTextArea } from './components/text-area/text-area.js';
+import { MEmailField } from './components/email-field/email-field.js';
+import { MUrlField } from './components/url-field/url-field.js';
+import { MPasswordField } from './components/password-field/password-field.js';
+import { MSearchField } from './components/search-field/search-field.js';
+import { MNumberField } from './components/number-field/number-field.js';
+import { MMoneyField } from './components/money-field/money-field.js';
+import { MBadge } from './components/badge/badge.js';
+import { MProgress } from './components/progress/progress.js';
+import { MClickableChip } from './components/clickable-chip/clickable-chip.js';
+import { MClickableChipGroup } from './components/clickable-chip-group/clickable-chip-group.js';
 
 export type MolarisGlobal = {
   readonly version: string;
-  define: typeof define;
+  readonly ready: Promise<boolean>;
+  define: (prefix?: string) => void;
+  registerTone: (name: string, spec: ToneSpec) => void;
+  readonly tones: string[];
+  readonly DESKTOP_QUERY: string;
 };
-
-const api: MolarisGlobal = Object.freeze({
-  version: VERSION,
-  define,
-});
 
 declare global {
   var Molaris: MolarisGlobal | undefined;
@@ -44,12 +62,103 @@ declare global {
     | undefined;
 }
 
-if (typeof globalThis !== 'undefined') {
-  globalThis.Molaris ??= api;
-  if (globalThis.MolarisConfig?.autoDefine !== false) {
-    define(globalThis.MolarisConfig?.prefix ?? 'm');
+// ---------------------------------------------------------------------------------------------------------
+// Registration
+// ---------------------------------------------------------------------------------------------------------
+// Providers first, so their consumers find them when they connect.
+const ELEMENTS: Record<string, typeof MolarisElement> = {
+  'tone-context': MToneContext,
+  banner: MBanner,
+  select: MSelect,
+  'text-field': MTextField,
+  'text-area': MTextArea,
+  'email-field': MEmailField,
+  'url-field': MUrlField,
+  'password-field': MPasswordField,
+  'search-field': MSearchField,
+  'number-field': MNumberField,
+  'money-field': MMoneyField,
+  badge: MBadge,
+  progress: MProgress,
+  // chips before their group, so the group finds upgraded chips
+  'clickable-chip': MClickableChip,
+  'clickable-chip-group': MClickableChipGroup,
+};
+for (const cls of Object.values(ELEMENTS)) cls.installProperties();
+
+let warnedVersionMismatch = false;
+
+/** Warns once when another Molaris copy with a different version already owns `globalThis.Molaris`. */
+function checkVersion(): void {
+  const other = globalThis.Molaris;
+  if (!other || other.version === VERSION || warnedVersionMismatch) return;
+  warnedVersionMismatch = true;
+  console.warn(
+    `[molaris] Another Molaris (v${other.version}) is already loaded; this copy is v${VERSION}. ` +
+      'Elements already defined by the first copy are kept.',
+  );
+}
+
+/**
+ * Register the elements as `${prefix}-tone-context`, `${prefix}-banner`, `${prefix}-select`, …
+ * Safe to call more than once; each tag is defined at most once (already-defined tags are skipped).
+ */
+function define(prefix = 'm'): void {
+  if (!HAS_DOM) return;
+  checkVersion();
+  for (const [name, cls] of Object.entries(ELEMENTS)) {
+    const tag = `${prefix}-${name}`;
+    if (customElements.get(tag)) continue;
+    // A class can back only one tag, so other prefixes get a thin subclass.
+    customElements.define(tag, prefix === 'm' ? cls : class extends cls {});
   }
 }
 
-export { api as Molaris };
-export default api;
+const Molaris: MolarisGlobal = Object.freeze({
+  version: VERSION,
+  ready,
+  define,
+  registerTone,
+  get tones(): string[] {
+    return toneNames();
+  },
+  DESKTOP_QUERY,
+});
+
+if (HAS_DOM) {
+  checkVersion();
+  globalThis.Molaris ??= Molaris;
+  if (globalThis.MolarisConfig?.autoDefine !== false)
+    define(globalThis.MolarisConfig?.prefix || 'm');
+}
+
+export {
+  Molaris,
+  MToneContext,
+  MBanner,
+  MSelect,
+  MTextField,
+  MTextArea,
+  MEmailField,
+  MUrlField,
+  MPasswordField,
+  MSearchField,
+  MNumberField,
+  MMoneyField,
+  MBadge,
+  MProgress,
+  MClickableChip,
+  MClickableChipGroup,
+  define,
+  registerTone,
+  ready,
+  VERSION,
+  DESKTOP_QUERY,
+  // building blocks for elements outside this package
+  MolarisElement,
+  createContext,
+  ContextProvider,
+  ContextConsumer,
+};
+export type { ToneSpec };
+export default Molaris;

@@ -9,6 +9,7 @@ export default tseslint.config(
       'docs-dist/**',
       'node_modules/**',
       'molaris-canvas-theme-*/**',
+      'prototype/**',
       'coverage/**',
     ],
   },

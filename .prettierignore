@@ -1,0 +1,6 @@
+dist
+docs-dist
+node_modules
+molaris-canvas-theme-*
+package-lock.json
+coverage

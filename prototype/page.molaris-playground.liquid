@@ -1,0 +1,8 @@
+{%- comment -%} Molaris playground: compare Polaris s-* elements with their Molaris m-* twins side by side. Assigned to the "Molaris playground" page. {%- endcomment -%}
+<h1 class="sr-only">Molaris playground</h1>
+
+{% block 'container', class: 'bg-[#f1f1f1] py-6', attributes: 'aria-label="Molaris playground"' %}
+  <div class="mx-auto w-full max-w-[1600px] px-4">
+    {% block 'molaris-playground' %}{% endblock %}
+  </div>
+{% endblock %}

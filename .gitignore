@@ -1,0 +1,11 @@
+node_modules
+dist
+docs-dist
+coverage
+.DS_Store
+*.log
+.vite
+.test-results
+playwright-report
+blob-report
+molaris-canvas-theme-*

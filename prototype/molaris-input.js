@@ -1,0 +1,478 @@
+// molaris-input: MolarisInputField, the shared core of every text-like Molaris field (m-text-field, m-text-area,
+// m-email-field, m-url-field, m-password-field, m-search-field, m-number-field, m-money-field), the way
+// Polaris builds all of its text-like fields on one field core.
+//
+// The core renders: label (outside on desktop, inside and floating on touch screens), prefix (icon + text),
+// the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
+// through FieldController the tone highlight, corner badge and loading freeze.
+//
+// Subclasses describe only what differs:
+//   static control           'input' (default) | 'textarea'
+//   static inputType         type of the <input> ('text', 'email', 'search', 'number'…)
+//   static floatingLabel     false keeps the touch-screen label at rest (multiline)
+//   static counter           'end' (default) | 'bottom' | 'none'
+//   static defaultAutocomplete  autocomplete when the attribute is not set
+//   static props             { ...MolarisInputField.props, …their own attributes }
+//   prefixContent()          { icon, text } before the value (default: icon + prefix attributes)
+//   suffixContent()          text after the value (default: suffix attribute)
+//   configureControl(el)     type-specific attributes on the control (min, max, step, rows, inputMode…)
+//   renderTrailing(el)       build / update controls after the value (reveal, clear, steppers); el persists
+//   acceptsInput(data)       false blocks typed or pasted text (beforeinput)
+//   commitValue(v, options)  set the value as if typed and dispatch 'input' (and 'change')
+import { DESKTOP_QUERY, p, defineSheet } from '@theme/molaris-core';
+import { MolarisElement, internalsOf } from '@theme/molaris-element';
+import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '@theme/molaris-field';
+
+const INPUT_FIELD_CSS = `
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: ${p('space-150', '.375rem')};
+  position: relative;
+  inline-size: 100%;
+  color: ${p('color-text', '#303030')};
+}
+.box { position: relative; }
+.input-wrapper {
+  --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
+  --bw: ${p('border-width-025', '.0625rem')};
+  position: relative;
+  display: flex;
+  gap: ${p('space-200', '.5rem')};
+  align-items: center;
+  background-color: ${p('color-input-bg-surface', '#fdfdfd')};
+  box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border', '#8a8a8a')}`)};
+  border-radius: ${p('border-radius-control', '.5rem')};
+  corner-shape: ${p('border-radius-corner-shape', 'normal')};
+  padding-inline: ${p('space-300', '.75rem')};
+  min-block-size: calc(${p('height-1600', '4rem')} - ${p('height-050', '.125rem')});
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: text;
+}
+.input-wrapper.no-label { min-block-size: calc(${p('height-1000', '2.5rem')} + ${p('height-100', '.25rem')}); }
+.input-wrapper.read-only { background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')}; box-shadow: none; color: ${p('color-text-secondary', '#616161')}; }
+.input-wrapper.disabled {
+  --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+  color: ${p('color-text-disabled', '#b5b5b5')};
+  background-color: ${p('color-input-bg-surface', '#fdfdfd')};
+  box-shadow: ${p('shadow-input-disabled', 'none')};
+  cursor: default;
+}
+.input-wrapper.error { box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)}; }
+@media ${DESKTOP_QUERY} {
+  .input-wrapper {
+    --bw: ${p('border-width-0165', '.04125rem')};
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+    min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))};
+  }
+  .input-wrapper.no-label { min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))}; }
+  .input-wrapper.error {
+    background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
+    box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)};
+  }
+  .input-wrapper:hover:not(.disabled, .error, .read-only, .loading) {
+    --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')};
+    background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
+    box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border-hover', '#616161')}`)};
+  }
+}
+.input-wrapper:focus-within {
+  --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
+  background-color: ${p('color-input-bg-surface-active', '#f7f7f7')};
+  box-shadow: ${p('shadow-input-focus', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-focus', '#005bd3')}`)};
+  outline: 0;
+}
+.input-wrapper.read-only:focus-within { background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')}; box-shadow: none; }
+@media ${DESKTOP_QUERY} {
+  .input-wrapper:focus-within {
+    --bw: ${p('border-width-025', '.0625rem')};
+    box-shadow: ${p('shadow-input-focus', `inset 0 0 0 var(--bw) ${p('color-input-border-active', '#1a1a1a')}`)};
+    outline: ${p('border-width-outline-input-focus', `${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}`)};
+    outline-offset: ${p('border-width-025', '.0625rem')};
+  }
+  .input-wrapper.error:focus-within {
+    background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
+    box-shadow: ${p('shadow-input-critical-focus', p('shadow-input-critical', `inset 0 0 0 var(--bw) ${p('color-border-critical-secondary', '#8e0b21')}`))};
+  }
+}
+.input-wrapper.error:hover:not(.disabled, .read-only, .loading, :focus-within) { background-color: ${p('color-input-bg-surface-hover', '#fafafa')}; }
+/* outline sits outside the wrapper, which clips; keep it visible */
+.box:has(.input-wrapper:focus-within) { z-index: 1; }
+
+.content { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
+.prefix-suffix-wrapper, .prefix-wrapper, .suffix-wrapper, .connected-right, .icon-wrapper {
+  display: flex; flex-direction: row; gap: ${p('space-100', '.25rem')}; align-items: center;
+}
+.prefix-wrapper, .suffix-wrapper, .connected-right { color: ${p('color-text-secondary', '#616161')}; }
+.disabled .prefix-wrapper, .disabled .suffix-wrapper, .disabled .connected-right { color: ${p('color-text-disabled', '#b5b5b5')}; }
+@media ${DESKTOP_QUERY} {
+  .prefix-wrapper .icon-wrapper:first-child { margin-inline-start: calc(${p('space-100', '.25rem')} * -1); }
+  .connected-right > .accessory:last-child { margin-inline: 0 calc(${p('space-100', '.25rem')} * -1); }
+}
+
+input {
+  all: unset;
+  display: block;
+  inline-size: 100%;
+  min-block-size: ${p('width-600', '1.5rem')};
+  min-inline-size: ${p('width-800', '2rem')};
+  padding: 0;
+  font-size: ${p('font-size-input-value', '.8125rem')};
+  line-height: ${p('font-line-height-input-value', '1.25rem')};
+  color: inherit;
+}
+@media ${DESKTOP_QUERY} { input { min-block-size: ${p('height-500', '1.25rem')}; } }
+input:not(:placeholder-shown) { font-weight: ${p('font-weight-regular', '450')}; }
+input::placeholder { color: ${p('color-text-secondary', '#616161')}; opacity: 1; }
+input:disabled, input:disabled::placeholder { color: ${p('color-text-disabled', '#b5b5b5')}; }
+
+.label {
+  --s-icon-display§: inline-flex;
+  --s-icon-vertical-align§: middle;
+  display: block;
+  position: relative;
+  block-size: ${p('height-400', '1rem')};
+  font-size: ${p('font-size-input-label-small', '.75rem')};
+  font-weight: ${p('font-weight-regular', '450')};
+  line-height: ${p('font-line-height-input-label-small', '1rem')};
+  color: ${p('color-text-secondary', '#616161')};
+}
+.label-content { position: absolute; inset-block-start: 0; inset-inline: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+.label.label-disabled { color: ${p('color-text-disabled', '#b5b5b5')}; }
+@media ${DESKTOP_QUERY} {
+  .label { block-size: auto; }
+  .label-content { position: relative; overflow: visible; white-space: normal; }
+  .label.outside {
+    font-size: ${p('font-size-input-label', '.8125rem')};
+    line-height: ${p('font-line-height-input-label', '1.25rem')};
+    font-weight: ${p('font-weight-input-label', '450')};
+    color: ${p('color-text', '#303030')};
+  }
+}
+.transform-label .label.inside {
+  font-size: ${p('font-size-input-label', '.8125rem')};
+  line-height: ${p('font-line-height-input-label', '1.25rem')};
+  transform: translateY(66%);
+  transition: all ${p('motion-duration-150', '150ms')} ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
+}
+.transform-label:focus-within .label.inside { font-size: ${p('font-size-input-label-small', '.75rem')}; line-height: ${p('font-line-height-input-label-small', '1rem')}; transform: none; }
+
+/* trailing controls (password reveal, search clear, number steppers) */
+.trailing { display: flex; align-items: center; gap: ${p('space-100', '.25rem')}; }
+.trailing:empty { display: none; }
+.icon-button {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: ${p('space-500', '1.25rem')};
+  block-size: ${p('space-500', '1.25rem')};
+  border-radius: ${p('border-radius-control-inner', '.25rem')};
+  corner-shape: ${p('border-radius-corner-shape', 'normal')};
+  cursor: pointer;
+}
+.icon-button:active { --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')}; }
+.icon-button:focus-visible { outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}; outline-offset: ${p('space-025', '.0625rem')}; }
+.icon-button:disabled { --s-icon-color§: ${p('color-icon-disabled', '#ccc')}; cursor: default; }
+@media ${DESKTOP_QUERY} { .icon-button { margin-inline-end: calc(${p('space-150', '.375rem')} * -1); } }
+input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* multiline (m-text-area): grows with its content from "rows" lines; the label never floats */
+.input-wrapper.multiline { align-items: stretch; padding-block: ${p('space-200', '.5rem')}; }
+@media ${DESKTOP_QUERY} { .input-wrapper.multiline { padding-block: ${p('space-150', '.375rem')}; } }
+textarea {
+  all: unset;
+  display: block;
+  inline-size: 100%;
+  min-block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
+  field-sizing: content;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: ${p('font-size-input-value', '.8125rem')};
+  line-height: ${p('font-line-height-input-value', '1.25rem')};
+  color: inherit;
+}
+textarea:not(:placeholder-shown) { font-weight: ${p('font-weight-regular', '450')}; }
+textarea::placeholder { color: ${p('color-text-secondary', '#616161')}; opacity: 1; }
+textarea:disabled, textarea:disabled::placeholder { color: ${p('color-text-disabled', '#b5b5b5')}; }
+.multiline .prefix-suffix-wrapper { align-items: flex-start; }
+.counter-bottom { align-self: flex-end; color: ${p('color-text-secondary', '#616161')}; font-size: ${p('font-size-details-text', '.75rem')}; line-height: ${p('font-line-height-body-small', '1rem')}; }
+.disabled .counter-bottom { color: ${p('color-text-disabled', '#b5b5b5')}; }
+`;
+defineSheet('input-field', () => INPUT_FIELD_CSS);
+
+const template = (control) => `
+    <div class="input-field">
+      <label class="label outside" for="control" part="label"><span class="label-content"></span></label>
+      <div class="box">
+        <div class="input-wrapper m-box${control === 'textarea' ? ' multiline' : ''}" part="field">
+          <div class="content">
+            <label class="label inside" for="control"><span class="label-content"></span></label>
+            <div class="prefix-suffix-wrapper">
+              <div class="prefix-wrapper" hidden></div>
+              ${control === 'textarea'
+                ? '<textarea id="control" aria-describedby="details"></textarea>'
+                : '<input id="control" type="text" size="1" aria-describedby="details">'}
+              <div class="suffix-wrapper" hidden></div>
+            </div>
+            <span class="counter-bottom" hidden></span>
+          </div>
+          <div class="connected-right" hidden>
+            <div class="trailing"></div>
+            <span class="accessory" hidden><slot name="accessory"></slot></span>
+            <span class="counter" hidden></span>
+          </div>
+        </div>
+        <span class="m-badge" part="indicator" role="img" hidden></span>
+      </div>
+      <div class="field-details" id="details" part="details" hidden></div>
+    </div>`;
+
+const hasLimit = (n) => n > 0 && n !== Infinity;
+
+/** max-length / min-length with the s-* defaults (Infinity / 0), never negative, whole numbers. */
+const lengthProps = {
+  'max-length': { type: 'number', default: Infinity, min: 0, floor: true },
+  'min-length': { type: 'number', default: 0, min: 0, floor: true },
+};
+
+class MolarisInputField extends MolarisElement {
+  static formAssociated = true;
+  static delegatesFocus = true;
+  static inheritsTone = true;
+  static control = 'input';
+  static inputType = 'text';
+  static floatingLabel = true;
+  static counter = 'end';
+  static defaultAutocomplete = 'on';
+  static colorProps = FIELD_COLOR_PROPS;
+  static sheets = ['tones', 'field', 'input-field'];
+  /** Attributes every text-like field has (the s-* base field props + Molaris tone and loading). */
+  static props = {
+    label: 'string', 'label-accessibility-visibility': 'string', name: 'string', value: 'string', 'default-value': 'string',
+    placeholder: 'string', disabled: 'boolean', 'read-only': 'boolean', required: 'boolean', details: 'string', error: 'string',
+    autocomplete: 'string',
+    tone: 'string', indicator: 'boolean', 'indicator-label': 'string', loading: 'boolean',
+  };
+
+  // Built per class from static control, so subclasses never write markup.
+  static get template() {
+    return template(this.control);
+  }
+
+  #internals = internalsOf(this);
+  #value = null;
+
+  constructor() {
+    super();
+    new FieldController(this);
+    const control = this.control;
+    if (this.constructor.control === 'input') control.type = this.constructor.inputType;
+    // Clicking anywhere in the box focuses the control, except on trailing controls and the accessory.
+    this.$('.input-wrapper').addEventListener('click', (event) => {
+      if (this.flag('disabled') || event.target === control) return;
+      if (event.composedPath().some((node) => node.slot === 'accessory' || node.classList?.contains('trailing'))) return;
+      control.focus();
+    });
+    control.addEventListener('beforeinput', (event) => {
+      if (event.data && !this.acceptsInput(event.data)) event.preventDefault();
+    });
+    control.addEventListener('input', (event) => {
+      event.stopPropagation();
+      this.commitValue(control.value, { fromControl: true });
+    });
+    control.addEventListener('change', (event) => {
+      event.stopPropagation();
+      this.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    this.$('slot').addEventListener('slotchange', () => this.requestRender());
+  }
+
+  connectedCallback() {
+    if (this.#value === null) this.#value = this.getAttribute('value') ?? this.getAttribute('default-value') ?? '';
+    super.connectedCallback();
+  }
+
+  attributeChanged(name, oldValue, value) {
+    if (name === 'value') this.#value = value ?? '';
+  }
+
+  formResetCallback() {
+    this.#value = this.getAttribute('default-value') ?? this.getAttribute('value') ?? '';
+    this.performUpdate();
+  }
+
+  formDisabledCallback(disabled) {
+    this.toggleAttribute('disabled', disabled);
+  }
+
+  // ---- public API (same as the s-* fields) -------------------------------------------------------------
+
+  get value() { return this.#value ?? ''; }
+  set value(v) {
+    this.#value = v == null ? '' : String(v);
+    this.requestRender();
+  }
+  get form() { return this.#internals?.form ?? null; }
+  focus(options) { this.control.focus(options); }
+  blur() { this.control.blur(); }
+  select() { this.control.select(); }
+
+  // ---- hooks for subclasses ----------------------------------------------------------------------------
+
+  /** The <input> or <textarea>. */
+  get control() {
+    return this.$('#control');
+  }
+
+  prefixContent() {
+    return { icon: this.str('icon'), text: this.str('prefix') };
+  }
+
+  suffixContent() {
+    return this.str('suffix');
+  }
+
+  configureControl() {}
+
+  renderTrailing() {}
+
+  acceptsInput() {
+    return true;
+  }
+
+  /**
+   * Sets the value as if the user entered it: updates the control and dependent UI, then dispatches
+   * 'input' (and 'change' when asked). fromControl: the control already holds the value.
+   */
+  commitValue(value, { input = true, change = false, fromControl = false } = {}) {
+    this.#value = value == null ? '' : String(value);
+    const control = this.control;
+    if (!fromControl && control.value !== this.#value) control.value = this.#value;
+    this.#sync();
+    this.#layoutEnd();
+    if (input) this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    if (change) this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** A Polaris-styled icon button for trailing controls. */
+  createIconButton(icon, label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'icon-button';
+    button.setAttribute('aria-label', label);
+    const sIcon = document.createElement('s-icon');
+    sIcon.setAttribute('type', icon);
+    button.append(sIcon);
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onClick(event);
+    });
+    return button;
+  }
+
+  // ---- rendering ---------------------------------------------------------------------------------------
+
+  // What changes while typing: counter, floating label, form value.
+  #sync() {
+    const ctor = this.constructor;
+    const control = this.control;
+    const max = this.maxLength;
+    if (hasLimit(max)) this.$(ctor.counter === 'bottom' ? '.counter-bottom' : '.counter').textContent = `${control.value.length}/${max}`;
+    const label = this.str('label');
+    const hidden = this.str('label-accessibility-visibility') === 'exclusive';
+    const { icon, text } = this.prefixContent();
+    const float = ctor.floatingLabel && label && !hidden && !control.value && !this.str('placeholder') && !icon && !text && !this.suffixContent();
+    this.$('.input-field').classList.toggle('transform-label', Boolean(float));
+    this.#internals?.setFormValue(control.value);
+  }
+
+  render() {
+    const ctor = this.constructor;
+    const label = this.str('label');
+    const hiddenLabel = this.str('label-accessibility-visibility') === 'exclusive';
+    const disabled = this.flag('disabled');
+    const readOnly = this.flag('read-only');
+    const error = this.str('error');
+    const max = this.maxLength;
+    const min = this.minLength;
+    const desktop = this.watchBreakpoint();
+    this.applyColorProps();
+
+    // Label outside on desktop, inside the box on touch screens.
+    const outside = this.$('label.outside');
+    const inside = this.$('label.inside');
+    for (const el of [outside, inside]) {
+      renderLabel(el.firstElementChild, label, this.flag('required'));
+      el.classList.toggle('sr', hiddenLabel);
+      el.classList.toggle('label-disabled', disabled);
+    }
+    outside.hidden = !label || !desktop;
+    inside.hidden = !label || desktop;
+
+    const box = this.$('.input-wrapper');
+    box.classList.toggle('disabled', disabled);
+    box.classList.toggle('error', Boolean(error));
+    box.classList.toggle('read-only', readOnly);
+    box.classList.toggle('no-label', !label || hiddenLabel);
+
+    const { icon, text } = this.prefixContent();
+    const prefix = this.$('.prefix-wrapper');
+    prefix.replaceChildren();
+    if (icon) {
+      const wrap = document.createElement('span');
+      wrap.className = 'icon-wrapper prefix-icon';
+      const sIcon = document.createElement('s-icon');
+      sIcon.setAttribute('type', icon);
+      wrap.append(sIcon);
+      prefix.append(wrap);
+    }
+    if (text) prefix.append(Object.assign(document.createElement('span'), { textContent: text }));
+    prefix.hidden = !icon && !text;
+    const suffixText = this.suffixContent();
+    const suffix = this.$('.suffix-wrapper');
+    suffix.textContent = suffixText;
+    suffix.hidden = !suffixText;
+
+    const control = this.control;
+    if (control.value !== this.value) control.value = this.value;
+    control.name = this.str('name');
+    control.placeholder = this.str('placeholder');
+    control.disabled = disabled;
+    control.readOnly = readOnly;
+    control.required = this.flag('required');
+    control.autocomplete = this.str('autocomplete') || ctor.defaultAutocomplete;
+    if (hasLimit(max)) control.maxLength = max;
+    else control.removeAttribute('maxlength');
+    if (min > 0) control.minLength = min;
+    else control.removeAttribute('minlength');
+    control.setAttribute('aria-invalid', String(Boolean(error)));
+    if (label) control.removeAttribute('aria-label');
+    else control.setAttribute('aria-label', this.str('placeholder'));
+    this.configureControl(control);
+
+    this.#layoutEnd();
+    this.#sync();
+  }
+
+  // Trailing controls, accessory and counter, and whether the area after the value shows at all. Runs on
+  // render and while typing (a search clear button appears with the first character).
+  #layoutEnd() {
+    const ctor = this.constructor;
+    const trailing = this.$('.trailing');
+    this.renderTrailing(trailing);
+    const counterOn = ctor.counter !== 'none' && hasLimit(this.maxLength);
+    const hasAccessory = this.$('slot').assignedElements().length > 0;
+    const hasTrailing = Array.from(trailing.children).some((c) => !c.hidden);
+    this.$('.accessory').hidden = !hasAccessory;
+    this.$('.counter').hidden = !(counterOn && ctor.counter === 'end');
+    this.$('.counter-bottom').hidden = !(counterOn && ctor.counter === 'bottom');
+    this.$('.connected-right').hidden = !hasAccessory && !hasTrailing && !(counterOn && ctor.counter === 'end');
+  }
+}
+
+export { MolarisInputField, lengthProps };

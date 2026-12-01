@@ -1,0 +1,75 @@
+{
+  "name": "@matitmui/molaris",
+  "version": "0.0.0",
+  "description": "Companion web components for Shopify Polaris (m-* elements).",
+  "license": "MIT",
+  "author": "matitmui",
+  "type": "module",
+  "main": "./dist/molaris.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./dist/molaris.js": "./dist/molaris.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./dist/molaris.js",
+    "./dist/esm/index.js"
+  ],
+  "scripts": {
+    "build": "npm run build:lib && npm run build:docs",
+    "build:lib": "vite build && vite build --config vite.esm.config.ts && tsc -p tsconfig.build.json",
+    "build:docs": "vite build --config vite.docs.config.ts",
+    "dev": "vite --config vite.docs.config.ts",
+    "test": "vitest run",
+    "test:chrome": "MOLARIS_TEST_CHANNEL=chrome vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "size": "node scripts/size-budget.mjs",
+    "ci": "npm run lint && npm run typecheck && npm run test && npm run build:lib && npm run size"
+  },
+  "peerDependencies": {},
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.1",
+    "@vitest/browser-playwright": "^4.0.14",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "playwright": "^1.57.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.14"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matitmui/molaris.git"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "polarismod",
+    "molaris",
+    "ui"
+  ]
+}

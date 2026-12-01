@@ -23,6 +23,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+        # Playwright Chromium is installed above; do not force system Chrome in CI.
       - run: npm run build:lib
       - run: npm run size
       - run: npm run build:docs

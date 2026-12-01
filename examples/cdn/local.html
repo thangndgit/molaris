@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Molaris local dist smoke test</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 28rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        display: grid;
+        gap: 1rem;
+      }
+    </style>
+    <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+    <!-- Serve repo root: npx serve .  then open /examples/cdn/local.html -->
+    <script src="/dist/molaris.js"></script>
+  </head>
+  <body>
+    <h1>Molaris (local dist)</h1>
+    <m-text-field label="Title" tone="magic" indicator value="Hello"></m-text-field>
+    <m-badge tone="magic">Suggested</m-badge>
+    <p id="ver"></p>
+    <script>
+      document.getElementById('ver').textContent = 'Molaris.version = ' + (globalThis.Molaris && Molaris.version);
+    </script>
+  </body>
+</html>

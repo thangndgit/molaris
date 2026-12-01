@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Molaris CDN smoke test</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 28rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        display: grid;
+        gap: 1rem;
+      }
+      code {
+        font-size: 0.85em;
+      }
+    </style>
+    <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+    <!-- After publish: pin version + SRI from docs/SRI.md -->
+    <script src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.0/dist/molaris.js"></script>
+  </head>
+  <body>
+    <h1>Molaris CDN</h1>
+    <p>Polaris + <code>@matitmui/molaris@1.0.0-rc.0</code> via jsDelivr.</p>
+    <m-text-field label="Title" tone="magic" indicator value="Hello"></m-text-field>
+    <m-badge tone="magic">Suggested</m-badge>
+    <p id="ver"></p>
+    <script>
+      document.getElementById('ver').textContent = 'Molaris.version = ' + (globalThis.Molaris && Molaris.version);
+    </script>
+  </body>
+</html>

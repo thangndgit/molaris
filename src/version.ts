@@ -1,2 +1,2 @@
 /** Keep in sync with package.json `version`. */
-export const VERSION = '1.0.0-rc.2';
+export const VERSION = '1.0.0-rc.3';

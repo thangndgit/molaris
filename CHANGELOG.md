@@ -1,5 +1,11 @@
 # @matitmui/molaris
 
+## 1.0.0-rc.3
+
+### Minor Changes
+
+- 70a0842: Add `m-popover` and `m-choice-list`, expand `m-search-field` Index filters, and align chips/banner with molaris-seed (expected bundle growth).
+
 ## 1.0.0-rc.2
 
 ### Minor Changes

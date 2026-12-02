@@ -17,7 +17,7 @@
 // whenever it closes, and the popover closes without moving focus once the source scrolls out of view.
 // Events: show, aftershow, hide, afterhide, toggle (ToggleEvent with oldState/newState where supported).
 // Methods (Molaris additions; s-popover is driven by commands only): showOverlay(), hideOverlay(), toggleOverlay().
-import { p, defineSheet } from './molaris-core.js';
+import { p, defineSheet, scrollbarCss } from './molaris-core.js';
 import { MolarisElement } from './molaris-element.js';
 
 /**
@@ -76,6 +76,8 @@ const POPOVER_CSS = `
   @starting-style { .popover:popover-open, .popover.open { transform: none; } }
 }
 .scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+/* s-popover scrolls in a spacious s-internal-scroll-box */
+${scrollbarCss('.scroll', { spacious: true })}
 `;
 defineSheet('popover', () => POPOVER_CSS);
 

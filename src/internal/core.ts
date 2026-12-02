@@ -289,3 +289,78 @@ export const trackInstance = (el: ToneHost): void => {
 export const untrackInstance = (el: ToneHost): void => {
   instances.delete(el);
 };
+
+// ---------------------------------------------------------------------------------------------------------
+// Scrollbars: the Polaris scroll-box look (s-internal-scroll-box). A thin rounded thumb inset in a transparent
+// track, colored by the color-scrollbar-thumb-* tokens: default, darker while the box is hovered or focused,
+// darker again on the thumb itself and when pressed. "spacious" is the popover variant (16px track, 6px inset).
+// Chrome ignores ::-webkit-scrollbar once scrollbar-color is set, so the box keeps scrollbar-color: initial and
+// Firefox gets scrollbar-width / scrollbar-color instead. The thumb color is a registered property so it fades.
+// ---------------------------------------------------------------------------------------------------------
+if (HAS_DOM && typeof CSS !== 'undefined' && 'registerProperty' in CSS) {
+  try {
+    CSS.registerProperty({
+      name: '--m-scroll-thumb',
+      syntax: '<color>',
+      inherits: true,
+      initialValue: 'transparent',
+    });
+  } catch {
+    /* already registered (another copy of Molaris) */
+  }
+}
+
+export type ScrollbarCssOptions = {
+  /** Popover-sized track (16px / 6px inset). Default is the text-area size (10px / 3px inset). */
+  spacious?: boolean;
+};
+
+/**
+ * CSS that gives `selector` the Polaris scrollbar (native `::-webkit-scrollbar` / Firefox `scrollbar-*`).
+ *
+ * Returns a stylesheet fragment meant for shadow-root sheets that go through Molaris's sheet pipeline
+ * (`defineSheet` / `adoptSheets`): token placeholders use `§` and are resolved there via `p()`.
+ *
+ * @param selector - CSS selector for the scroll container (e.g. `'.scroll'`, `'textarea'`).
+ * @param options.spacious - When true, use the wider popover track; otherwise the base field track.
+ */
+export const scrollbarCss = (
+  selector: string,
+  { spacious = false }: ScrollbarCssOptions = {},
+): string => {
+  const track = spacious ? '16px' : '10px';
+  const inset = spacious ? '6px' : '3px';
+  const transparent = p('color-bg-surface-transparent', 'rgba(0,0,0,0)');
+  const thumb = p('color-scrollbar-thumb-bg', 'rgba(181,181,181,1)');
+  const thumbHover = p('color-scrollbar-thumb-bg-hover', 'rgba(138,138,138,1)');
+  return `
+${selector} {
+  --m-scroll-thumb-default: ${thumb};
+  --m-scroll-thumb-box-hover: ${thumbHover};
+  --m-scroll-thumb-hover: ${p('color-scrollbar-thumb-hover', 'rgba(97,97,97,1)')};
+  --m-scroll-thumb-active: ${p('color-scrollbar-thumb-active', 'rgba(74,74,74,1)')};
+  --m-scroll-thumb: var(--m-scroll-thumb-default);
+  transition: --m-scroll-thumb ${p('motion-duration-150', '150ms')} ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
+  scrollbar-color: initial;
+}
+${selector}::-webkit-scrollbar-thumb { --m-scroll-thumb: inherit; }
+@media (prefers-reduced-motion: no-preference) { ${selector} { scroll-behavior: smooth; } }
+@media (pointer: fine) {
+  ${selector}::-webkit-scrollbar { width: ${track}; height: ${track}; }
+  ${selector}::-webkit-scrollbar-thumb {
+    background: var(--m-scroll-thumb);
+    border-radius: ${p('border-radius-full', '624.9375rem')};
+    border: ${inset} solid ${transparent};
+    background-clip: content-box;
+  }
+  @media (forced-colors: active) { ${selector}::-webkit-scrollbar-thumb { border-width: 5px; } }
+  ${selector}:is(:hover, :focus-within, :focus-visible) { --m-scroll-thumb: var(--m-scroll-thumb-box-hover); }
+  ${selector}::-webkit-scrollbar-thumb:hover { --m-scroll-thumb: var(--m-scroll-thumb-hover); }
+  ${selector}::-webkit-scrollbar-thumb:active { --m-scroll-thumb: var(--m-scroll-thumb-active); }
+  ${selector}::-webkit-scrollbar-corner { background: ${transparent}; }
+  @supports (-moz-appearance: none) {
+    ${selector} { scrollbar-width: thin; scrollbar-color: ${thumb} ${transparent}; }
+    @media (hover) { ${selector}:is(:hover, :focus-within, :focus-visible) { scrollbar-color: ${thumbHover} ${transparent}; } }
+  }
+}`;
+};

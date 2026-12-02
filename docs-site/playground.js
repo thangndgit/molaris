@@ -45,9 +45,11 @@ const appendMarkup = (target, markup) => {
 // Inspector groups for shared props. Anything not listed is Content.
 const PROP_GROUPS = [['content', 'Content'], ['state', 'State'], ['layout', 'Layout'], ['form', 'Form and accessibility']];
 const STATE_KEYS = new Set(['tone', 'color', 'variant', 'disabled', 'error', 'required', 'readOnly', 'loading', 'hidden', 'dismissible', 'removable', 'removeOnHover', 'multiple', 'showValue', 'indicator', 'indicatorLabel', 'clipped']);
-const LAYOUT_KEYS = new Set(['size', 'rows', 'gap', 'by', 'placement', 'inlineSize', 'minInlineSize', 'maxInlineSize', 'blockSize', 'minBlockSize', 'maxBlockSize', 'labelVisibility']);
+const LAYOUT_KEYS = new Set(['size', 'rows', 'gap', 'by', 'placement', 'inlineSize', 'minInlineSize', 'maxInlineSize', 'blockSize', 'minBlockSize', 'maxBlockSize', 'labelVisibility', 'overflow']);
 const FORM_KEYS = new Set(['name', 'autocomplete', 'minLength', 'maxLength', 'min', 'max', 'step', 'inputMode', 'href', 'a11yLabel', 'enterHint']);
 const propGroup = (key) => (STATE_KEYS.has(key) ? 'state' : LAYOUT_KEYS.has(key) ? 'layout' : FORM_KEYS.has(key) ? 'form' : 'content');
+/** Caps the native textarea inside s-/m-text-area so overflow shows the Polaris scrollbar. */
+const TEXT_AREA_SCROLL_MAX = '6.25rem';
 // Icon types both libraries render: checked against s-icon's public icon list in polaris-2.js.
 const ICON_TYPES = ['', 'search', 'product', 'collection', 'color', 'magic', 'calendar', 'email', 'globe', 'person', 'star', 'wand'];
 const iconControl = (value = '') => ({ key: 'icon', label: 'Icon', type: 'select', options: ICON_TYPES, value });
@@ -179,7 +181,7 @@ function textLike({ label, tag, fieldLabel, value, placeholder = '', own = [], i
       const extras = side === 'm'
         ? attr('tone', v.tone === 'auto' ? '' : v.tone) + attr('indicator', v.indicator) + attr('indicator-label', v.indicatorLabel) + attr('loading', v.loading)
         : '';
-      const ownAttrs = own.filter((c) => side === 'm' || !c.mOnly).map((c) => attr(c.attribute, v[c.key])).join('');
+      const ownAttrs = own.filter((c) => c.attribute && (side === 'm' || !c.mOnly)).map((c) => attr(c.attribute, v[c.key])).join('');
       return '<' + name + attr('label', v.label) + attr('label-accessibility-visibility', v.labelVisibility === 'visible' ? '' : v.labelVisibility)
         + attr('value', v.value) + attr('placeholder', v.placeholder) + ownAttrs + attr('name', v.name) + attr('autocomplete', v.autocomplete)
         + attr('details', v.details) + attr('error', v.error) + attr('disabled', v.disabled) + attr('read-only', v.readOnly) + attr('required', v.required)
@@ -194,7 +196,12 @@ const lengthControls = [
 Object.assign(COMPONENTS, {
   'text-area': textLike({
     label: 'Text area', tag: 'text-area', fieldLabel: 'Description', value: 'Cotton polo, regular fit.',
-    own: [{ key: 'rows', label: 'Rows', type: 'select', options: ['2', '3', '4', '6'], value: '3', attribute: 'rows' }, { key: 'maxLength', label: 'Max length', type: 'text', value: '160', attribute: 'max-length' }, { key: 'minLength', label: 'Min length', type: 'text', value: '', attribute: 'min-length', note: 'form validation only' }],
+    own: [
+      { key: 'rows', label: 'Rows', type: 'select', options: ['2', '3', '4', '6'], value: '3', attribute: 'rows' },
+      { key: 'maxLength', label: 'Max length', type: 'text', value: '160', attribute: 'max-length' },
+      { key: 'minLength', label: 'Min length', type: 'text', value: '', attribute: 'min-length', note: 'form validation only' },
+      { key: 'overflow', label: 'Capped height', type: 'bool', value: false, note: 'wrapper max-height so both textareas scroll' },
+    ],
     indicatorLabel: 'Written by AI',
   }),
   'number-field': textLike({
@@ -221,6 +228,38 @@ Object.assign(COMPONENTS, {
   'url-field': textLike({ label: 'URL', tag: 'url-field', fieldLabel: 'Website', value: 'https://example.com', own: lengthControls }),
   'password-field': textLike({ label: 'Password', tag: 'password-field', fieldLabel: 'Password', value: 'secret123', own: lengthControls }),
 });
+
+{
+  // Overflow preset: wrap the field and cap the native textarea so both libraries show a Polaris scrollbar.
+  const base = COMPONENTS['text-area'];
+  const baseMarkup = base.markup.bind(base);
+  COMPONENTS['text-area'] = {
+    ...base,
+    markup(side, v) {
+      const el = baseMarkup(side, v);
+      return v.overflow
+        ? `<div class="mpg-textarea-scroll">\n${el}\n</div>`
+        : el;
+    },
+    wire(stage, side, signal) {
+      const wrap = stage.querySelector('.mpg-textarea-scroll');
+      const host = stage.querySelector(`${side}-text-area`);
+      if (!wrap || !host) return;
+      const apply = () => {
+        if (signal.aborted) return;
+        const ta = host.shadowRoot?.querySelector('textarea');
+        if (!ta) return;
+        ta.style.maxBlockSize = TEXT_AREA_SCROLL_MAX;
+        ta.style.overflow = 'auto';
+        ta.style.setProperty('field-sizing', 'fixed');
+      };
+      customElements.whenDefined(host.localName).then(() => {
+        apply();
+        requestAnimationFrame(apply);
+      });
+    },
+  };
+}
 
 // ---- badge, progress, chips ---------------------------------------------------------------------------
 const BADGE_TONES = ['auto', 'neutral', 'info', 'success', 'warning', 'critical', 'caution', 'magic'];
@@ -346,7 +385,17 @@ Object.assign(COMPONENTS, {
       const id = `${side}-status-menu`;
       // A popover as wide as its activator needs an activator wider than the menu.
       const label = v.inlineSize === 'anchor' ? 'Filter by product status' : 'Status';
-      const choices = `<s-box padding="small"><s-choice-list label="Status" labelAccessibilityVisibility="exclusive" data-menu><s-choice value="active" selected>Active</s-choice><s-choice value="draft">Draft</s-choice><s-choice value="archived">Archived</s-choice></s-choice-list></s-box>`;
+      // Extra choices when height is capped so both sides scroll and the Polaris scrollbars can be compared.
+      const items = v.maxBlockSize === 'none'
+        ? [['active', 'Active', true], ['draft', 'Draft', false], ['archived', 'Archived', false]]
+        : [
+          ['active', 'Active', true], ['draft', 'Draft', false], ['archived', 'Archived', false],
+          ['scheduled', 'Scheduled', false], ['hidden', 'Hidden', false], ['unlisted', 'Unlisted', false],
+          ['pending', 'Pending review', false], ['rejected', 'Rejected', false],
+        ];
+      const choices = `<s-box padding="small"><s-choice-list label="Status" labelAccessibilityVisibility="exclusive" data-menu>${
+        items.map(([value, text, selected]) => `<s-choice value="${value}"${selected ? ' selected' : ''}>${text}</s-choice>`).join('')
+      }</s-choice-list></s-box>`;
       const activator = v.trigger === 'chip' && side === 'm'
         ? `<m-clickable-chip commandfor="${id}">${label}</m-clickable-chip>`
         : `<s-button commandfor="${id}">${label}</s-button>`;
@@ -356,9 +405,20 @@ Object.assign(COMPONENTS, {
         + attr('max-block-size', v.maxBlockSize === 'none' ? '' : v.maxBlockSize);
       const popover = side === 's'
         ? `<s-popover id="${id}"${sizes(true)}>\n  ${choices}\n</s-popover>`
-        : `<m-popover id="${id}"${attr('placement', v.placement === 'bottom-start' ? '' : v.placement)}${sizes(false)}>\n  ${choices}\n</m-popover>`;
+        : `<m-popover id="${id}"${attr('placement', v.placement === 'bottom-start' ? '' : v.placement)}${sizes(false)}${v.maxBlockSize !== 'none' ? ' open' : ''}>\n  ${choices}\n</m-popover>`;
       const body = `${activator}\n${popover}`;
       return v.clipped ? `<div class="mpg-clip">\n${body}\n</div>` : body;
+    },
+    wire(stage, side, signal) {
+      // Open the Polaris popover when capped so both sides show scrollbars without an extra click.
+      if (side !== 's') return;
+      const pop = stage.querySelector('s-popover');
+      if (!pop?.hasAttribute('maxBlockSize') && !pop?.hasAttribute('max-block-size')) return;
+      const open = () => {
+        if (signal.aborted) return;
+        stage.querySelector('s-button[commandfor], s-button[commandFor]')?.click();
+      };
+      customElements.whenDefined('s-popover').then(() => requestAnimationFrame(open));
     },
   },
   'search-field': {
@@ -621,7 +681,30 @@ const PRESETS = {
     { id: 'groups', label: 'Option groups', about: 'Shared behavior: grouped options and an error render the same.', values: { groups: true, error: 'Pick a color', required: true } },
   ],
   'text-field': fieldPresets('This value is already used', 'Added by Magic fill'),
-  'text-area': fieldPresets('Add a description'),
+  'text-area': [
+    ...fieldPresets('Add a description'),
+    {
+      id: 'scroll',
+      label: 'Overflow',
+      about: 'Shared behavior: a long value under a capped wrapper makes both textareas scroll so the Polaris scrollbars can be compared.',
+      values: {
+        overflow: true,
+        rows: '3',
+        maxLength: '',
+        value: [
+          'Cotton polo with a regular fit and a soft collar that holds its shape.',
+          '',
+          'Fabric: 100% organic cotton jersey, mid-weight, pre-washed so it will not shrink in the dryer.',
+          '',
+          'Care: machine wash cold with like colors, tumble dry low, warm iron if needed. Do not bleach.',
+          '',
+          'Fit notes: true to size through the chest; size up for a relaxed streetwear look. Sleeve length hits mid-bicep.',
+          '',
+          'Ships from the Toronto warehouse in 2–4 business days. Returns accepted within 30 days if unworn with tags attached.',
+        ].join('\n'),
+      },
+    },
+  ],
   'number-field': fieldPresets('Enter a quantity', 'Suggested by AI'),
   'money-field': fieldPresets('Enter a price', 'Suggested by AI'),
   'email-field': fieldPresets('Enter a valid email', 'Found by AI'),

@@ -30,3 +30,7 @@ Anchored top-layer popover with controlled open and s-popover command protocol.
 ## Slots
 
 - `(default)`: Popover content.
+
+## Behavior
+
+- Scrollbar matches Polaris (`s-popover`): spacious thin rounded thumb with token colors and hover states on the content scroll area. This is parity, not a Molaris addition.

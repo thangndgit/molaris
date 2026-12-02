@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** @type {{ tag: string, path: string, className: string, summary: string, slots?: { name: string, description: string }[] }[]} */
+/** @type {{ tag: string, path: string, className: string, summary: string, slots?: { name: string, description: string }[], behavior?: string[] }[]} */
 const ELEMENTS = [
   {
     tag: 'm-tone-context',
@@ -48,6 +48,9 @@ const ELEMENTS = [
     path: 'components/text-area/text-area.js',
     className: 'MTextArea',
     summary: 'Multiline text field.',
+    behavior: [
+      'Scrollbar matches Polaris (`s-text-area`): thin rounded thumb with token colors and hover states on the textarea (base size). This is parity, not a Molaris addition.',
+    ],
   },
   {
     tag: 'm-email-field',
@@ -126,6 +129,9 @@ const ELEMENTS = [
     className: 'MPopover',
     summary: 'Anchored top-layer popover with controlled open and s-popover command protocol.',
     slots: [{ name: '', description: 'Popover content.' }],
+    behavior: [
+      'Scrollbar matches Polaris (`s-popover`): spacious thin rounded thumb with token colors and hover states on the content scroll area. This is parity, not a Molaris addition.',
+    ],
   },
   {
     tag: 'm-choice-list',
@@ -312,7 +318,7 @@ function jsxFromCem(cem) {
   return `${lines.join('\n')}\n`;
 }
 
-function mdForDeclaration(d) {
+function mdForDeclaration(d, behavior = []) {
   const rows = (d.attributes ?? [])
     .map(
       (a) =>
@@ -323,6 +329,9 @@ function mdForDeclaration(d) {
   const slots =
     (d.slots ?? []).map((s) => `- \`${s.name || '(default)'}\`: ${s.description}`).join('\n') ||
     '_None_';
+  const behaviorSection = behavior.length
+    ? `\n## Behavior\n\n${behavior.map((line) => `- ${line}`).join('\n')}\n`
+    : '';
 
   return `# \`<${d.tagName}>\`
 
@@ -343,7 +352,7 @@ ${events}
 ## Slots
 
 ${slots}
-`;
+${behaviorSection}`;
 }
 
 async function maybeRunAnalyzer() {
@@ -398,10 +407,13 @@ async function main() {
   const docsDir = resolve(root, 'docs/components');
   mkdirSync(docsDir, { recursive: true });
   const indexLines = ['# Component API', '', 'Generated from `custom-elements.json`.', ''];
+  const behaviorByTag = Object.fromEntries(
+    ELEMENTS.filter((e) => e.behavior?.length).map((e) => [e.tag, e.behavior]),
+  );
   for (const mod of modules) {
     const d = mod.declarations[0];
     const file = `${d.tagName}.md`;
-    writeFileSync(resolve(docsDir, file), mdForDeclaration(d));
+    writeFileSync(resolve(docsDir, file), mdForDeclaration(d, behaviorByTag[d.tagName] ?? []));
     indexLines.push(`- [\`<${d.tagName}>\`](./${file}) — ${d.description}`);
   }
   writeFileSync(resolve(docsDir, 'README.md'), `${indexLines.join('\n')}\n`);

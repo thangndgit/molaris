@@ -15,6 +15,9 @@
  *   Molaris.ready            Promise<boolean>: resolves when Polaris elements are available
  *   Molaris.define(prefix?)  registers the elements (done automatically as m-*; set
  *                            `globalThis.MolarisConfig = { autoDefine: false }` before loading to opt out)
+ *
+ * Named helpers from molaris-core (also re-exported):
+ *   scrollbarCss(selector, { spacious? }) — Polaris scroll-box CSS for shadow sheets via defineSheet
  */
 import {
   VERSION,
@@ -23,8 +26,9 @@ import {
   ready,
   registerTone,
   toneNames,
+  scrollbarCss,
 } from './internal/core.js';
-import type { ToneSpec } from './internal/core.js';
+import type { ToneSpec, ScrollbarCssOptions } from './internal/core.js';
 import { createContext, ContextProvider, ContextConsumer } from './internal/context.js';
 import { MolarisElement } from './internal/element.js';
 import { MToneContext } from './components/tone-context/tone-context.js';
@@ -161,11 +165,12 @@ export {
   ready,
   VERSION,
   DESKTOP_QUERY,
+  scrollbarCss,
   // building blocks for elements outside this package
   MolarisElement,
   createContext,
   ContextProvider,
   ContextConsumer,
 };
-export type { ToneSpec };
+export type { ToneSpec, ScrollbarCssOptions };
 export default Molaris;

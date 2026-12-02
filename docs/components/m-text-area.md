@@ -38,3 +38,7 @@ _None_
 ## Slots
 
 _None_
+
+## Behavior
+
+- Scrollbar matches Polaris (`s-text-area`): thin rounded thumb with token colors and hover states on the textarea (base size). This is parity, not a Molaris addition.

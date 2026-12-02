@@ -19,7 +19,7 @@
 //   renderTrailing(el)       build / update controls after the value (reveal, clear, steppers); el persists
 //   acceptsInput(data)       false blocks typed or pasted text (beforeinput)
 //   commitValue(v, options)  set the value as if typed and dispatch 'input' (and 'change')
-import { DESKTOP_QUERY, p, defineSheet } from './core.js';
+import { DESKTOP_QUERY, p, defineSheet, scrollbarCss } from './core.js';
 import type { PropDef } from './props.js';
 import { MolarisElement, internalsOf } from './element.js';
 import { qs } from './dom.js';
@@ -200,6 +200,9 @@ textarea {
   line-height: ${p('font-line-height-input-value', '1.25rem')};
   color: inherit;
 }
+/* s-text-area's textarea uses the scroll-box scrollbar, its track kept off the rounded corners */
+${scrollbarCss('textarea')}
+textarea::-webkit-scrollbar-track { margin-block: ${p('space-050', '.125rem')}; }
 textarea:not(:placeholder-shown) { font-weight: ${p('font-weight-regular', '450')}; }
 textarea::placeholder { color: ${p('color-text-secondary', '#616161')}; opacity: 1; }
 textarea:disabled, textarea:disabled::placeholder { color: ${p('color-text-disabled', '#b5b5b5')}; }

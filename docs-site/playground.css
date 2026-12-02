@@ -331,6 +331,8 @@ html[data-mpg-theme='dark'] .mpg-logo { color: #1a1a1a; }
 .mpg-unsupported-label::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #c8401f; }
 .mpg-pane[data-unsupported] .mpg-stage { filter: grayscale(1); opacity: .5; }
 .mpg-clip { overflow: hidden; transform: translateZ(0); padding: 12px; border: 1px dashed #cacaca; border-radius: 8px; }
+/* Marker wrapper for the text-area overflow preset; height is applied to the native textarea in wire(). */
+.mpg-textarea-scroll { display: block; max-inline-size: 100%; }
 
 .mpg-code-wrap { display: none; border-top: 1px solid var(--mpg-line); background: var(--mpg-sunken); }
 .mpg-app[data-code='true'] .mpg-code-wrap { display: block; }

@@ -60,8 +60,9 @@ Theme resolution today: `snippets/import-map.liquid` maps `@theme/molaris-*` →
 | `registerTone(name, spec)` | Add/replace a tone; rebuilds sheets; re-renders tracked instances |
 | `tones` | Registered tone names |
 | `DESKTOP_QUERY` | `'(min-width: 48rem), (pointer: fine)'` |
+| `scrollbarCss(selector, { spacious? })` | Named export of molaris-core: Polaris scroll-box CSS for shadow sheets (see [CONCEPTS.md](./CONCEPTS.md#scrollbars)) |
 
-Also exported for extension authors: element classes, `MolarisElement`, `createContext`, `ContextProvider`, `ContextConsumer`.
+Also exported for extension authors: element classes, `MolarisElement`, `createContext`, `ContextProvider`, `ContextConsumer`, `scrollbarCss`.
 
 ---
 
@@ -74,6 +75,7 @@ Also exported for extension authors: element classes, `MolarisElement`, `createC
 - **Polaris readiness:** races `customElements.whenDefined('s-icon')` vs 6s timeout; warns if missing.
 - **Tone registry:** built-ins `info | success | warning | critical | magic`. Each tone expands to `--m-tone-*` host variables (surface, fill, accent, field wash, badge, etc.). Sheet emits both `:host([tone=…])` and `:host(:state(tone-…))` so inherited tones work without writing attributes.
 - **Badge glyphs:** `sparkle | info | check | alert` (SVG); `badgeFor(tone)`.
+- **Scrollbars:** `scrollbarCss(selector, { spacious? })` returns Polaris scroll-box CSS (native webkit/Firefox scrollbars, token thumb states). Used by `m-popover` (spacious) and `m-text-area` (base). Full write-up: [CONCEPTS.md — Scrollbars](./CONCEPTS.md#scrollbars).
 
 ### 2.2 `molaris-element` — base class
 

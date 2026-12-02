@@ -4,7 +4,7 @@
 
 [![npm](https://img.shields.io/npm/v/@matitmui/molaris?label=@matitmui/molaris)](https://www.npmjs.com/package/@matitmui/molaris)
 [![license](https://img.shields.io/npm/l/@matitmui/molaris)](./LICENSE)
-[![playground](https://img.shields.io/badge/playground-live-c8401f)](https://thangndgit.github.io/molaris/)
+[![playground](https://img.shields.io/badge/playground-live-c8401f)](https://thangndgit.github.io/molaris/playground/)
 
 | | |
 | --- | --- |
@@ -20,17 +20,19 @@
 
 Compare Polaris and Molaris **side by side** with live controls, presets, and device frames:
 
-**→ [https://thangndgit.github.io/molaris/](https://thangndgit.github.io/molaris/)**
+**→ [https://thangndgit.github.io/molaris/playground/](https://thangndgit.github.io/molaris/playground/)**
+
+Site home: [https://thangndgit.github.io/molaris/](https://thangndgit.github.io/molaris/)
 
 Locally:
 
 ```bash
 npm install
 npm run dev
-# → http://localhost:5173
+# → http://localhost:5173 (home) · /playground/
 ```
 
-API reference (generated): [`docs/components/`](./docs/components/) · also at `/api/` on the playground site.
+API reference (generated): [`docs/components/`](./docs/components/) · also at `/api/` on the docs site.
 
 ---
 

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Getting started · Molaris</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body class="docs-body">
+    <header class="docs-top">
+      <a class="docs-logo" href="./"><span class="docs-logo-mark" aria-hidden="true">M</span>Molaris</a>
+      <nav aria-label="Docs">
+        <a href="./">Home</a>
+        <a href="./getting-started.html" aria-current="page">Getting started</a>
+        <a href="./concepts.html">Concepts</a>
+        <a href="./playground/">Playground</a>
+        <a href="./api/">API</a>
+        <a href="./changelog.html">Changelog</a>
+        <a href="https://github.com/thangndgit/molaris">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="docs-main">
+      <h1>Getting started</h1>
+      <p>Molaris requires Polaris web components on the page. Load <code>polaris-2.js</code> first, then Molaris.</p>
+
+      <h2>CDN</h2>
+      <pre><code>&lt;script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"&gt;&lt;/script&gt;
+&lt;script
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.2/dist/molaris.js"
+  crossorigin="anonymous"
+&gt;&lt;/script&gt;</code></pre>
+      <p>Pin a version. Optional SRI: see <code>docs/SRI.md</code> in the repo.</p>
+
+      <h2>npm</h2>
+      <pre><code>npm install @matitmui/molaris</code></pre>
+      <pre><code>import '@matitmui/molaris';
+// Elements auto-define as m-* unless:
+// globalThis.MolarisConfig = { autoDefine: false };</code></pre>
+      <p>Wait on <code>Molaris.ready</code> when you need Polaris parts (<code>s-icon</code>, …) before first paint.</p>
+
+      <h2>React</h2>
+      <p>No wrappers — use custom elements in JSX. Add JSX types:</p>
+      <pre><code>// jsconfig.json
+{ "compilerOptions": { "types": ["@matitmui/molaris/jsx"] } }</code></pre>
+      <pre><code>&lt;m-select label="Color" tone="magic" indicator value={color} /&gt;</code></pre>
+      <p>Use camelCase attributes in examples (Polaris form). Molaris also accepts kebab-case.</p>
+
+      <h2>Shopify theme</h2>
+      <p>
+        Replace local <code>molaris-*.js</code> assets with the CDN script or an import map to the ESM build. See
+        <code>docs/THEME_INTEGRATION.md</code>.
+      </p>
+
+      <h2>Browser support</h2>
+      <p>
+        Modern evergreen browsers with custom elements, constructable stylesheets (with a style-tag fallback), and
+        Shadow DOM. Tested primarily in Chromium.
+      </p>
+    </main>
+  </body>
+</html>

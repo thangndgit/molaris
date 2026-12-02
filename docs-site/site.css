@@ -1,0 +1,258 @@
+/* Docs site chrome (landing, getting started, concepts, changelog). Reuses playground graphite tokens. */
+:root {
+  --docs-bg: #f4f4f2;
+  --docs-panel: #ffffff;
+  --docs-ink: #1a1a1a;
+  --docs-ink-2: #474747;
+  --docs-ink-3: #6b6b6b;
+  --docs-line: #e3e3e0;
+  --docs-polaris: #008060;
+  --docs-m: #c8401f;
+  --docs-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --docs-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --docs-focus: 0 0 0 3px rgba(0, 91, 211, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body.docs-body {
+  background: var(--docs-bg);
+  color: var(--docs-ink);
+  font: 15px/1.55 var(--docs-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--docs-ink);
+}
+
+a:hover {
+  color: var(--docs-m);
+}
+
+code,
+pre {
+  font-family: var(--docs-mono);
+}
+
+code {
+  font-size: 0.9em;
+  background: #ededeb;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  overflow: auto;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  background: #1a1a1a;
+  color: #f3f3f3;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.docs-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--docs-line);
+  background: var(--docs-panel);
+}
+
+.docs-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.docs-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--docs-m);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.docs-top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-left: auto;
+}
+
+.docs-top nav a {
+  text-decoration: none;
+  color: var(--docs-ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.docs-top nav a[aria-current='page'],
+.docs-top nav a:hover {
+  color: var(--docs-ink);
+}
+
+.docs-main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.docs-hero {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 56px 24px 32px;
+}
+
+.docs-hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.docs-hero .lede {
+  margin: 0 0 24px;
+  max-width: 36rem;
+  color: var(--docs-ink-2);
+  font-size: 1.05rem;
+}
+
+.docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.docs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.docs-btn--primary {
+  background: var(--docs-ink);
+  color: #fff;
+}
+
+.docs-btn--primary:hover {
+  color: #fff;
+  opacity: 0.92;
+}
+
+.docs-btn--ghost {
+  background: var(--docs-panel);
+  border: 1px solid var(--docs-line);
+  color: var(--docs-ink);
+}
+
+.docs-libs {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0 0;
+  color: var(--docs-ink-3);
+  font-size: 13px;
+}
+
+.docs-libs span:first-child {
+  color: var(--docs-polaris);
+  font-weight: 600;
+}
+
+.docs-libs span:last-child {
+  color: var(--docs-m);
+  font-weight: 600;
+}
+
+.docs-main h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.docs-main h2 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.docs-main h3 {
+  margin: 1.4rem 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.docs-main p,
+.docs-main li {
+  color: var(--docs-ink-2);
+}
+
+.docs-main ul {
+  padding-left: 1.2rem;
+}
+
+.docs-main table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.25rem;
+  font-size: 13.5px;
+}
+
+.docs-main th,
+.docs-main td {
+  border: 1px solid var(--docs-line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-main th {
+  background: #ededeb;
+  color: var(--docs-ink);
+}
+
+.docs-note {
+  margin: 1rem 0 1.5rem;
+  padding: 12px 14px;
+  border-left: 3px solid var(--docs-m);
+  background: #fdede7;
+  color: var(--docs-ink);
+  border-radius: 0 8px 8px 0;
+}
+
+@media (max-width: 640px) {
+  .docs-top nav {
+    margin-left: 0;
+    width: 100%;
+  }
+}

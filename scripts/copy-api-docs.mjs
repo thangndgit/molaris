@@ -24,7 +24,7 @@ writeFileSync(
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Molaris API</title>
 <body style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem;">
-  <p><a href="../">← Playground</a></p>
+  <p><a href="../">← Home</a> · <a href="../playground/">Playground</a></p>
   <h1>Component API</h1>
   <p>Markdown sources in this folder. Open <a href="./README.md">README.md</a> or a specific <code>m-*.md</code> file.</p>
 </body>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Concepts · Molaris</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body class="docs-body">
+    <header class="docs-top">
+      <a class="docs-logo" href="./"><span class="docs-logo-mark" aria-hidden="true">M</span>Molaris</a>
+      <nav aria-label="Docs">
+        <a href="./">Home</a>
+        <a href="./getting-started.html">Getting started</a>
+        <a href="./concepts.html" aria-current="page">Concepts</a>
+        <a href="./playground/">Playground</a>
+        <a href="./api/">API</a>
+        <a href="./changelog.html">Changelog</a>
+        <a href="https://github.com/thangndgit/molaris">GitHub</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+<h1>Concepts</h1>
+<p>Tokens, tones, and shared primitives that every <code>m-*</code> element relies on. Companion reading: <a href="./ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a>.</p>
+<h2 id="tokens">Tokens</h2>
+<p>Polaris CSS custom properties carry a build suffix (<code>--p-color-bg-surface-6e076</code>). Molaris source CSS uses <code>§</code> as a placeholder; <code>p(name, fallback)</code> emits <code>var(--p-&lt;name&gt;§, &lt;fallback&gt;)</code>. The suffix is detected from adopted / document stylesheets, then constructable sheets rebuild in place.</p>
+<h2 id="tones">Tones</h2>
+<p>Built-ins: <code>info</code>, <code>success</code>, <code>warning</code>, <code>critical</code>, <code>magic</code>. <code>registerTone(name, spec)</code> adds or replaces a tone for every Molaris element and rebuilds the tone sheet.</p>
+<h2 id="scrollbars">Scrollbars</h2>
+<p>Molaris matches Polaris’s internal scroll box with <strong>native</strong> scrollbars styled in CSS — not a JavaScript scrollbar.</p>
+<h3>Technique</h3>
+<p><code>scrollbarCss(selector, { spacious = false })</code> returns a CSS fragment for a scroll container. Use it inside a <code>defineSheet</code> source so token <code>§</code> placeholders resolve through the same sheet pipeline as other Molaris styles.</p>
+<pre><code class="language-js">import { defineSheet, scrollbarCss } from '@matitmui/molaris';
+// or from the core module when extending the package
+
+defineSheet('my-scroll', () =&gt; `
+  .panel { overflow: auto; }
+  ${scrollbarCss('.panel')}
+`);</code></pre>
+<h3>Browser behavior</h3>
+<table><thead><tr><th>Engine</th><th>Mechanism</th></tr></thead><tbody>
+<tr><td>Chrome, Edge, Safari</td><td><code>::-webkit-scrollbar</code>, <code>-thumb</code>, <code>-corner</code></td></tr>
+<tr><td>Firefox</td><td><code>scrollbar-width: thin</code> and <code>scrollbar-color</code></td></tr>
+</tbody></table>
+<p>The thumb is rounded and inset in a transparent track. The scroll area keeps <code>scrollbar-color: initial</code> so Chrome still honors <code>::-webkit-scrollbar</code> (Chrome ignores those pseudo-elements once <code>scrollbar-color</code> is set to a color). Smooth scrolling applies unless the user prefers reduced motion. Custom styling only applies when <code>(pointer: fine)</code> matches; touch devices keep native overlay scrollbars.</p>
+<h3>Token states</h3>
+<p>Thumb colors come from <code>color-scrollbar-thumb-*</code> tokens (via <code>p()</code> with literal fallbacks). The active color lives on the registered custom property <code>--m-scroll-thumb</code> and fades over 150ms:</p>
+<table><thead><tr><th>State</th><th>Token</th></tr></thead><tbody>
+<tr><td>Default</td><td><code>color-scrollbar-thumb-bg</code></td></tr>
+<tr><td>Scroll area hovered or focused</td><td><code>color-scrollbar-thumb-bg-hover</code></td></tr>
+<tr><td>Thumb hovered</td><td><code>color-scrollbar-thumb-hover</code></td></tr>
+<tr><td>Thumb pressed</td><td><code>color-scrollbar-thumb-active</code></td></tr>
+</tbody></table>
+<h3>Sizes</h3>
+<table><thead><tr><th>Size</th><th>Track</th><th>Inset</th><th>Used by</th></tr></thead><tbody>
+<tr><td>Base (default)</td><td>10px</td><td>3px</td><td><code>m-text-area</code> <code>&lt;textarea&gt;</code> (track also inset by <code>space-050</code> top/bottom)</td></tr>
+<tr><td>Spacious</td><td>16px</td><td>6px</td><td><code>m-popover</code> <code>.scroll</code> (matches <code>s-popover</code>)</td></tr>
+</tbody></table>
+<p>Forced-colors mode uses a 5px inset on the thumb border.</p>
+<h3>Where Molaris uses it</h3>
+<ul>
+<li><strong><code>m-popover</code></strong> — spacious scrollbar on the content scroll area (Polaris parity, not a Molaris addition).</li>
+<li><strong><code>m-text-area</code></strong> — base scrollbar on the textarea (Polaris parity, not a Molaris addition).</li>
+</ul>
+<h2 id="index-search-filters">Index search filters</h2>
+<p><code>m-search-field</code> can host Index-style filter chips (<code>slot="chips"</code> / <code>slot="pending"</code>) with:</p>
+<table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>filterOverflow</code></td><td><code>scroll</code> \</td><td><code>wrap</code></td><td><code>scroll</code></td><td>Scroll: one line, sideways scroll, faded edges, <code>contain: inline-size</code>. Wrap: field grows.</td></tr>
+<tr><td><code>clearButton</code></td><td><code>auto</code> \</td><td><code>focus</code> \</td><td><code>none</code></td><td><code>auto</code></td><td>Auto matches <code>s-search-field</code> for the query, and with filters also while focused / popover open.</td></tr>
+</tbody></table>
+<p>Clearing fires cancelable <code>clear</code>; unless prevented, pending is canceled and each removable chip gets <code>remove</code>. Apps that re-render filters should handle <code>clear</code> and drop them together.</p>
+    </main>
+  </body>
+</html>

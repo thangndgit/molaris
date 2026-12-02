@@ -1,34 +1,66 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-mpg-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Molaris playground</title>
+    <title>Molaris — companion web components for Polaris</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
-    <link rel="stylesheet" href="/playground.css" />
-    <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js" defer></script>
+    <link rel="stylesheet" href="./site.css" />
   </head>
-  <body class="mpg-body">
-    <div class="docs-shell">
-      <p class="docs-brand">Molaris</p>
-      <p class="docs-lede">
-        Side-by-side playground for Polaris <code>s-*</code> and Molaris <code>m-*</code>.
-      </p>
-      <nav class="docs-nav" aria-label="Docs">
-        <a href="./">Playground</a>
-        <a href="./api/">API docs</a>
+  <body class="docs-body">
+    <header class="docs-top">
+      <a class="docs-logo" href="./"><span class="docs-logo-mark" aria-hidden="true">M</span>Molaris</a>
+      <nav aria-label="Docs">
+        <a href="./" aria-current="page">Home</a>
+        <a href="./getting-started.html">Getting started</a>
+        <a href="./concepts.html">Concepts</a>
+        <a href="./playground/">Playground</a>
+        <a href="./api/">API</a>
+        <a href="./changelog.html">Changelog</a>
         <a href="https://github.com/thangndgit/molaris">GitHub</a>
       </nav>
-    </div>
-    <h1 class="mpg-sr-only">Molaris playground</h1>
-    <molaris-playground class="mpg-root">
-      <p class="mpg-boot">Loading playground…</p>
-    </molaris-playground>
-    <script type="module" src="/main.ts"></script>
+    </header>
+
+    <section class="docs-hero">
+      <h1>Molaris</h1>
+      <p class="lede">
+        Companion <code>m-*</code> web components for Shopify Polaris. Same look and behavior as
+        <code>s-*</code>, plus opt-in magic tone, indicators, loading, anchored popovers, and Index search filters.
+      </p>
+      <div class="docs-actions">
+        <a class="docs-btn docs-btn--primary" href="./playground/">Open playground</a>
+        <a class="docs-btn docs-btn--ghost" href="./getting-started.html">Getting started</a>
+      </div>
+      <p class="docs-libs"><span>Polaris</span> · <span>Molaris</span></p>
+    </section>
+
+    <main class="docs-main">
+      <h2>Install in 30 seconds</h2>
+      <pre><code>&lt;script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"&gt;&lt;/script&gt;
+&lt;script
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.2/dist/molaris.js"
+  crossorigin="anonymous"
+&gt;&lt;/script&gt;
+
+&lt;m-text-field label="Title" tone="magic" indicator&gt;&lt;/m-text-field&gt;</code></pre>
+
+      <h2>What you get</h2>
+      <ul>
+        <li>Parity with Polaris admin-next for shared props</li>
+        <li>Opt-in Molaris additions: <code>tone</code>, <code>indicator</code>, <code>loading</code>, filter chips</li>
+        <li>CDN IIFE, ESM package, generated CEM + JSX types</li>
+        <li>Side-by-side playground with presets and device frames</li>
+      </ul>
+
+      <p class="docs-note">
+        Polaris (<code>polaris-2.js</code>) remains Shopify’s. Load it from Shopify’s CDN and follow their terms for
+        your use case. Molaris is MIT.
+      </p>
+    </main>
   </body>
 </html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Changelog · Molaris</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body class="docs-body">
+    <header class="docs-top">
+      <a class="docs-logo" href="./"><span class="docs-logo-mark" aria-hidden="true">M</span>Molaris</a>
+      <nav aria-label="Docs">
+        <a href="./">Home</a>
+        <a href="./getting-started.html">Getting started</a>
+        <a href="./concepts.html">Concepts</a>
+        <a href="./playground/">Playground</a>
+        <a href="./api/">API</a>
+        <a href="./changelog.html" aria-current="page">Changelog</a>
+        <a href="https://github.com/thangndgit/molaris">GitHub</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+<h1>@matitmui/molaris</h1>
+<h2 id="1-0-0-rc-2">1.0.0-rc.2</h2>
+<h3>Minor Changes</h3>
+<ul>
+<li>Add <code>m-popover</code> and <code>m-choice-list</code>, and expand <code>m-search-field</code> with Index filter chips / <code>controls</code> / <code>pendingcancel</code>.</li>
+<li>Added: <code>scrollbarCss()</code> helper.</li>
+<li>Added: <code>m-search-field</code> <code>filterOverflow</code> (<code>scroll</code> | <code>wrap</code>) and <code>clearButton</code> (<code>auto</code> | <code>focus</code> | <code>none</code>), plus a cancelable <code>clear</code> event.</li>
+</ul>
+<h3>Patch Changes</h3>
+<ul>
+<li>Align chips with seed: remove <code>disclosure</code>, add EXPANDED / OWNER_DISABLED protocols; banner in-popover padding; CDN docs use <code>polaris-2.js</code>.</li>
+<li>Fixed: <code>m-popover</code> and <code>m-text-area</code> now use the Polaris scrollbar (thin rounded thumb, token colors, hover states).</li>
+<li>Fixed: Index filter chips stay on one scrolling line by default (<code>contain: inline-size</code>) so a long row no longer widens the field in grid/flex parents.</li>
+</ul>
+<h2 id="1-0-0-rc-1">1.0.0-rc.1</h2>
+<h3>Patch Changes</h3>
+<ul>
+<li>Point <code>repository</code> / <code>homepage</code> / <code>bugs</code> at https://github.com/thangndgit/molaris and add theme CDN integration guide.</li>
+</ul>
+<h2 id="1-0-0-rc-0">1.0.0-rc.0</h2>
+<h3>Major Changes</h3>
+<ul>
+<li>First release candidate: TypeScript library with CDN IIFE, ESM, CEM, JSX types, and the side-by-side playground.</li>
+</ul>
+<h3>Minor Changes</h3>
+<ul>
+<li>d55d3ff: Port full Molaris component set from prototype into TypeScript (expected bundle growth from scaffold).</li>
+</ul>
+    </main>
+  </body>
+</html>

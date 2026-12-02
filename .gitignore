@@ -11,3 +11,5 @@ blob-report
 .vitest-attachments
 .npmrc
 molaris-canvas-theme-*
+*.zip
+prototype/**/*.zip

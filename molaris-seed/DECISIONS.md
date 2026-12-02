@@ -42,3 +42,21 @@
 - Visual system: neutral graphite workbench, Shopify green #008060 only for Polaris, vermilion #c8401f only for
   Molaris, no gradients, color always paired with a word, spacing scale 4/8/12/16/24/32, text 13.5px, titles 24px.
 - All sample content is English.
+
+## Added Dec 2 (latest)
+- Scrollbars: `scrollbarCss(selector, { spacious })` in molaris-core reproduces Polaris's scroll box (native scrollbar
+  styled with CSS, not a JS scrollbar): rounded thumb inset in a transparent track, color-scrollbar-thumb-* tokens
+  (default, box hover/focus, thumb hover, active), 150ms fade via the registered `--m-scroll-thumb`, base 10px/3px,
+  spacious 16px/6px, only under (pointer: fine), Firefox thin + colors, smooth scroll unless reduced motion.
+  Used by m-popover (spacious) and m-text-area (base). This is parity, not a Molaris addition.
+- m-search-field `filterOverflow`: "scroll" (default, as in the admin) keeps filters + query on one line that scrolls
+  sideways with no visible scrollbar and faded clipped edges. It shows the end while the query has focus and goes back
+  to the first filter once the field is left (focus out and its popover closed). A vertical mouse wheel scrolls it
+  sideways without Shift, hands back to the page at the ends, and ignores trackpad sideways scrolling, Shift/Ctrl/Cmd
+  and wrap mode. "wrap" lets filters wrap and the field grow. The track has `contain: inline-size` so a long row never
+  widens the field in grid/flex parents (that was a real bug; keep it).
+- m-search-field `clearButton`: "auto" (default: while there is a query, as s-search-field; with filters also while
+  focused or its popover is open, as the admin), "focus", "none". Clearing empties the query and fires a cancelable
+  `clear`; if not canceled it cancels the pending filter and fires `remove` on each removable chip. Apps that re-render
+  filters should handle `clear` and drop them all at once.
+- Lesson: in MolarisInputField subclasses, `this.control` queries the shadow tree, so grab it before moving it.

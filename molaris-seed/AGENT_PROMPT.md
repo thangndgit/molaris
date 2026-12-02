@@ -6,7 +6,7 @@ plus opt-in additions. The seed folder has everything:
 
 - `src/`: the library (24 ES modules, no build step, relative imports, entry `src/molaris-2.js`, v0.8.0).
 - `playground/`: a working playground comparing `s-*` and `m-*` side by side (`index.html`, js, css).
-- `DECISIONS.md`: rules agreed with the owner. Treat them as requirements.
+- `DECISIONS.md`: rules agreed with the owner. Treat them as requirements (read "Added Dec 2 (latest)" too).
 - `GUIDE.md`: how to write comments, generate API data, build the docs site and extend the playground.
 - `reference/polaris/`: every `s-*` property with its validator, and the valid icon names, extracted from polaris-2.js.
 - `reference/theme/`: the original Shopify theme wiring, for context only.

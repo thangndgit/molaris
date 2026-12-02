@@ -38,6 +38,7 @@
     "build:docs": "vite build --config vite.docs.config.ts && node scripts/copy-api-docs.mjs",
     "generate:types": "node scripts/generate-types.mjs",
     "dev": "vite --config vite.docs.config.ts",
+    "serve:seed": "npx --yes serve molaris-seed -l 4177",
     "test": "vitest run",
     "test:chrome": "MOLARIS_TEST_CHANNEL=chrome vitest run",
     "test:watch": "vitest",

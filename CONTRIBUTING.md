@@ -1,0 +1,49 @@
+# Contributing
+
+## Setup
+
+```bash
+npm ci
+npm run dev          # docs playground (Vite)
+npm run serve:seed   # static seed playground at /playground/
+```
+
+Requires Node 20+. Polaris loads from the Shopify CDN at runtime (`polaris-2.js`).
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run test:chrome
+npm run build:lib
+npm run ci           # full gate used in GitHub Actions
+```
+
+## Source of truth
+
+- **Library:** `src/` (TypeScript → Vite IIFE + ESM).
+- **Behavior reference:** `molaris-seed/` (plain ES modules). Seed rules live in `molaris-seed/DECISIONS.md`.
+- **Polaris props/icons:** `reference/polaris/` (do not ship).
+
+Do not copy or vendor `polaris-2.js`. Keep token CSS on `p(name, fallback)` with `§` placeholders — never hardcode the Polaris build suffix.
+
+## Docs and API
+
+- Component API markdown under `docs/components/` is generated (`npm run generate:types` after `build:lib`).
+- Concepts: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md). Architecture: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
+- Playground controls/presets: `docs-site/playground.js`. Prefer English sample copy. Mark Molaris-only props with `mOnly` / `mOnlyValues`; wording is “Molaris adds…”, never disparaging Polaris.
+
+## Behavior changes
+
+Document-only work must not change component visuals or behavior. If you find a bug:
+
+1. Report it first.
+2. Fix it in its own commit.
+3. Add a playground preset that shows the bug/fix.
+
+## PRs
+
+- Keep commits focused (one concern each when possible).
+- Run `npm run ci` before opening a PR.
+- License is MIT.

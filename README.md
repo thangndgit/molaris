@@ -165,7 +165,7 @@ npm run ci           # lint, typecheck, tests, build, size budget
 npm run publish:npm  # interactive publish (Automation token)
 ```
 
-More: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/RELEASE.md`](./docs/RELEASE.md) · [`docs/PAGES.md`](./docs/PAGES.md) · [`docs/MIGRATION.md`](./docs/MIGRATION.md)
+More: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md) · [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/RELEASE.md`](./docs/RELEASE.md) · [`docs/PAGES.md`](./docs/PAGES.md) · [`docs/MIGRATION.md`](./docs/MIGRATION.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
 ---
 

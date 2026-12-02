@@ -19,10 +19,14 @@
 
    Do **not** pass `--provenance` from a laptop — that only works in GitHub Actions (OIDC). The `release` script adds provenance in CI.
 
-3. Verify CDN:
+3. Verify CDN (jsDelivr npm mirror; prefer this over `gh/` for published packages):
 
-   Open `examples/cdn/index.html` after jsDelivr indexes the version  
-   (`https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.0/dist/molaris.js`).
+   ```
+   https://cdn.jsdelivr.net/npm/@matitmui/molaris@<version>/dist/molaris.js
+   https://cdn.jsdelivr.net/npm/@matitmui/molaris@<version>/dist/esm/index.js
+   ```
+
+   Open `examples/cdn/index.html` after jsDelivr indexes the version.
 
 4. Verify React:
 

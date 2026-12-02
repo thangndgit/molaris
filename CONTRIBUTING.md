@@ -4,8 +4,8 @@
 
 ```bash
 npm ci
-npm run dev          # docs playground (Vite)
-npm run serve:seed   # static seed playground at /playground/
+npm run dev          # docs site (Vite): home + /playground/
+npm run serve:seed   # static molaris-seed playground (reference)
 ```
 
 Requires Node 20+. Polaris loads from the Shopify CDN at runtime (`polaris-2.js`).

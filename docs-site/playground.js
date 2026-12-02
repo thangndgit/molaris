@@ -441,6 +441,9 @@ Object.assign(COMPONENTS, {
       { key: 'filters', label: 'Index filters', type: 'bool', value: false, mOnly: true, note: 'chips, a pending key and the suggestion list' },
       { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
       { key: 'removeOnHover', label: 'Value chip: remove on hover', type: 'bool', value: false, mOnly: true, when: (v) => v.filters },
+      { key: 'manyFilters', label: 'Start with many filters', type: 'bool', value: false, mOnly: true, when: (v) => v.filters },
+      { key: 'filterOverflow', label: 'Filter overflow', type: 'select', options: ['scroll', 'wrap'], value: 'scroll', mOnly: true, when: (v) => v.filters, note: 'scroll: one line that scrolls sideways, as in the admin; wrap: the field grows' },
+      { key: 'clearButton', label: 'Clear button', type: 'select', options: ['auto', 'focus', 'none'], value: 'auto', mOnly: true, note: 'auto: while there is a query, and with filters while focused; focus: only while focused' },
     ],
     markup(side, v) {
       let common = attr('label', v.label) + attr('label-accessibility-visibility', v.labelVisibility === 'visible' ? '' : v.labelVisibility)
@@ -448,9 +451,9 @@ Object.assign(COMPONENTS, {
         + attr('disabled', v.disabled) + attr('read-only', v.readOnly) + attr('required', v.required) + attr('max-length', v.maxLength)
         + attr('min-length', v.minLength) + attr('name', v.name) + attr('autocomplete', v.autocomplete);
       if (side === 's') return `<s-search-field${common}></s-search-field>`;
-      common += attr('icon', v.icon);
+      common += attr('icon', v.icon) + attr('clear-button', v.clearButton === 'auto' ? '' : v.clearButton);
       if (!v.filters) return `<m-search-field${common}></m-search-field>`;
-      return `<m-search-field id="m-search" controls="m-search-menu"${common} data-remove-on-hover="${v.removeOnHover ? 'on' : ''}"></m-search-field>
+      return `<m-search-field id="m-search" controls="m-search-menu"${common}${attr('filter-overflow', v.filterOverflow === 'scroll' ? '' : v.filterOverflow)} data-remove-on-hover="${v.removeOnHover ? 'on' : ''}" data-seed="${v.manyFilters ? 'many' : 'one'}"></m-search-field>
 <m-popover id="m-search-menu" anchor="m-search" maxBlockSize="320px"><s-box padding="small-200" data-menu></s-box></m-popover>
 <m-popover id="m-token-menu" maxBlockSize="320px"><s-box padding="small-200" data-menu></s-box></m-popover>`;
     },
@@ -468,7 +471,8 @@ Object.assign(COMPONENTS, {
       const removeOnHover = field.dataset.removeOnHover === 'on';
       const fieldMenu = stage.querySelector('#m-search-menu');
       const tokenMenu = stage.querySelector('#m-token-menu');
-      const tokens = SEARCH_SEED.map((t) => ({ ...t, values: [...t.values] }));
+      const seed = field.dataset.seed === 'many' ? SEARCH_SEED_MANY : SEARCH_SEED;
+      const tokens = seed.map((t) => ({ ...t, values: [...t.values] }));
       let pending = null; // { key, op, token: index of the token it is filling, or null }
       let editing = null; // { index, part } while the token menu is open
 
@@ -519,6 +523,15 @@ Object.assign(COMPONENTS, {
 
       field.addEventListener('focus', openFieldMenu, { signal });
       field.addEventListener('pendingcancel', endPending, { signal });
+      // The clear button: drop every filter at once (instead of a remove event per chip).
+      field.addEventListener('clear', (event) => {
+        event.preventDefault();
+        tokens.length = 0;
+        pending = null;
+        tokenMenu.open = false;
+        renderField();
+        renderFieldMenu();
+      }, { signal });
       field.addEventListener('remove', (event) => {
         const index = Number(event.target.closest('[data-token]')?.dataset.token);
         if (Number.isNaN(index)) return;
@@ -643,6 +656,11 @@ const SEARCH_FILTERS = {
   type: { label: 'Product type', values: ['Shirts', 'Polos', 'Bras'], ops: ['is', 'is not', 'contains', 'does not contain'] },
 };
 const SEARCH_SEED = [{ key: 'tag', op: 'is', values: ['Image_Done'] }];
+const SEARCH_SEED_MANY = [
+  { key: 'vendor', op: 'is', values: ['COLUMBIA', 'MATITMUI', 'matitmui-checkout-extensibility'] },
+  { key: 'status', op: 'is', values: ['Active', 'Draft', 'Archived'] },
+  { key: 'tag', op: 'is', values: ['Image_Done'] },
+];
 
 /** A "Tag is | Image_Done" token: a segmented chip group; the value chip is info-toned and removable. */
 function searchToken({ key, op, values }, index, removeOnHover) {
@@ -745,6 +763,8 @@ const PRESETS = {
     { id: 'default', label: 'Polaris parity', about: 'A plain search field: both sides should match.', values: {} },
     { id: 'filters', label: 'Admin index filters', about: 'Molaris turns the field into the admin\'s search and filter: tokens such as "Tag is | Image_Done", a pending key and a suggestion list. Polaris can\'t hold chips in a field.', values: { filters: true } },
     { id: 'hover', label: 'Filters, remove on hover', about: 'The same filters, with remove buttons that appear on hover.', values: { filters: true, removeOnHover: true } },
+    { id: 'many', label: 'Many filters', about: 'As in the admin, filters and the query stay on one line that scrolls sideways, faded where it is clipped. Focus the field to see the clear button, which drops the query and every filter.', values: { filters: true, manyFilters: true } },
+    { id: 'wrap', label: 'Many filters, wrapped', about: 'filterOverflow="wrap": the filters wrap onto more lines and the field grows instead of scrolling.', values: { filters: true, manyFilters: true, filterOverflow: 'wrap' } },
     { id: 'disabled', label: 'Disabled with filters', about: 'Both fields lock the same way; on the Molaris side the filter chips lock with the field, as fieldset controls do.', values: { disabled: true, filters: true } },
   ],
   'choice-list': [

@@ -16,6 +16,16 @@
 //
 // slot="chips"    applied filters: m-clickable-chip or m-clickable-chip-group tokens, before the query
 // slot="pending"  a filter being built ("Vendor is"), right before the query
+// filterOverflow  "scroll" (default, as in the admin): filters and the query stay on one line that scrolls
+//                 sideways (a vertical mouse wheel scrolls it too), faded at the clipped edge, at the query while it
+//                 has focus and back at the first filter once the field is left.
+//                 "wrap": filters wrap onto more lines and the field grows.
+// clearButton     "auto" (default): shown while there is a query, as s-search-field does, and with filters
+//                 also while the field is focused (or its popover is open), as the admin does.
+//                 "focus": only while focused or its popover is open, when there is a query or filters.
+//                 "none": never. Clearing empties the query, then dispatches a cancelable "clear" event; unless
+//                 it is canceled the field cancels the pending filter and dispatches remove on every removable
+//                 chip. Apps that re-render filters should handle "clear" (preventDefault, drop them all at once).
 // controls        id of the popover (or list) the query drives. The input becomes a combobox; aria-expanded
 //                 follows the popover's open; with an m-choice-list variant="list" inside, ArrowDown / ArrowUp
 //                 move its active option (opening the popover first) and Enter picks it.
@@ -33,13 +43,41 @@ import { qs } from '../../internal/dom.js';
 import { findById } from '../popover/popover.js';
 
 const FILTERS_CSS = `
-.input-wrapper.has-filters { white-space: normal; padding-block: ${p('space-100', '.25rem')}; }
-@media (min-width: 48rem), (pointer: fine) {
-  .input-wrapper.has-filters { padding-block: ${p('space-150', '.375rem')}; }
-}
-.has-filters .prefix-suffix-wrapper { flex-wrap: wrap; align-items: center; gap: ${p('space-100', '.25rem')}; }
+/* the query and, with filters, the filters before it */
+.track { display: flex; flex: 1 1 auto; align-items: center; gap: ${p('space-100', '.25rem')}; min-inline-size: 0; }
+.track > input { flex: 1 1 auto; }
 .has-filters .prefix-wrapper { flex: none; }
-.has-filters .prefix-suffix-wrapper > input { flex: 1 1 8rem; inline-size: auto; min-inline-size: 6rem; }
+.has-filters .track > input { flex: 1 0 8rem; inline-size: auto; min-inline-size: 6rem; }
+.chips slot::slotted(*), .pending slot::slotted(*) { flex: none; }
+
+/* scroll (default): one line that scrolls sideways, no scrollbar, faded where it's clipped */
+.has-filters:not(.wrap) .track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  white-space: nowrap;
+  /* Its content doesn't size the field: without this, the one-line row of filters becomes the field's minimum
+     width and stretches it out of any grid or flex parent instead of scrolling. */
+  contain: inline-size;
+  /* room for focus rings of chips at the clipped edges */
+  padding: ${p('space-050', '.125rem')};
+  margin: calc(${p('space-050', '.125rem')} * -1);
+  --m-fade: ${p('space-600', '1.5rem')};
+}
+.has-filters:not(.wrap) .track::-webkit-scrollbar { display: none; }
+.track.fade-start { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade)); }
+.track.fade-end { mask-image: linear-gradient(to left, transparent, #000 var(--m-fade)); }
+.track.fade-start.fade-end { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade), #000 calc(100% - var(--m-fade)), transparent); }
+:host(:dir(rtl)) .track.fade-start { mask-image: linear-gradient(to left, transparent, #000 var(--m-fade)); }
+:host(:dir(rtl)) .track.fade-end { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade)); }
+
+/* wrap: filters wrap onto more lines and the field grows */
+.input-wrapper.has-filters.wrap { white-space: normal; padding-block: ${p('space-100', '.25rem')}; }
+@media (min-width: 48rem), (pointer: fine) {
+  .input-wrapper.has-filters.wrap { padding-block: ${p('space-150', '.375rem')}; }
+}
+.has-filters.wrap .track { flex-wrap: wrap; }
 .chips { display: contents; }
 .pending { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
 .chips[hidden], .pending[hidden] { display: none; }
@@ -62,6 +100,8 @@ type ControlledElement = HTMLElement & { open?: boolean };
 /** Set by an owner (search field, chip group) on its nested chips. */
 type OwnerDisabledTarget = Element & { [OWNER_DISABLED]?: (disabled: boolean) => void };
 
+type ClearMode = 'auto' | 'focus' | 'none';
+
 const isRemovable = (chip: HTMLElement): boolean =>
   chip.hasAttribute('removable') && !chip.hasAttribute('disabled') && !chip.hidden;
 
@@ -74,19 +114,24 @@ class MSearchField extends MolarisInputField {
     ...MolarisInputField.props,
     icon: 'string',
     controls: 'string',
+    'filter-overflow': 'string',
+    'clear-button': 'string',
     ...lengthProps,
   };
-  static events = ['pendingcancel'];
+  static events = ['pendingcancel', 'clear'];
   static sheets = [...MolarisInputField.sheets, 'search-field-filters'];
 
   /** Reflected props installed by `installProperties()`. */
   declare icon: string;
   declare controls: string;
+  declare filterOverflow: string;
+  declare clearButton: string;
 
-  #clear = this.createIconButton('x-circle', 'Clear', () => {
-    this.commitValue('');
-    this.control.focus();
-  });
+  #clear = this.createIconButton('x-circle', 'Clear', () => this.#clearAll());
+  #track: HTMLDivElement | null = null;
+  #trackObserver: ResizeObserver | null = null;
+  #hasFilters = false;
+  #wasActive = false;
   #observer: MutationObserver | null = null;
   #controlled: ControlledElement | null = null;
   #controlledListener: AbortController | null = null;
@@ -108,11 +153,24 @@ class MSearchField extends MolarisInputField {
       hidden: true,
     });
     pending.append(Object.assign(document.createElement('slot'), { name: 'pending' }));
-    qs(this, '.prefix-wrapper').after(chips);
-    this.control.before(pending);
+    // Filters and the query share one track, so they scroll (or wrap) together while the icon stays put.
+    // Take the input before moving it: the control getter looks it up in the shadow tree, where it briefly isn't.
+    const control = this.control;
+    const track = Object.assign(document.createElement('div'), { className: 'track' });
+    control.replaceWith(track);
+    track.append(chips, pending, control);
+    this.#track = track;
 
     this.control.addEventListener('keydown', (event) => this.#onInputKey(event as KeyboardEvent));
     chips.addEventListener('keydown', (event) => this.#onChipKey(event));
+    // Typing or focusing the query brings it into view; the clear button follows focus.
+    this.control.addEventListener('focus', () => this.#revealQuery());
+    this.control.addEventListener('input', () => this.#revealQuery());
+    track.addEventListener('scroll', () => this.#updateFade(), { passive: true });
+    track.addEventListener('wheel', (event) => this.#onWheel(event as WheelEvent), { passive: false });
+    this.addEventListener('focusin', () => this.requestRender());
+    // After a frame, so focus moving between the query and a chip doesn't count as leaving the field.
+    this.addEventListener('focusout', () => requestAnimationFrame(() => this.requestRender()));
   }
 
   connectedCallback(): void {
@@ -126,11 +184,14 @@ class MSearchField extends MolarisInputField {
       attributes: true,
       attributeFilter: ['slot', 'hidden'],
     });
+    this.#trackObserver ??= new ResizeObserver(() => this.#updateFade());
+    if (this.#track) this.#trackObserver.observe(this.#track);
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#observer?.disconnect();
+    this.#trackObserver?.disconnect();
     this.#watchControlled(null);
   }
 
@@ -150,8 +211,10 @@ class MSearchField extends MolarisInputField {
         const box = wrapper.getBoundingClientRect();
         const at = control.getBoundingClientRect();
         const rtl = getComputedStyle(wrapper).direction === 'rtl';
-        const left = rtl ? box.left : at.left;
-        const right = rtl ? at.right : box.right;
+        // Clamped to the field: in a scrolled track the query can sit partly outside it.
+        const clamp = (x: number) => Math.min(Math.max(x, box.left), box.right);
+        const left = rtl ? box.left : clamp(at.left);
+        const right = rtl ? clamp(at.right) : box.right;
         return new DOMRect(left, box.top, Math.max(0, right - left), box.height);
       },
     };
@@ -163,7 +226,105 @@ class MSearchField extends MolarisInputField {
 
   renderTrailing(trailing: HTMLElement): void {
     if (!this.#clear.isConnected) trailing.append(this.#clear);
-    this.#clear.hidden = !this.value || this.flag('read-only') || this.flag('disabled');
+    this.#clear.hidden = !this.#showsClear();
+  }
+
+  // ---- clear and scroll ------------------------------------------------------------------------------------
+
+  #clearMode(): ClearMode {
+    const mode = this.str('clear-button');
+    return mode === 'focus' || mode === 'none' ? mode : 'auto';
+  }
+
+  /** Focus is in the field, or in the popover it drives (picking a filter there keeps the field active). */
+  #isActive(): boolean {
+    return this.matches(':focus-within') || Boolean(this.#controlled?.hasAttribute?.('open'));
+  }
+
+  #showsClear(): boolean {
+    if (this.flag('read-only') || this.flag('disabled')) return false;
+    const mode = this.#clearMode();
+    if (mode === 'none') return false;
+    const query = Boolean(this.value);
+    const filters = this.#hasFilters;
+    if (mode === 'focus') return (query || filters) && this.#isActive();
+    return query || (filters && this.#isActive());
+  }
+
+  #clearAll(): void {
+    if (this.value) this.commitValue('');
+    const filters = this.#hasFilters;
+    if (filters && this.dispatchEvent(new Event('clear', { bubbles: true, cancelable: true }))) {
+      if (this.#hasPending()) this.dispatchEvent(new Event('pendingcancel', { bubbles: true }));
+      for (const chip of this.#chips().filter(isRemovable).reverse()) {
+        chip.dispatchEvent(new Event('remove', { bubbles: true }));
+      }
+    } else if (!filters) {
+      this.dispatchEvent(new Event('clear', { bubbles: true }));
+    }
+    this.control.focus();
+  }
+
+  #scrolls(): boolean {
+    return this.#hasFilters && this.str('filter-overflow') !== 'wrap';
+  }
+
+  /** Scroll the track to its end, where the query is. */
+  #revealQuery(): void {
+    if (!this.#scrolls() || !this.#track) return;
+    requestAnimationFrame(() => {
+      const track = this.#track;
+      if (!track) return;
+      const rtl = getComputedStyle(track).direction === 'rtl';
+      track.scrollLeft = rtl ? -track.scrollWidth : track.scrollWidth;
+      this.#updateFade();
+    });
+  }
+
+  /**
+   * A vertical mouse wheel over the one-line filters scrolls them sideways, no Shift needed. Trackpads that
+   * already scroll sideways, Shift / Ctrl wheels and wrapped filters are left alone, and once the row reaches
+   * its end the wheel scrolls the page again.
+   */
+  #onWheel(event: WheelEvent): void {
+    if (!this.#scrolls() || !this.#track || event.shiftKey || event.ctrlKey || event.metaKey) return;
+    if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const track = this.#track;
+    const max = track.scrollWidth - track.clientWidth;
+    if (max <= 0) return;
+    const unit =
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? track.clientWidth
+          : 1;
+    const delta = event.deltaY * unit;
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    // In RTL scrollLeft runs from 0 (start, right) to -max (end, left).
+    const offset = Math.abs(track.scrollLeft);
+    const canMove = delta > 0 ? offset < max - 1 : offset > 1;
+    if (!canMove) return;
+    event.preventDefault();
+    track.scrollLeft += rtl ? -delta : delta;
+  }
+
+  /** Back to the first filter. */
+  #scrollToStart(): void {
+    const track = this.#track;
+    if (!track) return;
+    track.scrollLeft = 0;
+    this.#updateFade();
+  }
+
+  /** Fade the edges where filters are clipped. */
+  #updateFade(): void {
+    const track = this.#track;
+    if (!track) return;
+    const scrolls = this.#scrolls();
+    const max = track.scrollWidth - track.clientWidth;
+    const offset = Math.abs(track.scrollLeft);
+    track.classList.toggle('fade-start', scrolls && offset > 1);
+    track.classList.toggle('fade-end', scrolls && max - offset > 1);
   }
 
   // ---- filters (read from light DOM, so they are right before slot assignment settles) -------------------
@@ -277,9 +438,14 @@ class MSearchField extends MolarisInputField {
     this.#controlled = el;
     if (!el) return;
     this.#controlledListener = new AbortController();
-    el.addEventListener('toggle', () => this.#syncExpanded(), {
-      signal: this.#controlledListener.signal,
-    });
+    el.addEventListener(
+      'toggle',
+      () => {
+        this.#syncExpanded();
+        this.requestRender();
+      },
+      { signal: this.#controlledListener.signal },
+    );
   }
 
   #syncExpanded(): void {
@@ -311,12 +477,23 @@ class MSearchField extends MolarisInputField {
   }
 
   render(): void {
-    super.render();
     const hasChips = this.#slotted('chips').length > 0;
     const hasPending = this.#hasPending();
+    const hadFilters = this.#hasFilters;
+    this.#hasFilters = hasChips || hasPending;
+    super.render();
     qs(this, '.chips').hidden = !hasChips;
     qs(this, '.pending').hidden = !hasPending;
-    qs(this, '.input-wrapper').classList.toggle('has-filters', hasChips || hasPending);
+    const wrapper = qs(this, '.input-wrapper');
+    wrapper.classList.toggle('has-filters', this.#hasFilters);
+    wrapper.classList.toggle('wrap', this.str('filter-overflow') === 'wrap');
+    // As in the admin: while the query has focus the row shows its end (where you type); once the field is left
+    // (focus gone and its popover closed) it goes back to the first filter. A chip with focus stays in view.
+    const active = this.#isActive();
+    if (this.shadowRoot?.activeElement === this.control) this.#revealQuery();
+    else if (!active && (this.#wasActive || this.#hasFilters !== hadFilters)) this.#scrollToStart();
+    else this.#updateFade();
+    this.#wasActive = active;
     // Applied filters fill the field as a value does, so the placeholder steps aside (it stays the accessible name).
     if (hasChips || hasPending) this.control.placeholder = '';
     // A disabled field disables its filters too, hidden ones included so they come back disabled.

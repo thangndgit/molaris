@@ -201,6 +201,59 @@ describe('m-search-field', () => {
     el.remove();
   });
 
+  it('puts filters and the query on a scroll track by default', async () => {
+    const el = document.createElement('m-search-field') as SearchField;
+    el.setAttribute('label', 'Search');
+    const chip = document.createElement('m-clickable-chip');
+    chip.slot = 'chips';
+    chip.textContent = 'Tag is';
+    el.append(chip);
+    document.body.append(el);
+    await el.updateComplete;
+    const track = el.shadowRoot!.querySelector('.track');
+    const wrapper = el.shadowRoot!.querySelector('.input-wrapper');
+    expect(track).toBeTruthy();
+    expect(track!.contains(el.shadowRoot!.querySelector('input')!)).toBe(true);
+    expect(wrapper!.classList.contains('has-filters')).toBe(true);
+    expect(wrapper!.classList.contains('wrap')).toBe(false);
+    el.setAttribute('filter-overflow', 'wrap');
+    await el.updateComplete;
+    expect(wrapper!.classList.contains('wrap')).toBe(true);
+    el.remove();
+  });
+
+  it('fires a cancelable clear event that can drop filters in one shot', async () => {
+    const el = document.createElement('m-search-field') as SearchField & {
+      onclear: ((ev: Event) => void) | null;
+    };
+    el.setAttribute('label', 'Search');
+    el.value = 'q';
+    const chip = document.createElement('m-clickable-chip');
+    chip.slot = 'chips';
+    chip.setAttribute('removable', '');
+    chip.textContent = 'Tag is';
+    el.append(chip);
+    document.body.append(el);
+    await el.updateComplete;
+
+    let cleared = false;
+    el.addEventListener('clear', (event) => {
+      cleared = true;
+      event.preventDefault();
+      chip.remove();
+    });
+    const button = el.shadowRoot!.querySelector('.icon-button') as HTMLButtonElement;
+    expect(button.hidden).toBe(false);
+    button.focus();
+    await el.updateComplete;
+    button.click();
+    await el.updateComplete;
+    expect(cleared).toBe(true);
+    expect(el.value).toBe('');
+    expect(el.querySelector('[slot="chips"]')).toBeNull();
+    el.remove();
+  });
+
   it('anchors to the whole field without filters, and from the query with filters', async () => {
     const ANCHOR = Symbol.for('molaris.anchor');
     const plain = await create();

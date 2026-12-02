@@ -2667,6 +2667,20 @@
               "fieldName": "controls"
             },
             {
+              "name": "filter-overflow",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "filterOverflow"
+            },
+            {
+              "name": "clear-button",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "clearButton"
+            },
+            {
               "name": "max-length",
               "type": {
                 "text": "number"
@@ -2854,6 +2868,22 @@
             },
             {
               "kind": "field",
+              "name": "filterOverflow",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "filter-overflow"
+            },
+            {
+              "kind": "field",
+              "name": "clearButton",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "clear-button"
+            },
+            {
+              "kind": "field",
               "name": "maxLength",
               "type": {
                 "text": "number"
@@ -2902,11 +2932,25 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `pendingcancel` event."
+            },
+            {
+              "kind": "field",
+              "name": "onclear",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `clear` event."
             }
           ],
           "events": [
             {
               "name": "pendingcancel",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "clear",
               "type": {
                 "text": "Event"
               }

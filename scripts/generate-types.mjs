@@ -80,6 +80,10 @@ const ELEMENTS = [
       { name: 'chips', description: 'Applied filter chips / chip groups.' },
       { name: 'pending', description: 'Filter being built (e.g. Vendor is).' },
     ],
+    behavior: [
+      'filterOverflow (Molaris): `scroll` (default) keeps filters + query on one sideways-scrolling line with faded edges; `wrap` grows the field.',
+      'clearButton (Molaris): `auto` | `focus` | `none`. Clearing fires cancelable `clear`, then pendingcancel / chip remove unless prevented.',
+    ],
   },
   {
     tag: 'm-number-field',

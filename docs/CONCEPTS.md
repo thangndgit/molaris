@@ -61,3 +61,14 @@ Forced-colors mode uses a 5px inset on the thumb border.
 
 - **`m-popover`** — spacious scrollbar on the content scroll area (Polaris parity, not a Molaris addition).
 - **`m-text-area`** — base scrollbar on the textarea (Polaris parity, not a Molaris addition).
+
+## Index search filters
+
+`m-search-field` can host Index-style filter chips (`slot="chips"` / `slot="pending"`) with:
+
+| Attribute | Values | Default | Notes |
+|---|---|---|---|
+| `filterOverflow` | `scroll` \| `wrap` | `scroll` | Scroll: one line, sideways scroll, faded edges, `contain: inline-size`. Wrap: field grows. |
+| `clearButton` | `auto` \| `focus` \| `none` | `auto` | Auto matches `s-search-field` for the query, and with filters also while focused / popover open. |
+
+Clearing fires cancelable `clear`; unless prevented, pending is canceled and each removable chip gets `remove`. Apps that re-render filters should handle `clear` and drop them together.

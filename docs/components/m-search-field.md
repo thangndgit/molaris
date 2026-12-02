@@ -26,6 +26,8 @@ Search field with clear, optional filter chips, and combobox controls.
 | `loading` | `loading` | `boolean` | — |  |
 | `icon` | `icon` | `string` | — |  |
 | `controls` | `controls` | `string` | — |  |
+| `filter-overflow` | `filterOverflow` | `string` | — |  |
+| `clear-button` | `clearButton` | `string` | — |  |
 | `max-length` | `maxLength` | `number` | `Infinity` |  |
 | `min-length` | `minLength` | `number` | `0` |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
@@ -35,9 +37,15 @@ Search field with clear, optional filter chips, and combobox controls.
 ## Events
 
 - `pendingcancel`
+- `clear`
 
 ## Slots
 
 - `accessory`: Trailing accessory controls.
 - `chips`: Applied filter chips / chip groups.
 - `pending`: Filter being built (e.g. Vendor is).
+
+## Behavior
+
+- filterOverflow (Molaris): `scroll` (default) keeps filters + query on one sideways-scrolling line with faded edges; `wrap` grows the field.
+- clearButton (Molaris): `auto` | `focus` | `none`. Clearing fires cancelable `clear`, then pendingcancel / chip remove unless prevented.

@@ -351,6 +351,8 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   "loading"?: MolarisBooleanish;
   "icon"?: string;
   "controls"?: string;
+  "filter-overflow"?: string;
+  "clear-button"?: string;
   "max-length"?: number | string;
   "min-length"?: number | string;
   "background"?: string;
@@ -374,12 +376,15 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   loading?: boolean;
   icon?: string;
   controls?: string;
+  filterOverflow?: string;
+  clearButton?: string;
   maxLength?: number;
   minLength?: number;
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
   onpendingcancel?: (event: Event) => void;
+  onclear?: (event: Event) => void;
 };
 
 export type MNumberFieldJSXProps = MolarisDOMAttributes & {

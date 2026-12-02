@@ -49,7 +49,8 @@
     "size": "node scripts/size-budget.mjs",
     "sri": "node scripts/sri.mjs",
     "sync-version": "node scripts/sync-version.mjs",
-    "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run size",
+    "check:parity": "node scripts/check-parity.mjs",
+    "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run check:parity && npm run size",
     "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish --provenance",
     "publish:npm": "npm --registry https://registry.npmjs.org/ run _publish:npm",
     "_publish:npm": "bash ./scripts/publish.sh"

@@ -16,6 +16,7 @@ Package: **`@matitmui/molaris@1.0.0-rc.0`** · License: **MIT** · See [`docs/RE
 - Playground (side-by-side `s-*` / `m-*`): `npm run dev` → http://localhost:5173
 - Component API: [`docs/components/`](./docs/components/)
 - Architecture: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- Theme swap (CDN / import map): [`docs/THEME_INTEGRATION.md`](./docs/THEME_INTEGRATION.md)
 
 ## JSX types (plain JS React)
 

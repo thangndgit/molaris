@@ -49,7 +49,7 @@
     "sri": "node scripts/sri.mjs",
     "sync-version": "node scripts/sync-version.mjs",
     "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run size",
-    "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish"
+    "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish --provenance"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
@@ -71,13 +71,16 @@
     "node": ">=20"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/matitmui/molaris.git"
+    "url": "git+https://github.com/thangndgit/molaris.git"
   },
+  "bugs": {
+    "url": "https://github.com/thangndgit/molaris/issues"
+  },
+  "homepage": "https://github.com/thangndgit/molaris#readme",
   "keywords": [
     "web-components",
     "custom-elements",

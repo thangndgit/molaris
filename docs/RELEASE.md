@@ -17,7 +17,7 @@
    npm publish --access public --tag rc
    ```
 
-   Local publishes cannot attach npm provenance (that needs GitHub Actions OIDC). CI release uses `--provenance` via `publishConfig`.
+   Do **not** pass `--provenance` from a laptop — that only works in GitHub Actions (OIDC). The `release` script adds provenance in CI.
 
 3. Verify CDN:
 

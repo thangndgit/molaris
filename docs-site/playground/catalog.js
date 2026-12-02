@@ -1,0 +1,41 @@
+import { COMPONENTS } from './components/definitions.js';
+
+/** Values with every hidden control (when() false) back at its default: a setting you can't see changes nothing. */
+export function effective(comp, values) {
+  const out = { ...values };
+  for (const c of comp.controls) if (c.when && !c.when(values)) out[c.key] = c.value;
+  return out;
+}
+
+export const defaults = () => Object.fromEntries(Object.entries(COMPONENTS).map(([k, c]) => [k, Object.fromEntries(c.controls.map((x) => [x.key, x.value]))]));
+
+// ---- shell: catalogue -----------------------------------------------------------------------------------
+
+export const GROUPS = [
+  ['Feedback', 'info', ['banner', 'badge', 'progress']],
+  ['Forms', 'text-field', ['select', 'text-field', 'text-area', 'number-field', 'money-field', 'email-field', 'url-field', 'password-field', 'search-field', 'choice-list']],
+  ['Actions', 'chip', ['clickable-chip', 'clickable-chip-group']],
+  ['Overlays', 'popover', ['popover']],
+];
+export const groupOf = (key) => GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];
+
+/** One line per component: what it is, then what Molaris adds. */
+export const ABOUT = {
+  banner: 'Prominent messages about a task or the page. Molaris adds the magic tone for AI work.',
+  badge: 'Short status labels. Molaris adds the magic tone and a locked loading state.',
+  progress: 'Progress of a long task. Molaris adds a visible label, the value and sizes.',
+  select: 'Pick one option from a list. Molaris adds tones, an indicator and loading.',
+  'text-field': 'Single-line text input. Molaris adds tones, an indicator and loading.',
+  'text-area': 'Multi-line text input. Molaris adds tones, an indicator and loading.',
+  'number-field': 'Numeric input with steppers. Molaris adds tones, an indicator and loading.',
+  'money-field': 'Amount input in a currency. Molaris adds tones, an indicator and loading.',
+  'email-field': 'Email input. Molaris adds tones, an indicator and loading.',
+  'url-field': 'URL input. Molaris adds tones, an indicator and loading.',
+  'password-field': 'Password input. Molaris adds tones, an indicator and loading.',
+  'search-field': 'Search input. Molaris adds the admin index filters: chips, a pending key and a suggestion list.',
+  'choice-list': 'Single or multiple choice. Molaris adds the admin filter list variant with keyboard support.',
+  'clickable-chip': 'Compact, removable token. Molaris adds tones, remove on hover and loading.',
+  'clickable-chip-group': 'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
+  popover: 'Floating content anchored to an activator. Molaris adds placement and inline size.',
+};
+

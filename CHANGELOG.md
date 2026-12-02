@@ -1,5 +1,14 @@
 # @matitmui/molaris
 
+## 1.0.0
+
+First stable release of `@matitmui/molaris`.
+
+- TypeScript library with CDN IIFE (`dist/molaris.js`), ESM, CEM, and JSX types
+- Companion `m-*` elements for Polaris: magic tone, indicators, loading, `m-popover`, `m-choice-list`, Index-style `m-search-field` filters
+- Docs site + side-by-side playground on GitHub Pages
+- Seed-aligned chips (no `disclosure`; `EXPANDED` / `OWNER_DISABLED`), `scrollbarCss()`, `filterOverflow` / `clearButton`
+
 ## 1.0.0-rc.3
 
 ### Minor Changes

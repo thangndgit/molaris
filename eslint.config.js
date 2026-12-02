@@ -16,6 +16,7 @@ export default tseslint.config(
       'custom-elements.json',
       'docs/components/**',
       'docs-site/playground.js',
+      'docs-site/playground/**',
       'reference/**',
       'examples/**/dist/**',
       'examples/**/node_modules/**',

@@ -41,6 +41,16 @@ NPM_REGISTRY="https://registry.npmjs.org/"
 # Always publish to the real npm registry (Yarn often remaps to registry.yarnpkg.com).
 NPM=(npm --registry "$NPM_REGISTRY")
 
+# Semver prerelease (e.g. 1.0.0-rc.3) → default dist-tag rc; otherwise latest.
+IS_PRERELEASE=0
+if [[ "$VERSION" == *-* ]]; then
+  IS_PRERELEASE=1
+fi
+DEFAULT_TAG_CHOICE="2"
+if [[ "$IS_PRERELEASE" -eq 1 ]]; then
+  DEFAULT_TAG_CHOICE="1"
+fi
+
 if [[ -n "${npm_config_user_agent:-}" && "${npm_config_user_agent}" == yarn* ]] || [[ "${npm_execpath:-}" == *yarn* ]]; then
   echo "You launched this via Yarn. Yarn routes publish to registry.yarnpkg.com and your npm token will not apply." >&2
   echo "Run with npm instead:" >&2
@@ -56,20 +66,25 @@ echo "Package:   ${PKG}"
 echo "Version:   ${VERSION}"
 echo "Repo:      ${REPO_URL}"
 echo "Homepage:  ${HOMEPAGE}"
+if [[ "$IS_PRERELEASE" -eq 1 ]]; then
+  echo "Kind:      prerelease (default tag: rc)"
+else
+  echo "Kind:      stable (default tag: latest)"
+fi
 echo
 
 if ! ask_yn "Continue with version ${VERSION}?" "y"; then
-  echo "Aborted. Bump package.json first if needed."
+  echo "Aborted. Run \`npx changeset version && npm run sync-version\` first if needed."
   exit 0
 fi
 
 echo
 echo "Publish tag options:"
-echo "  1) rc      — prerelease tag (recommended for ${VERSION})"
-echo "  2) latest  — default install tag"
+echo "  1) rc      — prerelease tag"
+echo "  2) latest  — default install tag (stable releases)"
 echo "  3) both    — publish as rc, then also point latest at this version"
 echo "  4) custom  — type a tag name"
-TAG_CHOICE="$(ask "Choose 1/2/3/4" "1")"
+TAG_CHOICE="$(ask "Choose 1/2/3/4" "${DEFAULT_TAG_CHOICE}")"
 case "$TAG_CHOICE" in
   1) PUBLISH_TAG="rc"; SET_LATEST=0 ;;
   2) PUBLISH_TAG="latest"; SET_LATEST=0 ;;

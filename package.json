@@ -1,6 +1,6 @@
 {
   "name": "@matitmui/molaris",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0",
   "description": "Companion m-* web components for Shopify Polaris — magic tone, indicators, loading, popovers, and Index-style search filters.",
   "license": "MIT",
   "author": "matitmui",
@@ -48,7 +48,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "size": "node scripts/size-budget.mjs",
     "sri": "node scripts/sri.mjs",
-    "sync-version": "node scripts/sync-version.mjs",
+    "sync-version": "node scripts/sync-version.mjs && node scripts/sync-docs-version.mjs",
     "check:parity": "node scripts/check-parity.mjs",
     "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run check:parity && npm run size",
     "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish --provenance",

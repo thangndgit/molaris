@@ -1,34 +1,46 @@
 # Release
 
-## First RC (`1.0.0-rc.0`)
+## Stable (`1.0.0` and later)
 
-1. Log in to npm (needs publish rights on `@matitmui`):
+1. Bump with Changesets (not in pre mode):
 
    ```bash
-   npm login
+   npx changeset                 # describe the change
+   npx changeset version         # bumps package.json + CHANGELOG
+   npm run sync-version          # VERSION + CDN pins in docs/examples
    ```
 
-2. From repo root:
+2. Build, verify, publish (interactive — preferred from a laptop):
+
+   ```bash
+   npm run ci
+   npm run publish:npm
+   ```
+
+   Choose tag **`latest`** for a stable release (script defaults to `latest` when the version has no `-` prerelease suffix).
+
+   Manual equivalent:
 
    ```bash
    npm run sync-version
-   npm run ci
+   npm run build:lib
    npm run sri
-   npm publish --access public --tag rc
+   npm publish --access public --tag latest
    ```
 
    Do **not** pass `--provenance` from a laptop — that only works in GitHub Actions (OIDC). The `release` script adds provenance in CI.
 
-3. Verify CDN (jsDelivr npm mirror; prefer this over `gh/` for published packages):
+3. Verify CDN (jsDelivr npm mirror):
 
    ```
-   https://cdn.jsdelivr.net/npm/@matitmui/molaris@<version>/dist/molaris.js
-   https://cdn.jsdelivr.net/npm/@matitmui/molaris@<version>/dist/esm/index.js
+   https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0/dist/molaris.js
+   https://cdn.jsdelivr.net/npm/@matitmui/molaris@1/dist/molaris.js
+   https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0/dist/esm/index.js
    ```
 
    Open `examples/cdn/index.html` after jsDelivr indexes the version.
 
-4. Verify React:
+4. Verify React example:
 
    ```bash
    cd examples/react-vite
@@ -36,24 +48,30 @@
    npm run dev
    ```
 
+5. Commit the version bump + `docs/SRI.md`, push `main` (Pages redeploys the docs site).
+
+## Prereleases (optional)
+
+Only if you re-enter pre mode (`npx changeset pre enter rc`):
+
+- Publish with `--tag rc` (script defaults to `rc` when `package.json` version contains `-`).
+- Exit before the next stable: `npx changeset pre exit`, then `npx changeset version`.
+
 ## Dist-tags
 
-- Publish RCs with `--tag rc`.
-- npm **About / repository link** follows the version on the **`latest`** tag. If `latest` is still an older RC (e.g. `1.0.0-rc.0` with a dead GitHub URL), either:
+| Tag | Use |
+|---|---|
+| `latest` | Stable installs (`npm i @matitmui/molaris`) |
+| `rc` | Prereleases only |
 
-  ```bash
-  npm dist-tag add @matitmui/molaris@1.0.0-rc.1 latest
-  ```
-
-  or publish the next RC and also point `latest` at it when you are ready.
+npm **About / repository link** follows the version on **`latest`**.
 
 ## Ongoing (Changesets)
 
 - `npx changeset` on feature branches
-- Merge to `main` → release workflow opens a version PR or publishes
-- Pre mode is active (`rc` tag). Exit with `npx changeset pre exit` before a stable `1.0.0`.
-- Playground deploys on push to `main` — see [`PAGES.md`](./PAGES.md).
+- Merge to `main` → bump with `changeset version` + `npm run publish:npm`, or use the manual **Release** workflow when `NPM_TOKEN` is configured
+- Playground deploys on push to `main` — see [`PAGES.md`](./PAGES.md)
 
 ## SRI
 
-After each build/publish, `npm run sri` writes `docs/SRI.md` with `sha384-…` for the IIFE bundle.
+After each build/publish, `npm run sri` writes `docs/SRI.md` with `sha384-…` for the IIFE bundle. `npm run sync-version` keeps CDN version pins in README, theme docs, docs-site HTML, and examples aligned with `package.json`.

@@ -71,8 +71,8 @@ defineSheet('my-scroll', () =&gt; `
 <h2 id="index-search-filters">Index search filters</h2>
 <p><code>m-search-field</code> can host Index-style filter chips (<code>slot="chips"</code> / <code>slot="pending"</code>) with:</p>
 <table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Notes</th></tr></thead><tbody>
-<tr><td><code>filterOverflow</code></td><td><code>scroll</code> \</td><td><code>wrap</code></td><td><code>scroll</code></td><td>Scroll: one line, sideways scroll, faded edges, <code>contain: inline-size</code>. Wrap: field grows.</td></tr>
-<tr><td><code>clearButton</code></td><td><code>auto</code> \</td><td><code>focus</code> \</td><td><code>none</code></td><td><code>auto</code></td><td>Auto matches <code>s-search-field</code> for the query, and with filters also while focused / popover open.</td></tr>
+<tr><td><code>filterOverflow</code></td><td><code>scroll</code> or <code>wrap</code></td><td><code>scroll</code></td><td>Scroll: one line, sideways scroll, faded edges, <code>contain: inline-size</code>. Wrap: field grows.</td></tr>
+<tr><td><code>clearButton</code></td><td><code>auto</code>, <code>focus</code>, or <code>none</code></td><td><code>auto</code></td><td>Auto matches <code>s-search-field</code> for the query, and with filters also while focused / popover open.</td></tr>
 </tbody></table>
 <p>Clearing fires cancelable <code>clear</code>; unless prevented, pending is canceled and each removable chip gets <code>remove</code>. Apps that re-render filters should handle <code>clear</code> and drop them together.</p>
     </main>

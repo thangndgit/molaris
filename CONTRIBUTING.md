@@ -32,7 +32,8 @@ Do not copy or vendor `polaris-2.js`. Keep token CSS on `p(name, fallback)` with
 
 - Component API markdown under `docs/components/` is generated (`npm run generate:types` after `build:lib`).
 - Concepts: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md). Architecture: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
-- Playground controls/presets: `docs-site/playground.js`. Prefer English sample copy. Mark Molaris-only props with `mOnly` / `mOnlyValues`; wording is “Molaris adds…”, never disparaging Polaris.
+- Playground: `docs-site/playground/` (`components/`, `catalog.js`, `shared.js`). Prefer English sample copy. Mark Molaris-only props with `mOnly` / `mOnlyValues`; wording is “Molaris adds…”, never disparaging Polaris.
+- After a version bump: `npm run sync-version` (keeps `src/version.ts` + CDN pins in README/docs/examples). Publish with `npm run publish:npm`.
 
 ## Behavior changes
 

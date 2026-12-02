@@ -54,7 +54,7 @@ Theme resolution today: `snippets/import-map.liquid` maps `@theme/molaris-*` →
 
 | Member | Description |
 |---|---|
-| `version` | Semver string (`0.6.0`) |
+| `version` | Semver string from `package.json` / `src/version.ts` |
 | `ready` | `Promise<boolean>` — Polaris `s-icon` defined within 6s |
 | `define(prefix?)` | Register elements |
 | `registerTone(name, spec)` | Add/replace a tone; rebuilds sheets; re-renders tracked instances |
@@ -188,7 +188,7 @@ Slot: `accessory`.
 | `<m-email-field>` | `inputType=email`, `defaultAutocomplete=email`, length props |
 | `<m-url-field>` | `inputType=url`, `defaultAutocomplete=url`, icon/prefix/suffix, length props |
 | `<m-password-field>` | Reveal trailing (`view`/`hide`); length props; autocomplete stays base `'on'` |
-| `<m-search-field>` | Prefix defaults to `search` icon; clear trailing; length props |
+| `<m-search-field>` | Prefix defaults to `search` icon; clear trailing; length props; slots `chips`/`pending`; `controls`; `filterOverflow` (`scroll`/`wrap`); `clearButton` (`auto`/`focus`/`none`); cancelable `clear` |
 | `<m-number-field>` | `min`/`max`/`step`/`input-mode`/`prefix`/`suffix`; **`type=text`** + char filter; steppers (chevrons desktop, +/− touch); ↑/↓ keys; `stepBy()`; `role=spinbutton` |
 | `<m-money-field>` | `inputType=number`; `min` default **0**; `currency-code` (`auto` → `MolarisConfig.currencyCode` → `Shopify.currency.active` → `USD`); `Intl` symbol prefix; blurs on wheel while focused; no steppers |
 
@@ -242,7 +242,7 @@ Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; flo
 
 **Polaris-aligned:** `color` (`base`\|`strong`\|`subdued`), `removable`, `disabled`, `hidden`, `href`, `graphic` slot, `accessibility-label`, `command-for` / `commandfor`, `command` (default `--auto`).
 
-**Molaris:** `tone`, `icon`, `disclosure`, `remove-label` (default `"Remove"`), `loading`, `remove-on-hover`.
+**Molaris:** `tone`, `icon`, `remove-label` (default `"Remove"`), `loading`, `remove-on-hover`. No disclosure chevron (matches `s-clickable-chip` / seed).
 
 | Behaviour | Detail |
 |---|---|
@@ -253,6 +253,7 @@ Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; flo
 | remove-on-hover | Fine pointer: chip looks plain until hover or keyboard-focus on ×; **grows** to reveal × (never clips label); × has no own hover; chip keeps hover fill |
 | strong | Intentionally paints like `base` (admin-next parity comment) |
 | Segment | `[SEGMENT](position)` symbol API for chip group |
+| Expanded / owner | `[EXPANDED](open)` and `[OWNER_DISABLED](disabled)` symbol protocols for filter / menu owners |
 
 Events installed: `onremove`, `onafterhide`.
 
@@ -283,27 +284,26 @@ Events installed: `onremove`, `onafterhide`.
 
 ---
 
-## 5. Bugs, inconsistencies, Polaris naming gaps
+## 5. Known asymmetries (seed-aligned; do not “fix” casually)
 
-Flagged for Phase 3 decisions — **do not change without explicit approval** (public API / behaviour).
+Intentional or seed-parity gaps — change only with an explicit API decision:
 
-1. **Version string drift:** core `0.6.0` vs file banner `v0.4.0`.
-2. **Select `required`:** `aria-required` only — not native `required` / Constraint Validation (text fields set `control.required`).
-3. **Select missing `default-value` / `read-only`** present on text family.
-4. **Select `name` fallback to `label`** — asymmetric with text fields.
-5. **No `static events` on fields** — no `oninput`/`onchange` props; may hurt plain JSX `onChange={…}` on the custom element depending on React version / event composition.
-6. **Number vs money control model:** number uses `type=text` + filter + steppers; money uses native `type=number` + currency prefix; default `min` differs (`-Infinity` vs `0`).
-7. **Password `autocomplete`:** inherits `'on'`; Polaris-style `current-password` not set.
-8. **Banner default paint:** CSS defaults to info palette while JS tone is `'auto'` with no attribute.
-9. **Tone inheritance split:** fields yes; banner / badge / progress / chip no.
-10. **Dismiss vs remove asymmetry:** banner `dismiss` cancelable + auto-hides; chip `remove` not cancelable + does not hide.
-11. **`command-for` vs `commandfor`:** both work via alias; docs/examples should pick one canonical form (HTML Invokers / Polaris lean toward `commandfor`).
-12. **`color="strong"` on chip** is visually a no-op (intentional per comment — easy to misread).
-13. **Progress magic gradient** keyed on attribute `[tone="magic"]` only, not custom state.
-14. **Badge `neutral` / `caution`** vs other components’ tone lists not aligned.
-15. **Hard-coded English** strings (`Dismiss`, `Remove`, Show/Hide password, stepper labels) — no `MolarisConfig.i18n` yet (target architecture requires it).
-16. **No version-mismatch warning** on double registration of different Molaris copies (target: warn once).
-17. **Playground gaps:** no `<m-tone-context>` demo; chip Invokers/`command` not in event log; Liquid comment understates component set.
+1. **Select `required`:** `aria-required` only — not native Constraint Validation (text fields set `control.required`).
+2. **Select missing `default-value` / `read-only`** present on text family.
+3. **Select `name` fallback to `label`** — asymmetric with text fields.
+4. **No `static events` on fields** — no `oninput`/`onchange` props; use DOM events / JSX listeners on the element.
+5. **Number vs money control model:** number uses `type=text` + filter + steppers; money uses native `type=number` + currency prefix; default `min` differs (`-Infinity` vs `0`).
+6. **Password `autocomplete`:** default `'on'` (seed); not forced to `current-password`.
+7. **Banner default paint:** CSS defaults to info palette while JS tone is `'auto'` with no attribute.
+8. **Tone inheritance split:** fields yes; banner / badge / progress / chip no.
+9. **Dismiss vs remove asymmetry:** banner `dismiss` cancelable + auto-hides; chip `remove` not cancelable + does not hide.
+10. **`command-for` vs `commandfor`:** both work via alias; prefer `commandFor` / `command-for` consistently in docs.
+11. **`color="strong"` on chip** is visually a no-op (admin-next parity).
+12. **Progress magic gradient** keyed on attribute `[tone="magic"]` only, not custom state.
+13. **Badge `neutral` / `caution`** vs other components’ tone lists not fully aligned.
+14. **Hard-coded English** strings (`Dismiss`, `Remove`, Show/Hide password, stepper labels) — no `MolarisConfig.i18n` yet.
+
+Fixed vs early prototype notes: single `VERSION` from `package.json`; warn once if a second Molaris copy with a different version loads.
 
 ---
 
@@ -311,11 +311,12 @@ Flagged for Phase 3 decisions — **do not change without explicit approval** (p
 
 | Piece | Path |
 |---|---|
-| Host element | `assets/molaris-playground.js` → `<molaris-playground>` |
-| Theme block | `blocks/molaris-playground.liquid` (loads polaris + molaris + playground) |
-| Template | `templates/page.molaris-playground.liquid` |
+| Docs site shell | `docs-site/` (Vite; `npm run dev`) |
+| Playground page | `docs-site/playground/` |
+| Component catalog | `docs-site/playground/components/` + `catalog.js` |
+| Shared UI helpers | `docs-site/playground/shared.js` |
 
-Side-by-side `s-*` vs `m-*` with tabs for banner, all field twins, badge, progress, chip, chip group (m-only joined; Polaris faked with `s-stack`). Controls for shared vs Molaris-only props, background, layout, markup dump, reset. Event log (last 5): `input`, `change`, `dismiss`, `afterhide`, `remove`, `focus`, `blur`. State in `localStorage` key `molaris-playground:v2`.
+Side-by-side `s-*` vs `m-*` with live controls, presets, device frames, and markup dump. Deployed at `/playground/` on GitHub Pages — see [`PAGES.md`](./PAGES.md).
 
 ---
 
@@ -333,15 +334,8 @@ Shadow parts in use: `label`, `field`, `value`, `indicator`, `details`, `badge`,
 
 | Kind | Detail |
 |---|---|
-| Runtime peer | Polaris web components on the page (`s-*`, `--p-*` tokens) |
-| Runtime npm deps | **None** in the prototype |
-| Theme-only | `@theme/*` import map; playground Liquid |
+| Runtime peer | Polaris web components on the page (`polaris-2.js` → `s-*`, `--p-*` tokens) |
+| Runtime npm deps | **None** — `@matitmui/molaris` is dependency-free |
+| Publish | IIFE + ESM under `dist/`; MIT |
 
----
-
-## 9. Extraction notes (for later phases)
-
-- Replace `@theme/molaris-*` with package-relative imports.
-- Author language, bundler, package name, and license are **open decisions** (see Phase 1 summary).
-- Preserve public attribute / event / slot names unless a change is justified here and approved.
-- Tests must load real Polaris from CDN (or a pinned test fixture never vendored into `src/`).
+Preserve public attribute / event / slot names unless a change is justified and approved. Tests load real Polaris from the Shopify CDN.

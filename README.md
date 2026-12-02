@@ -4,12 +4,12 @@ Companion web components (`m-*`) for Shopify Polaris web components (`s-*` / `po
 
 ```html
 <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.0/dist/molaris.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.1/dist/molaris.js"></script>
 
 <m-text-field label="Title" tone="magic" indicator></m-text-field>
 ```
 
-Package: **`@matitmui/molaris@1.0.0-rc.0`** · License: **MIT** · See [`docs/RELEASE.md`](./docs/RELEASE.md) and [`docs/SRI.md`](./docs/SRI.md).
+Package: **`@matitmui/molaris@1.0.0-rc.1`** · License: **MIT** · See [`docs/RELEASE.md`](./docs/RELEASE.md) and [`docs/SRI.md`](./docs/SRI.md).
 
 ## Docs
 

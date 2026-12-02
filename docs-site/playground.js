@@ -841,9 +841,9 @@ function loadHighlighter() {
 let qrLib = null;
 const loadQr = () => (qrLib ??= import(QR_LIB).then((m) => m.default ?? m).catch(() => null));
 
-/** Shell color scheme: the saved choice, else the system's. Canvases stay light, as the admin is. */
+/** Shell color scheme: the saved choice, else light. Canvases stay light, as the admin is. */
 function applyTheme(theme) {
-  const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = theme === 'dark';
   document.documentElement.dataset.mpgTheme = dark ? 'dark' : 'light';
   return dark;
 }
@@ -948,7 +948,7 @@ class MolarisPlayground extends HTMLElement {
     const narrow = matchMedia('(max-width: 760px)').matches;
     this.#state = {
       component: query in COMPONENTS ? query : saved?.component in COMPONENTS ? saved.component : 'search-field',
-      theme: ['light', 'dark'].includes(saved?.theme) ? saved.theme : 'system',
+      theme: saved?.theme === 'dark' ? 'dark' : 'light',
       device: saved?.device in DEVICES && !narrow ? saved.device : 'none',
       landscape: Boolean(saved?.landscape),
       withDesktop: Boolean(saved?.withDesktop),
@@ -1151,7 +1151,6 @@ class MolarisPlayground extends HTMLElement {
       this.#syncChrome();
       this.#save();
     });
-    on(matchMedia('(prefers-color-scheme: dark)'), 'change', () => this.#syncChrome());
 
     // Menus: one open at a time; outside presses and Escape close them.
     this.querySelectorAll('[data-menu-button]').forEach((button) => on(button, 'click', () => {

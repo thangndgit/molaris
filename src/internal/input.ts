@@ -24,6 +24,8 @@ import type { PropDef } from './props.js';
 import { MolarisElement, internalsOf } from './element.js';
 import { qs } from './dom.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from './field.js';
+import { ANCHOR } from './symbols.js';
+import type { AnchorTarget } from './symbols.js';
 
 const INPUT_FIELD_CSS = `
 .input-field {
@@ -111,7 +113,7 @@ const INPUT_FIELD_CSS = `
 .disabled .prefix-wrapper, .disabled .suffix-wrapper, .disabled .connected-right { color: ${p('color-text-disabled', '#b5b5b5')}; }
 @media ${DESKTOP_QUERY} {
   .prefix-wrapper .icon-wrapper:first-child { margin-inline-start: calc(${p('space-100', '.25rem')} * -1); }
-  .connected-right > .accessory:last-child { margin-inline: 0 calc(${p('space-100', '.25rem')} * -1); }
+  .connected-right > .accessory:not(:has(~ :not([hidden]))) { margin-inline: 0 calc(${p('space-100', '.25rem')} * -1); }
 }
 
 input {
@@ -258,7 +260,6 @@ class MolarisInputField extends MolarisElement {
   static counter: 'end' | 'bottom' | 'none' = 'end';
   static defaultAutocomplete = 'on';
   static colorProps = FIELD_COLOR_PROPS;
-  static events = ['input', 'change'];
   static sheets = ['tones', 'field', 'input-field'];
   /** Attributes every text-like field has (the s-* base field props + Molaris tone and loading). */
   static props: Record<string, PropDef> = {
@@ -298,15 +299,15 @@ class MolarisInputField extends MolarisElement {
     const control = this.control;
     const ctor = this.constructor as typeof MolarisInputField;
     if (ctor.control === 'input') (control as HTMLInputElement).type = ctor.inputType;
-    // Clicking anywhere in the box focuses the control, except on trailing controls and the accessory.
+    // Clicking anywhere in the box focuses the control, except on trailing controls and slotted content
+    // (the accessory, m-search-field filter chips), which handle their own clicks and focus.
     qs(this, '.input-wrapper').addEventListener('click', (event) => {
       if (this.flag('disabled') || event.target === control) return;
       const path = event.composedPath() as (EventTarget & {
         slot?: string;
         classList?: DOMTokenList;
       })[];
-      if (path.some((node) => node.slot === 'accessory' || node.classList?.contains('trailing')))
-        return;
+      if (path.some((node) => node.slot || node.classList?.contains('trailing'))) return;
       control.focus();
     });
     control.addEventListener('beforeinput', (event) => {
@@ -370,6 +371,15 @@ class MolarisInputField extends MolarisElement {
   /** The <input> or <textarea>. */
   get control(): ControlElement {
     return this.$('#control') as ControlElement;
+  }
+
+  /** The box that m-popover lines up with (fields with more inside it, like filters, narrow it). */
+  get [ANCHOR](): AnchorTarget {
+    return this.anchorBox();
+  }
+
+  anchorBox(): AnchorTarget {
+    return qs(this, '.input-wrapper');
   }
 
   prefixContent(): { icon: string; text: string } {

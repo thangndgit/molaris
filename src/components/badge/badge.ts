@@ -1,8 +1,10 @@
-// molaris-badge: <m-badge>, the s-badge twin (admin-next look: tone, color, size, icon, icon-only) plus
-// Molaris tones (magic and any registerTone() tone) and loading.
+// molaris-badge: <m-badge>, the s-badge twin in the admin-next light theme (tone, icon, icon-only) plus
+// Molaris tones (magic and any registerTone() tone), loading and color="strong". In admin-next s-badge has one
+// fill per tone and ignores color; m-badge keeps strong as an addition, the tone's accent fill with on-accent text.
+// size is accepted and ignored, as s-badge does in admin-next.
 //
 //   <m-badge tone="success">Active</m-badge>
-//   <m-badge tone="magic" icon="sparkle">Suggested</m-badge>
+//   <m-badge tone="magic" icon="magic">Suggested</m-badge>
 //   <m-badge loading>Generating</m-badge>
 import { DESKTOP_QUERY, p, defineSheet } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
@@ -61,15 +63,13 @@ const BADGE_CSS = `
 .with-icon:not(.icon-only) { padding-inline: ${p('space-badge-icon-padding-inline-start', '.25rem')} ${p('space-badge-padding-inline', '.5rem')}; }
 .icon-only { justify-content: center; gap: 0; padding-inline: 0; min-inline-size: ${p('height-600', '1.5rem')}; }
 @media ${DESKTOP_QUERY} { .icon-only { min-inline-size: ${p('height-500', '1.25rem')}; } }
-.size-large, .size-large-100 { block-size: ${p('height-800', '2rem')}; padding-block: ${p('space-100', '.25rem')}; padding-inline: ${p('space-badge-padding-inline-large', '.5rem')}; }
-@media ${DESKTOP_QUERY} { .size-large, .size-large-100 { block-size: ${p('height-700', '1.75rem')}; } }
-.with-icon.size-large:not(.icon-only), .with-icon.size-large-100:not(.icon-only) { padding-inline: ${p('space-badge-icon-padding-inline-start-large', '.375rem')} ${p('space-badge-padding-inline-large', '.5rem')}; }
-.icon-only.size-large, .icon-only.size-large-100 { padding-inline: 0; min-inline-size: ${p('height-800', '2rem')}; }
-${polarisTone('info', p('color-badge-bg-fill-info', '#d5ebff'), p('color-badge-text-info', '#003a5a'), p('color-bg-info-accent', '#91d0ff'), p('color-text-info-on-accent', '#002133'))}
-${polarisTone('success', p('color-badge-bg-fill-success', '#affebf'), p('color-badge-text-success', '#014b40'), p('color-bg-success-accent', '#047b5d'), p('color-text-success-on-accent', '#fafffb'))}
-${polarisTone('warning', p('color-badge-bg-fill-warning', '#ffd6a4'), p('color-badge-text-warning', '#5e4200'), p('color-bg-warning-accent', '#ffb800'), p('color-text-warning-on-accent', '#251a00'))}
-${polarisTone('critical', p('color-badge-bg-fill-critical', '#fed1d7'), p('color-badge-text-critical', '#8e0b21'), p('color-bg-critical-accent', '#c70a24'), p('color-text-critical-on-accent', '#fffafb'))}
-${polarisTone('caution', p('color-badge-bg-fill-caution', '#ffeb78'), p('color-badge-text-caution', '#4f4700'), p('color-bg-caution-accent', '#ffe600'), p('color-text-caution-on-accent', '#332e00'))}
+/* auto and neutral: the admin-next light fill, fainter than the base fill */
+.tone-auto, .tone-neutral { background-color: ${p('color-bg-fill-transparent', 'rgba(0,0,0,.02)')}; }
+${polarisTone('info', p('color-badge-bg-fill-info', 'rgba(213,235,255,1)'), p('color-badge-text-info', 'rgba(0,58,90,1)'), p('color-bg-info-accent', 'rgba(145,208,255,1)'), p('color-text-info-on-accent', 'rgba(0,33,51,1)'))}
+${polarisTone('success', p('color-badge-bg-fill-success', 'rgba(175,254,191,1)'), p('color-badge-text-success', 'rgba(1,75,64,1)'), p('color-bg-success-accent', 'rgba(4,123,93,1)'), p('color-text-success-on-accent', 'rgba(250,255,251,1)'))}
+${polarisTone('warning', p('color-badge-bg-fill-warning', 'rgba(255,214,164,1)'), p('color-badge-text-warning', 'rgba(94,66,0,1)'), p('color-bg-warning-accent', 'rgba(255,184,0,1)'), p('color-text-warning-on-accent', 'rgba(37,26,0,1)'))}
+${polarisTone('critical', p('color-badge-bg-fill-critical', 'rgba(254,209,215,1)'), p('color-badge-text-critical', 'rgba(142,11,33,1)'), p('color-bg-critical-accent', 'rgba(199,10,36,1)'), p('color-text-critical-on-accent', 'rgba(255,250,251,1)'))}
+${polarisTone('caution', p('color-badge-bg-fill-caution', 'rgba(255,235,120,1)'), p('color-badge-text-caution', 'rgba(79,71,0,1)'), p('color-bg-caution-accent', 'rgba(255,230,0,1)'), p('color-text-caution-on-accent', 'rgba(51,46,0,1)'))}
 /* Molaris tones (magic, registerTone()): the tone's fill and text, or accent and on-accent when strong */
 .tinted { background-color: var(--m-tone-fill); color: var(--m-tone-text); }
 .tinted.color-strong { background-color: var(--m-tone-accent); color: var(--m-tone-on-accent); }
@@ -107,6 +107,7 @@ class MBadge extends MolarisElement {
 
   render(): void {
     const tone = this.tone || 'auto';
+    // strong is a Molaris addition; size only names a class, as in admin-next it changes nothing.
     const color = this.color === 'strong' ? 'strong' : 'base';
     const size = ['large', 'large-100'].includes(this.size) ? this.size : 'base';
     const icon = this.str('icon');
@@ -125,7 +126,7 @@ class MBadge extends MolarisElement {
       let sIcon = graphic.firstElementChild;
       if (!sIcon) graphic.append((sIcon = document.createElement('s-icon')));
       sIcon.setAttribute('type', icon);
-      sIcon.setAttribute('size', size === 'base' ? 'small' : 'base');
+      sIcon.setAttribute('size', 'small');
     } else {
       graphic.replaceChildren();
     }

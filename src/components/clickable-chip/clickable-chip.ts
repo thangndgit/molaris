@@ -1,9 +1,9 @@
 // molaris-clickable-chip: <m-clickable-chip>, the s-clickable-chip twin (admin-next look: color, removable,
 // disabled, hidden, href, graphic slot, accessibility-label, commandfor/command to open s-popover and other
-// command targets, remove and afterhide events) plus Molaris tone, icon, disclosure, remove-on-hover and
-// loading.
+// command targets, remove and afterhide events) plus Molaris tone, icon, remove-on-hover and loading.
+// Like s-clickable-chip it has no disclosure chevron: a chip that opens a menu reads as a filter already.
 //
-//   <m-clickable-chip commandfor="tag-menu" disclosure>Tag is</m-clickable-chip>
+//   <m-clickable-chip commandfor="tag-menu">Tag is</m-clickable-chip>
 //   <m-clickable-chip tone="info" removable>VIP</m-clickable-chip>
 //   <m-clickable-chip removable remove-on-hover>SS24</m-clickable-chip>   grows to show × on hover (fine pointers)
 //   <s-popover id="tag-menu">…</s-popover>
@@ -14,11 +14,10 @@ import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { setLoading } from '../../internal/loading.js';
+import { EXPANDED, OWNER_DISABLED, SEGMENT } from '../../internal/symbols.js';
 
 /** Set by <m-clickable-chip-group>: where the chip sits in a segmented group, or null. */
 export type SegmentPosition = 'only' | 'first' | 'middle' | 'last' | null;
-// Symbol.for keeps one identity across copies of the library.
-const SEGMENT: unique symbol = Symbol.for('molaris.chip.segment');
 
 const CHIP_CSS = `
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
@@ -45,6 +44,8 @@ a { text-decoration: none; color: inherit; }
 @media ${DESKTOP_QUERY} { .clickable-chip { gap: ${p('space-050', '.125rem')}; block-size: ${p('height-500', '1.25rem')}; } }
 .clickable-chip:hover, .clickable-chip:has(.content-button:focus) { background-color: var(--s-chip-bg-hover); }
 .clickable-chip:has(.content-button:active) { background-color: var(--s-chip-bg-active); }
+/* While a popover hangs from the chip (its menu is open), it stays pressed. */
+.clickable-chip.expanded, .clickable-chip.expanded:hover { background-color: var(--s-chip-bg-active); }
 .clickable-chip:has(.content-button:focus-visible) {
   background-color: var(--s-chip-bg-hover);
   outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
@@ -66,8 +67,8 @@ a { text-decoration: none; color: inherit; }
 }
 .clickable-chip.disabled, .clickable-chip.disabled:hover, .clickable-chip.disabled:active { background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')}; }
 .content { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: inherit; }
-.graphic, .disclosure { display: inline-flex; align-items: center; }
-.graphic[hidden], .disclosure[hidden], .remove-button[hidden] { display: none; }
+.graphic { display: inline-flex; align-items: center; }
+.graphic[hidden], .remove-button[hidden] { display: none; }
 .content-button {
   all: unset;
   flex: 1;
@@ -147,12 +148,14 @@ a { text-decoration: none; color: inherit; }
       opacity ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')};
   }
   .remove-on-hover .remove-button > s-icon { min-inline-size: 0; overflow: hidden; }
-  .remove-on-hover:is(:hover, :has(.remove-button:focus-visible)).has-remove-button { padding-inline-end: ${p('space-050', '.125rem')}; }
-  .remove-on-hover:is(:hover, :has(.remove-button:focus-visible)) .remove-button { grid-template-columns: 1fr; margin-inline-start: 0; opacity: 1; }
+  .remove-on-hover:not(.disabled):is(:hover, :has(.remove-button:focus-visible)).has-remove-button { padding-inline-end: ${p('space-050', '.125rem')}; }
+  .remove-on-hover:not(.disabled):is(:hover, :has(.remove-button:focus-visible)) .remove-button { grid-template-columns: 1fr; margin-inline-start: 0; opacity: 1; }
   .clickable-chip.remove-on-hover .remove-button:not(:disabled),
   .clickable-chip.remove-on-hover .remove-button:not(:disabled):hover { --s-icon-color§: inherit; }
-  .clickable-chip.remove-on-hover:has(.remove-button:hover) { background-color: var(--s-chip-bg-hover); }
+  .clickable-chip.remove-on-hover:not(.disabled):has(.remove-button:hover) { background-color: var(--s-chip-bg-hover); }
+  /* Disabled (by its attribute or its owner): a plain chip that doesn't react to hover; no reveal, no resize. */
   .remove-on-hover.disabled .remove-button { display: none; }
+  .remove-on-hover.disabled.has-remove-button { transition: none; }
 }
 @media (pointer: fine) and (prefers-reduced-motion: reduce) {
   .remove-on-hover.has-remove-button, .remove-on-hover .remove-button { transition: none; }
@@ -207,7 +210,6 @@ class MClickableChip extends MolarisElement {
     command: { type: 'string', default: '--auto' },
     tone: { type: 'string', default: 'auto' },
     icon: 'string',
-    disclosure: 'boolean',
     'remove-label': { type: 'string', default: 'Remove' },
     'remove-on-hover': 'boolean',
     loading: 'boolean',
@@ -219,13 +221,14 @@ class MClickableChip extends MolarisElement {
     <div class="clickable-chip m-box" part="chip" role="group">
       <span class="graphic" hidden><span class="icon"></span><slot name="graphic"></slot></span>
       <span class="content"><slot></slot></span>
-      <span class="disclosure" hidden><s-icon type="chevron-down" size="small"></s-icon></span>
       <button class="remove-button" type="button" hidden><s-icon type="x" size="small"></s-icon></button>
     </div>`;
 
   declare color: string;
 
   #segment: SegmentPosition = null;
+  #ownerDisabled = false;
+  #expanded = false;
   #control: HTMLButtonElement | HTMLAnchorElement | null = null;
   #dismiss: AbortController | null = null;
 
@@ -236,6 +239,7 @@ class MClickableChip extends MolarisElement {
     qs(this, '.remove-button').addEventListener('click', (event) => {
       event.stopPropagation();
       (event.currentTarget as HTMLElement).blur();
+      if (this.#isDisabled()) return;
       this.dispatchEvent(new Event('remove', { bubbles: true }));
     });
   }
@@ -263,6 +267,33 @@ class MClickableChip extends MolarisElement {
   }
   blur(): void {
     this.#control?.blur();
+  }
+
+  /** m-popover calls this while it hangs from the chip: pressed look and aria-expanded on the button. */
+  [EXPANDED](open: boolean): void {
+    this.#expanded = Boolean(open);
+    this.#syncExpandedState();
+  }
+
+  #syncExpandedState(): void {
+    qs(this, '.clickable-chip').classList.toggle('expanded', this.#expanded);
+    if (this.#expanded) this.#control?.setAttribute('aria-expanded', 'true');
+    else this.#control?.removeAttribute('aria-expanded');
+  }
+
+  /**
+   * Called by an owner such as a disabled m-search-field, directly or through m-clickable-chip-group: the chip
+   * is disabled while its owner is, as a disabled <fieldset> disables its controls. Its own attribute stays.
+   */
+  [OWNER_DISABLED](disabled: boolean): void {
+    if (this.#ownerDisabled === Boolean(disabled)) return;
+    this.#ownerDisabled = Boolean(disabled);
+    this.requestRender();
+  }
+
+  /** Disabled by its own attribute or by its owner. */
+  #isDisabled(): boolean {
+    return this.flag('disabled') || this.#ownerDisabled;
   }
 
   /** Called by <m-clickable-chip-group>. */
@@ -317,7 +348,7 @@ class MClickableChip extends MolarisElement {
     );
   }
 
-  // <button> normally, <a> with href; rebuilt only when that changes. Graphic, content and disclosure move in.
+  // <button> normally, <a> with href; rebuilt only when that changes. Graphic and content move in.
   #ensureControl(href: string, disabled: boolean): HTMLButtonElement | HTMLAnchorElement {
     const tag = href ? 'a' : 'button';
     if (this.#control?.localName !== tag) {
@@ -325,16 +356,17 @@ class MClickableChip extends MolarisElement {
       control.className = 'content-button';
       if (control instanceof HTMLButtonElement) control.type = 'button';
       control.addEventListener('click', (event) => {
-        if (this.flag('disabled') || this.flag('loading')) {
+        if (this.#isDisabled() || this.flag('loading')) {
           event.preventDefault();
           return;
         }
         this.#invoke();
       });
-      control.append(qs(this, '.graphic'), qs(this, '.content'), qs(this, '.disclosure'));
+      control.append(qs(this, '.graphic'), qs(this, '.content'));
       if (this.#control) this.#control.replaceWith(control);
       else qs(this, '.clickable-chip').prepend(control);
       this.#control = control;
+      this.#syncExpandedState();
     }
     const control = this.#control!;
     if (control instanceof HTMLButtonElement) {
@@ -352,7 +384,7 @@ class MClickableChip extends MolarisElement {
   }
 
   render(): void {
-    const disabled = this.flag('disabled');
+    const disabled = this.#isDisabled();
     const removable = this.flag('removable');
     const icon = this.str('icon');
     const label = this.str('accessibility-label');
@@ -377,7 +409,6 @@ class MClickableChip extends MolarisElement {
       iconHolder.replaceChildren();
     }
     qs(this, '.graphic').hidden = !hasGraphic;
-    qs(this, '.disclosure').hidden = !this.flag('disclosure');
 
     const chip = qs(this, '.clickable-chip');
     chip.className = `clickable-chip m-box color-${color}`;
@@ -406,4 +437,4 @@ class MClickableChip extends MolarisElement {
   }
 }
 
-export { MClickableChip, SEGMENT };
+export { MClickableChip, SEGMENT, OWNER_DISABLED };

@@ -33,8 +33,7 @@ Multiline text field.
 
 ## Events
 
-- `input`
-- `change`
+_None_
 
 ## Slots
 

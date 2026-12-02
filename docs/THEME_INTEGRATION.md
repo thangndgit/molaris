@@ -7,9 +7,9 @@ Replace the theme’s local `molaris-*.js` assets with the published CDN build (
 In the layout / playground block, load Polaris first, then Molaris:
 
 ```html
-<script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+<script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.1/dist/molaris.js"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.2/dist/molaris.js"
   crossorigin="anonymous"
 ></script>
 ```
@@ -31,7 +31,7 @@ If the theme already uses an import map, point a single specifier at the package
 <script type="importmap">
 {
   "imports": {
-    "@matitmui/molaris": "https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.1/dist/esm/index.js"
+    "@matitmui/molaris": "https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0-rc.2/dist/esm/index.js"
   }
 }
 </script>

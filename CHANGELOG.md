@@ -1,5 +1,15 @@
 # @matitmui/molaris
 
+## 1.0.0-rc.2
+
+### Minor Changes
+
+- Add `m-popover` and `m-choice-list`, and expand `m-search-field` with Index filter chips / `controls` / `pendingcancel`.
+
+### Patch Changes
+
+- Align chips with seed: remove `disclosure`, add EXPANDED / OWNER_DISABLED protocols; banner in-popover padding; CDN docs use `polaris-2.js`.
+
 ## 1.0.0-rc.1
 
 ### Patch Changes

@@ -36,8 +36,7 @@ Number field with steppers.
 
 ## Events
 
-- `input`
-- `change`
+_None_
 
 ## Slots
 

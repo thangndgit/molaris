@@ -2,10 +2,11 @@
  * @matitmui/molaris — entry point.
  *
  * A mod for Polaris web components: m-* elements that look and behave like their s-* twins and add a
- * "magic" (AI) tone, highlighted fields with a corner badge, and loading shimmer.
+ * "magic" (AI) tone, highlighted fields with a corner badge, loading shimmer, anchored popovers, and
+ * Index search/filter chips.
  *
  * Load it after Polaris:
- *   <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+ *   <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
  *   <script type="module" src="molaris.js"></script>        or   import '@matitmui/molaris';
  *
  * Modding API (also on `globalThis.Molaris`):
@@ -29,6 +30,7 @@ import { MolarisElement } from './internal/element.js';
 import { MToneContext } from './components/tone-context/tone-context.js';
 import { MBanner } from './components/banner/banner.js';
 import { MSelect } from './components/select/select.js';
+import { MChoiceList } from './components/choice-list/choice-list.js';
 import { MTextField } from './components/text-field/text-field.js';
 import { MTextArea } from './components/text-area/text-area.js';
 import { MEmailField } from './components/email-field/email-field.js';
@@ -41,6 +43,7 @@ import { MBadge } from './components/badge/badge.js';
 import { MProgress } from './components/progress/progress.js';
 import { MClickableChip } from './components/clickable-chip/clickable-chip.js';
 import { MClickableChipGroup } from './components/clickable-chip-group/clickable-chip-group.js';
+import { MPopover } from './components/popover/popover.js';
 
 export type MolarisGlobal = {
   readonly version: string;
@@ -83,6 +86,8 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   // chips before their group, so the group finds upgraded chips
   'clickable-chip': MClickableChip,
   'clickable-chip-group': MClickableChipGroup,
+  popover: MPopover,
+  'choice-list': MChoiceList,
 };
 for (const cls of Object.values(ELEMENTS)) cls.installProperties();
 
@@ -137,6 +142,7 @@ export {
   MToneContext,
   MBanner,
   MSelect,
+  MChoiceList,
   MTextField,
   MTextArea,
   MEmailField,
@@ -149,6 +155,7 @@ export {
   MProgress,
   MClickableChip,
   MClickableChipGroup,
+  MPopover,
   define,
   registerTone,
   ready,

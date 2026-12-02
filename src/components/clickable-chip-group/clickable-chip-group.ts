@@ -12,7 +12,8 @@ import { p, defineSheet } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
-import { MClickableChip, SEGMENT, type SegmentPosition } from '../clickable-chip/clickable-chip.js';
+import { OWNER_DISABLED, SEGMENT } from '../../internal/symbols.js';
+import { MClickableChip, type SegmentPosition } from '../clickable-chip/clickable-chip.js';
 
 const GROUP_CSS = `
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
@@ -39,6 +40,14 @@ class MClickableChipGroup extends MolarisElement {
   declare gap: string;
 
   #observer: MutationObserver | null = null;
+  #ownerDisabled = false;
+
+  /** A disabled owner (m-search-field) disables the group's chips; see m-clickable-chip. */
+  [OWNER_DISABLED](disabled: boolean): void {
+    if (this.#ownerDisabled === Boolean(disabled)) return;
+    this.#ownerDisabled = Boolean(disabled);
+    this.requestRender();
+  }
 
   constructor() {
     super();
@@ -86,6 +95,7 @@ class MClickableChipGroup extends MolarisElement {
     for (const chip of chips) {
       const index = visible.indexOf(chip);
       chip[SEGMENT](segmented && index >= 0 ? position(index, visible.length) : null);
+      chip[OWNER_DISABLED](this.#ownerDisabled);
     }
   }
 }

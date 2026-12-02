@@ -1,13 +1,13 @@
-# Molaris architecture (current prototype)
+# Molaris architecture
 
-**Source of truth:** `molaris-canvas-theme-193252327458-20261201-a7c9/assets/molaris-*.js`  
-**Runtime version:** `0.6.0` (`molaris-core.js` `VERSION`; exposed as `Molaris.version`)  
-**Banner comment drift:** `molaris-2.js` header still says `v0.4.0` — cosmetic only.  
-**Audit date:** 2026-12-01 · Phase 1 · no behaviour changes.
+**Behavior source of truth:** `molaris-seed/src/` (v0.8.0 handover)  
+**Library implementation:** `src/` (TypeScript → Vite IIFE + ESM)  
+**Polaris reference:** `reference/polaris/` (props + icons; not shipped)  
+**Runtime version:** `package.json` / `src/version.ts` → `Molaris.version`
 
-Molaris is a **companion / mod** for Shopify Polaris web components (`polaris.js` / `polaris-2.js`). It registers `m-*` custom elements that mirror `s-*` twins, reuse Polaris design tokens (`--p-*`) and inner Polaris parts (`s-icon`, `s-button`, …), and add what Polaris does not yet ship: **`tone="magic"`**, tinted fields with a **corner indicator badge**, **loading sheen**, and a few extras (chip disclosure / remove-on-hover, progress label/%/size, chip group).
+Molaris is a **companion / mod** for Shopify Polaris web components (`polaris-2.js`). It registers `m-*` custom elements that mirror `s-*` twins, reuse Polaris design tokens (`--p-*`) and inner Polaris parts (`s-icon`, `s-button`, …), and add what Polaris does not yet ship: **`tone="magic"`**, tinted fields with a **corner indicator badge**, **loading sheen**, **anchored `m-popover`**, **filter chips on `m-search-field`**, **`m-choice-list variant="list"`**, chip remove-on-hover / group, progress label/%/size.
 
-It is **clean-room** relative to `polaris.js`: matching visual values is intentional; copying Polaris implementation is not.
+It is **clean-room** relative to `polaris-2.js`: matching visual values is intentional; copying Polaris implementation is not.
 
 ---
 
@@ -38,6 +38,7 @@ Theme resolution today: `snippets/import-map.liquid` maps `@theme/molaris-*` →
 1. `tone-context`
 2. `banner`, `select`, text-like fields, `badge`, `progress`
 3. `clickable-chip` then `clickable-chip-group`
+4. `popover`, `choice-list`
 
 `installProperties()` runs on every class before `customElements.define`. Safe re-define: skip if the tag already exists. Alternate prefixes get a thin subclass (a class can back only one tag).
 

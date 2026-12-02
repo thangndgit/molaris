@@ -35,8 +35,7 @@ URL input field.
 
 ## Events
 
-- `input`
-- `change`
+_None_
 
 ## Slots
 

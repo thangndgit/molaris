@@ -1,6 +1,6 @@
 # `<m-search-field>`
 
-Search field with clear control.
+Search field with clear, optional filter chips, and combobox controls.
 
 **Class:** `MSearchField`
 
@@ -25,6 +25,7 @@ Search field with clear control.
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
 | `icon` | `icon` | `string` | — |  |
+| `controls` | `controls` | `string` | — |  |
 | `max-length` | `maxLength` | `number` | `Infinity` |  |
 | `min-length` | `minLength` | `number` | `0` |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
@@ -33,9 +34,10 @@ Search field with clear control.
 
 ## Events
 
-- `input`
-- `change`
+- `pendingcancel`
 
 ## Slots
 
 - `accessory`: Trailing accessory controls.
+- `chips`: Applied filter chips / chip groups.
+- `pending`: Filter being built (e.g. Vendor is).

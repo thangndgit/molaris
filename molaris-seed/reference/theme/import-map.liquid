@@ -1,0 +1,43 @@
+{% doc %}
+  module plus versioned `@theme/*` specifiers for cross-module imports between
+  assets/*.js files. Internal targets render through asset_url so every dependency
+  shares Shopify's current `?v=` cache key with direct module scripts.
+
+  Render this first in the layout <head> — before content_for_header and before any
+  `<script type="module">` — because browsers ignore an import map that appears
+  after the first module script. The spec audit validates the entries in this file
+  against actual `@theme/*` imports in assets/*.js.
+
+  @example
+  {% render 'import-map' %}
+{% enddoc %}
+
+<script type="importmap">
+{
+  "imports": {
+    "@theme/molaris-email-field": "{{ 'molaris-email-field.js' | asset_url }}",
+    "@theme/molaris-input": "{{ 'molaris-input.js' | asset_url }}",
+    "@theme/molaris-money-field": "{{ 'molaris-money-field.js' | asset_url }}",
+    "@theme/molaris-number-field": "{{ 'molaris-number-field.js' | asset_url }}",
+    "@theme/molaris-password-field": "{{ 'molaris-password-field.js' | asset_url }}",
+    "@theme/molaris-search-field": "{{ 'molaris-search-field.js' | asset_url }}",
+    "@theme/molaris-text-area": "{{ 'molaris-text-area.js' | asset_url }}",
+    "@theme/molaris-url-field": "{{ 'molaris-url-field.js' | asset_url }}",
+    "@theme/molaris-badge": "{{ 'molaris-badge.js' | asset_url }}",
+    "@theme/molaris-progress": "{{ 'molaris-progress.js' | asset_url }}",
+    "@theme/molaris-clickable-chip": "{{ 'molaris-clickable-chip.js' | asset_url }}",
+    "@theme/molaris-clickable-chip-group": "{{ 'molaris-clickable-chip-group.js' | asset_url }}",
+    "@theme/molaris-popover": "{{ 'molaris-popover.js' | asset_url }}",
+    "@theme/molaris-choice-list": "{{ 'molaris-choice-list.js' | asset_url }}",
+    "@theme/molaris-loading": "{{ 'molaris-loading.js' | asset_url }}",
+    "@theme/molaris-banner": "{{ 'molaris-banner.js' | asset_url }}",
+    "@theme/molaris-context": "{{ 'molaris-context.js' | asset_url }}",
+    "@theme/molaris-core": "{{ 'molaris-core.js' | asset_url }}",
+    "@theme/molaris-element": "{{ 'molaris-element.js' | asset_url }}",
+    "@theme/molaris-field": "{{ 'molaris-field.js' | asset_url }}",
+    "@theme/molaris-select": "{{ 'molaris-select.js' | asset_url }}",
+    "@theme/molaris-text-field": "{{ 'molaris-text-field.js' | asset_url }}",
+    "@theme/molaris-tone-context": "{{ 'molaris-tone-context.js' | asset_url }}",
+  }
+}
+</script>

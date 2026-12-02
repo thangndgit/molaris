@@ -13,7 +13,7 @@
 
 Recorded in `docs/MIGRATION.md` when implemented:
 
-1. `<m-select>` sets native `required` (not only `aria-required`)
-2. Field hosts install `oninput` / `onchange` via `static events`
-3. `<m-password-field>` default `autocomplete` → `current-password`
+1. ~~`<m-select>` native `required`~~ — reverted: seed is source of truth (`aria-required` only)
+2. ~~Field hosts install `oninput` / `onchange` via `static events`~~ — reverted: no `static events` on `MolarisInputField` / `MSelect` (seed)
+3. ~~`<m-password-field>` default `autocomplete` → `current-password`~~ — reverted: inherits `'on'` (seed)
 4. Align version banner / `VERSION` (no more header drift)

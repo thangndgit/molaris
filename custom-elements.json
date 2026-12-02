@@ -612,38 +612,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [
             {
               "name": "",
@@ -1047,38 +1018,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [
             {
               "name": "accessory",
@@ -1453,38 +1395,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -1838,38 +1751,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2268,38 +2152,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2653,38 +2508,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2709,7 +2535,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Search field with clear control.",
+          "description": "Search field with clear, optional filter chips, and combobox controls.",
           "name": "MSearchField",
           "tagName": "m-search-field",
           "customElement": true,
@@ -2832,6 +2658,13 @@
                 "text": "string"
               },
               "fieldName": "icon"
+            },
+            {
+              "name": "controls",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "controls"
             },
             {
               "name": "max-length",
@@ -3013,6 +2846,14 @@
             },
             {
               "kind": "field",
+              "name": "controls",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "controls"
+            },
+            {
+              "kind": "field",
               "name": "maxLength",
               "type": {
                 "text": "number"
@@ -3056,30 +2897,16 @@
             },
             {
               "kind": "field",
-              "name": "oninput",
+              "name": "onpendingcancel",
               "type": {
                 "text": "((event: Event) => void) | null"
               },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
+              "description": "Handler property for the `pendingcancel` event."
             }
           ],
           "events": [
             {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
+              "name": "pendingcancel",
               "type": {
                 "text": "Event"
               }
@@ -3089,6 +2916,14 @@
             {
               "name": "accessory",
               "description": "Trailing accessory controls."
+            },
+            {
+              "name": "chips",
+              "description": "Applied filter chips / chip groups."
+            },
+            {
+              "name": "pending",
+              "description": "Filter being built (e.g. Vendor is)."
             }
           ],
           "superclass": {
@@ -3504,38 +3339,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -3905,38 +3711,9 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
-            },
-            {
-              "kind": "field",
-              "name": "oninput",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `input` event."
-            },
-            {
-              "kind": "field",
-              "name": "onchange",
-              "type": {
-                "text": "((event: Event) => void) | null"
-              },
-              "description": "Handler property for the `change` event."
             }
           ],
-          "events": [
-            {
-              "name": "input",
-              "type": {
-                "text": "Event"
-              }
-            },
-            {
-              "name": "change",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -4297,13 +4074,6 @@
               "fieldName": "icon"
             },
             {
-              "name": "disclosure",
-              "type": {
-                "text": "boolean"
-              },
-              "fieldName": "disclosure"
-            },
-            {
               "name": "remove-label",
               "type": {
                 "text": "string"
@@ -4406,14 +4176,6 @@
                 "text": "string"
               },
               "attribute": "icon"
-            },
-            {
-              "kind": "field",
-              "name": "disclosure",
-              "type": {
-                "text": "boolean"
-              },
-              "attribute": "disclosure"
             },
             {
               "kind": "field",
@@ -4562,6 +4324,438 @@
           "declaration": {
             "name": "MClickableChipGroup",
             "module": "src/components/clickable-chip-group/clickable-chip-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/popover/popover.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Anchored top-layer popover with controlled open and s-popover command protocol.",
+          "name": "MPopover",
+          "tagName": "m-popover",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "open"
+            },
+            {
+              "name": "anchor",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "anchor"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "bottom-start",
+              "fieldName": "placement"
+            },
+            {
+              "name": "dismiss",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "dismiss"
+            },
+            {
+              "name": "inline-size",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "inlineSize"
+            },
+            {
+              "name": "min-inline-size",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "minInlineSize"
+            },
+            {
+              "name": "max-inline-size",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "maxInlineSize"
+            },
+            {
+              "name": "block-size",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "blockSize"
+            },
+            {
+              "name": "min-block-size",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "minBlockSize"
+            },
+            {
+              "name": "max-block-size",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "maxBlockSize"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "open"
+            },
+            {
+              "kind": "field",
+              "name": "anchor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "anchor"
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "dismiss",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "dismiss"
+            },
+            {
+              "kind": "field",
+              "name": "inlineSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "inline-size"
+            },
+            {
+              "kind": "field",
+              "name": "minInlineSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "min-inline-size"
+            },
+            {
+              "kind": "field",
+              "name": "maxInlineSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "max-inline-size"
+            },
+            {
+              "kind": "field",
+              "name": "blockSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "block-size"
+            },
+            {
+              "kind": "field",
+              "name": "minBlockSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "min-block-size"
+            },
+            {
+              "kind": "field",
+              "name": "maxBlockSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "max-block-size"
+            },
+            {
+              "kind": "field",
+              "name": "onshow",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `show` event."
+            },
+            {
+              "kind": "field",
+              "name": "onaftershow",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `aftershow` event."
+            },
+            {
+              "kind": "field",
+              "name": "onhide",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `hide` event."
+            },
+            {
+              "kind": "field",
+              "name": "onafterhide",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `afterhide` event."
+            },
+            {
+              "kind": "field",
+              "name": "ontoggle",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `toggle` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "show",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "aftershow",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "hide",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "afterhide",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Popover content."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MPopover",
+          "declaration": {
+            "name": "MPopover",
+            "module": "src/components/popover/popover.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/choice-list/choice-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Choice list twin; variant=list is the Index filter menu.",
+          "name": "MChoiceList",
+          "tagName": "m-choice-list",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility"
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "multiple"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name"
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "variant"
+            },
+            {
+              "name": "enter-hint",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "enterHint"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details"
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "enterHint",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "enter-hint"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MChoiceList",
+          "declaration": {
+            "name": "MChoiceList",
+            "module": "src/components/choice-list/choice-list.ts"
           }
         }
       ]

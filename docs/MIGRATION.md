@@ -1,21 +1,41 @@
 # Migration notes
 
-Changes relative to the theme prototype (`prototype/molaris-*.js`).
+Behavior source of truth is `molaris-seed/` (v0.8.0). The TypeScript library mirrors seed unless packaging/tooling requires otherwise.
 
-Public API stays identical unless listed below.
+## Seed sync (`molaris-seed` → library `1.0.0-rc.2`)
 
-## Implemented (Phase 3)
-
-| Change | Before | After | Why |
+| Change | Before (library) | After | Why |
 |---|---|---|---|
-| Select `required` | `aria-required` only | Also sets native `<select>.required` | Constraint Validation parity with text fields / Polaris |
-| Field `input` / `change` | Events dispatched; no `on*` props | `static events = ['input', 'change']` on `MolarisInputField` and `MSelect` | JSX / property handler parity with `m-banner` |
-| Password `autocomplete` | Default `'on'` | Default `'current-password'` | Closer to Polaris password field |
-| Version strings | Header `v0.4.0` vs runtime `0.6.0` | Single `VERSION` from `src/version.ts` / package (`0.0.0` until release) | No drift |
-| Double-load | Silent skip of already-defined tags | Same skip + **warn once** if `globalThis.Molaris.version` mismatches | Target architecture |
+| Polaris CDN docs | `polaris.js` | `polaris-2.js` | Seed / Polaris 2 runtime |
+| `m-popover` | absent | New (controlled `open`, anchor, placement, command protocol) | Seed |
+| `m-choice-list` | absent | New (`variant="list"` + form-associated twin) | Seed |
+| `m-search-field` | Clear only | Slots `chips`/`pending`, `controls`, `pendingcancel` | Seed |
+| Chip `disclosure` | Prop + chevron | **Removed** | Seed |
+| Chip protocols | — | `EXPANDED` / `OWNER_DISABLED` / `SEGMENT` | Seed |
+| Field anchors | — | `ANCHOR` / `anchorBox()` | Seed |
+| Badge `size` styling | Large CSS applied | Accepted, ignored (admin-next) | Seed |
+| Badge auto/neutral wash | Missing | Restored | Seed |
+| Banner lead/`s-paragraph` | Whitespace between | Adjacent (no text node) | Seed |
+| Core token detect | Loose regex; no computed-style fallback | Seed regex + `getComputedStyle` fallback | Seed |
+
+## Reverted Phase 3 API experiments (now match seed)
+
+| Change | Reverted to seed |
+|---|---|
+| Select native `required` | `aria-required` only |
+| Field/`m-select` `static events` (`oninput`/`onchange`) | No `on*` props from `static events` |
+| Password default `autocomplete` | `'on'` (not `current-password`) |
+
+## Library-only packaging (not seed behavior)
+
+| Change | Why |
+|---|---|
+| Single `VERSION` from `package.json` / `src/version.ts` | No banner/runtime drift |
+| Warn once if a second Molaris copy with a different version loads | Safer double-load |
 
 ## Package layout
 
-- Prototype sources: `prototype/`
+- Seed (behavior source): `molaris-seed/`
+- Polaris reference (not shipped): `reference/polaris/`
 - Library: `src/internal/*`, `src/components/<name>/<name>.ts`
 - Entry: `src/index.ts` (IIFE `dist/molaris.js` + ESM `dist/esm/`)

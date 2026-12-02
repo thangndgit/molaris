@@ -8,4 +8,6 @@ coverage
 .test-results
 playwright-report
 blob-report
+.vitest-attachments
+.npmrc
 molaris-canvas-theme-*

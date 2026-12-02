@@ -18,7 +18,6 @@ Clickable chip with optional remove and command targets.
 | `command` | `command` | `string` | `--auto` |  |
 | `tone` | `tone` | `string` | `auto` |  |
 | `icon` | `icon` | `string` | — |  |
-| `disclosure` | `disclosure` | `boolean` | — |  |
 | `remove-label` | `removeLabel` | `string` | `Remove` |  |
 | `remove-on-hover` | `removeOnHover` | `boolean` | — |  |
 | `loading` | `loading` | `boolean` | — |  |

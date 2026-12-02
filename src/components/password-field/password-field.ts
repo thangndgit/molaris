@@ -4,7 +4,6 @@ import { MolarisInputField, type ControlElement, lengthProps } from '../../inter
 
 class MPasswordField extends MolarisInputField {
   static inputType = 'password';
-  static defaultAutocomplete = 'current-password';
   static props: Record<string, PropDef> = { ...MolarisInputField.props, ...lengthProps };
 
   #revealed = false;

@@ -6,9 +6,8 @@ beforeAll(() => {
 });
 
 describe('m-select', () => {
-  it('sets native required and installs onchange', async () => {
+  it('sets aria-required only (no native required) and has no on* handler props', async () => {
     const el = document.createElement('m-select') as HTMLElement & {
-      onchange: ((ev: Event) => void) | null;
       updateComplete: Promise<boolean>;
     };
     el.setAttribute('label', 'Color');
@@ -18,13 +17,15 @@ describe('m-select', () => {
     await el.updateComplete;
 
     const select = el.shadowRoot?.querySelector('select');
-    expect(select?.required).toBe(true);
+    expect(select?.required).toBe(false);
     expect(select?.getAttribute('aria-required')).toBe('true');
+    expect('onchange' in el && (el as unknown as { onchange: unknown }).onchange).toBeFalsy();
 
     let saw = false;
-    el.onchange = () => {
+    el.addEventListener('change', () => {
       saw = true;
-    };
+    });
+    select!.value = 'a';
     select?.dispatchEvent(new Event('change', { bubbles: true }));
     expect(saw).toBe(true);
     el.remove();

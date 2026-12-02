@@ -91,8 +91,6 @@ export type MSelectJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MTextFieldJSXProps = MolarisDOMAttributes & {
@@ -144,8 +142,6 @@ export type MTextFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MTextAreaJSXProps = MolarisDOMAttributes & {
@@ -193,8 +189,6 @@ export type MTextAreaJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MEmailFieldJSXProps = MolarisDOMAttributes & {
@@ -240,8 +234,6 @@ export type MEmailFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MUrlFieldJSXProps = MolarisDOMAttributes & {
@@ -293,8 +285,6 @@ export type MUrlFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
@@ -340,8 +330,6 @@ export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MSearchFieldJSXProps = MolarisDOMAttributes & {
@@ -362,6 +350,7 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
   "icon"?: string;
+  "controls"?: string;
   "max-length"?: number | string;
   "min-length"?: number | string;
   "background"?: string;
@@ -384,13 +373,13 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   indicatorLabel?: string;
   loading?: boolean;
   icon?: string;
+  controls?: string;
   maxLength?: number;
   minLength?: number;
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
+  onpendingcancel?: (event: Event) => void;
 };
 
 export type MNumberFieldJSXProps = MolarisDOMAttributes & {
@@ -444,8 +433,6 @@ export type MNumberFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
@@ -493,8 +480,6 @@ export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
-  oninput?: (event: Event) => void;
-  onchange?: (event: Event) => void;
 };
 
 export type MBadgeJSXProps = MolarisDOMAttributes & {
@@ -538,7 +523,6 @@ export type MClickableChipJSXProps = MolarisDOMAttributes & {
   "command"?: string;
   "tone"?: string;
   "icon"?: string;
-  "disclosure"?: MolarisBooleanish;
   "remove-label"?: string;
   "remove-on-hover"?: MolarisBooleanish;
   "loading"?: MolarisBooleanish;
@@ -552,7 +536,6 @@ export type MClickableChipJSXProps = MolarisDOMAttributes & {
   command?: string;
   tone?: string;
   icon?: string;
-  disclosure?: boolean;
   removeLabel?: string;
   removeOnHover?: boolean;
   loading?: boolean;
@@ -565,6 +548,55 @@ export type MClickableChipGroupJSXProps = MolarisDOMAttributes & {
   "accessibility-label"?: string;
   gap?: string;
   accessibilityLabel?: string;
+};
+
+export type MPopoverJSXProps = MolarisDOMAttributes & {
+  "open"?: MolarisBooleanish;
+  "anchor"?: string;
+  "placement"?: string;
+  "dismiss"?: string;
+  "inline-size"?: string;
+  "min-inline-size"?: string;
+  "max-inline-size"?: string;
+  "block-size"?: string;
+  "min-block-size"?: string;
+  "max-block-size"?: string;
+  open?: boolean;
+  anchor?: string;
+  placement?: string;
+  dismiss?: string;
+  inlineSize?: string;
+  minInlineSize?: string;
+  maxInlineSize?: string;
+  blockSize?: string;
+  minBlockSize?: string;
+  maxBlockSize?: string;
+  onshow?: (event: Event) => void;
+  onaftershow?: (event: Event) => void;
+  onhide?: (event: Event) => void;
+  onafterhide?: (event: Event) => void;
+  ontoggle?: (event: Event) => void;
+};
+
+export type MChoiceListJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "multiple"?: MolarisBooleanish;
+  "disabled"?: MolarisBooleanish;
+  "name"?: string;
+  "details"?: string;
+  "error"?: string;
+  "variant"?: string;
+  "enter-hint"?: string;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  name?: string;
+  details?: string;
+  error?: string;
+  variant?: string;
+  enterHint?: string;
 };
 
 declare module "react" {
@@ -585,6 +617,8 @@ declare module "react" {
       "m-progress": import("@matitmui/molaris/jsx").MProgressJSXProps;
       "m-clickable-chip": import("@matitmui/molaris/jsx").MClickableChipJSXProps;
       "m-clickable-chip-group": import("@matitmui/molaris/jsx").MClickableChipGroupJSXProps;
+      "m-popover": import("@matitmui/molaris/jsx").MPopoverJSXProps;
+      "m-choice-list": import("@matitmui/molaris/jsx").MChoiceListJSXProps;
     }
   }
 }
@@ -606,6 +640,8 @@ declare namespace JSX {
     "m-progress": import("@matitmui/molaris/jsx").MProgressJSXProps;
     "m-clickable-chip": import("@matitmui/molaris/jsx").MClickableChipJSXProps;
     "m-clickable-chip-group": import("@matitmui/molaris/jsx").MClickableChipGroupJSXProps;
+    "m-popover": import("@matitmui/molaris/jsx").MPopoverJSXProps;
+    "m-choice-list": import("@matitmui/molaris/jsx").MChoiceListJSXProps;
   }
 }
 

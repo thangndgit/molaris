@@ -28,8 +28,7 @@ Select field with tone, indicator badge, and loading.
 
 ## Events
 
-- `input`
-- `change`
+_None_
 
 ## Slots
 

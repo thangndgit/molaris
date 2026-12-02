@@ -157,7 +157,6 @@ class MSelect extends MolarisElement {
     loading: 'boolean',
   };
   static colorProps = FIELD_COLOR_PROPS;
-  static events = ['input', 'change'];
   static inheritsTone = true;
   static sheets = ['tones', 'field', 'select'];
   static template = `
@@ -353,7 +352,6 @@ class MSelect extends MolarisElement {
     const select = qs<HTMLSelectElement>(this, 'select');
     select.disabled = disabled;
     select.name = this.str('name') || label;
-    select.required = this.flag('required'); // native required, so constraint validation matches the s-* twin
     select.setAttribute('aria-required', String(this.flag('required')));
     select.setAttribute('aria-invalid', String(Boolean(error)));
     if (label) select.removeAttribute('aria-label');

@@ -12,11 +12,25 @@ import { qs } from '../../internal/dom.js';
 //               action-background, action-background-hover, action-background-active, dismiss-background
 //   Slots:      default (message), "secondary-actions" (s-button variant="secondary")
 //   Events:     "dismiss" (cancelable, before hiding), "afterhide"
+//   Context:    inside an s-popover or m-popover (through shadow roots too) the padding drops from 16px to
+//               12px, so it sits in a menu without looking like a page banner. Molaris only.
 // =========================================================================================================
 const BANNER_ICONS: Record<string, string> = {
   success: 'check-circle-filled',
   warning: 'alert-circle-filled',
   critical: 'alert-circle-filled',
+};
+const POPOVER_TAGS = new Set(['m-popover', 's-popover']);
+/** Whether el sits in a popover, walking out through slots' hosts and shadow roots. */
+const inPopover = (el: Element & { host?: Element }): boolean => {
+  for (
+    let node: Node | Element | null | undefined = el.parentNode ?? (el as { host?: Node }).host;
+    node;
+    node = (node as ParentNode).parentNode ?? (node as { host?: Node }).host
+  ) {
+    if (POPOVER_TAGS.has((node as Element).localName)) return true;
+  }
+  return false;
 };
 const INLINE_TAGS = new Set([
   'A',
@@ -157,6 +171,9 @@ s-paragraph { display: inline-block; color: var(--m-tone-text-secondary); }
   .dismiss { inset-inline-end: calc(-1 * ${p('space-100', '.25rem')} - ${p('border-width-025', '.0625rem')}); }
 }
 .body.stacked-actions .actions { flex-basis: 100%; }
+
+/* In a popover: the same banner with less padding; gaps and radius stay. */
+.in-popover .body { padding: ${p('space-300', '.75rem')}; }
 `;
 defineSheet('banner', BANNER_CSS);
 
@@ -180,12 +197,12 @@ class MBanner extends MolarisElement {
   };
   static events = ['dismiss', 'afterhide'];
   static sheets = ['tones', 'banner'];
+  // .lead and s-paragraph flow inline, as in Polaris: keep them adjacent, a space between them would wrap the text.
   static template = `
     <div class="banner" part="banner">
       <div class="body" part="body">
         <div class="content">
-          <div class="lead"><div class="icon"><s-internal-icon type="info-filled"></s-internal-icon></div><div class="title" hidden><s-heading></s-heading></div></div>
-          <s-paragraph hidden><slot></slot></s-paragraph>
+          <div class="lead"><div class="icon"><s-internal-icon type="info-filled"></s-internal-icon></div><div class="title" hidden><s-heading></s-heading></div></div><s-paragraph hidden><slot></slot></s-paragraph>
         </div>
         <div class="actions" hidden><slot name="secondary-actions"></slot></div>
         <div class="dismiss" hidden><s-button-context size="small"><s-button icon="x" tone="auto" variant="tertiary"></s-button></s-button-context></div>
@@ -208,6 +225,7 @@ class MBanner extends MolarisElement {
     // Text-only edits inside the default slot don't fire slotchange.
     this.#observer = new MutationObserver(() => this.#syncContent());
     this.#observer.observe(this, { childList: true, characterData: true, subtree: true });
+    qs(this, '.banner').classList.toggle('in-popover', inPopover(this));
   }
 
   disconnectedCallback(): void {
@@ -232,6 +250,7 @@ class MBanner extends MolarisElement {
     const banner = qs(this, '.banner');
     banner.setAttribute('role', tone === 'critical' ? 'alert' : 'status');
     banner.classList.toggle('has-heading', Boolean(heading));
+    banner.classList.toggle('in-popover', inPopover(this));
     qs(this, 's-heading').textContent = heading;
     qs(this, '.title').hidden = !heading;
     qs(this, '.dismiss').hidden = !this.flag('dismissible');

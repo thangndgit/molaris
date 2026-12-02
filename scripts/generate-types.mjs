@@ -71,8 +71,12 @@ const ELEMENTS = [
     tag: 'm-search-field',
     path: 'components/search-field/search-field.js',
     className: 'MSearchField',
-    summary: 'Search field with clear control.',
-    slots: [{ name: 'accessory', description: 'Trailing accessory controls.' }],
+    summary: 'Search field with clear, optional filter chips, and combobox controls.',
+    slots: [
+      { name: 'accessory', description: 'Trailing accessory controls.' },
+      { name: 'chips', description: 'Applied filter chips / chip groups.' },
+      { name: 'pending', description: 'Filter being built (e.g. Vendor is).' },
+    ],
   },
   {
     tag: 'm-number-field',
@@ -115,6 +119,19 @@ const ELEMENTS = [
     className: 'MClickableChipGroup',
     summary: 'Groups clickable chips; gap=none joins segments.',
     slots: [{ name: '', description: 'm-clickable-chip children.' }],
+  },
+  {
+    tag: 'm-popover',
+    path: 'components/popover/popover.js',
+    className: 'MPopover',
+    summary: 'Anchored top-layer popover with controlled open and s-popover command protocol.',
+    slots: [{ name: '', description: 'Popover content.' }],
+  },
+  {
+    tag: 'm-choice-list',
+    path: 'components/choice-list/choice-list.js',
+    className: 'MChoiceList',
+    summary: 'Choice list twin; variant=list is the Index filter menu.',
   },
 ];
 

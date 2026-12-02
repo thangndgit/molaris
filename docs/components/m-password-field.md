@@ -32,8 +32,7 @@ Password field with show/hide.
 
 ## Events
 
-- `input`
-- `change`
+_None_
 
 ## Slots
 

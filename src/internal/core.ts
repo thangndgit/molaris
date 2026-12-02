@@ -19,7 +19,8 @@ const tokens = {
   found: false,
   detect(): boolean {
     if (this.found || !HAS_DOM) return this.found;
-    const re = /--p-color-bg-surface(-[0-9a-z]{4,8}):/;
+    // The suffix is a build hash: 4-8 lowercase characters with at least one digit (so -hover never matches).
+    const re = /--p-color-bg-surface(-(?=[a-z]*\d)[0-9a-z]{4,8}):/;
     const sheets = [...(document.adoptedStyleSheets || []), ...Array.from(document.styleSheets)];
     for (const sheet of sheets) {
       let rules: CSSRuleList;
@@ -35,6 +36,16 @@ const tokens = {
           this.found = true;
           return true;
         }
+      }
+    }
+    // Sheets we can't read (cross-origin) or tokens set inline: the root's computed custom properties.
+    const style = getComputedStyle(document.documentElement);
+    for (let i = 0; i < style.length; i++) {
+      const m = /^--p-color-bg-surface(-(?=[a-z]*\d)[0-9a-z]{4,8})$/.exec(style[i]!);
+      if (m?.[1]) {
+        this.suffix = m[1];
+        this.found = true;
+        return true;
       }
     }
     return false;
@@ -73,18 +84,12 @@ function rebuildSheets(): void {
 
 export function adoptSheets(root: ShadowRoot, ids: string[]): void {
   if (CAN_ADOPT) {
-    root.adoptedStyleSheets = ids.map((id) => {
-      const entry = sheets.get(id);
-      if (!entry?.sheet) throw new Error(`[molaris] unknown sheet "${id}"`);
-      return entry.sheet;
-    });
+    root.adoptedStyleSheets = ids.map((id) => sheets.get(id)!.sheet!);
     return;
   }
   for (const id of ids) {
-    const entry = sheets.get(id);
-    if (!entry) throw new Error(`[molaris] unknown sheet "${id}"`);
     const style = document.createElement('style');
-    style.textContent = resolveCss(entry.source());
+    style.textContent = resolveCss(sheets.get(id)!.source());
     root.append(style);
   }
 }

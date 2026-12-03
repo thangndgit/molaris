@@ -4,13 +4,20 @@ import {
 } from './playground/shared.js';
 import { COMPONENTS, PRESETS } from './playground/components/index.js';
 import { effective, defaults, GROUPS, groupOf, ABOUT } from './playground/catalog.js';
+import { PLAYGROUND_SITE } from './playground/site-data.js';
 
-const STORAGE_KEY = 'molaris-playground:v4';
+const STORAGE_KEY = 'molaris-playground:v5';
+const KEPT = ['theme', 'background', 'code'];
 const SIDES = { s: 'Polaris', m: 'Molaris' };
 
 const BACKGROUNDS = [['surface', 'White canvas'], ['admin', 'Admin background'], ['grid', 'Dotted grid']];
-const LAYOUTS = [['split', 'Side by side', 'columns'], ['stack', 'Stacked', 'rows']];
 const HLJS = 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/es';
+const DOC_ICON = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+};
+const docIcon = (name, size) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${DOC_ICON[name]}</svg>`;
 const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
 
 // Device frames, in CSS pixels. The status bar is drawn on the frame, so the page gets the rest of the height.
@@ -40,12 +47,18 @@ const ICONS = {
   'email-field': '<circle cx="10" cy="10" r="3"/><path d="M13 10v1.2a2.2 2.2 0 0 0 4.4 0V10a7.4 7.4 0 1 0-2.9 5.9"/>',
   'url-field': '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>',
   'password-field': '<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9M10 12.5v1"/>',
+  'color-field': '<rect x="2.5" y="5.5" width="15" height="9" rx="2.5"/><rect x="5" y="8" width="4" height="4" rx="1"/>',
+  'date-field': '<rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/>',
+  checkbox: '<rect x="4" y="4" width="12" height="12" rx="3"/><path d="m7.2 10.2 2 2 3.8-4"/>',
+  text: '<path d="M5 5.5h10M10 5.5v9M7.5 14.5h5"/>',
+  link: '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M11.5 8.5a3 3 0 0 0-4.2 0l-2.1 2.1a3 3 0 0 0 4.2 4.2l.9-.9"/>',
   'search-field': '<circle cx="9" cy="9" r="5"/><path d="m16 16-3.5-3.5"/>',
   'choice-list': '<path d="m3.5 6 1.5 1.5L7.5 5M3.5 13l1.5 1.5L7.5 12M10 6.5h6.5M10 13.5h6.5"/>',
   chip: '<rect x="2.5" y="6" width="15" height="8" rx="4"/><path d="m11.8 8.8 2.4 2.4M14.2 8.8l-2.4 2.4"/>',
   'clickable-chip': '<rect x="2.5" y="6" width="15" height="8" rx="4"/><path d="m11.8 8.8 2.4 2.4M14.2 8.8l-2.4 2.4"/>',
   'clickable-chip-group': '<rect x="2" y="6" width="7.5" height="8" rx="4"/><rect x="10.5" y="6" width="7.5" height="8" rx="4"/>',
   popover: '<rect x="3" y="3" width="14" height="10" rx="2.5"/><path d="m8 13 2 3 2-3"/>',
+  'tone-context': '<path d="M4 5.5h12v9H4zM16 7.5h0"/><path d="M6 9h8M6 12h5"/>',
   layers: '<path d="m10 3 7 3.5-7 3.5-7-3.5L10 3ZM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"/>',
   sparkle: '<path d="M9 3c.4 3.2 1.8 4.6 5 5-3.2.4-4.6 1.8-5 5-.4-3.2-1.8-4.6-5-5 3.2-.4 4.6-1.8 5-5ZM15 12.5c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.3-.2-1.5-.8-2.1-2.2-2.3 1.4-.2 2-.8 2.2-2.2Z"/>',
   search: '<circle cx="9" cy="9" r="5"/><path d="m16 16-3.5-3.5"/>',
@@ -76,6 +89,17 @@ const icon = (name, cls = '') => `<svg class="mpg-icon ${cls}" viewBox="0 0 20 2
 
 const VOID_TAGS = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const WRAP_AT = 64;
+
+// What the stage renders: the code, inside any preview-only frame the component defines (a width box, a popover to
+// sit in, a clipping box). Frames and data-* hooks never reach the code panel; see codeMarkup().
+function stageMarkup(comp, side, values) {
+  const markup = comp.markup(side, values);
+  return comp.stage ? comp.stage(side, values, markup) : markup;
+}
+/** The code panel shows the component's real markup only: data-* attributes are playground wiring, not API. */
+function codeMarkup(comp, side, values) {
+  return comp.markup(side, values).replace(/\s+data-[a-z-]+(?:="[^"]*")?/g, '');
+}
 
 /** Pretty-prints a markup snippet: one element per line, nested by depth, attributes wrapped when long. */
 function formatMarkup(markup) {
@@ -197,7 +221,7 @@ class PlaygroundFrame {
     const { component, values, background } = data;
     const comp = COMPONENTS[component];
     if (!comp) return;
-    const markup = comp.markup(this.#side, effective(comp, values));
+    const markup = stageMarkup(comp, this.#side, effective(comp, values));
     const pending = undefinedTags(markup);
     if (pending.length && !waited) {
       this.#pendingRender = data;
@@ -221,8 +245,8 @@ class PlaygroundFrame {
 const STATUS_ICONS = '<svg viewBox="0 0 36 12" width="36" height="12" aria-hidden="true"><path fill="currentColor" d="M1 8.5h2.2V11H1zM5 6.5h2.2V11H5zM9 4.5h2.2V11H9z"/><rect x="16.5" y="1.5" width="17" height="9" rx="2.6" fill="none" stroke="currentColor" opacity=".5"/><rect x="18.3" y="3.3" width="12" height="5.4" rx="1.3" fill="currentColor"/></svg>';
 
 class MolarisPlayground extends HTMLElement {
-  /** Prop sections the user collapsed, kept across components. */
-  #closedSections = new Set();
+  // Properties: attributes and content, the only things the code shows. Preview: how the stage presents them.
+  #tab = 'props';
 
   #state;
   #controller;
@@ -241,16 +265,14 @@ class MolarisPlayground extends HTMLElement {
     const saved = this.#load();
     const base = defaults();
     const query = new URLSearchParams(location.search).get('c');
-    const narrow = matchMedia('(max-width: 760px)').matches;
     this.#state = {
-      component: query in COMPONENTS ? query : saved?.component in COMPONENTS ? saved.component : 'search-field',
+      component: query in COMPONENTS ? query : 'search-field',
       theme: saved?.theme === 'dark' ? 'dark' : 'light',
-      device: saved?.device in DEVICES && !narrow ? saved.device : 'none',
-      landscape: Boolean(saved?.landscape),
-      withDesktop: Boolean(saved?.withDesktop),
-      background: BACKGROUNDS.some(([v]) => v === saved?.background) ? saved.background : 'surface',
-      layout: saved?.layout === 'stack' ? 'stack' : 'split',
-      code: saved?.code ?? true,
+      device: 'none',
+      landscape: false,
+      withDesktop: false,
+      background: BACKGROUNDS.some(([v]) => v === saved?.background) ? saved.background : 'admin',
+      code: typeof saved?.code === 'boolean' ? saved.code : true,
       query: '',
       values: base,
     };
@@ -272,19 +294,20 @@ class MolarisPlayground extends HTMLElement {
 
   #load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved) return saved;
-      // v3 values predate the neutral defaults: keep its view settings only.
-      const { values, ...view } = JSON.parse(localStorage.getItem('molaris-playground:v3')) ?? {};
-      return view;
+      // Older versions kept the whole view (component, device…); carry over only the preferences.
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+        ?? JSON.parse(localStorage.getItem('molaris-playground:v4'))
+        ?? JSON.parse(localStorage.getItem('molaris-playground:v3'));
+      localStorage.removeItem('molaris-playground:v4');
+      localStorage.removeItem('molaris-playground:v3');
+      return saved ? Object.fromEntries(KEPT.filter((k) => k in saved).map((k) => [k, saved[k]])) : null;
     } catch {
       return null;
     }
   }
 
   #save() {
-    // Props aren't kept: every component opens on its first use case.
-    const { query, values, ...kept } = this.#state;
+    const kept = Object.fromEntries(KEPT.map((k) => [k, this.#state[k]]));
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(kept)); } catch { /* storage unavailable */ }
   }
 
@@ -300,12 +323,29 @@ class MolarisPlayground extends HTMLElement {
         ${icon(d.icon)}<span class="mpg-menu-text"><b>${d.label}</b><small>${d.width ? `${d.width} × ${d.height}` : d.hint}</small></span>${icon('check', 'mpg-menu-check')}
       </button>`).join('');
     const tip = (text) => `data-tip="${text}" aria-label="${text}"`;
-    this.innerHTML = `
+    const site = PLAYGROUND_SITE;
+    const nav = site.nav.map(([id, label, href]) =>
+      `<a href="${href}"${id === 'playground' ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  this.innerHTML = `
       <div class="mpg-app">
         <header class="mpg-top">
-          <a class="mpg-brand" href="?" data-home><span class="mpg-logo" aria-hidden="true">M</span><span>Molaris</span><span class="mpg-version" data-version></span></a>
-          <span class="mpg-top-sub">Playground</span>
+          <div class="pg-start">
+            <a class="logo" href="../"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
+            <a class="ver" href="../changelog.html" title="Changelog" data-site-version>v${site.version}</a>
+            <nav class="nav" aria-label="Main">${nav}</nav>
+          </div>
           <div class="mpg-top-tools">
+            <div class="pg-examples" hidden>
+              <button type="button" class="mpg-tool-btn pg-examples-btn" aria-haspopup="true" aria-expanded="false">
+                <span class="mpg-tool-label"><span class="pg-examples-k">Example</span> <span class="pg-examples-v"></span></span>${icon('chevron', 'mpg-chev')}
+              </button>
+              <div class="pg-examples-menu" hidden>
+                <section class="mpg-presets" aria-label="Examples">
+                  <div class="mpg-preset-list" role="radiogroup" aria-label="Examples" data-presets></div>
+                  <p class="mpg-preset-about" data-preset-about></p>
+                </section>
+              </div>
+            </div>
             <div class="mpg-pop-wrap">
               <button type="button" class="mpg-tool-btn" data-menu-button="viewport" aria-haspopup="menu" aria-expanded="false">
                 <span data-viewport-icon></span><span class="mpg-tool-label" data-viewport-label></span>${icon('chevron', 'mpg-chev')}
@@ -321,9 +361,6 @@ class MolarisPlayground extends HTMLElement {
               </div>
             </div>
             <span class="mpg-top-sep" aria-hidden="true"></span>
-            <div class="mpg-seg mpg-seg--icons" role="radiogroup" aria-label="Layout" data-seg="layout">
-              ${LAYOUTS.map(([v, label, ic]) => `<button type="button" role="radio" data-value="${v}" ${tip(label)}>${icon(ic)}</button>`).join('')}
-            </div>
             <div class="mpg-seg mpg-seg--icons" role="radiogroup" aria-label="Canvas" data-seg="background">
               ${BACKGROUNDS.map(([v, label]) => `<button type="button" role="radio" data-value="${v}" ${tip(label)}><span class="mpg-swatch mpg-swatch--${v}"></span></button>`).join('')}
             </div>
@@ -338,6 +375,11 @@ class MolarisPlayground extends HTMLElement {
               </div>
             </div>
             <button type="button" class="mpg-icon-btn" data-toggle="theme" ${tip('Dark mode')}></button>
+          </div>
+          <div class="pg-end">
+            <button type="button" class="search-btn" aria-label="Search the docs">${docIcon('search', 16)}<span>Search docs</span><kbd>⌘K</kbd></button>
+            <a class="icon-btn" href="${site.repo}" aria-label="GitHub">${docIcon('github', 19)}</a>
+            <button type="button" class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false">${docIcon('menu', 20)}</button>
           </div>
         </header>
 
@@ -357,10 +399,6 @@ class MolarisPlayground extends HTMLElement {
                 <p class="mpg-about" data-about></p>
               </div>
             </div>
-            <section class="mpg-presets" aria-label="Use cases">
-              <div class="mpg-preset-list" role="radiogroup" aria-label="Use cases" data-presets></div>
-              <p class="mpg-preset-about" data-preset-about></p>
-            </section>
           </div>
           <div class="mpg-device-note">${icon('touch')}<span><b>Width only.</b> Polaris switches to touch sizes on touch screens, not narrow windows.</span><button type="button" class="mpg-link" data-open-qr>Open on your phone</button></div>
           <div class="mpg-panes">
@@ -389,9 +427,15 @@ class MolarisPlayground extends HTMLElement {
           </div>
         </main>
 
-        <aside class="mpg-inspector" aria-label="Props">
-          <header class="mpg-inspector-head"><h2>${icon('sliders')}Props</h2><button type="button" class="mpg-ghost" data-reset>${icon('reset')}<span>Reset</span></button></header>
-          <form class="mpg-props" data-controls></form>
+        <aside class="mpg-inspector" aria-label="Inspector">
+          <header class="mpg-inspector-head">
+            <div class="mpg-tabs" role="tablist" aria-label="Inspector">
+              <button type="button" role="tab" id="mpg-tab-props" aria-controls="mpg-panel" aria-selected="true" data-tab="props">Properties</button>
+              <button type="button" role="tab" id="mpg-tab-preview" aria-controls="mpg-panel" aria-selected="false" data-tab="preview">Preview<span class="mpg-count" data-preview-count></span></button>
+            </div>
+            <button type="button" class="mpg-ghost" data-reset>${icon('reset')}<span>Reset</span></button>
+          </header>
+          <form class="mpg-props" id="mpg-panel" role="tabpanel" aria-labelledby="mpg-tab-props" data-controls></form>
         </aside>
       </div>`;
     this.#bind();
@@ -402,11 +446,13 @@ class MolarisPlayground extends HTMLElement {
     const on = (target, type, fn) => target.addEventListener(type, fn, { signal });
     const s = this.#state;
 
-    const version = () => window.Molaris?.version;
-    this.$('[data-version]').textContent = version() ? `v${version()}` : '';
-    customElements.whenDefined('m-banner').then(() => {
-      if (version()) this.$('[data-version]').textContent = `v${version()}`;
-    });
+    const versionEl = this.$('[data-site-version]');
+    const setVersion = () => {
+      const v = window.Molaris?.version ?? PLAYGROUND_SITE.version;
+      if (versionEl) versionEl.textContent = `v${v}`;
+    };
+    setVersion();
+    customElements.whenDefined('m-banner').then(setVersion);
 
     // Sidebar
     const search = this.$('[data-search]');
@@ -422,11 +468,6 @@ class MolarisPlayground extends HTMLElement {
       const item = e.target.closest('[data-component]');
       if (item) this.#select(item.dataset.component);
     });
-    on(this.$('[data-home]'), 'click', (e) => {
-      e.preventDefault();
-      search.focus();
-    });
-
     // Toolbar
     this.querySelectorAll('[data-seg]').forEach((group) => on(group, 'click', (e) => {
       const button = e.target.closest('[data-value]');
@@ -457,8 +498,17 @@ class MolarisPlayground extends HTMLElement {
       if (!e.target.closest?.('.mpg-pop-wrap')) this.#openMenu(null);
     });
     on(document, 'keydown', (e) => {
-      if (e.key === 'Escape') this.#openMenu(null);
+      if (e.key === 'Escape') {
+        const exBtn = this.$('.pg-examples-btn');
+        if (exBtn?.getAttribute('aria-expanded') === 'true') {
+          setExamplesOpen(false);
+          exBtn.focus();
+          return;
+        }
+        this.#openMenu(null);
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (e.target.closest?.('.search-btn')) return;
         e.preventDefault();
         search.focus();
         search.select();
@@ -486,14 +536,51 @@ class MolarisPlayground extends HTMLElement {
     this.#resize = new ResizeObserver(() => this.#fitDevices());
     this.querySelectorAll('[data-canvas]').forEach((canvas) => this.#resize.observe(canvas));
 
+    const setExamplesOpen = (open) => {
+      const menu = this.$('.pg-examples-menu');
+      const btn = this.$('.pg-examples-btn');
+      if (!menu || !btn) return;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    on(this.$('.pg-examples-btn'), 'click', (e) => {
+      e.stopPropagation();
+      setExamplesOpen(this.$('.pg-examples-menu')?.hidden ?? true);
+    });
+    on(document, 'click', (e) => {
+      if (!e.target.closest?.('.pg-examples')) setExamplesOpen(false);
+    });
     on(this.$('[data-presets]'), 'click', (e) => {
       const button = e.target.closest('[data-preset]');
-      if (button) this.#applyPreset(button.dataset.preset);
+      if (button) {
+        this.#applyPreset(button.dataset.preset);
+        setExamplesOpen(false);
+        this.$('.pg-examples-btn')?.focus();
+      }
     });
 
     // Props
     on(this.$('[data-reset]'), 'click', () => {
       this.#applyPreset(PRESETS[s.component]?.[0]?.id ?? null);
+    });
+    // Properties / Preview: a two-tab strip; arrow keys move between visible tabs, as tablists do.
+    const tablist = this.$('.mpg-tabs');
+    const selectTab = (tab) => {
+      this.#tab = tab.dataset.tab;
+      this.#renderControls();
+      tab.focus();
+    };
+    on(tablist, 'click', (e) => {
+      const tab = e.target.closest('[data-tab]');
+      if (tab && tab.dataset.tab !== this.#tab) selectTab(tab);
+    });
+    on(tablist, 'keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = [...tablist.querySelectorAll('[data-tab]:not([hidden])')];
+      const at = tabs.indexOf(document.activeElement);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault();
+      selectTab(tabs[next]);
     });
   }
 
@@ -502,7 +589,7 @@ class MolarisPlayground extends HTMLElement {
     const s = this.#state;
     const app = this.$('.mpg-app');
     const device = this.#device();
-    Object.assign(app.dataset, { layout: s.layout, bg: s.background, code: String(s.code), device: device ? 'on' : 'none', withDesktop: String(Boolean(device) && s.withDesktop) });
+    Object.assign(app.dataset, { layout: 'split', bg: s.background, code: String(s.code), device: device ? 'on' : 'none', withDesktop: String(Boolean(device) && s.withDesktop) });
     this.querySelectorAll('[data-seg]').forEach((group) => group.querySelectorAll('[data-value]').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.value === s[group.dataset.seg]));
     }));
@@ -650,6 +737,7 @@ class MolarisPlayground extends HTMLElement {
   #select(key) {
     const s = this.#state;
     s.component = key;
+    this.#tab = 'props';
     const url = new URL(location.href);
     url.searchParams.set('c', key);
     history.replaceState(null, '', url);
@@ -690,7 +778,10 @@ class MolarisPlayground extends HTMLElement {
   #renderPresets() {
     const presets = PRESETS[this.#state.component] ?? [];
     const active = this.#activePreset();
-    this.$('.mpg-presets').hidden = !presets.length;
+    const examples = this.$('.pg-examples');
+    if (examples) examples.hidden = !presets.length;
+    const label = this.$('.pg-examples-v');
+    if (label) label.textContent = active?.label ?? 'Custom';
     this.$('[data-presets]').innerHTML = presets.map((p) => `<button type="button" class="mpg-preset" role="radio" aria-checked="${p === active}" data-preset="${p.id}">${esc(p.label)}</button>`).join('')
       + (active ? '' : '<span class="mpg-preset mpg-preset--custom" aria-current="true">Custom</span>');
     this.$('[data-preset-about]').textContent = active?.about ?? 'Your own combination of props. Pick a use case to start from one again.';
@@ -728,24 +819,39 @@ class MolarisPlayground extends HTMLElement {
       }
       return `<div class="mpg-prop"><span class="mpg-prop-label"><label id="${id}-label" for="${id}">${esc(c.label)}</label>${note}</span>${input}</div>`;
     };
-    const visible = comp.controls.filter((c) => !c.when || c.when(values));
-    const shared = visible.filter((c) => !c.mOnly);
-    const extras = visible.filter((c) => c.mOnly);
+    const all = comp.controls.filter((c) => !c.when || c.when(values));
+    const previewControls = all.filter((c) => c.preview);
+    // The Preview tab exists only for components that have preview settings.
+    if (!previewControls.length) this.#tab = 'props';
+    const previewTab = this.$('[data-tab="preview"]');
+    previewTab.hidden = !previewControls.length;
+    this.$('[data-preview-count]').textContent = previewControls.length || '';
+    this.querySelectorAll('[data-tab]').forEach((t) => {
+      t.setAttribute('aria-selected', String(t.dataset.tab === this.#tab));
+      t.tabIndex = t.dataset.tab === this.#tab ? 0 : -1;
+    });
+    form.setAttribute('aria-labelledby', `mpg-tab-${this.#tab}`);
+    const visible = all;
+    const props = all.filter((c) => !c.preview);
+    const shared = props.filter((c) => !c.mOnly);
+    const extras = props.filter((c) => c.mOnly);
     // Shared props in groups by what they do; Molaris additions in their own section, in Molaris color.
-    const closed = this.#closedSections;
     const section = (id, title, list, extra = '') => list.length ? `
-      <details class="mpg-section${extra}" data-section="${id}" ${closed.has(id) ? '' : 'open'}>
+      <details class="mpg-section${extra}" data-section="${id}" ${id === 'molaris' ? 'open' : ''}>
         <summary><span>${title}</span><span class="mpg-count">${list.length}</span>${icon('chevron', 'mpg-chev')}</summary>
         <div class="mpg-section-body">${list.map(field).join('')}</div>
       </details>` : '';
     const grouped = PROP_GROUPS.map(([id, title]) => [id, title, shared.filter((c) => propGroup(c.key) === id)]);
-    form.innerHTML = grouped.map(([id, title, list]) => section(id, title, list)).join('')
-      + section('molaris', 'Molaris additions', extras, ' mpg-section--m')
-      + (shared.length ? '' : '<p class="mpg-note" style="padding:16px">No shared props</p>');
-    form.querySelectorAll('details[data-section]').forEach((d) => d.addEventListener('toggle', () => {
-      if (d.open) closed.delete(d.dataset.section);
-      else closed.add(d.dataset.section);
-    }));
+    form.innerHTML = this.#tab === 'preview'
+      ? `<p class="mpg-tab-note">Only changes how the preview looks. Not part of the code.</p><div class="mpg-section-body">${previewControls.map(field).join('')}</div>`
+      : section('molaris', 'Molaris additions', extras, ' mpg-section--m')
+        + grouped.map(([id, title, list]) => section(id, title, list)).join('')
+        + (shared.length ? '' : '<p class="mpg-note" style="padding:16px">No shared props</p>');
+    form.querySelectorAll('details[data-section]').forEach((d) => {
+      if (d.dataset.section === 'molaris') {
+        d.querySelector('summary')?.addEventListener('click', (e) => e.preventDefault());
+      }
+    });
     const shownKeys = () => visible.length === comp.controls.filter((c) => !c.when || c.when(values)).length
       && visible.every((c) => !c.when || c.when(values));
     const commit = (key, value) => {
@@ -776,14 +882,14 @@ class MolarisPlayground extends HTMLElement {
     const values = effective(comp, s.values[s.component]);
     const inline = !this.#device() || s.withDesktop;
     // Until Polaris and Molaris define every element the markup uses, the stages wait; see whenDefined().
-    const pending = inline && !waited ? Object.keys(SIDES).flatMap((side) => undefinedTags(comp.markup(side, values))) : [];
+    const pending = inline && !waited ? Object.keys(SIDES).flatMap((side) => undefinedTags(stageMarkup(comp, side, values))) : [];
     const ready = pending.length === 0;
     const token = (this.#pendingUpdate = ready ? null : Symbol('update'));
     if (!ready) whenDefined(pending).then(() => this.#pendingUpdate === token && this.#update(true));
     for (const side of Object.keys(SIDES)) {
       const pane = this.#pane(side);
-      const markup = comp.markup(side, values);
-      this.#markup[side] = markup;
+      const markup = stageMarkup(comp, side, values);
+      this.#markup[side] = codeMarkup(comp, side, values);
       pane.querySelector('[data-tag]').textContent = comp.tagFor?.(side) ?? `<${side}-${s.component}>`;
       const stage = pane.querySelector('[data-stage]');
       this.#wiring[side]?.abort();
@@ -801,7 +907,7 @@ class MolarisPlayground extends HTMLElement {
 
   /** Over the Polaris side: hatching and the Molaris additions in use, which only the Molaris side shows. */
   #renderUnsupported(comp, values) {
-    const used = comp.controls.filter((c) => (!c.when || c.when(values))
+    const used = comp.controls.filter((c) => !c.preview && (!c.when || c.when(values))
       && ((c.mOnly && values[c.key] !== c.value) || c.mOnlyValues?.includes(values[c.key])));
     const pane = this.#pane('s');
     const cover = pane.querySelector('[data-unsupported]');

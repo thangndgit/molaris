@@ -334,14 +334,21 @@ html[data-mpg-theme='dark'] .mpg-logo { color: #1a1a1a; }
 /* Marker wrapper for the text-area overflow preset; height is applied to the native textarea in wire(). */
 .mpg-textarea-scroll { display: block; max-inline-size: 100%; }
 
-.mpg-code-wrap { display: none; border-top: 1px solid var(--mpg-line); background: var(--mpg-sunken); }
-.mpg-app[data-code='true'] .mpg-code-wrap { display: block; }
-.mpg-code-head { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 16px 0; color: var(--mpg-ink-3); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+/* Share the full code-row height, not just its outer background: short snippets must not leave a
+   scrollbar halfway up beside a longer snippet. Only the pre owns scrolling. */
+.mpg-code-wrap { display: none; min-inline-size: 0; min-block-size: 0; border-top: 1px solid var(--mpg-line); background: var(--mpg-sunken); }
+.mpg-app[data-code='true'] .mpg-code-wrap { display: grid; grid-template-rows: auto minmax(72px, 1fr); }
+.mpg-code-wrap { align-self: stretch; }
+.mpg-code-head { display: flex; align-items: center; gap: 8px; min-inline-size: 0; margin: 0; padding: 8px 16px 0; color: var(--mpg-ink-3); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .mpg-code-head .mpg-icon { width: 14px; height: 14px; }
 .mpg-code-lines { margin-inline-start: auto; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.mpg-code { height: 200px; margin: 0; overflow: auto; padding: 8px 16px 16px; font: 12.5px/1.7 var(--mpg-mono); white-space: pre; tab-size: 2; scrollbar-width: thin; color: var(--mpg-ink); }
-.mpg-app[data-layout='stack'] .mpg-code { height: auto; max-height: 320px; }
-.mpg-code code { font: inherit; background: none !important; padding: 0 !important; }
+.mpg-code {
+  box-sizing: border-box; inline-size: 100%; min-inline-size: 0; height: auto; min-height: 72px; max-height: 240px;
+  align-self: stretch; margin: 0; overflow: auto; overscroll-behavior-inline: contain; padding: 8px 16px 16px;
+  font: 12.5px/1.7 var(--mpg-mono); white-space: pre; tab-size: 2; scrollbar-width: thin; color: var(--mpg-ink);
+}
+.mpg-app[data-layout='stack'] .mpg-code { max-height: 320px; }
+.mpg-code code { display: block; inline-size: max-content; min-inline-size: 100%; font: inherit; background: none !important; padding: 0 !important; }
 .mpg-code .hljs-tag { color: var(--mpg-code-tag); }
 .mpg-code .hljs-name { color: var(--mpg-code-name); }
 .mpg-code .hljs-attr { color: var(--mpg-code-attr); }
@@ -377,9 +384,19 @@ html[data-mpg-theme='dark'] .mpg-logo { color: #1a1a1a; }
 
 /* ---- inspector --------------------------------------------------------------------------------------- */
 .mpg-inspector { display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--mpg-line); background: var(--mpg-panel); }
-.mpg-inspector-head { display: flex; align-items: center; justify-content: space-between; height: 48px; flex: none; padding: 0 8px 0 16px; border-bottom: 1px solid var(--mpg-line); }
+.mpg-inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; flex: none; padding: 0 8px 0 16px; border-bottom: 1px solid var(--mpg-line); }
 .mpg-inspector-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 650; }
 .mpg-inspector-head h2 .mpg-icon { color: var(--mpg-ink-3); }
+/* Inspector tabs: Properties (attributes and content; the code) and Preview (how the stage presents them). */
+.mpg-tabs { display: flex; align-self: stretch; gap: 16px; }
+.mpg-tabs [role="tab"] { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; border: 0; background: none; color: var(--mpg-ink-3); font: 650 13px/1 var(--mpg-font); cursor: pointer; }
+.mpg-tabs [role="tab"][hidden] { display: none; }
+.mpg-tabs [role="tab"]:hover { color: var(--mpg-ink); }
+.mpg-tabs [role="tab"][aria-selected="true"] { color: var(--mpg-ink); }
+.mpg-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: currentColor; }
+.mpg-tabs [role="tab"]:focus-visible { outline: none; box-shadow: var(--mpg-focus); border-radius: 4px; }
+.mpg-tabs .mpg-count:empty { display: none; }
+.mpg-tab-note { margin: 0; padding: 12px 16px 4px; color: var(--mpg-ink-3); font-size: 12px; line-height: 1.45; }
 .mpg-props { display: grid; align-content: start; overflow: auto; scrollbar-width: thin; }
 .mpg-section { border-bottom: 1px solid var(--mpg-line); }
 .mpg-section > summary {
@@ -493,3 +510,187 @@ html[data-mpg-theme='dark'] .mpg-code-wrap { border-top-color: var(--mpg-line-st
   text-decoration: none;
 }
 .docs-nav a:hover { text-decoration: underline; }
+/* Molaris playground, docs edition. Loaded after the playground's own stylesheet.
+   Stage first: one 56px bar, the components on an admin canvas as the largest thing on screen, settings
+   collapsed, and as little secondary text as possible. */
+:root {
+  --mpg-bg: var(--surface);
+  --mpg-panel: var(--bg);
+  --mpg-sunken: var(--surface);
+  --mpg-line: var(--line);
+  --mpg-line-strong: var(--line-strong);
+  --mpg-ink: var(--ink);
+  --mpg-ink-2: var(--ink-2);
+  --mpg-ink-3: var(--ink-3);
+  --mpg-hover: var(--surface);
+  --mpg-seg: var(--surface-2);
+  --mpg-polaris: var(--ink-3);
+  --mpg-polaris-soft: var(--surface-2);
+  --mpg-polaris-line: var(--line-strong);
+  --mpg-polaris-ink: var(--ink-2);
+  --mpg-m: var(--ink);
+  --mpg-m-soft: var(--surface-2);
+  --mpg-m-line: var(--ink);
+  --mpg-m-ink: var(--ink);
+  --mpg-accent: var(--ink);
+  --mpg-shadow-lg: var(--shadow-lg);
+  --mpg-font: var(--font);
+  --mpg-mono: var(--mono);
+  --pg-bar: 56px;
+}
+
+/* ---- frame ----------------------------------------------------------------------------------------------- */
+body.docs-playground { --pg-head: 0px; }
+@media (min-width: 761px) {
+  html:has(body.docs-playground) { height: 100%; overflow: hidden; }
+  body.docs-playground { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  body.docs-playground molaris-playground { flex: 1 1 auto; min-height: 0; height: auto; }
+  /* The playground pins its app with position: fixed; keep it in the column. */
+  body.docs-playground .mpg-app { position: relative; inset: auto; height: 100%; }
+  body.docs-playground .mpg-boot { height: 100%; }
+}
+body.docs-playground .mpg-app { background: var(--surface); }
+@media (min-width: 1201px) { body.docs-playground .mpg-app { grid-template-rows: var(--pg-bar) minmax(0, 1fr); grid-template-columns: 208px minmax(0, 1fr) 296px; } }
+@media (min-width: 761px) and (max-width: 1200px) { body.docs-playground .mpg-app { grid-template-rows: var(--pg-bar) minmax(0, 1fr) auto; } }
+/* ---- the bar --------------------------------------------------------------------------------------------- */
+body.docs-playground .mpg-top { height: var(--pg-bar); gap: 8px; padding: 0 12px 0 16px; background: var(--bg); }
+body.docs-playground .mpg-brand,
+body.docs-playground .mpg-top-sub { display: none; }
+.pg-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pg-start .nav { margin-inline-start: 4px; }
+.pg-end { display: flex; align-items: center; gap: 4px; padding-inline-start: 8px; margin-inline-start: 4px; border-inline-start: 1px solid var(--line); }
+.pg-end .search-btn { min-width: 0; width: 36px; padding: 0; justify-content: center; background: none; border-color: transparent; }
+.pg-end .search-btn span, .pg-end .search-btn kbd { display: none; }
+.pg-end .search-btn:hover { background: var(--surface); }
+body.docs-playground .mpg-top-tools { gap: 4px; }
+@media (max-width: 1100px) { .pg-start .ver { display: none; } }
+@media (max-width: 900px) {
+  .pg-start .nav { position: fixed; inset: var(--pg-bar) 0 auto; z-index: 60; display: none; }
+  body[data-pg-menu] .pg-start .nav { display: flex; }
+}
+@media (max-width: 760px) {
+  body.docs-playground .mpg-app { height: auto; }
+  body.docs-playground .mpg-top { top: var(--pg-head); height: auto; min-height: var(--pg-bar); flex-wrap: wrap; padding-block: 8px; }
+  body.docs-playground .mpg-side { top: calc(var(--pg-head) + var(--pg-bar)); }
+}
+
+/* ---- sidebar --------------------------------------------------------------------------------------------- */
+@media (min-width: 761px) {
+  body.docs-playground .mpg-side { gap: 12px; padding: 0 8px 12px; background: var(--bg); }
+  body.docs-playground .mpg-search { flex: none; margin: 12px 4px 0; }
+}
+body.docs-playground .mpg-nav-item { padding-block: 5px; font-size: 13.5px; }
+body.docs-playground .mpg-side-foot { display: none; }
+
+/* ---- stage ----------------------------------------------------------------------------------------------- */
+body.docs-playground .mpg-main { gap: 16px; padding: 24px 28px 32px; }
+/* Stage header: the component's name and one line of description. Examples live in the inspector. */
+body.docs-playground .mpg-intro { gap: 0; }
+body.docs-playground .mpg-hero-icon,
+body.docs-playground .mpg-crumb { display: none; }
+body.docs-playground .mpg-title { font-size: 22px; line-height: 28px; letter-spacing: -.025em; }
+body.docs-playground .mpg-about { margin-top: 4px; max-width: 72ch; color: var(--ink-3); font-size: 13.5px; line-height: 20px; }
+
+/* Examples (the playground's presets): a toolbar dropdown whose menu holds the radio list and the note. */
+.pg-examples { position: relative; display: flex; align-items: center; margin-inline-end: 4px; }
+.pg-examples[hidden] { display: none; }
+.pg-examples-k { color: var(--ink-3); }
+/* The button is the playground's own tool button; only the example name is capped. */
+.pg-examples-v { display: inline-block; max-width: 180px; overflow: hidden; vertical-align: bottom; text-overflow: ellipsis; white-space: nowrap; }
+.pg-examples-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 280px; max-height: min(70vh, 520px); overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow-lg); }
+.pg-examples-menu[hidden] { display: none; }
+@media (max-width: 760px) { body.docs-playground .mpg-top-tools > .pg-examples + .mpg-pop-wrap { display: none; } .pg-examples-menu { position: fixed; top: calc(var(--pg-bar) + 8px); left: 12px; right: 12px; width: auto; } .pg-examples-k { display: none; } }
+body.docs-playground .pg-examples-menu .mpg-presets { display: block; margin: 0; padding: 6px; border: 0; }
+body.docs-playground .pg-examples-menu .mpg-preset-list { display: grid; gap: 2px; width: 100%; margin: 0; padding: 0; overflow: visible; background: none; box-shadow: none; }
+/* Menu rows: plain text, the selected one bold with a check at the end, as in Polaris action lists. */
+body.docs-playground .pg-examples-menu .mpg-preset { justify-content: space-between; gap: 12px; width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 500; text-align: start; box-shadow: none; }
+body.docs-playground .pg-examples-menu .mpg-preset:hover { background: var(--surface); color: var(--ink); box-shadow: none; }
+body.docs-playground .pg-examples-menu .mpg-preset[aria-checked="true"] { background: var(--surface-2); color: var(--ink); font-weight: 600; box-shadow: none; }
+body.docs-playground .pg-examples-menu .mpg-preset[aria-checked="true"]::after { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+body.docs-playground .pg-examples-menu .mpg-preset--custom,
+body.docs-playground .pg-examples-menu .mpg-preset--custom:hover { color: var(--ink-3); font-style: normal; }
+body.docs-playground .pg-examples-menu .mpg-preset-about { margin: 6px 0 0; padding: 10px 10px 6px; border-top: 1px solid var(--line); background: none; color: var(--ink-3); font-size: 12.5px; line-height: 18px; white-space: normal; }
+body.docs-playground .pg-examples-menu .mpg-preset-about:empty { display: none; }
+
+/* Panes always sit side by side; the playground stacks them itself when the stage is narrow. */
+body.docs-playground .mpg-top-tools .mpg-seg[data-seg="layout"] { display: none; }
+
+/* Panes: the canvas is the card. A slim label row on top, no colored borders. */
+body.docs-playground .mpg-panes { gap: 16px; flex: none; align-content: start; grid-auto-rows: auto; }
+/* Each pane spans three shared rows (label, canvas, code), so both canvases are as tall as each other whatever the code length. */
+body.docs-playground .mpg-pane { display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+body.docs-playground .mpg-pane { border-top: 0; border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, .04); }
+body.docs-playground .mpg-pane-head { height: 40px; padding: 0 6px 0 14px; gap: 10px; border-bottom-color: var(--line); }
+body.docs-playground .mpg-lib { font-size: 12.5px; font-weight: 600; }
+body.docs-playground .mpg-pane-tag { font-size: 11.5px; color: var(--ink-3); opacity: .8; }
+body.docs-playground .mpg-canvas { min-height: 300px; padding: 40px 32px; }
+body.docs-playground .mpg-stage { width: min(100%, 520px); }
+
+body.docs-playground .mpg-code-wrap { background: var(--surface); }
+body.docs-playground .mpg-code-head { padding: 10px 14px 0; }
+body.docs-playground .mpg-code { padding: 6px 14px 14px; font-size: 12px; scrollbar-color: var(--line-strong, #cfcfcb) transparent; }
+
+/* ---- inspector ------------------------------------------------------------------------------------------- */
+body.docs-playground .mpg-inspector { background: var(--bg); }
+body.docs-playground .mpg-inspector-head { height: 56px; padding: 0 10px 0 16px; }
+body.docs-playground .mpg-inspector-head h2 { font-size: 14px; font-weight: 600; }
+body.docs-playground .mpg-section > summary { min-height: 44px; padding: 10px 16px; color: var(--ink-2); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+body.docs-playground .mpg-section[open] > summary { color: var(--ink); }
+body.docs-playground .mpg-section-body { gap: 14px; padding: 2px 16px 18px; }
+body.docs-playground .mpg-prop-label { color: var(--ink-2); font-size: 12.5px; font-weight: 500; line-height: 18px; }
+body.docs-playground .mpg-note { font-size: 12px; }
+/* Molaris additions: pinned to the top of the props as an ink-outlined card, titled with an m- chip. */
+body.docs-playground .mpg-section--m { order: -1; margin: 12px 12px 4px; border: 1px solid var(--ink); border-radius: 12px; background: var(--bg); box-shadow: none; overflow: visible; }
+body.docs-playground .mpg-section--m > summary { color: var(--ink); }
+body.docs-playground .mpg-section--m > summary::before { content: "m-"; width: auto; height: auto; padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--bg); font: 600 11px/18px var(--mono); }
+body.docs-playground .mpg-section--m > summary { cursor: default; }
+body.docs-playground .mpg-section--m > summary:hover { background: none; }
+body.docs-playground .mpg-section--m > summary .mpg-chev { display: none; }
+body.docs-playground .mpg-section--m .mpg-section-body { padding-top: 0; }
+body.docs-playground .mpg-section--m .mpg-count { background: var(--surface-2); color: var(--ink-2); }
+
+/* Library identity without hue: Polaris is a hollow marker, Molaris a solid ink one. */
+body.docs-playground .mpg-lib::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+body.docs-playground .mpg-lib--m::before { background: var(--ink); box-shadow: none; }
+body.docs-playground .mpg-unsupported-label { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 2px rgba(0, 0, 0, .06); }
+body.docs-playground .mpg-unsupported-label::before { background: var(--ink); }
+
+/* The whole inspector scrolls as one column under a sticky head, so examples, the Molaris card and the
+   other sections keep their full height instead of being squeezed into what is left. */
+body.docs-playground .mpg-inspector { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.docs-playground .mpg-inspector-head { position: sticky; top: 0; z-index: 3; flex: none; background: var(--bg); border-bottom: 1px solid var(--line); }
+body.docs-playground .mpg-props { flex: none; overflow: visible; }
+body.docs-playground .mpg-props > * { flex: none; min-height: max-content; }
+
+/* ---- dark theme, toggled by the playground on <html> ----------------------------------------------------- */
+html[data-mpg-theme="dark"] {
+  --bg: #161616;
+  --surface: #0e0e0e;
+  --surface-2: #262626;
+  --line: #2a2a2a;
+  --line-strong: #444;
+  --ink: #f3f3f3;
+  --ink-2: #cacaca;
+  --ink-3: #9d9d9d;
+  --polaris: #9d9d9d;
+  --mpg-polaris: var(--ink-3);
+  --mpg-polaris-soft: var(--surface-2);
+  --mpg-polaris-line: var(--line-strong);
+  --mpg-polaris-ink: var(--ink-2);
+  --mpg-m: var(--ink);
+  --mpg-m-soft: var(--surface-2);
+  --mpg-m-line: var(--ink);
+  --mpg-m-ink: var(--ink);
+  --mpg-accent: var(--ink);
+  --mpg-accent-on: var(--bg);
+  --molaris: #f3f3f3;
+  --molaris-soft: #262626;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .04);
+  --focus: #66a0ff;
+}
+html[data-mpg-theme="dark"] .hd { background: rgba(22, 22, 22, .9); }
+html[data-mpg-theme="dark"] .logo-mark { background: #f3f3f3; color: #161616; }
+html[data-mpg-theme="dark"] .nav { background: transparent; }
+@media (max-width: 900px) { html[data-mpg-theme="dark"] .nav { background: var(--bg); } }
+html[data-mpg-theme="dark"] .sd { background: var(--bg); color: var(--ink); }

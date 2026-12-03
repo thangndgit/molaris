@@ -1,6 +1,7 @@
 import {
   esc, attr, setMarkup, appendMarkup, iconControl, FIELD_TONES, COLORS, TEXT_AREA_SCROLL_MAX,
 } from '../shared.js';
+import { toneContext, toneContextPresets } from './tone-context.js';
 
 export const COMPONENTS = {
   banner: {
@@ -13,13 +14,16 @@ export const COMPONENTS = {
       { key: 'dismissible', label: 'Dismissible', type: 'bool', value: true },
       { key: 'list', label: 'Block content (list)', type: 'bool', value: false },
       { key: 'hidden', label: 'Hidden', type: 'bool', value: false, note: 'hides the banner, as after dismissing' },
-      { key: 'container', label: 'Container', type: 'select', options: ['page', 'popover'], value: 'page', note: 'Molaris uses 12px padding in a popover' },
+      { key: 'container', label: 'Container', type: 'select', options: ['page', 'popover'], value: 'page', preview: true, note: 'to compare both banners inside a popover' },
     ],
     markup(side, v) {
       const tag = `${side}-banner`;
       const actions = ['Assign with AI', 'Review'].slice(0, Number(v.actions)).map((t) => `\n  <s-button slot="secondary-actions" variant="secondary">${t}</s-button>`).join('');
       const list = v.list ? '\n  <s-unordered-list><s-list-item>Black polo</s-list-item><s-list-item>White shirt</s-list-item></s-unordered-list>' : '';
-      const banner = `<${tag}${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('heading', v.heading)}${attr('dismissible', v.dismissible)}${attr('hidden', v.hidden)}>\n  ${esc(v.message)}${list}${actions}\n</${tag}>`;
+      return `<${tag}${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('heading', v.heading)}${attr('dismissible', v.dismissible)}${attr('hidden', v.hidden)}>\n  ${esc(v.message)}${list}${actions}\n</${tag}>`;
+    },
+    // Preview only: the banner inside a popover, to compare both there.
+    stage(side, v, banner) {
       if (v.container !== 'popover') return banner;
       const id = `${side}-banner-popover`;
       const indented = banner.replace(/\n/g, '\n    ');
@@ -172,7 +176,48 @@ Object.assign(COMPONENTS, {
   'email-field': textLike({ label: 'Email', tag: 'email-field', fieldLabel: 'Email', value: 'hello@example.com', own: lengthControls }),
   'url-field': textLike({ label: 'URL', tag: 'url-field', fieldLabel: 'Website', value: 'https://example.com', own: lengthControls }),
   'password-field': textLike({ label: 'Password', tag: 'password-field', fieldLabel: 'Password', value: 'secret123', own: lengthControls }),
+  'color-field': textLike({
+    label: 'Color', tag: 'color-field', fieldLabel: 'Brand color', value: '#8051FF',
+    own: [
+      { key: 'alpha', label: 'Alpha', type: 'bool', value: false, attribute: 'alpha', note: 'adds transparency: #RRGGBBAA' },
+      { key: 'eyedropper', label: 'Eyedropper', type: 'bool', value: false, attribute: 'eyedropper', mOnly: true, note: 'picks a color from the screen; Chrome and Edge on desktop' },
+    ],
+    indicatorLabel: 'Picked by AI',
+  }),
+  'date-field': textLike({
+    label: 'Date', tag: 'date-field', fieldLabel: 'Publish on', value: '2025-12-24',
+    own: [
+      { key: 'allowDays', label: 'Allowed days', type: 'select', options: ['', 'mon,tue,wed,thu,fri', 'sat,sun'], value: '', attribute: 'allow-days' },
+      { key: 'disallow', label: 'Disallowed dates', type: 'text', value: '', attribute: 'disallow', note: 'comma-separated, ranges with "--"' },
+    ],
+    indicatorLabel: 'Scheduled by AI',
+  }),
 });
+
+COMPONENTS.checkbox = {
+  label: 'Checkbox',
+  controls: [
+    { key: 'label', label: 'Label', type: 'text', value: 'Track quantity' },
+    { key: 'labelVisibility', label: 'Label visibility', type: 'select', options: ['visible', 'exclusive'], value: 'visible' },
+    { key: 'checked', label: 'Checked', type: 'bool', value: true },
+    { key: 'indeterminate', label: 'Indeterminate', type: 'bool', value: false },
+    { key: 'details', label: 'Details', type: 'text', value: '' },
+    { key: 'error', label: 'Error', type: 'text', value: '' },
+    { key: 'name', label: 'Name', type: 'text', value: '', note: 'form data only' },
+    { key: 'value', label: 'Value', type: 'text', value: '', note: 'form data only' },
+    { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
+    { key: 'required', label: 'Required', type: 'bool', value: false, note: 'form validation only; no visual change' },
+    { key: 'tone', label: 'Tone', type: 'select', options: FIELD_TONES, value: 'auto', mOnly: true },
+    { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+  ],
+  markup(side, v) {
+    const tag = side + '-checkbox';
+    const extras = side === 'm' ? attr('tone', v.tone === 'auto' ? '' : v.tone) + attr('loading', v.loading) : '';
+    return '<' + tag + attr('label', v.label) + attr('label-accessibility-visibility', v.labelVisibility === 'visible' ? '' : v.labelVisibility)
+      + attr('checked', v.checked) + attr('indeterminate', v.indeterminate) + attr('details', v.details) + attr('error', v.error)
+      + attr('name', v.name) + attr('value', v.value) + attr('disabled', v.disabled) + attr('required', v.required) + extras + '></' + tag + '>';
+  },
+};
 
 {
   // Overflow preset: wrap the field and cap the native textarea so both libraries show a Polaris scrollbar.
@@ -323,7 +368,7 @@ Object.assign(COMPONENTS, {
       { key: 'blockSize', label: 'Block size', type: 'select', options: ['auto', '96px', '192px'], value: 'auto' },
       { key: 'minBlockSize', label: 'Min block size', type: 'select', options: ['0', '160px'], value: '0' },
       { key: 'maxBlockSize', label: 'Max block size', type: 'select', options: ['none', '80px', '160px'], value: 'none', note: 'a shorter popover scrolls' },
-      { key: 'clipped', label: 'Inside a clipping box', type: 'bool', value: true, note: 'overflow: hidden; both popovers should escape it' },
+      { key: 'clipped', label: 'Inside a clipping box', type: 'bool', value: true, preview: true, note: 'overflow: hidden; both popovers should escape it' },
     ],
     markup(side, v) {
       const id = `${side}-status-menu`;
@@ -349,8 +394,13 @@ Object.assign(COMPONENTS, {
         + attr('max-block-size', v.maxBlockSize === 'none' ? '' : v.maxBlockSize);
       const popover = side === 's'
         ? `<s-popover id="${id}"${sizes(true)}>\n  ${choices}\n</s-popover>`
-        : `<m-popover id="${id}"${attr('placement', v.placement === 'bottom-start' ? '' : v.placement)}${sizes(false)}${v.maxBlockSize !== 'none' ? ' open' : ''}>\n  ${choices}\n</m-popover>`;
-      const body = `${activator}\n${popover}`;
+        : `<m-popover id="${id}"${attr('placement', v.placement === 'bottom-start' ? '' : v.placement)}${sizes(false)}>\n  ${choices}\n</m-popover>`;
+      return `${activator}\n${popover}`;
+    },
+    // Preview only: a clipping box both popovers should escape, and a capped popover opens by itself so the
+    // scrollbars can be compared without a click.
+    stage(side, v, markup) {
+      const body = side === 'm' && v.maxBlockSize !== 'none' ? markup.replace('<m-popover id=', '<m-popover open id=') : markup;
       return v.clipped ? `<div class="mpg-clip">\n${body}\n</div>` : body;
     },
     wire(stage, side, signal) {
@@ -384,8 +434,8 @@ Object.assign(COMPONENTS, {
       { key: 'autocomplete', label: 'Autocomplete', type: 'select', options: ['', 'off', 'on'], value: '', note: 'browser autofill only' },
       { key: 'filters', label: 'Index filters', type: 'bool', value: false, mOnly: true, note: 'chips, a pending key and the suggestion list' },
       { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
-      { key: 'removeOnHover', label: 'Value chip: remove on hover', type: 'bool', value: false, mOnly: true, when: (v) => v.filters },
-      { key: 'manyFilters', label: 'Start with many filters', type: 'bool', value: false, mOnly: true, when: (v) => v.filters },
+      { key: 'removeOnHover', label: 'Demo chips: remove on hover', type: 'bool', value: false, preview: true, when: (v) => v.filters, note: 'sets remove-on-hover on the demo value chips' },
+      { key: 'manyFilters', label: 'Demo chips: start with many', type: 'bool', value: false, preview: true, when: (v) => v.filters, note: 'to see the field overflow' },
       { key: 'filterOverflow', label: 'Filter overflow', type: 'select', options: ['scroll', 'wrap'], value: 'scroll', mOnly: true, when: (v) => v.filters, note: 'scroll: one line that scrolls sideways, as in the admin; wrap: the field grows' },
       { key: 'clearButton', label: 'Clear button', type: 'select', options: ['auto', 'focus', 'none'], value: 'auto', mOnly: true, note: 'auto: while there is a query, and with filters while focused; focus: only while focused' },
     ],
@@ -628,13 +678,99 @@ export const fieldPresets = (error, written = 'Written by AI') => [
   { id: 'error', label: 'Validation error', about: 'Shared behavior: both libraries show the error the same way.', values: { error, required: true } },
 ];
 
+// ---- text and link ------------------------------------------------------------------------------------
+const TEXT_TONES = ['auto', 'neutral', 'info', 'success', 'warning', 'critical', 'caution'];
+const LONG_TITLE = 'Relaxed linen overshirt with corozo buttons, a boxy fit and two chest pockets, washed for a soft hand feel';
+const clampControl = { key: 'lineClamp', label: 'Line clamp', type: 'select', options: ['', '1', '2', '3'], value: '', mOnly: true, note: 'cuts the text after this many lines' };
+const widthControl = { key: 'width', label: 'Container width', type: 'select', options: ['240px', '360px', 'none'], value: '240px', preview: true, note: 'the box around the preview, to see clamping' };
+const inBox = (width, inner) => (width === 'none' ? inner : '<s-box inlineSize="' + width + '">\n  ' + inner + '\n</s-box>');
+
+// ---- card -------------------------------------------------------------------------------------------
+// The Polaris side is s-section: it has a heading, padding and (in this Polaris build) a secondary-actions slot,
+// but no footer or subdued background.
+Object.assign(COMPONENTS, {
+  card: {
+    label: 'Card',
+    tagFor: (side) => (side === 's' ? '<s-section>' : '<m-card>'),
+    controls: [
+      { key: 'heading', label: 'Heading', type: 'text', value: 'Variants' },
+      { key: 'actions', label: 'Header action', type: 'bool', value: true, note: 's-section takes it in its secondary-actions slot' },
+      { key: 'padding', label: 'Padding', type: 'select', options: ['base', 'none'], value: 'base' },
+      { key: 'nested', label: 'Nested section', type: 'bool', value: false, note: 'a section inside: s-section turns flat, m-card stays a full card' },
+      { key: 'a11yLabel', label: 'Accessibility label', type: 'text', value: '', note: 'read by screen readers; not shown' },
+      { key: 'footer', label: 'Footer buttons', type: 'select', options: ['0', '1', '2'], value: '2', mOnly: true },
+      { key: 'background', label: 'Background', type: 'select', options: ['base', 'subdued'], value: 'base', mOnly: true },
+    ],
+    markup(side, v) {
+      const tag = side === 's' ? 's-section' : 'm-card';
+      const actionSlot = side === 's' ? 'secondary-actions' : 'actions';
+      const action = v.actions ? `\n  <s-button slot="${actionSlot}" variant="tertiary">Edit</s-button>` : '';
+      const nested = v.nested ? `\n  <${tag} heading="Inventory">\n    <s-paragraph>Tracked at 2 locations.</s-paragraph>\n  </${tag}>` : '';
+      const footer = side === 'm' ? ['Discard', 'Save'].slice(2 - Number(v.footer)).map((t) => `\n  <s-button slot="footer"${t === 'Save' ? ' variant="primary"' : ''}>${t}</s-button>`).join('') : '';
+      const attrs = attr('heading', v.heading) + attr('padding', v.padding === 'base' ? '' : v.padding)
+        + (side === 'm' ? attr('background', v.background === 'base' ? '' : v.background) : '') + attr('accessibilityLabel', v.a11yLabel);
+      return `<${tag}${attrs}>${action}\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>${nested}${footer}\n</${tag}>`;
+    },
+  },
+});
+
+Object.assign(COMPONENTS, {
+  text: {
+    label: 'Text',
+    controls: [
+      { key: 'text', label: 'Text', type: 'textarea', value: LONG_TITLE },
+      { key: 'type', label: 'Type', type: 'select', options: ['generic', 'strong', 'address', 'redundant'], value: 'generic' },
+      { key: 'tone', label: 'Tone', type: 'select', options: TEXT_TONES, value: 'auto' },
+      { key: 'color', label: 'Color', type: 'select', options: ['base', 'subdued'], value: 'base' },
+      { key: 'fontSize', label: 'Font size', type: 'select', options: ['auto', 'small-200', 'small', 'base', 'large'], value: 'auto' },
+      { key: 'fontWeight', label: 'Font weight', type: 'select', options: ['auto', 'base', 'medium', 'semibold', 'bold'], value: 'auto' },
+      { key: 'numeric', label: 'Tabular numbers', type: 'bool', value: false },
+      clampControl,
+      widthControl,
+    ],
+    markup(side, v) {
+      const tag = side + '-text';
+      const clamp = side === 'm' ? attr('line-clamp', v.lineClamp) : '';
+      const el = '<' + tag + attr('type', v.type === 'generic' ? '' : v.type) + attr('tone', v.tone === 'auto' ? '' : v.tone)
+        + attr('color', v.color === 'base' ? '' : v.color) + attr('fontSize', v.fontSize === 'auto' ? '' : v.fontSize)
+        + attr('fontWeight', v.fontWeight === 'auto' ? '' : v.fontWeight) + attr('fontVariantNumeric', v.numeric ? 'tabular-nums' : '')
+        + clamp + '>' + esc(v.text) + '</' + tag + '>';
+      return el;
+    },
+    stage: (side, v, markup) => inBox(v.width, markup),
+  },
+  link: {
+    label: 'Link',
+    controls: [
+      { key: 'text', label: 'Text', type: 'textarea', value: LONG_TITLE },
+      { key: 'href', label: 'Href', type: 'text', value: '#linen-overshirt', note: 'empty renders a button' },
+      { key: 'tone', label: 'Tone', type: 'select', options: ['auto', 'neutral', 'critical'], value: 'auto' },
+      { key: 'target', label: 'Target', type: 'select', options: ['auto', '_blank', '_self'], value: 'auto' },
+      { key: 'a11yLabel', label: 'Accessibility label', type: 'text', value: '', note: 'read by screen readers; not shown' },
+      clampControl,
+      widthControl,
+    ],
+    markup(side, v) {
+      const tag = side + '-link';
+      const clamp = side === 'm' ? attr('line-clamp', v.lineClamp) : '';
+      const el = '<' + tag + attr('href', v.href) + attr('tone', v.tone === 'auto' ? '' : v.tone)
+        + attr('target', v.target === 'auto' ? '' : v.target) + attr('accessibilityLabel', v.a11yLabel)
+        + clamp + '>' + esc(v.text) + '</' + tag + '>';
+      return el;
+    },
+    stage: (side, v, markup) => inBox(v.width, markup),
+  },
+});
+
+COMPONENTS['tone-context'] = toneContext;
+
 export const PRESETS = {
   banner: [
     { id: 'default', label: 'Polaris parity', about: 'An info banner: both sides should match.', values: {} },
     { id: 'magic', label: 'AI suggestion', about: 'Molaris adds the magic tone for AI work. Polaris doesn\'t know it and falls back to its default tone.', values: { tone: 'magic', actions: '1' } },
     { id: 'critical', label: 'Critical with a list', about: 'Shared behavior: heading, block content and actions lay out the same on both sides.', values: { tone: 'critical', heading: '2 products couldn\'t be grouped', message: 'They use the same option values:', list: true, actions: '2', dismissible: false } },
     { id: 'success', label: 'Done', about: 'Shared behavior: a short, dismissible success message.', values: { tone: 'success', message: 'Group created', actions: '0' } },
-    { id: 'popover', label: 'In a popover', about: 'Molaris drops a banner\'s padding from 16px to 12px inside a popover. Polaris keeps its page padding. Open each popover to compare; only one stays open at a time.', values: { container: 'popover', tone: 'warning', message: '3 products have no color yet', actions: '1', dismissible: false } },
+    { id: 'popover', label: 'In a popover', about: 'A banner inside a popover keeps the same padding as on the page (same as s-banner). Open each popover to compare; only one stays open at a time.', values: { container: 'popover', tone: 'warning', message: '3 products have no color yet', actions: '1', dismissible: false } },
   ],
   select: [
     { id: 'default', label: 'Polaris parity', about: 'No Molaris additions: both sides should look and behave the same.', values: {} },
@@ -672,6 +808,33 @@ export const PRESETS = {
   'email-field': fieldPresets('Enter a valid email', 'Found by AI'),
   'url-field': fieldPresets('Enter a valid URL', 'Found by AI'),
   'password-field': fieldPresets('Use 8 characters or more', 'Generated'),
+  'color-field': [
+    ...fieldPresets('Enter a hex color', 'Picked by AI'),
+    { id: 'alpha', label: 'With transparency', about: 'Shared behavior: alpha adds a transparency slider to the picker and keeps 8-digit hex values. Molaris shows the checkerboard under a see-through swatch.', values: { alpha: true, value: '#8051FFB3' } },
+  ],
+  'date-field': [
+    ...fieldPresets('Enter a date', 'Scheduled by AI'),
+    { id: 'weekdays', label: 'Weekdays only', about: 'Shared behavior: allowed days limit what the calendar lets you pick, on both sides.', values: { allowDays: 'mon,tue,wed,thu,fri' } },
+  ],
+  text: [
+    { id: 'default', label: 'Polaris parity', about: 'No line clamp: both sides wrap the whole title the same way.', values: { lineClamp: '' } },
+    { id: 'clamp-1', label: 'One-line title', about: 'Molaris adds line-clamp, as s-heading and s-paragraph have: a long product name stays on one line with an ellipsis, as in a table cell.', values: { lineClamp: '1' } },
+    { id: 'clamp-2', label: 'Two-line summary', about: 'Molaris cuts the text after two lines. s-text has no line clamp, so Polaris shows the whole text.', values: { lineClamp: '2', color: 'subdued' } },
+    { id: 'tone', label: 'Critical, clamped', about: 'Shared tone and size, plus the Molaris clamp: a long warning stays inside its row.', values: { tone: 'critical', fontWeight: 'semibold', lineClamp: '1', text: 'Out of stock at Hanoi warehouse, Saigon warehouse and the Da Nang pop-up' } },
+  ],
+  link: [
+    { id: 'default', label: 'Polaris parity', about: 'No line clamp: both links wrap the whole text the same way.', values: { lineClamp: '' } },
+    { id: 'clamp-1', label: 'Product name in a table', about: 'Molaris adds line-clamp: the link keeps to one line with an ellipsis, and the whole name is still the click target.', values: { lineClamp: '1' } },
+    { id: 'clamp-2', label: 'Two lines', about: 'Molaris cuts the link after two lines. s-link has no line clamp.', values: { lineClamp: '2' } },
+    { id: 'button', label: 'Button link', about: 'Shared behavior: without href the link renders a button, for actions like opening a modal.', values: { href: '', lineClamp: '1', text: 'View all 24 variants of the linen overshirt' } },
+  ],
+  checkbox: [
+    { id: 'default', label: 'Polaris parity', about: 'No Molaris additions: both sides should look and behave the same.', values: {} },
+    { id: 'magic', label: 'Picked by AI', about: 'Molaris fills the checked box with the magic tone, so merchants see which settings AI turned on. Polaris has no way to mark them.', values: { tone: 'magic', label: 'Sync with AI suggestions' } },
+    { id: 'loading', label: 'AI is deciding', about: 'Molaris locks the checkbox while AI works: the box becomes a spinner and the label goes secondary. Polaris checkboxes have no loading state.', values: { tone: 'magic', loading: true, label: 'Sync with AI suggestions' } },
+    { id: 'indeterminate', label: 'Some selected', about: 'Shared behavior: the indeterminate state shows a dash, as for a partly selected list.', values: { indeterminate: true, label: 'Select all products' } },
+    { id: 'error', label: 'Required', about: 'Shared behavior: both libraries show the error the same way.', values: { checked: false, required: true, error: 'Accept the terms to continue', label: 'I accept the terms' } },
+  ],
   badge: [
     { id: 'default', label: 'Polaris parity', about: 'An info badge: both sides should match.', values: {} },
     { id: 'magic', label: 'AI suggested', about: 'Molaris adds the magic tone. Polaris falls back to its default tone.', values: { tone: 'magic', text: 'Suggested' } },
@@ -711,6 +874,7 @@ export const PRESETS = {
     { id: 'wrap', label: 'Many filters, wrapped', about: 'filterOverflow="wrap": the filters wrap onto more lines and the field grows instead of scrolling.', values: { filters: true, manyFilters: true, filterOverflow: 'wrap' } },
     { id: 'disabled', label: 'Disabled with filters', about: 'Both fields lock the same way; on the Molaris side the filter chips lock with the field, as fieldset controls do.', values: { disabled: true, filters: true } },
   ],
+  'tone-context': toneContextPresets,
   'choice-list': [
     { id: 'default', label: 'Polaris parity', about: 'Radio buttons: Molaris mirrors s-choice-list exactly.', values: {} },
     { id: 'filter', label: 'Filter menu', about: 'Molaris adds the admin\'s filter list: a check for the picked value and an active row.', values: { variant: 'list' } },

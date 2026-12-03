@@ -12,10 +12,11 @@ export const defaults = () => Object.fromEntries(Object.entries(COMPONENTS).map(
 // ---- shell: catalogue -----------------------------------------------------------------------------------
 
 export const GROUPS = [
-  ['Feedback', 'info', ['banner', 'badge', 'progress']],
-  ['Forms', 'text-field', ['select', 'text-field', 'text-area', 'number-field', 'money-field', 'email-field', 'url-field', 'password-field', 'search-field', 'choice-list']],
-  ['Actions', 'chip', ['clickable-chip', 'clickable-chip-group']],
-  ['Overlays', 'popover', ['popover']],
+  ['Fields', 'text-field', ['text-field', 'text-area', 'select', 'number-field', 'money-field', 'email-field', 'url-field', 'password-field', 'color-field', 'date-field', 'checkbox', 'tone-context']],
+  ['Search and filters', 'search-field', ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group']],
+  ['Feedback and overlays', 'info', ['banner', 'badge', 'progress', 'popover']],
+  ['Typography', 'text', ['text', 'link']],
+  ['Layout', 'layers', ['card']],
 ];
 export const groupOf = (key) => GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];
 
@@ -32,6 +33,13 @@ export const ABOUT = {
   'email-field': 'Email input. Molaris adds tones, an indicator and loading.',
   'url-field': 'URL input. Molaris adds tones, an indicator and loading.',
   'password-field': 'Password input. Molaris adds tones, an indicator and loading.',
+  'color-field': 'Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper.',
+  'date-field': 'Date input with a calendar. Molaris adds tones, an indicator and loading.',
+  checkbox: 'A single on/off choice. Molaris adds tones and loading.',
+  'tone-context': 'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
+  text: 'Inline text with Polaris type, tone and size. Molaris adds line-clamp.',
+  link: 'A link, or a button that controls an overlay. Molaris adds line-clamp.',
+  card: 'A card with the look of s-section. Molaris adds a footer for buttons and a subdued background.',
   'search-field': 'Search input. Molaris adds the admin index filters: chips, a pending key and a suggestion list.',
   'choice-list': 'Single or multiple choice. Molaris adds the admin filter list variant with keyboard support.',
   'clickable-chip': 'Compact, removable token. Molaris adds tones, remove on hover and loading.',

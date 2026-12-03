@@ -92,13 +92,26 @@ const WRAP_AT = 64;
 
 // What the stage renders: the code, inside any preview-only frame the component defines (a width box, a popover to
 // sit in, a clipping box). Frames and data-* hooks never reach the code panel; see codeMarkup().
+//
+// A control the inspector hides (its when() is false, e.g. Indicator label while the tone is auto) has no effect:
+// its switch counts as off and its text as empty, so neither the stage nor the code carries a stale value.
+function liveValues(comp, values) {
+  const live = { ...values };
+  for (const control of comp.controls ?? []) {
+    if (!control.when || control.when(values)) continue;
+    if (control.type === 'bool') live[control.key] = false;
+    else if (control.type === 'text' || control.type === 'textarea') live[control.key] = '';
+  }
+  return live;
+}
 function stageMarkup(comp, side, values) {
-  const markup = comp.markup(side, values);
-  return comp.stage ? comp.stage(side, values, markup) : markup;
+  const live = liveValues(comp, values);
+  const markup = comp.markup(side, live);
+  return comp.stage ? comp.stage(side, live, markup) : markup;
 }
 /** The code panel shows the component's real markup only: data-* attributes are playground wiring, not API. */
 function codeMarkup(comp, side, values) {
-  return comp.markup(side, values).replace(/\s+data-[a-z-]+(?:="[^"]*")?/g, '');
+  return comp.markup(side, liveValues(comp, values)).replace(/\s+data-[a-z-]+(?:="[^"]*")?/g, '');
 }
 
 /** Pretty-prints a markup snippet: one element per line, nested by depth, attributes wrapped when long. */
@@ -127,10 +140,13 @@ function formatMarkup(markup) {
       return;
     }
     const inline = `<${node.tag}${node.attrs.map((a) => ` ${a}`).join('')}>`;
-    const open = inline.length + pad.length <= WRAP_AT || node.attrs.length < 2
+    const close = VOID_TAGS.has(node.tag.toLowerCase()) ? '' : `</${node.tag}>`;
+    // The whole line counts, closing tag included, so an empty element never runs past the panel: the same rule
+    // on both sides gives Polaris and Molaris the same shape for the same attributes.
+    const line = pad.length + inline.length + (node.children.length ? 0 : close.length);
+    const open = line <= WRAP_AT || node.attrs.length < 2
       ? [pad + inline]
       : [`${pad}<${node.tag}`, ...node.attrs.map((a) => `${pad}  ${a}`), `${pad}>`];
-    const close = VOID_TAGS.has(node.tag.toLowerCase()) ? '' : `</${node.tag}>`;
     const onlyText = node.children.length === 1 && node.children[0].text;
     if (!node.children.length || (onlyText && open.length === 1 && (open[0] + onlyText + close).length <= WRAP_AT + 16)) {
       open[open.length - 1] += `${onlyText || ''}${close}`;

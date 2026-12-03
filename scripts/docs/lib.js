@@ -53,9 +53,9 @@ const ICONS = {
   token: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M8.5 10.5h7"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
   sparkle: '<path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9Z"/>',
-  external: '<path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/>',
+  external: '<path d="M7 17 17 7M9 7h8v8"/>',
 };
-const extLink = (label) => `${label}<span class="ext" aria-hidden="true">${icon('external', 14)}</span><span class="sr-only"> (opens in a new tab)</span>`;
+const extLink = (label) => `${label}<span class="ext" aria-hidden="true">${icon('external', 12)}</span><span class="sr-only"> (opens in a new tab)</span>`;
 export const icon = (name, size = 18) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const examples = {};
@@ -226,7 +226,7 @@ export function docsSide(current, comps, C) {
     ? link(h.playground, 'Playground', 'playground')
     : `<a href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
   return `<nav aria-label="Documentation"><h4>Guide</h4>${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}
-<h4>Components</h4>${link(h.components, 'Overview', 'components')}${groups.map((group) => `<div class="side-group"><h5>${esc(group)}</h5>${comps.filter((c) => c.group === group).map((c) => `<a class="side-component" href="${h.components}#${c.tag}"><span>${esc(label(c))}</span><code>${c.tag}</code></a>`).join('')}</div>`).join('')}</nav>`;
+<h4>Components</h4>${link(h.components, 'Overview', 'components')}${groups.map((group) => { const items = comps.filter((c) => c.group === group); return `<div class="side-group"><h5>${esc(group)}<span>${items.length}</span></h5><div class="side-list">${items.map((c) => `<a class="side-component" href="${h.components}#${c.tag}" title="&lt;${c.tag}&gt;">${esc(label(c))}</a>`).join('')}</div></div>`; }).join('')}</nav>`;
 }
 
 export function footerTail(searchIndex) {

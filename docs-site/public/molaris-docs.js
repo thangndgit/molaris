@@ -4,6 +4,22 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  // ---- long attribute tables: fold / unfold --------------------------------------------------------------
+  $$('.attrs-toggle').forEach((button) => {
+    const wrap = button.closest('.attrs');
+    button.addEventListener('click', () => {
+      const open = wrap.dataset.collapsed === 'true';
+      wrap.dataset.collapsed = String(!open);
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? button.dataset.fewer : button.dataset.all;
+      // Folding from far down would leave the reader below the table: bring its top back into view.
+      if (!open && wrap.getBoundingClientRect().top < 0) {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        wrap.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+  });
+
   // ---- mobile menu --------------------------------------------------------------------------------------
   const header = $('.hd');
   $$('.menu-btn').forEach((btn) => btn.addEventListener('click', (event) => {

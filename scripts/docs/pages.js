@@ -123,7 +123,6 @@ ${table(['Size', 'Track', 'Inset', 'Used by'], [
 
 // ---- components -----------------------------------------------------------------------------------------------
 const meta = (c, a) => ({ ...(A.ATTRS[a.name] || {}), ...(A.OVERRIDES[`${c.tag}:${a.name}`] || {}) });
-const originTag = (a) => a.origin === 'shared' ? '<span class="tag tag-polaris">Shared</span>' : '<span class="tag tag-molaris">Molaris</span>';
 const attrRow = (c) => (a) => {
   const m = meta(c, a);
   const raw = String(a.def ?? '').replace(/^"(.*)"$/, '$1').replace(/^Infinity$/, '');
@@ -131,7 +130,32 @@ const attrRow = (c) => (a) => {
   const values = m.values || (a.type === 'boolean' ? '<code>true</code>, <code>false</code>' : a.type === 'number' ? 'A number' : 'Text');
   const own = A.OVERRIDES[`${c.tag}:${a.name}`]?.desc;
   const desc = own ? own : [m.desc, a.note && !(m.desc || '').includes(a.note) ? a.note : ''].filter(Boolean).join(' ');
-  return [`<code>${a.name}</code><span class="attr-origin">${originTag(a)}</span>`, values, def != null && def !== '' ? `<code>${esc(def)}</code>` : '<span class="muted">none</span>', desc || '<span class="muted">As in Polaris.</span>'];
+  return [`<code>${a.name}</code>`, values, def != null && def !== '' ? `<code>${esc(def)}</code>` : '<span class="muted">none</span>', desc || '<span class="muted">As in Polaris.</span>'];
+};
+// The attributes table: Molaris attributes first, then the ones shared with the Polaris twin, each under a group
+// row when both exist. Past ATTRS_SHOWN rows the rest folds away behind a button (only when that hides a few).
+const ATTRS_SHOWN = 8;
+const attrTable = (c, attrs) => {
+  const own = attrs.filter((a) => a.origin !== 'shared');
+  const shared = attrs.filter((a) => a.origin === 'shared');
+  const groups = own.length && shared.length
+    ? [['Molaris', own], [`Shared with <code>${c.twin || 'Polaris'}</code>`, shared]]
+    : [[null, [...own, ...shared]]];
+  const fold = attrs.length > ATTRS_SHOWN + 2;
+  const id = `attrs-${c.key}`;
+  let index = 0;
+  const body = groups.map(([title, list]) => {
+    const head = title ? `<tr class="attr-group${fold && index >= ATTRS_SHOWN ? ' attr-more' : ''}"><th colspan="4" scope="colgroup">${title}<span>${list.length}</span></th></tr>` : '';
+    const rows = list.map((a) => {
+      const cells = attrRow(c)(a);
+      const more = fold && index++ >= ATTRS_SHOWN;
+      return `<tr${more ? ' class="attr-more"' : ''}>${cells.map((cell, i) => `<td${i === cells.length - 1 ? ' class="desc"' : ''}>${cell}</td>`).join('')}</tr>`;
+    }).join('');
+    return head + rows;
+  }).join('');
+  const table = `<table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead><tbody>${body}</tbody></table>`;
+  if (!fold) return `<div class="table-wrap attrs">${table}</div>`;
+  return `<div class="table-wrap attrs" id="${id}" data-collapsed="true">${table}<button type="button" class="attrs-toggle" aria-controls="${id}" aria-expanded="false" data-all="Show all ${attrs.length} attributes" data-fewer="Show fewer">Show all ${attrs.length} attributes</button></div>`;
 };
 const HANDLERS = [['change', 'onChange', '(event) => setValue(event.currentTarget.value)'], ['remove', 'onRemove', '() => removeFilter()'], ['dismiss', 'onDismiss', '() => setShown(false)'], ['clear', 'onClear', '() => clearFilters()']];
 const jsx = (c, src) => {
@@ -162,7 +186,7 @@ const compSection = (c) => {
   ${ex ? `<div class="demo"><div class="demo-stage">${ex.replace('<m-search-field', '<m-search-field data-demo-filters')}</div>${tabs([['HTML', ex, 'html'], ['React', jsx(c, ex), 'jsx']])}</div>` : ''}
   ${c.twin && addList.length ? `<h3>What Molaris adds</h3><ul class="adds-list">${addList.map(([name, desc]) => `<li>${name}<span>${desc}</span></li>`).join('')}</ul>${c.twin ? `<p class="muted">Everything else works as on <code>${c.twin}</code>, with the same names, in camelCase or kebab-case.</p>` : ''}` : ''}
   <h3>Attributes</h3>
-  ${table(['Attribute', 'Values', 'Default', 'Description'], main.map(attrRow(c)))}
+  ${attrTable(c, main)}
   ${colors.length ? `<details class="more"><summary>Color overrides (${colors.length})</summary><p class="muted">Per-element colors for one-off cases. For a reusable color, register a tone with <code>Molaris.registerTone()</code> instead.</p>${table(['Attribute', 'Values', 'Default', 'Description'], colors.map((a) => [`<code>${a.name}</code>`, 'A CSS color', '<span class="muted">from the tone</span>', a.note]))}</details>` : ''}
   ${eventNames.length ? `<h3>Events</h3>${table(['Event', 'Description'], eventNames.map((name) => [`<code>${name}</code>`, c.events.find((e) => e.name === name)?.desc || A.EVENTS[name] || '']))}` : ''}
   ${c.slots.length ? `<h3>Slots</h3>${table(['Slot', 'Description'], c.slots.map((s) => [`<code>${esc(s.name)}</code>`, esc(s.desc)]))}` : ''}

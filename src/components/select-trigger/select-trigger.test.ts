@@ -22,7 +22,7 @@ function setup(attrs: string, inner = '') {
 }
 
 describe('m-select-trigger', () => {
-  it('shows the placeholder, then display-value, then the matching option text', async () => {
+  it('shows the placeholder, then the value, then display-value; option children are not read', async () => {
     const { wrap, el } = setup(
       'label="Appearance" placeholder="Choose"',
       '<s-option value="grid">Grid</s-option>',
@@ -32,10 +32,23 @@ describe('m-select-trigger', () => {
     expect(text()).toBe('Choose');
     el.setAttribute('value', 'grid');
     await el.updateComplete;
-    expect(text()).toBe('Grid');
+    expect(text()).toBe('grid');
     el.setAttribute('display-value', 'Grid layout');
     await el.updateComplete;
     expect(text()).toBe('Grid layout');
+    wrap.remove();
+  });
+
+  it('shows the face slot before the text, which still names the button', async () => {
+    const { wrap, el, button } = setup(
+      'label="Color" value="blue" display-value="Blue"',
+      '<span slot="face" class="swatch"></span>',
+    );
+    await el.updateComplete;
+    expect((el.shadowRoot!.querySelector('.face') as HTMLElement).hidden).toBe(false);
+    expect((el.shadowRoot!.querySelector('.value') as HTMLElement).hidden).toBe(false);
+    expect(el.shadowRoot!.querySelector('.value')!.textContent).toBe('Blue');
+    expect(button().getAttribute('aria-labelledby')).toBe('label value');
     wrap.remove();
   });
 

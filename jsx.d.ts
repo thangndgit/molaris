@@ -96,7 +96,6 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   "command-for"?: string;
   "command"?: string;
   "popup"?: string;
-  "appearance"?: string;
   "expanded"?: MolarisBooleanish;
   "background"?: string;
   "border-color"?: string;
@@ -119,7 +118,6 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   commandFor?: string;
   command?: string;
   popup?: string;
-  appearance?: string;
   expanded?: boolean;
   background?: string;
   borderColor?: string;

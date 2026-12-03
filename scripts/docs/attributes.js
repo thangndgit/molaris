@@ -274,7 +274,7 @@ export const OVERRIDES = {
     desc: 'The chosen value, submitted with the form. Setting it fires no events; call <code>commit()</code> when the user confirms a choice.',
   },
   'm-select-trigger:display-value': {
-    desc: 'The text the field shows for the value. Without it, the text of the matching <code>s-option</code> child, else the value itself.',
+    desc: 'The text the field shows for the value, such as the name of the picked choice. Without it, the value itself. The field holds no options, so pass it, or call <code>commit(value, displayValue)</code>.',
   },
   'm-select-trigger:command-for': {
     desc: 'The surface to open: an <code>s-modal</code>, <code>m-popover</code> or <code>s-popover</code> ID. Without it, handle <code>click</code> yourself.',
@@ -288,11 +288,6 @@ export const OVERRIDES = {
       '<code>dialog</code>, <code>listbox</code>, <code>menu</code>, <code>grid</code>, <code>tree</code>',
     def: 'dialog',
     desc: 'What the surface is, for <code>aria-haspopup</code>. Use <code>listbox</code> for a list of options in a popover.',
-  },
-  'm-select-trigger:appearance': {
-    values: '<code>select</code>, <code>bare</code>',
-    def: 'select',
-    desc: '<code>bare</code> drops the field chrome and keeps a focusable button around the <code>face</code> slot, such as a swatch. The label stays for screen readers.',
   },
   'm-select-trigger:expanded': {
     def: 'false',

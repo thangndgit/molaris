@@ -48,9 +48,9 @@ describe('m-banner', () => {
 
     expect(el.style.getPropertyValue('--m-tone-text')).toBe('');
     expect(getComputedStyle(el).getPropertyValue('--m-tone-text').trim()).toBe(textBefore);
-    expect(
-      getComputedStyle(el.shadowRoot!.querySelector('.banner') as HTMLElement).color,
-    ).toBe(bannerBefore);
+    expect(getComputedStyle(el.shadowRoot!.querySelector('.banner') as HTMLElement).color).toBe(
+      bannerBefore,
+    );
     el.remove();
   });
 
@@ -77,19 +77,6 @@ describe('m-banner', () => {
     );
     pop.remove();
     alone.remove();
-  });
-
-  it('renders s-icon for the tone', async () => {
-    const el = document.createElement('m-banner') as BannerEl;
-    el.setAttribute('tone', 'warning');
-    el.textContent = 'Low stock';
-    document.body.append(el);
-    await el.updateComplete;
-
-    const icon = el.shadowRoot!.querySelector('s-icon');
-    expect(icon).toBeTruthy();
-    expect(icon!.getAttribute('type')).toBe('alert-circle-filled');
-    el.remove();
   });
 
   it('dismiss button accessibility label is always "Dismiss"', async () => {
@@ -131,6 +118,61 @@ describe('m-banner', () => {
     el.dismiss();
     expect(el.hasAttribute('hidden')).toBe(true);
     expect(afterhide).toBe(true);
+    el.remove();
+  });
+});
+
+describe('m-banner icons', () => {
+  const ADMIN_NEXT = 'p-partial-theme-admin-next';
+  const iconOf = (el: BannerEl) =>
+    el.shadowRoot!.querySelector('.icon s-icon')!.getAttribute('type');
+  const filled = (el: BannerEl) =>
+    el.shadowRoot!.querySelector('.icon')!.classList.contains('filled');
+  const make = async (tone = '') => {
+    const el = document.createElement('m-banner') as BannerEl;
+    if (tone) el.setAttribute('tone', tone);
+    el.textContent = 'Message';
+    document.body.append(el);
+    await el.updateComplete;
+    return el;
+  };
+
+  it('uses the admin icon set outside admin-next, which s-icon always resolves', async () => {
+    document.documentElement.classList.remove(ADMIN_NEXT);
+    const cases: Array<[string, string]> = [
+      ['', 'info'],
+      ['info', 'info'],
+      ['success', 'check'],
+      ['warning', 'alert-triangle'],
+      ['critical', 'alert-circle'],
+      ['magic', 'info'],
+    ];
+    for (const [tone, type] of cases) {
+      const el = await make(tone);
+      expect(iconOf(el)).toBe(type);
+      expect(filled(el)).toBe(false);
+      el.remove();
+    }
+  });
+
+  it('uses the filled set in admin-next, as s-banner does, and follows a theme switch', async () => {
+    document.documentElement.classList.add(ADMIN_NEXT);
+    const el = await make('success');
+    expect(iconOf(el)).toBe('check-circle-filled');
+    expect(filled(el)).toBe(true);
+    document.documentElement.classList.remove(ADMIN_NEXT);
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(iconOf(el)).toBe('check');
+    expect(filled(el)).toBe(false);
+    el.remove();
+  });
+
+  it('never renders an icon type outside the public s-icon set in the admin theme', async () => {
+    document.documentElement.classList.remove(ADMIN_NEXT);
+    const el = await make();
+    expect(el.shadowRoot!.querySelector('s-internal-icon')).toBeNull();
+    expect(iconOf(el)).not.toMatch(/-filled$/);
     el.remove();
   });
 });

@@ -26,7 +26,6 @@ A field that looks like m-select but opens a surface you build (s-modal, m-popov
 | `command-for` | `commandFor` | `string` | — |  |
 | `command` | `command` | `string` | `--toggle` |  |
 | `popup` | `popup` | `string` | `dialog` |  |
-| `appearance` | `appearance` | `string` | `select` |  |
 | `expanded` | `expanded` | `boolean` | — |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
 | `border-color` | `borderColor` | `string` | — | Sets host CSS custom property --m-tone-border. |

@@ -33,7 +33,7 @@ const RETURN_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden
 /** Keeps a row visible inside the list's own scroll container (the rows, or a popover); never scrolls the page. */
 function revealRow(row: HTMLElement): void {
   const parentOf = (node: Element): Element | null =>
-    node.parentElement ?? ((node.getRootNode() as ShadowRoot).host ?? null);
+    node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null;
   for (
     let node = parentOf(row);
     node && node !== document.body && node !== document.documentElement;
@@ -50,109 +50,208 @@ function revealRow(row: HTMLElement): void {
 }
 
 const LIST_CSS = css`
-:host { display: block; outline: 0; }
-:host([hidden]) { display: none !important; }
-.list-label {
-  padding: ${p('space-100', '.25rem')} ${p('space-200', '.5rem')};
-  color: ${p('color-text-secondary', '#616161')};
-  font-size: ${p('font-size-body-small', '.75rem')};
-  line-height: ${p('font-line-height-body-small', '1rem')};
-  font-weight: ${p('font-weight-medium', '550')};
-}
-.list-label[hidden], .rows[hidden], .mirror[hidden], .list-details[hidden], .list-error[hidden] { display: none; }
-/* details and error: one line, as s-choice-list's field details; an error takes the details' place */
-.list-details, .list-error {
-  display: flex;
-  align-items: flex-start;
-  gap: ${p('space-050', '.125rem')};
-  padding: ${p('space-100', '.25rem')} ${p('space-200', '.5rem')} 0;
-  font-size: ${p('font-size-details-text', '.75rem')};
-  line-height: ${p('font-line-height-body-small', '1rem')};
-  letter-spacing: ${p('font-letter-spacing-body-small', '0')};
-}
-.list-details { color: ${p('color-text-secondary', 'rgba(97,97,97,1)')}; }
-.list-error {
-  --s-icon-color§: ${p('color-details-text-critical', 'rgba(142,11,33,1)')};
-  color: ${p('color-details-text-critical', 'rgba(142,11,33,1)')};
-}
-.list-error s-icon { flex-shrink: 0; display: inline-flex; }
-.rows { display: flex; flex-direction: column; gap: ${p('space-025', '.0625rem')}; }
-.row {
-  --s-icon-color§: ${p('color-icon', '#4a4a4a')};
-  display: flex;
-  align-items: center;
-  gap: ${p('space-200', '.5rem')};
-  min-block-size: ${p('height-800', '2rem')};
-  padding-block: ${p('space-150', '.375rem')};
-  padding-inline: ${p('space-200', '.5rem')};
-  border-radius: ${p('border-radius-200', '.5rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  box-sizing: border-box;
-  color: ${p('color-text', '#303030')};
-  font-size: ${p('font-size-body-medium', '.8125rem')};
-  line-height: ${p('font-line-height-body-medium', '1.25rem')};
-  font-weight: ${p('font-weight-regular', '450')};
-  cursor: pointer;
-  user-select: none;
-}
-@media (min-width: 48rem), (pointer: fine) {
-  .row { min-block-size: ${p('height-700', '1.75rem')}; padding-block: ${p('space-100', '.25rem')}; }
-}
-.row.active { background-color: ${p('color-bg-surface-hover', '#f7f7f7')}; }
-.row.active:active { background-color: ${p('color-bg-surface-active', '#f0f0f0')}; }
-.row.disabled { --s-icon-color§: ${p('color-icon-disabled', '#cccccc')}; color: ${p('color-text-disabled', '#b5b5b5')}; background-color: transparent; cursor: default; }
-.lead { display: inline-flex; flex: none; inline-size: 1.25rem; justify-content: center; }
-.lead[hidden] { display: none; }
-.check { visibility: hidden; display: inline-flex; }
-.selected .check { visibility: visible; }
-.selected:not(.multiple) .label { font-weight: ${p('font-weight-semibold', '650')}; }
-.box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1rem;
-  block-size: 1rem;
-  box-sizing: border-box;
-  border-radius: ${p('border-radius-100', '.25rem')};
-  background-color: ${p('color-input-bg-surface', '#fdfdfd')};
-  box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-input-border', '#8a8a8a')};
-}
-.box s-icon { visibility: hidden; }
-/* Checked like s-checkbox: the choice tokens, not the brand fill. */
-.selected .box {
-  background-color: ${p('color-choice-bg-checked', '#303030')};
-  box-shadow: ${p('shadow-choice-checked', 'none')};
-  border-radius: ${p('border-radius-checkbox-checked', '.25rem')};
-}
-.selected .box s-icon { --s-icon-color§: ${p('color-checkbox-icon', '#ffffff')}; }
-.selected .box s-icon { visibility: visible; }
-.disabled .box { background-color: ${p('color-bg-fill-disabled', '#0000000d')}; box-shadow: none; }
-.text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
-.text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.details { color: ${p('color-text-secondary', '#616161')}; font-size: ${p('font-size-body-small', '.75rem')}; line-height: ${p('font-line-height-body-small', '1rem')}; }
-.disabled .details { color: inherit; }
-/* The key hint keeps its room on every row, so moving the active row never changes the list's width. */
-.hint {
-  display: none;
-  align-items: center;
-  gap: ${p('space-100', '.25rem')};
-  flex: none;
-  min-block-size: 1.25rem;
-  padding-block: ${p('space-025', '.0625rem')};
-  padding-inline: ${p('space-150', '.375rem')};
-  box-sizing: border-box;
-  border-radius: ${p('border-radius-200', '.5rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', '#e3e3e3')};
-  background-color: transparent;
-  color: ${p('color-text-secondary', '#616161')};
-  font-size: ${p('font-size-body-small', '.75rem')};
-  line-height: ${p('font-line-height-body-small', '1rem')};
-  font-weight: ${p('font-weight-medium', '550')};
-  visibility: hidden;
-}
-.hint.on { display: inline-flex; }
-.active .hint.on { visibility: visible; }
+  :host {
+    display: block;
+    outline: 0;
+  }
+  /* variant="list" is laid out like s-menu: the list keeps a 4px inset from its container (a popover edge), rows
+   sit 2px apart with 8px corners, so the hover and selected fills never touch the edge. */
+  :host([variant='list']) {
+    padding: ${p('space-100', '.25rem')};
+  }
+  :host([hidden]) {
+    display: none !important;
+  }
+  .list-label {
+    padding: ${p('space-100', '.25rem')} ${p('space-200', '.5rem')};
+    color: ${p('color-text-secondary', '#616161')};
+    font-size: ${p('font-size-body-small', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+    font-weight: ${p('font-weight-medium', '550')};
+  }
+  .list-label[hidden],
+  .rows[hidden],
+  .mirror[hidden],
+  .list-details[hidden],
+  .list-error[hidden] {
+    display: none;
+  }
+  /* details and error: one line, as s-choice-list's field details; an error takes the details' place */
+  .list-details,
+  .list-error {
+    display: flex;
+    align-items: flex-start;
+    gap: ${p('space-050', '.125rem')};
+    padding: ${p('space-100', '.25rem')} ${p('space-200', '.5rem')} 0;
+    font-size: ${p('font-size-details-text', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+    letter-spacing: ${p('font-letter-spacing-body-small', '0')};
+  }
+  .list-details {
+    color: ${p('color-text-secondary', 'rgba(97,97,97,1)')};
+  }
+  .list-error {
+    --s-icon-color§: ${p('color-details-text-critical', 'rgba(142,11,33,1)')};
+    color: ${p('color-details-text-critical', 'rgba(142,11,33,1)')};
+  }
+  .list-error s-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: ${p('space-050', '.125rem')};
+  }
+  .row {
+    --s-icon-color§: ${p('color-icon', '#4a4a4a')};
+    display: flex;
+    align-items: center;
+    gap: ${p('space-200', '.5rem')};
+    min-block-size: ${p('height-800', '2rem')};
+    padding-block: ${p('space-150', '.375rem')};
+    padding-inline: ${p('space-200', '.5rem')};
+    border-radius: ${p('border-radius-option-item', '.5rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    box-sizing: border-box;
+    color: ${p('color-text', '#303030')};
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+    font-weight: ${p('font-weight-regular', '450')};
+    cursor: pointer;
+    user-select: none;
+  }
+  @media (min-width: 48rem), (pointer: fine) {
+    .row {
+      min-block-size: ${p('height-700', '1.75rem')};
+      padding-block: ${p('space-100', '.25rem')};
+    }
+  }
+  /* As s-menu items: a translucent fill on the active (hovered or arrowed-to) row, darker while pressed. The picked
+   row of a single list keeps a selected fill, as the admin's status picker does. */
+  .row.active {
+    background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0,0,0,.05)')};
+  }
+  .row.selected:not(.multiple) {
+    background-color: ${p('color-bg-surface-selected', '#f1f1f1')};
+  }
+  .row.active.selected:not(.multiple),
+  .row.active:active {
+    background-color: ${p('color-bg-fill-transparent-active', 'rgba(0,0,0,.08)')};
+  }
+  /* A row with a description: the check lines up with the first line, the description wraps under the label. */
+  .row.has-details {
+    align-items: flex-start;
+    padding-block: ${p('space-150', '.375rem')};
+  }
+  .row.has-details .lead {
+    block-size: ${p('font-line-height-body-medium', '1.25rem')};
+    align-items: center;
+  }
+  .row.disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#cccccc')};
+    color: ${p('color-text-disabled', '#b5b5b5')};
+    background-color: transparent;
+    cursor: default;
+  }
+  .lead {
+    display: inline-flex;
+    flex: none;
+    inline-size: 1.25rem;
+    justify-content: center;
+  }
+  .lead[hidden] {
+    display: none;
+  }
+  .check {
+    visibility: hidden;
+    display: inline-flex;
+  }
+  .selected .check {
+    visibility: visible;
+  }
+  .selected:not(.multiple) .label {
+    font-weight: ${p('font-weight-medium', '550')};
+  }
+  .box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    box-sizing: border-box;
+    border-radius: ${p('border-radius-100', '.25rem')};
+    background-color: ${p('color-input-bg-surface', '#fdfdfd')};
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')}
+      ${p('color-input-border', '#8a8a8a')};
+  }
+  .box s-icon {
+    visibility: hidden;
+  }
+  /* Checked like s-checkbox: the choice tokens, not the brand fill. */
+  .selected .box {
+    background-color: ${p('color-choice-bg-checked', '#303030')};
+    box-shadow: ${p('shadow-choice-checked', 'none')};
+    border-radius: ${p('border-radius-checkbox-checked', '.25rem')};
+  }
+  .selected .box s-icon {
+    --s-icon-color§: ${p('color-checkbox-icon', '#ffffff')};
+  }
+  .selected .box s-icon {
+    visibility: visible;
+  }
+  .disabled .box {
+    background-color: ${p('color-bg-fill-disabled', '#0000000d')};
+    box-shadow: none;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .text > .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .details {
+    color: ${p('color-text-secondary', '#616161')};
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+  }
+  .details[hidden] {
+    display: none;
+  }
+  .disabled .details {
+    color: inherit;
+  }
+  /* The key hint keeps its room on every row, so moving the active row never changes the list's width. */
+  .hint {
+    display: none;
+    align-items: center;
+    gap: ${p('space-100', '.25rem')};
+    flex: none;
+    min-block-size: 1.25rem;
+    padding-block: ${p('space-025', '.0625rem')};
+    padding-inline: ${p('space-150', '.375rem')};
+    box-sizing: border-box;
+    border-radius: ${p('border-radius-200', '.5rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', '#e3e3e3')};
+    background-color: transparent;
+    color: ${p('color-text-secondary', '#616161')};
+    font-size: ${p('font-size-body-small', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+    font-weight: ${p('font-weight-medium', '550')};
+    visibility: hidden;
+  }
+  .hint.on {
+    display: inline-flex;
+  }
+  .active .hint.on {
+    visibility: visible;
+  }
 `;
 defineSheet('choice-list', () => LIST_CSS);
 
@@ -162,7 +261,10 @@ const choiceValue = (choice: Element): string =>
 /** The choice's own text, without its slot="details" children. */
 const choiceText = (choice: Element): string =>
   Array.from(choice.childNodes)
-    .filter((n) => !(n.nodeType === Node.ELEMENT_NODE && (n as Element).getAttribute('slot') === 'details'))
+    .filter(
+      (n) =>
+        !(n.nodeType === Node.ELEMENT_NODE && (n as Element).getAttribute('slot') === 'details'),
+    )
     .map((n) => n.textContent ?? '')
     .join('')
     .trim();
@@ -188,7 +290,13 @@ class MChoiceList extends MolarisElement {
   };
   // Seed has no static events (events still dispatch; no on* props).
   static sheets = ['choice-list'];
-  static template = html`<div class="list-label" hidden></div><div class="rows" part="rows" hidden></div><div class="list-error" hidden aria-live="polite"><s-icon type="alert-circle" size="small" tone="auto"></s-icon><span></span></div><div class="list-details" hidden></div><div class="mirror" hidden></div>`;
+  static template = html`<div class="list-label" hidden></div>
+    <div class="rows" part="rows" hidden></div>
+    <div class="list-error" hidden aria-live="polite">
+      <s-icon type="alert-circle" size="small" tone="auto"></s-icon><span></span>
+    </div>
+    <div class="list-details" hidden></div>
+    <div class="mirror" hidden></div>`;
 
   /** Reflected from the `variant` attribute: "auto" (default) or "list". */
   declare variant: string;
@@ -308,7 +416,9 @@ class MChoiceList extends MolarisElement {
   // ---- choices -------------------------------------------------------------------------------------------
 
   #choices(): HTMLElement[] {
-    return Array.from(this.querySelectorAll<HTMLElement>(':scope > s-choice')).filter((c) => !c.hidden);
+    return Array.from(this.querySelectorAll<HTMLElement>(':scope > s-choice')).filter(
+      (c) => !c.hidden,
+    );
   }
 
   #isDisabled(choice: Element): boolean {
@@ -443,6 +553,7 @@ class MChoiceList extends MolarisElement {
           const detailsEl = row.querySelector<HTMLElement>('.details')!;
           detailsEl.textContent = details;
           detailsEl.hidden = !details;
+          row.classList.toggle('has-details', Boolean(details));
           return row;
         }),
       );

@@ -5,14 +5,15 @@
 //                     popup="dialog"></m-select-trigger>
 //   <s-modal id="appearance-modal" heading="Appearance">…</s-modal>
 //
-//   <m-select-trigger label="Swatch" appearance="bare" commandfor="swatch-popover" popup="dialog">
-//     <span slot="face" class="swatch" style="background:#8051ff"></span>
+//   <m-select-trigger label="Color" value="blue" display-value="Blue" commandfor="color-popover" popup="listbox">
+//     <span slot="face" class="swatch" style="background:#2c6ecb"></span>
 //   </m-select-trigger>
 //
 // Looks: m-select's box, label, value or placeholder, chevron, details, error, icon, tone, indicator and loading.
-// appearance="bare" drops the select chrome and keeps only a focusable button around the face slot.
-// Face: the `face` slot, else display-value, else the text of the <s-option> child whose value matches, else the
-// value itself, else the placeholder.
+// It holds no options: the surface it opens has them. The text is display-value, else the value, else the
+// placeholder. The `face` slot is a small visual before that text, such as a color swatch or a thumbnail.
+// For a trigger that is only a swatch or an icon with no field around it, use s-button or s-clickable with
+// commandfor: that is a button, not a field.
 // Opening: a click, Enter, Space, ArrowDown, ArrowUp or Alt+ArrowDown sends `command` (default "--toggle") to
 // the element `commandfor` names, as s-button and m-clickable-chip do. Without commandfor it only fires "click",
 // so an app can open anything itself. Focus returns here when the surface closes (s-modal and m-popover do it).
@@ -20,7 +21,7 @@
 // hanging from the trigger, or by the app for surfaces it opens itself. aria-expanded follows it.
 // Value: display only. Setting value never fires events; call commit(value, displayValue?) when the user
 // confirms a choice in the surface, which fires "input" and "change" like a select. Form-associated.
-import { DESKTOP_QUERY, p, defineSheet } from '../../internal/core.js';
+import { p, defineSheet } from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '../../internal/field.js';
 import type { PropDef } from '../../internal/props.js';
@@ -33,8 +34,7 @@ import { css, html } from '../../internal/literals.js';
 const POPUPS: ReadonlySet<string> = new Set(['dialog', 'listbox', 'menu', 'grid', 'tree']);
 const OPEN_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp']);
 
-// Only what m-select's sheet doesn't cover: the button overlay (m-select's is a native <select>), the face slot
-// and the bare appearance.
+// Only what m-select's sheet doesn't cover: the button overlay (m-select's is a native <select>) and the face slot.
 const TRIGGER_CSS = css`
   .trigger {
     position: absolute;
@@ -57,64 +57,20 @@ const TRIGGER_CSS = css`
     outline: 0;
   }
   .face {
-    display: flex;
+    display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: ${p('space-150', '.375rem')};
-    min-inline-size: 0;
+    margin-inline-end: ${p('space-150', '.375rem')};
   }
   .face[hidden] {
     display: none;
   }
   ::slotted([slot='face']) {
-    min-inline-size: 0;
-  }
-
-  /* bare: no select chrome, just the face in a button-sized focus ring */
-  :host([appearance='bare']) {
-    display: inline-block;
-  }
-  .select.bare {
-    display: inline-grid;
-    grid-template-columns: auto;
-    min-block-size: 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-    border-radius: ${p('border-radius-control', '.5rem')};
-  }
-  @media ${DESKTOP_QUERY} {
-    .select.bare {
-      padding: 0;
-      min-block-size: 0;
-      box-shadow: none;
-    }
-  }
-  .select.bare:hover:not(.disabled, .loading) {
-    background: none;
-    box-shadow: none;
-  }
-  .select.bare:focus-within {
-    background: none;
-    box-shadow: none;
-    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
-    outline-offset: ${p('border-width-025', '.0625rem')};
-  }
-  .select.bare.error {
-    background: none;
-    box-shadow: none;
-  }
-  .select.bare .select-arrow,
-  .select.bare label.inside {
-    display: none;
-  }
-  .select.bare.disabled {
-    opacity: 0.5;
+    display: block;
+    max-block-size: 1.25rem;
   }
 `;
 defineSheet('select-trigger', () => TRIGGER_CSS);
-
-const optionValue = (el: Element): string =>
-  el.getAttribute('value') ?? (el.textContent ?? '').trim();
 
 class MSelectTrigger extends MolarisElement {
   /** @fires input - after commit(), when the app confirms a value */
@@ -141,7 +97,6 @@ class MSelectTrigger extends MolarisElement {
     'command-for': 'string',
     command: { type: 'string', default: '--toggle' },
     popup: { type: 'string', default: 'dialog' },
-    appearance: { type: 'string', default: 'select' },
     expanded: 'boolean',
   };
   static colorProps = FIELD_COLOR_PROPS;
@@ -175,7 +130,6 @@ class MSelectTrigger extends MolarisElement {
   declare expanded: boolean;
 
   #internals = internalsOf(this);
-  #observer: MutationObserver | undefined;
   #watched: Element | null = null;
   #watch: AbortController | null = null;
 
@@ -197,22 +151,8 @@ class MSelectTrigger extends MolarisElement {
     );
   }
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    // <s-option> children map a value to its text, as in m-select.
-    this.#observer = new MutationObserver(() => this.requestRender());
-    this.#observer.observe(this, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['value'],
-    });
-  }
-
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#observer?.disconnect();
     this.#unwatch();
   }
 
@@ -292,28 +232,21 @@ class MSelectTrigger extends MolarisElement {
     this.#watched = null;
   }
 
-  /** The text the face shows when no face is slotted. */
+  /** The field's text: display-value, else the value, else the placeholder. */
   #text(): { text: string; placeholder: boolean } {
-    const value = this.str('value');
-    const display = this.str('display-value');
-    if (display) return { text: display, placeholder: false };
-    if (value) {
-      const option = Array.from(this.querySelectorAll('s-option, option')).find(
-        (o) => optionValue(o) === value,
-      );
-      return { text: option ? (option.textContent ?? '').trim() : value, placeholder: false };
-    }
-    return { text: this.str('placeholder'), placeholder: true };
+    const text = this.str('display-value') || this.str('value');
+    return text
+      ? { text, placeholder: false }
+      : { text: this.str('placeholder'), placeholder: true };
   }
 
   render(): void {
     const label = this.str('label');
-    const bare = this.str('appearance') === 'bare';
-    const hiddenLabel = bare || this.str('label-accessibility-visibility') === 'exclusive';
+    const hiddenLabel = this.str('label-accessibility-visibility') === 'exclusive';
     const disabled = this.flag('disabled');
     const loading = this.flag('loading');
     const error = this.str('error');
-    const icon = bare ? '' : this.str('icon');
+    const icon = this.str('icon');
     this.applyColorProps();
 
     for (const el of [qs(this, 'label.outside'), qs(this, 'label.inside')]) {
@@ -324,7 +257,6 @@ class MSelectTrigger extends MolarisElement {
     }
 
     const box = qs(this, '.select');
-    box.classList.toggle('bare', bare);
     box.classList.toggle('disabled', disabled);
     box.classList.toggle('error', Boolean(error));
     box.classList.toggle('label-hidden', hiddenLabel);
@@ -343,7 +275,6 @@ class MSelectTrigger extends MolarisElement {
     const { text, placeholder } = this.#text();
     qs(this, '.face').hidden = !hasFace;
     const valueEl = qs(this, '.value');
-    valueEl.hidden = hasFace;
     valueEl.textContent = text;
     valueEl.classList.toggle('placeholder', placeholder);
 
@@ -355,18 +286,8 @@ class MSelectTrigger extends MolarisElement {
     button.setAttribute('aria-required', String(this.flag('required')));
     button.setAttribute('aria-invalid', String(Boolean(error)));
     button.toggleAttribute('aria-busy', loading);
-    // Named by the label and the value text. A custom face has no text, so the label alone names it then
-    // (pass a label for bare faces, hidden or not).
-    if (label) {
-      button.setAttribute('aria-labelledby', hasFace ? 'label' : 'label value');
-      button.removeAttribute('aria-label');
-    } else if (hasFace) {
-      button.removeAttribute('aria-labelledby');
-      button.setAttribute('aria-label', this.str('indicator-label') || this.str('placeholder'));
-    } else {
-      button.setAttribute('aria-labelledby', 'value');
-      button.removeAttribute('aria-label');
-    }
+    // Named by the label and the value text; the face is decoration next to that text.
+    button.setAttribute('aria-labelledby', label ? 'label value' : 'value');
     // Where the engine supports it, point aria-controls at the surface across the shadow boundary.
     const target = findCommandTarget(this, this.str('command-for'));
     if ('ariaControlsElements' in button) {

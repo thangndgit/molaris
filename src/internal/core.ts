@@ -57,9 +57,7 @@ const tokens = {
 export const p = (name: string, fallback: string): string => `var(--p-${name}§, ${fallback})`;
 
 const CAN_ADOPT =
-  HAS_DOM &&
-  'adoptedStyleSheets' in Document.prototype &&
-  'replaceSync' in CSSStyleSheet.prototype;
+  HAS_DOM && 'adoptedStyleSheets' in Document.prototype && 'replaceSync' in CSSStyleSheet.prototype;
 
 type SheetEntry = {
   source: () => string;
@@ -238,8 +236,7 @@ const SPARKLE =
   '<path d="M5.702 4.253a.625.625 0 0 1 1.096 0l.196.358c.207.378.517.688.895.895l.358.196a.625.625 0 0 1 0 1.097l-.358.196a2.25 2.25 0 0 0-.895.894l-.196.359a.625.625 0 0 1-1.096 0l-.196-.359a2.25 2.25 0 0 0-.895-.894l-.358-.196a.625.625 0 0 1 0-1.097l.358-.196a2.25 2.25 0 0 0 .895-.895l.196-.358Z"/><path fill-rule="evenodd" d="M12.948 7.89c-.18-1.167-1.852-1.19-2.064-.029l-.03.164a3.756 3.756 0 0 1-3.088 3.031c-1.15.189-1.173 1.833-.03 2.054l.105.02a3.824 3.824 0 0 1 3.029 3.029l.032.165c.233 1.208 1.963 1.208 2.196 0l.025-.129a3.836 3.836 0 0 1 3.077-3.045c1.184-.216 1.12-1.928-.071-2.107a3.789 3.789 0 0 1-3.18-3.154Zm-.944 6.887a5.34 5.34 0 0 1 2.542-2.647 5.305 5.305 0 0 1-2.628-2.548 5.262 5.262 0 0 1-2.488 2.508 5.329 5.329 0 0 1 2.574 2.687Z"/>';
 const mark = (d: string) =>
   `<path d="${d}" fill="none" stroke="var(--m-tone-badge-glyph)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
-const dot = (cy: number) =>
-  `<circle cx="10" cy="${cy}" r="1.4" fill="var(--m-tone-badge-glyph)"/>`;
+const dot = (cy: number) => `<circle cx="10" cy="${cy}" r="1.4" fill="var(--m-tone-badge-glyph)"/>`;
 const svg = (inner: string) => `<svg viewBox="0 0 20 20" aria-hidden="true">${inner}</svg>`;
 
 const BADGES: Record<string, string> = {
@@ -292,6 +289,42 @@ export const untrackInstance = (el: ToneHost): void => {
 };
 
 // ---------------------------------------------------------------------------------------------------------
+// Polaris theme: Polaris components pick some icons by theme. s-banner shows info / check / alert-triangle /
+// alert-circle in the admin theme and the -filled set in admin-next, where s-icon also resolves its
+// experimental icon set. Outside admin-next those filled types don't resolve and s-icon renders nothing, so
+// any m-* element that follows s-banner must ask which theme Polaris applied. Polaris marks admin-next with a
+// class on <html>; builds that don't (app builds) are treated as the admin theme, whose icons always resolve.
+// ---------------------------------------------------------------------------------------------------------
+const ADMIN_NEXT_CLASS = 'p-partial-theme-admin-next';
+const themeHosts = new Set<ToneHost>();
+let themeObserver: MutationObserver | null = null;
+
+/** True when Polaris applied its admin-next theme to the page. */
+export const isAdminNext = (): boolean =>
+  HAS_DOM && document.documentElement.classList.contains(ADMIN_NEXT_CLASS);
+
+/** Re-renders the element when Polaris switches theme (and once Polaris has loaded). */
+export const trackTheme = (el: ToneHost): void => {
+  themeHosts.add(el);
+  if (themeObserver || !HAS_DOM) return;
+  let last = isAdminNext();
+  themeObserver = new MutationObserver(() => {
+    const now = isAdminNext();
+    if (now === last) return;
+    last = now;
+    for (const host of themeHosts) host.requestRender();
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  void ready.then(() => {
+    last = isAdminNext();
+    for (const host of themeHosts) host.requestRender();
+  });
+};
+export const untrackTheme = (el: ToneHost): void => {
+  themeHosts.delete(el);
+};
+
+// ---------------------------------------------------------------------------------------------------------
 // Scrollbars: the Polaris scroll-box look (s-internal-scroll-box). A thin rounded thumb inset in a transparent
 // track, colored by the color-scrollbar-thumb-* tokens: default, darker while the box is hovered or focused,
 // darker again on the thumb itself and when pressed. "spacious" is the popover variant (16px track, 6px inset).
@@ -335,33 +368,63 @@ export const scrollbarCss = (
   const thumb = p('color-scrollbar-thumb-bg', 'rgba(181,181,181,1)');
   const thumbHover = p('color-scrollbar-thumb-bg-hover', 'rgba(138,138,138,1)');
   return css`
-${selector} {
-  --m-scroll-thumb-default: ${thumb};
-  --m-scroll-thumb-box-hover: ${thumbHover};
-  --m-scroll-thumb-hover: ${p('color-scrollbar-thumb-hover', 'rgba(97,97,97,1)')};
-  --m-scroll-thumb-active: ${p('color-scrollbar-thumb-active', 'rgba(74,74,74,1)')};
-  --m-scroll-thumb: var(--m-scroll-thumb-default);
-  transition: --m-scroll-thumb ${p('motion-duration-150', '150ms')} ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
-  scrollbar-color: initial;
-}
-${selector}::-webkit-scrollbar-thumb { --m-scroll-thumb: inherit; }
-@media (prefers-reduced-motion: no-preference) { ${selector} { scroll-behavior: smooth; } }
-@media (pointer: fine) {
-  ${selector}::-webkit-scrollbar { width: ${track}; height: ${track}; }
-  ${selector}::-webkit-scrollbar-thumb {
-    background: var(--m-scroll-thumb);
-    border-radius: ${p('border-radius-full', '624.9375rem')};
-    border: ${inset} solid ${transparent};
-    background-clip: content-box;
-  }
-  @media (forced-colors: active) { ${selector}::-webkit-scrollbar-thumb { border-width: 5px; } }
-  ${selector}:is(:hover, :focus-within, :focus-visible) { --m-scroll-thumb: var(--m-scroll-thumb-box-hover); }
-  ${selector}::-webkit-scrollbar-thumb:hover { --m-scroll-thumb: var(--m-scroll-thumb-hover); }
-  ${selector}::-webkit-scrollbar-thumb:active { --m-scroll-thumb: var(--m-scroll-thumb-active); }
-  ${selector}::-webkit-scrollbar-corner { background: ${transparent}; }
-  @supports (-moz-appearance: none) {
-    ${selector} { scrollbar-width: thin; scrollbar-color: ${thumb} ${transparent}; }
-    @media (hover) { ${selector}:is(:hover, :focus-within, :focus-visible) { scrollbar-color: ${thumbHover} ${transparent}; } }
-  }
-}`;
+    ${selector} {
+      --m-scroll-thumb-default: ${thumb};
+      --m-scroll-thumb-box-hover: ${thumbHover};
+      --m-scroll-thumb-hover: ${p('color-scrollbar-thumb-hover', 'rgba(97,97,97,1)')};
+      --m-scroll-thumb-active: ${p('color-scrollbar-thumb-active', 'rgba(74,74,74,1)')};
+      --m-scroll-thumb: var(--m-scroll-thumb-default);
+      transition: --m-scroll-thumb ${p('motion-duration-150', '150ms')}
+        ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
+      scrollbar-color: initial;
+    }
+    ${selector}::-webkit-scrollbar-thumb {
+      --m-scroll-thumb: inherit;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      ${selector} {
+        scroll-behavior: smooth;
+      }
+    }
+    @media (pointer: fine) {
+      ${selector}::-webkit-scrollbar {
+        width: ${track};
+        height: ${track};
+      }
+      ${selector}::-webkit-scrollbar-thumb {
+        background: var(--m-scroll-thumb);
+        border-radius: ${p('border-radius-full', '624.9375rem')};
+        border: ${inset} solid ${transparent};
+        background-clip: content-box;
+      }
+      @media (forced-colors: active) {
+        ${selector}::-webkit-scrollbar-thumb {
+          border-width: 5px;
+        }
+      }
+      ${selector}:is(:hover, :focus-within, :focus-visible) {
+        --m-scroll-thumb: var(--m-scroll-thumb-box-hover);
+      }
+      ${selector}::-webkit-scrollbar-thumb:hover {
+        --m-scroll-thumb: var(--m-scroll-thumb-hover);
+      }
+      ${selector}::-webkit-scrollbar-thumb:active {
+        --m-scroll-thumb: var(--m-scroll-thumb-active);
+      }
+      ${selector}::-webkit-scrollbar-corner {
+        background: ${transparent};
+      }
+      @supports (-moz-appearance: none) {
+        ${selector} {
+          scrollbar-width: thin;
+          scrollbar-color: ${thumb} ${transparent};
+        }
+        @media (hover) {
+          ${selector}:is(:hover, :focus-within, :focus-visible) {
+            scrollbar-color: ${thumbHover} ${transparent};
+          }
+        }
+      }
+    }
+  `;
 };

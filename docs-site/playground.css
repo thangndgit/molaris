@@ -387,33 +387,20 @@ html[data-mpg-theme='dark'] .mpg-logo { color: #1a1a1a; }
 .mpg-inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; flex: none; padding: 0 8px 0 16px; border-bottom: 1px solid var(--mpg-line); }
 .mpg-inspector-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 650; }
 .mpg-inspector-head h2 .mpg-icon { color: var(--mpg-ink-3); }
-/* Inspector tabs: Properties (attributes and content; the code) and Preview (how the stage presents them). */
-.mpg-tabs { display: flex; align-self: stretch; gap: 16px; }
-.mpg-tabs [role="tab"] { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; border: 0; background: none; color: var(--mpg-ink-3); font: 650 13px/1 var(--mpg-font); cursor: pointer; }
-.mpg-tabs [role="tab"][hidden] { display: none; }
-.mpg-tabs [role="tab"]:hover { color: var(--mpg-ink); }
-.mpg-tabs [role="tab"][aria-selected="true"] { color: var(--mpg-ink); }
-.mpg-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: currentColor; }
-.mpg-tabs [role="tab"]:focus-visible { outline: none; box-shadow: var(--mpg-focus); border-radius: 4px; }
-.mpg-tabs .mpg-count:empty { display: none; }
 .mpg-tab-note { margin: 0; padding: 12px 16px 4px; color: var(--mpg-ink-3); font-size: 12px; line-height: 1.45; }
 .mpg-props { display: grid; align-content: start; overflow: auto; scrollbar-width: thin; }
 .mpg-section { border-bottom: 1px solid var(--mpg-line); }
-.mpg-section > summary {
-  display: flex; align-items: center; gap: 8px; padding: 12px 16px; list-style: none; cursor: pointer; user-select: none;
+.mpg-section-head {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px 8px;
   color: var(--mpg-ink); font-size: 12px; font-weight: 650; letter-spacing: .02em;
 }
-.mpg-section > summary::-webkit-details-marker { display: none; }
-.mpg-section > summary:hover { background: var(--mpg-sunken); }
-.mpg-section > summary .mpg-chev { margin-inline-start: auto; transform: rotate(-90deg); }
-.mpg-section[open] > summary .mpg-chev { transform: none; }
+.mpg-section .mpg-tab-note { padding: 0 16px 8px; }
 .mpg-count { padding: 0 6px; border-radius: 999px; background: var(--mpg-hover); color: var(--mpg-ink-3); font: 600 11px/18px var(--mpg-font); }
 .mpg-section-body { display: grid; gap: 16px; padding: 4px 16px 16px; }
 /* Molaris additions: the only section in Molaris color. */
 .mpg-section--m { box-shadow: inset 3px 0 0 var(--mpg-m); background: color-mix(in srgb, var(--mpg-m-soft) 55%, var(--mpg-panel)); }
-.mpg-section--m > summary { color: var(--mpg-m-ink); }
-.mpg-section--m > summary::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--mpg-m); }
-.mpg-section--m > summary:hover { background: var(--mpg-m-soft); }
+.mpg-section--m > .mpg-section-head { color: var(--mpg-m-ink); }
+.mpg-section--m > .mpg-section-head::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--mpg-m); }
 .mpg-section--m .mpg-count { background: var(--mpg-m-soft); color: var(--mpg-m-ink); }
 .mpg-prop { position: relative; display: grid; gap: 6px; }
 .mpg-prop--bool { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
@@ -634,18 +621,14 @@ body.docs-playground .mpg-code { padding: 6px 14px 14px; font-size: 12px; scroll
 body.docs-playground .mpg-inspector { background: var(--bg); }
 body.docs-playground .mpg-inspector-head { height: 56px; padding: 0 10px 0 16px; }
 body.docs-playground .mpg-inspector-head h2 { font-size: 14px; font-weight: 600; }
-body.docs-playground .mpg-section > summary { min-height: 44px; padding: 10px 16px; color: var(--ink-2); font-size: 13px; font-weight: 600; letter-spacing: 0; }
-body.docs-playground .mpg-section[open] > summary { color: var(--ink); }
+body.docs-playground .mpg-section-head { min-height: 40px; padding: 12px 16px 6px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 body.docs-playground .mpg-section-body { gap: 14px; padding: 2px 16px 18px; }
 body.docs-playground .mpg-prop-label { color: var(--ink-2); font-size: 12.5px; font-weight: 500; line-height: 18px; }
 body.docs-playground .mpg-note { font-size: 12px; }
 /* Molaris additions: pinned to the top of the props as an ink-outlined card, titled with an m- chip. */
 body.docs-playground .mpg-section--m { order: -1; margin: 12px 12px 4px; border: 1px solid var(--ink); border-radius: 12px; background: var(--bg); box-shadow: none; overflow: visible; }
-body.docs-playground .mpg-section--m > summary { color: var(--ink); }
-body.docs-playground .mpg-section--m > summary::before { content: "m-"; width: auto; height: auto; padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--bg); font: 600 11px/18px var(--mono); }
-body.docs-playground .mpg-section--m > summary { cursor: default; }
-body.docs-playground .mpg-section--m > summary:hover { background: none; }
-body.docs-playground .mpg-section--m > summary .mpg-chev { display: none; }
+body.docs-playground .mpg-section--m > .mpg-section-head { color: var(--ink); }
+body.docs-playground .mpg-section--m > .mpg-section-head::before { content: "m-"; width: auto; height: auto; padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--bg); font: 600 11px/18px var(--mono); }
 body.docs-playground .mpg-section--m .mpg-section-body { padding-top: 0; }
 body.docs-playground .mpg-section--m .mpg-count { background: var(--surface-2); color: var(--ink-2); }
 

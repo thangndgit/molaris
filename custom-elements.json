@@ -667,14 +667,6 @@
               "fieldName": "popup"
             },
             {
-              "name": "appearance",
-              "type": {
-                "text": "string"
-              },
-              "default": "select",
-              "fieldName": "appearance"
-            },
-            {
               "name": "expanded",
               "type": {
                 "text": "boolean"
@@ -850,14 +842,6 @@
                 "text": "string"
               },
               "attribute": "popup"
-            },
-            {
-              "kind": "field",
-              "name": "appearance",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "appearance"
             },
             {
               "kind": "field",

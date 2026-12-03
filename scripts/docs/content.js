@@ -71,7 +71,7 @@ export const EXAMPLES = {
     '<m-text-area label="Description" rows="3" tone="magic" indicator\n  value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>',
   select: `<m-select label="Color" tone="magic" indicator>${opts}</m-select>`,
   'select-trigger':
-    '<m-select-trigger label="Appearance" value="grid" display-value="Grid" command-for="appearance-modal"></m-select-trigger>\n<s-modal id="appearance-modal" heading="Appearance">\n  <s-choice-list label="Layout" label-accessibility-visibility="exclusive">\n    <s-choice value="grid" selected>Grid</s-choice>\n    <s-choice value="list">List</s-choice>\n  </s-choice-list>\n  <s-button slot="primary-action" variant="primary" commandfor="appearance-modal" command="--hide">Done</s-button>\n</s-modal>\n\n<m-select-trigger label="Swatch" appearance="bare" command-for="swatch-modal">\n  <span slot="face" style="display:block;inline-size:28px;block-size:28px;border-radius:50%;background:#8051ff"></span>\n</m-select-trigger>\n<s-modal id="swatch-modal" heading="Swatch">\n  <s-paragraph>Your swatch picker goes here.</s-paragraph>\n</s-modal>\n\n<m-select-trigger label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="columbia">Columbia</s-choice>\n    <s-choice value="matitmui">Matitmui</s-choice>\n  </m-choice-list>\n</m-popover>',
+    '<m-select-trigger label="Appearance" value="grid" display-value="Grid" command-for="appearance-modal"></m-select-trigger>\n<s-modal id="appearance-modal" heading="Appearance">\n  <s-choice-list label="Layout" label-accessibility-visibility="exclusive">\n    <s-choice value="grid" selected>Grid</s-choice>\n    <s-choice value="list">List</s-choice>\n  </s-choice-list>\n  <s-button slot="primary-action" variant="primary" commandfor="appearance-modal" command="--hide">Done</s-button>\n</s-modal>\n\n<m-select-trigger label="Swatch" value="#8051ff" display-value="Purple" command-for="swatch-modal">\n  <span slot="face" style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:#8051ff"></span>\n</m-select-trigger>\n<s-modal id="swatch-modal" heading="Swatch">\n  <s-paragraph>Your swatch picker goes here.</s-paragraph>\n</s-modal>\n\n<m-select-trigger label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="columbia">Columbia</s-choice>\n    <s-choice value="matitmui">Matitmui</s-choice>\n  </m-choice-list>\n</m-popover>',
   'number-field':
     '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>',
   'money-field': '<m-money-field label="Price" value="890000" indicator></m-money-field>',
@@ -176,15 +176,22 @@ export const CHANGELOG = [
       [
         'Added',
         [
-          '<code>m-select-trigger</code>: a field that looks like <code>m-select</code> but opens a surface you build (<code>s-modal</code>, <code>m-popover</code>) with <code>command-for</code>. It never opens a native list. It takes a custom <code>face</code> slot, <code>appearance="bare"</code>, <code>popup</code> for <code>aria-haspopup</code>, an <code>expanded</code> state that follows the surface, and <code>commit()</code> to fire <code>change</code> when the user confirms. Molaris only.',
+          '<code>m-select-trigger</code>: a field that looks like <code>m-select</code> but opens a surface you build (<code>s-modal</code>, <code>m-popover</code>) with <code>command-for</code>. It never opens a native list. It holds no options: it shows <code>display-value</code>, with an optional <code>face</code> slot for a swatch or thumbnail before it. It takes <code>popup</code> for <code>aria-haspopup</code>, an <code>expanded</code> state that follows the surface, and <code>commit()</code> to fire <code>change</code> when the user confirms. Molaris only.',
           '<code>m-popover</code> opens on hover and keyboard focus with <code>trigger="hover"</code>, after <code>show-delay</code> (120 ms) and until <code>hide-delay</code> (160 ms) after the pointer leaves both the activator and the content. Escape closes it, a tap toggles it on touch screens, and a click that sends it a command pins it open. <code>m-link</code> and <code>m-text</code> with <code>interest-for</code> on an <code>m-popover</code> use the same delays.',
+        ],
+      ],
+      [
+        'Changed',
+        [
+          '<code>m-choice-list variant="list"</code> is laid out like <code>s-menu</code>: a small inset from its container, rows close together with rounded corners, a light fill on the hovered row and on the picked row. A list in a popover needs no extra padding box.',
+          'Playground: no more Properties and Preview tabs. Every property shows at once, in stacked sections from top to bottom.',
         ],
       ],
       [
         'Fixed',
         [
           'Icons inside Molaris elements take Polaris colors and sizes again: the build had escaped the token placeholder, so <code>--s-icon-*</code> properties stayed unresolved.',
-          '<code>m-banner</code> renders its icon with the public <code>s-icon</code>, so app builds of Polaris show it.',
+          '<code>m-banner</code> icons no longer go blank: like <code>s-banner</code>, it shows the outline icons in the admin theme and the filled ones only in admin-next, where Polaris can load them.',
           '<code>m-progress</code> and <code>m-badge</code> show <code>tone="caution"</code> in the caution color again instead of the default.',
           '<code>line-clamp</code> on <code>m-text</code> and <code>m-link</code> wraps inside <code>white-space: nowrap</code> parents and shrinks in flex rows.',
         ],

@@ -205,7 +205,7 @@ body:where(.docs-page) { margin: 0; background: var(--bg); color: var(--ink); fo
 .g-own { flex: none; padding: 1px 7px; border-radius: 6px; background: var(--ink); color: #fff; font: 500 11px/1.6 var(--mono); }
 .g-body p { color: var(--ink-3); font-size: 13px; line-height: 1.45; }
 .g-pop { display: grid; justify-items: start; gap: 6px; }
-.g-pop-card { width: 190px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px -4px rgba(0, 0, 0, .16), 0 0 0 1px rgba(0, 0, 0, .05); }
+.g-pop-card { width: 190px; padding: 0; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px -4px rgba(0, 0, 0, .16), 0 0 0 1px rgba(0, 0, 0, .05); }
 @media (max-width: 560px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
 
 /* Headings break into balanced lines, so no word is left alone on the last one. */

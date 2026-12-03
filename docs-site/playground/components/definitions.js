@@ -189,13 +189,12 @@ export const COMPONENTS = {
         note: 's-select opens the native list',
       },
       {
-        key: 'appearance',
-        label: 'Appearance',
-        type: 'select',
-        options: ['select', 'bare'],
-        value: 'select',
+        key: 'face',
+        label: 'Swatch face',
+        type: 'bool',
+        value: false,
         mOnly: true,
-        note: 'bare shows only the swatch face',
+        note: 'a swatch before the value, in the face slot',
       },
       {
         key: 'tone',
@@ -204,7 +203,6 @@ export const COMPONENTS = {
         options: FIELD_TONES,
         value: 'auto',
         mOnly: true,
-        when: (v) => v.appearance === 'select',
       },
       {
         key: 'indicator',
@@ -212,7 +210,7 @@ export const COMPONENTS = {
         type: 'bool',
         value: false,
         mOnly: true,
-        when: (v) => v.appearance === 'select' && v.tone !== 'auto' && !v.disabled && !v.error,
+        when: (v) => v.tone !== 'auto' && !v.disabled && !v.error,
       },
       { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
     ],
@@ -224,29 +222,33 @@ export const COMPONENTS = {
           v.labelVisibility === 'visible' ? '' : v.labelVisibility,
         ) +
         attr('placeholder', v.placeholder) +
-        attr('value', v.value) +
+        attr('value', v.value);
+      const common =
         attr('details', v.details) +
         attr('error', v.error) +
         attr('disabled', v.disabled) +
         attr('icon', v.icon);
-      const options = COLORS.map(
-        ([val, text]) => `\n  <s-option value="${val}">${esc(text)}</s-option>`,
-      ).join('');
-      if (side === 's') return `<s-select${shared}>${options}\n</s-select>`;
-      const bare = v.appearance === 'bare';
+      if (side === 's') {
+        const options = COLORS.map(
+          ([val, text]) => `\n  <s-option value="${val}">${esc(text)}</s-option>`,
+        ).join('');
+        return `<s-select${shared}${common}>${options}\n</s-select>`;
+      }
+      // The trigger holds no options: the surface has them. It shows display-value, and the face slot a swatch.
       const id = v.surface === 'modal' ? 'm-color-modal' : 'm-color-menu';
+      const picked = COLORS.find(([c]) => c === v.value);
       const extras =
-        attr('appearance', bare ? 'bare' : '') +
+        attr('display-value', picked?.[1] ?? '') +
+        common +
         attr('popup', v.surface === 'modal' ? '' : 'listbox') +
         attr('command-for', id) +
-        (bare
-          ? ''
-          : attr('tone', v.tone === 'auto' ? '' : v.tone) + attr('indicator', v.indicator)) +
+        attr('tone', v.tone === 'auto' ? '' : v.tone) +
+        attr('indicator', v.indicator) +
         attr('loading', v.loading);
-      const swatch = COLORS.find(([c]) => c === v.value)?.[0] || 'gray';
-      const face = bare
-        ? `\n  <span slot="face" style="display:block;inline-size:28px;block-size:28px;border-radius:50%;background:${swatch};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span>`
-        : '';
+      const face =
+        v.face && picked
+          ? `\n  <span slot="face" data-swatch style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:${picked[0]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span>`
+          : '';
       const choices = COLORS.map(
         ([val, text]) =>
           `\n    <s-choice value="${val}"${val === v.value ? ' selected' : ''}>${esc(text)}</s-choice>`,
@@ -254,8 +256,8 @@ export const COMPONENTS = {
       const surface =
         v.surface === 'modal'
           ? `<s-modal id="${id}" heading="${esc(v.label || 'Color')}">\n  <s-choice-list label="${esc(v.label || 'Color')}" label-accessibility-visibility="exclusive" data-pick>${choices}\n  </s-choice-list>\n</s-modal>`
-          : `<m-popover id="${id}"${bare ? '' : ' inline-size="anchor"'}>\n  <m-choice-list variant="list" label="${esc(v.label || 'Color')}" label-accessibility-visibility="exclusive" data-pick>${choices}\n  </m-choice-list>\n</m-popover>`;
-      return `<m-select-trigger${shared}${extras}>${options}${face}\n</m-select-trigger>\n${surface}`;
+          : `<m-popover id="${id}" inline-size="anchor">\n  <m-choice-list variant="list" label="${esc(v.label || 'Color')}" label-accessibility-visibility="exclusive" data-pick>${choices}\n  </m-choice-list>\n</m-popover>`;
+      return `<m-select-trigger${shared}${extras}>${face}${face ? '\n' : ''}</m-select-trigger>\n${surface}`;
     },
     // Preview only: picking a choice commits it to the trigger and closes the surface, as an app would.
     wire(stage, side, signal) {
@@ -272,7 +274,13 @@ export const COMPONENTS = {
             list.querySelector('s-choice[selected]')?.getAttribute('value') ??
             '';
           if (!value) return;
-          trigger.commit?.(value);
+          const text =
+            list.querySelector(`s-choice[value="${CSS.escape(value)}"]`)?.textContent?.trim() ||
+            value;
+          trigger.commit?.(value, text);
+          // The swatch follows the picked color.
+          const swatch = trigger.querySelector('[data-swatch]');
+          if (swatch) swatch.style.background = value;
           const surface = list.closest('s-modal, m-popover');
           surface?.dispatchEvent(
             Object.assign(new Event('command'), { command: '--hide', source: trigger }),
@@ -1395,8 +1403,8 @@ Object.assign(COMPONENTS, {
         attr('icon', v.icon) + attr('clear-button', v.clearButton === 'auto' ? '' : v.clearButton);
       if (!v.filters) return `<m-search-field${common}></m-search-field>`;
       return `<m-search-field id="m-search" controls="m-search-menu"${common}${attr('filter-overflow', v.filterOverflow === 'scroll' ? '' : v.filterOverflow)} data-remove-on-hover="${v.removeOnHover ? 'on' : ''}" data-seed="${v.manyFilters ? 'many' : 'one'}"></m-search-field>
-<m-popover id="m-search-menu" anchor="m-search" maxBlockSize="320px"><s-box padding="small-200" data-menu></s-box></m-popover>
-<m-popover id="m-token-menu" maxBlockSize="320px"><s-box padding="small-200" data-menu></s-box></m-popover>`;
+<m-popover id="m-search-menu" anchor="m-search" maxBlockSize="320px"><div data-menu></div></m-popover>
+<m-popover id="m-token-menu" maxBlockSize="320px"><div data-menu></div></m-popover>`;
     },
     // The admin's Index filter flow, on one search field and two popovers:
     //   focus            → the field's popover lists the filters (Enter picks the active one)
@@ -1444,7 +1452,7 @@ Object.assign(COMPONENTS, {
         );
       // Assembled from small parts: values, a divider and the operators, spaced by s-stack.
       const valuesAndOps = (key, values, op) =>
-        `<s-stack gap="small-200">${valuesList(key, values)}<s-divider></s-divider>${opsList(key, op, false)}</s-stack>`;
+        `<s-stack gap="none">${valuesList(key, values)}<s-divider></s-divider>${opsList(key, op, false)}</s-stack>`;
 
       const renderField = () => {
         for (const el of field.querySelectorAll('[data-token], [slot="pending"]')) el.remove();
@@ -2143,8 +2151,8 @@ export const PRESETS = {
       id: 'swatch',
       label: 'Swatch face',
       about:
-        'appearance="bare" drops the field chrome and shows a custom face, such as a color swatch, still as one focusable button.',
-      values: { appearance: 'bare', value: 'blue', labelVisibility: 'exclusive' },
+        'Molaris adds a face slot: a swatch or thumbnail before the value, inside the same field.',
+      values: { face: true, value: 'blue' },
     },
     {
       id: 'magic',

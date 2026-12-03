@@ -529,6 +529,459 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/select-trigger/select-trigger.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A field that looks like m-select but opens a surface you build (s-modal, m-popover) with commandfor. Molaris only.",
+          "name": "MSelectTrigger",
+          "tagName": "m-select-trigger",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "labelAccessibilityVisibility"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value"
+            },
+            {
+              "name": "display-value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "displayValue"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "required"
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error"
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "icon"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tone"
+            },
+            {
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "indicator"
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorLabel"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading"
+            },
+            {
+              "name": "command-for",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "commandFor"
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "default": "--toggle",
+              "fieldName": "command"
+            },
+            {
+              "name": "popup",
+              "type": {
+                "text": "string"
+              },
+              "default": "dialog",
+              "fieldName": "popup"
+            },
+            {
+              "name": "appearance",
+              "type": {
+                "text": "string"
+              },
+              "default": "select",
+              "fieldName": "appearance"
+            },
+            {
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "expanded"
+            },
+            {
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "name": "border-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "borderColor",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "name": "indicator-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorColor",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "displayValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "display-value"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details"
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error"
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "icon"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indicator"
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-label"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "commandFor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command-for"
+            },
+            {
+              "kind": "field",
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command"
+            },
+            {
+              "kind": "field",
+              "name": "popup",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "popup"
+            },
+            {
+              "kind": "field",
+              "name": "appearance",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "appearance"
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "expanded"
+            },
+            {
+              "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "kind": "field",
+              "name": "borderColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "border-color",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-color",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional s-option / option children that map a value to its text."
+            },
+            {
+              "name": "face",
+              "description": "A custom face (swatch, thumbnail, chip) shown instead of the value text."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MSelectTrigger",
+          "declaration": {
+            "name": "MSelectTrigger",
+            "module": "src/components/select-trigger/select-trigger.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/text-field/text-field.ts",
       "declarations": [
         {
@@ -6344,6 +6797,30 @@
                 "text": "string"
               },
               "fieldName": "maxBlockSize"
+            },
+            {
+              "name": "trigger",
+              "type": {
+                "text": "string"
+              },
+              "default": "click",
+              "fieldName": "trigger"
+            },
+            {
+              "name": "show-delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "120",
+              "fieldName": "showDelay"
+            },
+            {
+              "name": "hide-delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "160",
+              "fieldName": "hideDelay"
             }
           ],
           "members": [
@@ -6426,6 +6903,30 @@
                 "text": "string"
               },
               "attribute": "max-block-size"
+            },
+            {
+              "kind": "field",
+              "name": "trigger",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "trigger"
+            },
+            {
+              "kind": "field",
+              "name": "showDelay",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "show-delay"
+            },
+            {
+              "kind": "field",
+              "name": "hideDelay",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "hide-delay"
             },
             {
               "kind": "field",

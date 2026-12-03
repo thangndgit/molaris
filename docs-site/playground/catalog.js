@@ -7,18 +7,47 @@ export function effective(comp, values) {
   return out;
 }
 
-export const defaults = () => Object.fromEntries(Object.entries(COMPONENTS).map(([k, c]) => [k, Object.fromEntries(c.controls.map((x) => [x.key, x.value]))]));
+export const defaults = () =>
+  Object.fromEntries(
+    Object.entries(COMPONENTS).map(([k, c]) => [
+      k,
+      Object.fromEntries(c.controls.map((x) => [x.key, x.value])),
+    ]),
+  );
 
 // ---- shell: catalogue -----------------------------------------------------------------------------------
 
 export const GROUPS = [
-  ['Fields', 'text-field', ['text-field', 'text-area', 'select', 'number-field', 'money-field', 'email-field', 'url-field', 'password-field', 'color-field', 'date-field', 'checkbox', 'tone-context']],
-  ['Search and filters', 'search-field', ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group']],
+  [
+    'Fields',
+    'text-field',
+    [
+      'text-field',
+      'text-area',
+      'select',
+      'select-trigger',
+      'number-field',
+      'money-field',
+      'email-field',
+      'url-field',
+      'password-field',
+      'color-field',
+      'date-field',
+      'checkbox',
+      'tone-context',
+    ],
+  ],
+  [
+    'Search and filters',
+    'search-field',
+    ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group'],
+  ],
   ['Feedback and overlays', 'info', ['banner', 'badge', 'progress', 'popover']],
   ['Typography', 'text', ['text', 'link']],
   ['Layout', 'layers', ['card']],
 ];
-export const groupOf = (key) => GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];
+export const groupOf = (key) =>
+  GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];
 
 /** One line per component: what it is, then what Molaris adds. */
 export const ABOUT = {
@@ -26,6 +55,8 @@ export const ABOUT = {
   badge: 'Short status labels. Molaris adds the magic tone and a locked loading state.',
   progress: 'Progress of a long task. Molaris adds a visible label, the value and sizes.',
   select: 'Pick one option from a list. Molaris adds tones, an indicator and loading.',
+  'select-trigger':
+    'Looks like a select, opens what you build: a popover, a modal or a picker. Molaris only.',
   'text-field': 'Single-line text input. Molaris adds tones, an indicator and loading.',
   'text-area': 'Multi-line text input. Molaris adds tones, an indicator and loading.',
   'number-field': 'Numeric input with steppers. Molaris adds tones, an indicator and loading.',
@@ -33,17 +64,22 @@ export const ABOUT = {
   'email-field': 'Email input. Molaris adds tones, an indicator and loading.',
   'url-field': 'URL input. Molaris adds tones, an indicator and loading.',
   'password-field': 'Password input. Molaris adds tones, an indicator and loading.',
-  'color-field': 'Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper.',
+  'color-field':
+    'Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper.',
   'date-field': 'Date input with a calendar. Molaris adds tones, an indicator and loading.',
   checkbox: 'A single on/off choice. Molaris adds tones and loading.',
-  'tone-context': 'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
+  'tone-context':
+    'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
   text: 'Inline text with Polaris type, tone and size. Molaris adds line-clamp.',
   link: 'A link, or a button that controls an overlay. Molaris adds line-clamp.',
   card: 'A card with the look of s-section. Molaris adds a footer for buttons and a subdued background.',
-  'search-field': 'Search input. Molaris adds the admin index filters: chips, a pending key and a suggestion list.',
-  'choice-list': 'Single or multiple choice. Molaris adds the admin filter list variant with keyboard support.',
+  'search-field':
+    'Search input. Molaris adds the admin index filters: chips, a pending key and a suggestion list.',
+  'choice-list':
+    'Single or multiple choice. Molaris adds the admin filter list variant with keyboard support.',
   'clickable-chip': 'Compact, removable token. Molaris adds tones, remove on hover and loading.',
-  'clickable-chip-group': 'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
-  popover: 'Floating content anchored to an activator. Molaris adds placement and inline size.',
+  'clickable-chip-group':
+    'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
+  popover:
+    'Floating content anchored to an activator. Molaris adds placement, inline size and opening on hover.',
 };
-

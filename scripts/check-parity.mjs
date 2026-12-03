@@ -63,6 +63,11 @@ const MOLARIS_ONLY = {
     'min-block-size',
     'maxBlockSize',
     'max-block-size',
+    'trigger',
+    'showDelay',
+    'show-delay',
+    'hideDelay',
+    'hide-delay',
   ]),
   'm-choice-list': new Set(['variant', 'enterHint', 'enter-hint']),
   'm-search-field': new Set([
@@ -137,7 +142,10 @@ for (const mod of cem.modules ?? []) {
     const twinProps = polaris[twin];
     if (!twinProps) {
       // No Polaris twin (tone-context, chip-group, card: s-section is a sibling, not a twin) — skip shared checks.
-      if (!polaris[twin] && (tag === 'm-tone-context' || tag === 'm-clickable-chip-group' || tag === 'm-card')) {
+      if (
+        !polaris[twin] &&
+        ['m-tone-context', 'm-clickable-chip-group', 'm-card', 'm-select-trigger'].includes(tag)
+      ) {
         checked.push(`${tag} (no s-* twin; skipped)`);
         continue;
       }

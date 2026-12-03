@@ -1,0 +1,102 @@
+import { describe, expect, it, beforeAll } from 'vitest';
+import { define } from '../../index.js';
+
+type TriggerEl = HTMLElement & {
+  value: string;
+  expanded: boolean;
+  updateComplete: Promise<boolean>;
+  commit(value: unknown, displayValue?: string): void;
+};
+
+beforeAll(() => {
+  define('m');
+});
+
+function setup(attrs: string, inner = '') {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<m-select-trigger ${attrs}>${inner}</m-select-trigger>`;
+  document.body.append(wrap);
+  const el = wrap.querySelector('m-select-trigger') as TriggerEl;
+  const button = () => el.shadowRoot!.querySelector('button.trigger') as HTMLButtonElement;
+  return { wrap, el, button };
+}
+
+describe('m-select-trigger', () => {
+  it('shows the placeholder, then display-value, then the matching option text', async () => {
+    const { wrap, el } = setup(
+      'label="Appearance" placeholder="Choose"',
+      '<s-option value="grid">Grid</s-option>',
+    );
+    await el.updateComplete;
+    const text = () => el.shadowRoot!.querySelector('.value')!.textContent;
+    expect(text()).toBe('Choose');
+    el.setAttribute('value', 'grid');
+    await el.updateComplete;
+    expect(text()).toBe('Grid');
+    el.setAttribute('display-value', 'Grid layout');
+    await el.updateComplete;
+    expect(text()).toBe('Grid layout');
+    wrap.remove();
+  });
+
+  it('has no native select and sets aria-haspopup / aria-expanded', async () => {
+    const { wrap, el, button } = setup('label="Swatch" popup="listbox"');
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('select')).toBeNull();
+    expect(button().getAttribute('aria-haspopup')).toBe('listbox');
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+    el.expanded = true;
+    await el.updateComplete;
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    wrap.remove();
+  });
+
+  it('sends its command to the commandfor target on click and ArrowDown, and tracks show/hide', async () => {
+    const { wrap, el, button } = setup('label="Filter" command-for="target-x"');
+    const target = document.createElement('div');
+    target.id = 'target-x';
+    const commands: string[] = [];
+    target.addEventListener('command', (e) =>
+      commands.push((e as Event & { command: string }).command),
+    );
+    wrap.append(target);
+    await el.updateComplete;
+    button().click();
+    expect(commands).toEqual(['--toggle']);
+    target.dispatchEvent(new Event('show'));
+    expect(el.expanded).toBe(true);
+    target.dispatchEvent(new Event('hide'));
+    expect(el.expanded).toBe(false);
+    button().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(commands).toEqual(['--toggle', '--toggle']);
+    wrap.remove();
+  });
+
+  it('fires change only on commit, not when value is set', async () => {
+    const { wrap, el } = setup('label="Appearance"');
+    await el.updateComplete;
+    let changes = 0;
+    el.addEventListener('change', () => changes++);
+    el.value = 'list';
+    await el.updateComplete;
+    expect(changes).toBe(0);
+    el.commit('grid', 'Grid');
+    expect(changes).toBe(1);
+    expect(el.value).toBe('grid');
+    expect(el.getAttribute('display-value')).toBe('Grid');
+    wrap.remove();
+  });
+
+  it('does nothing while disabled or loading', async () => {
+    const { wrap, el, button } = setup('label="X" command-for="t-y" loading');
+    const target = document.createElement('div');
+    target.id = 't-y';
+    let count = 0;
+    target.addEventListener('command', () => count++);
+    wrap.append(target);
+    await el.updateComplete;
+    button().click();
+    expect(count).toBe(0);
+    wrap.remove();
+  });
+});

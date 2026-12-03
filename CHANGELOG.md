@@ -2,10 +2,16 @@
 
 ## 1.0.2
 
+### Added
+
+- `m-select-trigger`: a field that looks like `m-select` (label, value or placeholder, chevron, details, error, icon, tone, indicator, loading) but never opens a native list. A click, Enter, Space, ArrowDown or ArrowUp sends `command` (default `--toggle`) to the `command-for` surface, such as an `s-modal` or `m-popover`. Adds a `face` slot for swatches or thumbnails, `appearance="bare"`, `popup` for `aria-haspopup`, a reflected `expanded` state that follows the surface's show and hide events, `display-value`, and `commit(value, displayValue?)`, which fires `input` and `change`. Form-associated. Molaris only.
+- `m-popover`: `trigger="hover"` opens it when the pointer rests on the activator (the `anchor` element, else the parent) for `show-delay` ms (120) or keyboard focus lands there, and closes it `hide-delay` ms (160) after the pointer leaves both the activator and the content, so the pointer can cross into it. Escape closes it, also with `dismiss="none"`; touch screens toggle it with a tap; a command from a click pins a hover-opened popover; a popover opened by `open` or a command never closes on hover. `interest-for` sources (`m-link`, `m-text`) that name an `m-popover` hand it their hover and focus, so they get the same delays and bridge.
+
 ### Fixed
 
 - Icons inside Molaris elements now take Polaris colors and sizes again. The build wrote the token-suffix placeholder `§` as the CSS escape `\a7`, so every `--s-icon-*` property in banner, badge, checkbox, choice list, chip, link, number field, select, text and the field details stayed unresolved. The literal minifier now keeps UTF-8 and fails the build if the placeholder is lost.
 - `m-banner` renders its icon with the public `s-icon`. App builds of Polaris don't register `s-internal-icon`, so the banner showed an empty dot instead of the icon.
+- `m-progress` and `m-badge` with `tone="caution"` showed the default color. Polaris tones that aren't in the Molaris tone registry (`caution`, `neutral`) were read as `auto`; they now come straight from the attribute, and registered tones still resolve through the registry and `m-tone-context`.
 - `line-clamp` on `m-text` and `m-link` wraps even when a parent sets `white-space: nowrap` (table cells, card titles), and shrinks inside flex rows.
 
 ## 1.0.1

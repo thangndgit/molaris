@@ -3,6 +3,8 @@
 // "--hide", "--toggle" or the activator's own command. Targets are found by id in the activator's tree,
 // walking out through shadow roots, so an m-* element inside another component still reaches its popover.
 
+import { INTEREST, type InterestHandler } from './symbols.js';
+
 type CommandEventInit = EventInit & { source?: Element | null; command?: string };
 type CommandEventCtor = new (type: string, init?: CommandEventInit) => Event;
 
@@ -109,10 +111,31 @@ export function bindInterest(host: HTMLElement, id: () => string): void {
     pendingHide = requestAnimationFrame(hide);
   };
 
-  host.addEventListener('pointerenter', show);
-  host.addEventListener('focusin', show);
-  host.addEventListener('pointerleave', scheduleHide);
-  host.addEventListener('focusout', scheduleHide);
+  // m-popover (and anything with [INTEREST]) runs its own delays, pointer bridge and Escape.
+  const handler = (): InterestHandler | null => {
+    const target = findCommandTarget(host, id()) as
+      (Element & { [INTEREST]?: InterestHandler }) | null;
+    if (!target) return null;
+    const fn = target[INTEREST];
+    return typeof fn === 'function' ? fn.bind(target) : null;
+  };
+  // Touch screens don't hover; an m-popover target toggles on tap instead. Other targets keep their behavior.
+  const isTouch = (event: Event): boolean => (event as PointerEvent).pointerType === 'touch';
+  const enter = (event: Event) => {
+    const h = handler();
+    if (!h) show();
+    else if (!isTouch(event)) h('enter', host);
+  };
+  const leave = (event: Event) => {
+    const h = handler();
+    if (!h) scheduleHide();
+    else if (!isTouch(event)) h('leave', host);
+  };
+
+  host.addEventListener('pointerenter', enter);
+  host.addEventListener('focusin', enter);
+  host.addEventListener('pointerleave', leave);
+  host.addEventListener('focusout', leave);
 }
 
 /** What `target="auto"` resolves to for an href: a new tab for another origin, this tab otherwise. */

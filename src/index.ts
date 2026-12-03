@@ -34,6 +34,7 @@ import { MolarisElement } from './internal/element.js';
 import { MToneContext } from './components/tone-context/tone-context.js';
 import { MBanner } from './components/banner/banner.js';
 import { MSelect } from './components/select/select.js';
+import { MSelectTrigger } from './components/select-trigger/select-trigger.js';
 import { MChoiceList } from './components/choice-list/choice-list.js';
 import { MTextField } from './components/text-field/text-field.js';
 import { MTextArea } from './components/text-area/text-area.js';
@@ -83,6 +84,7 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   'tone-context': MToneContext,
   banner: MBanner,
   select: MSelect,
+  'select-trigger': MSelectTrigger,
   'text-field': MTextField,
   'text-area': MTextArea,
   'email-field': MEmailField,
@@ -158,6 +160,7 @@ export {
   MToneContext,
   MBanner,
   MSelect,
+  MSelectTrigger,
   MChoiceList,
   MTextField,
   MTextArea,

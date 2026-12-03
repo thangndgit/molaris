@@ -18,6 +18,9 @@ Anchored top-layer popover with controlled open and s-popover command protocol.
 | `block-size` | `blockSize` | `string` | — |  |
 | `min-block-size` | `minBlockSize` | `string` | — |  |
 | `max-block-size` | `maxBlockSize` | `string` | — |  |
+| `trigger` | `trigger` | `string` | `click` |  |
+| `show-delay` | `showDelay` | `number` | `120` |  |
+| `hide-delay` | `hideDelay` | `number` | `160` |  |
 
 ## Events
 
@@ -34,3 +37,4 @@ Anchored top-layer popover with controlled open and s-popover command protocol.
 ## Behavior
 
 - Scrollbar matches Polaris (`s-popover`): spacious thin rounded thumb with token colors and hover states on the content scroll area. This is parity, not a Molaris addition.
+- trigger="hover" opens it when the pointer rests on the activator (anchor element, else parent) for show-delay ms or keyboard focus lands there, and closes it hide-delay ms after both the activator and the content are left. Escape closes it; a tap toggles it on touch screens; a command from a click pins it open.

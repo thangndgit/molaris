@@ -5,6 +5,7 @@ Generated from `custom-elements.json`.
 - [`<m-tone-context>`](./m-tone-context.md) — Layout-free tone provider for descendant Molaris fields.
 - [`<m-banner>`](./m-banner.md) — Status banner with optional dismiss and secondary actions.
 - [`<m-select>`](./m-select.md) — Select field with tone, indicator badge, and loading.
+- [`<m-select-trigger>`](./m-select-trigger.md) — A field that looks like m-select but opens a surface you build (s-modal, m-popover) with commandfor. Molaris only.
 - [`<m-text-field>`](./m-text-field.md) — Single-line text field.
 - [`<m-text-area>`](./m-text-area.md) — Multiline text field.
 - [`<m-email-field>`](./m-email-field.md) — Email input field.

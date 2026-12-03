@@ -37,6 +37,22 @@ const ELEMENTS = [
     slots: [{ name: '', description: 's-option / option children.' }],
   },
   {
+    tag: 'm-select-trigger',
+    path: 'components/select-trigger/select-trigger.js',
+    className: 'MSelectTrigger',
+    summary:
+      'A field that looks like m-select but opens a surface you build (s-modal, m-popover) with commandfor. Molaris only.',
+    slots: [
+      { name: '', description: 'Optional s-option / option children that map a value to its text.' },
+      { name: 'face', description: 'A custom face (swatch, thumbnail, chip) shown instead of the value text.' },
+    ],
+    behavior: [
+      'Never opens a native list. Click, Enter, Space, ArrowDown or ArrowUp send `command` (default --toggle) to the `commandfor` element; without commandfor only the click event fires.',
+      'aria-haspopup comes from `popup` (dialog, listbox, menu, grid, tree); aria-expanded follows `expanded`, which tracks the surface\'s show and hide events or m-popover hanging from the trigger.',
+      'Setting value fires nothing; commit(value, displayValue?) sets it and fires input and change. Form-associated.',
+    ],
+  },
+  {
     tag: 'm-text-field',
     path: 'components/text-field/text-field.js',
     className: 'MTextField',
@@ -172,6 +188,7 @@ const ELEMENTS = [
     slots: [{ name: '', description: 'Popover content.' }],
     behavior: [
       'Scrollbar matches Polaris (`s-popover`): spacious thin rounded thumb with token colors and hover states on the content scroll area. This is parity, not a Molaris addition.',
+      'trigger="hover" opens it when the pointer rests on the activator (anchor element, else parent) for show-delay ms or keyboard focus lands there, and closes it hide-delay ms after both the activator and the content are left. Escape closes it; a tap toggles it on touch screens; a command from a click pins it open.',
     ],
   },
   {

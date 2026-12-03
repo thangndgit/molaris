@@ -15,13 +15,19 @@
 // sync their state from the hide event.
 // Opened by a command, it behaves as s-popover: focus stays on the source while it opens, returns to the source
 // whenever it closes, and the popover closes without moving focus once the source scrolls out of view.
+// Hover (trigger="hover", Molaris only): the pointer resting on the activator (the anchor element, else the parent
+// element) or focus inside it opens the popover after show-delay ms; leaving both the activator and the popover
+// closes it after hide-delay ms, so the pointer can cross the gap into the content. Escape closes it. Touch
+// screens don't hover: a tap on the activator toggles it. A click that sends a command to a hover-opened popover
+// pins it open (it no longer closes on leave), and a popover opened by `open` or a command is never closed by
+// hover. m-link and other interest-for sources that name an m-popover use the same delays and bridge.
 // Events: show, aftershow, hide, afterhide, toggle (ToggleEvent with oldState/newState where supported).
 // Methods (Molaris additions; s-popover is driven by commands only): showOverlay(), hideOverlay(), toggleOverlay().
 import { p, defineSheet, scrollbarCss } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
-import { ANCHOR, EXPANDED } from '../../internal/symbols.js';
+import { ANCHOR, EXPANDED, INTEREST } from '../../internal/symbols.js';
 import type { AnchorTarget } from '../../internal/symbols.js';
 import { css, html } from '../../internal/literals.js';
 
@@ -61,44 +67,67 @@ const SUPPORTS_POPOVER =
   typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 
 const POPOVER_CSS = (): string => css`
-:host { display: contents; }
-.popover {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  box-sizing: border-box;
-  display: grid;
-  grid-template: minmax(0, 1fr) / 1fr;
-  overflow: hidden;
-  outline: 0;
-  color: ${p('color-text', '#303030')};
-  font-family: ${p('font-family-sans', "Inter, -apple-system, BlinkMacSystemFont, 'San Francisco', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif")};
-  font-size: ${p('font-size-body-medium', '.8125rem')};
-  line-height: ${p('font-line-height-body-medium', '1.25rem')};
-  background-color: ${p('color-bg-surface', '#fff')};
-  border-radius: ${p('border-radius-popover', '.75rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  box-shadow: ${p('shadow-popover', '0 .5rem 1.5rem -.5rem rgba(0,0,0,.28), 0 .5rem 1rem -.25rem rgba(0,0,0,.05), 0 .1875rem .375rem 0 rgba(0,0,0,.05), 0 .125rem .25rem 0 rgba(0,0,0,.05), 0 .0625rem .125rem 0 rgba(0,0,0,.05), 0 0 0 .0625rem rgba(0,0,0,.06)')};
-  z-index: ${p('z-index-12', '520')};
-  transform-origin: var(--m-popover-origin, top left);
-  opacity: 1;
-  transition:
-    opacity ${p('motion-duration-250', '250ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')},
-    transform ${p('motion-duration-250', '250ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
-}
-.popover:not(:popover-open):not(.open) { display: none; }
-@starting-style {
-  .popover:popover-open, .popover.open { opacity: 0; transform: scale(.95); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .popover { transition: opacity ${p('motion-duration-250', '250ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')}; transform: none; }
-  @starting-style { .popover:popover-open, .popover.open { transform: none; } }
-}
-.scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
-/* s-popover scrolls in a spacious s-internal-scroll-box */
-${scrollbarCss('.scroll', { spacious: true })}
+  :host {
+    display: contents;
+  }
+  .popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template: minmax(0, 1fr) / 1fr;
+    overflow: hidden;
+    outline: 0;
+    color: ${p('color-text', '#303030')};
+    font-family: ${p('font-family-sans', "Inter, -apple-system, BlinkMacSystemFont, 'San Francisco', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif")};
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+    background-color: ${p('color-bg-surface', '#fff')};
+    border-radius: ${p('border-radius-popover', '.75rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    box-shadow: ${p('shadow-popover', '0 .5rem 1.5rem -.5rem rgba(0,0,0,.28), 0 .5rem 1rem -.25rem rgba(0,0,0,.05), 0 .1875rem .375rem 0 rgba(0,0,0,.05), 0 .125rem .25rem 0 rgba(0,0,0,.05), 0 .0625rem .125rem 0 rgba(0,0,0,.05), 0 0 0 .0625rem rgba(0,0,0,.06)')};
+    z-index: ${p('z-index-12', '520')};
+    transform-origin: var(--m-popover-origin, top left);
+    opacity: 1;
+    transition:
+      opacity ${p('motion-duration-250', '250ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')},
+      transform ${p('motion-duration-250', '250ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
+  }
+  .popover:not(:popover-open):not(.open) {
+    display: none;
+  }
+  @starting-style {
+    .popover:popover-open,
+    .popover.open {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .popover {
+      transition: opacity ${p('motion-duration-250', '250ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
+      transform: none;
+    }
+    @starting-style {
+      .popover:popover-open,
+      .popover.open {
+        transform: none;
+      }
+    }
+  }
+  .scroll {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  /* s-popover scrolls in a spacious s-internal-scroll-box */
+  ${scrollbarCss('.scroll', { spacious: true })}
 `;
 defineSheet('popover', POPOVER_CSS);
 
@@ -159,13 +188,20 @@ class MPopover extends MolarisElement {
     'block-size': 'string',
     'min-block-size': 'string',
     'max-block-size': 'string',
+    trigger: { type: 'string', default: 'click' },
+    'show-delay': { type: 'number', default: 120, min: 0 },
+    'hide-delay': { type: 'number', default: 160, min: 0 },
   };
   static events = ['show', 'aftershow', 'hide', 'afterhide', 'toggle'];
   static sheets = ['popover'];
-  static template = html`
-    <div class="popover" part="popover" tabindex="-1"${SUPPORTS_POPOVER ? ' popover="manual"' : ''}>
-      <div class="scroll" part="content"><slot></slot></div>
-    </div>`;
+  static template = html` <div
+    class="popover"
+    part="popover"
+    tabindex="-1"
+    ${SUPPORTS_POPOVER ? ' popover="manual"' : ''}
+  >
+    <div class="scroll" part="content"><slot></slot></div>
+  </div>`;
 
   /** Reflected by `installProperties()` from the `open` prop. */
   declare open: boolean;
@@ -179,14 +215,39 @@ class MPopover extends MolarisElement {
   #resizeObserver: ResizeObserver | null = null;
   #frame = 0;
   #expandedOn: AnchorOwner | null = null;
+  // hover / interest
+  #hoverOpen = false; // open because of hover or focus, so leaving closes it
+  #showTimer = 0;
+  #hideTimer = 0;
+  #interestSource: Element | null = null; // an interest-for source (m-link…) that last reported in
+  #activator: Element | null = null; // the element trigger="hover" listens on
+  #activatorListeners: AbortController | null = null;
+  #lastPointer = '';
 
   constructor() {
     super();
     this.addEventListener('command', (event) => this.#onCommand(event as CommandEvent));
+    // Pointer bridge: the content counts as part of the activator while it is open.
+    const surface = qs(this, '.popover');
+    surface.addEventListener('pointerenter', (e) => {
+      if ((e as PointerEvent).pointerType !== 'touch') this.#interestEnter(false);
+    });
+    surface.addEventListener('pointerleave', (e) => {
+      if ((e as PointerEvent).pointerType !== 'touch') this.#interestLeave();
+    });
+    this.addEventListener('focusin', () => this.#interestEnter(true));
+    this.addEventListener('focusout', (e) => this.#focusLeave(e as FocusEvent));
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.#bindActivator();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#unbindActivator();
+    this.#clearTimers();
     // Leaves `open` as it is, so a moved popover opens again where it lands.
     if (this.#shown) this.#close({ silent: true });
   }
@@ -217,10 +278,167 @@ class MPopover extends MolarisElement {
     if (this.#shown) this.#position();
   }
 
+  /** interest-for sources (bindInterest) report pointer and focus here. */
+  [INTEREST](kind: 'enter' | 'leave', source: Element): void {
+    this.#interestSource = source;
+    if (kind === 'enter') this.#interestEnter(source.matches(':focus-within'));
+    else this.#interestLeave();
+  }
+
+  // ---- hover / interest ------------------------------------------------------------------------------------
+
+  #delay(attr: 'show-delay' | 'hide-delay'): number {
+    const n = Number(this.getAttribute(attr));
+    if (
+      this.getAttribute(attr) === null ||
+      this.getAttribute(attr)!.trim() === '' ||
+      Number.isNaN(n)
+    ) {
+      return attr === 'show-delay' ? 120 : 160;
+    }
+    return Math.max(0, n);
+  }
+
+  #clearTimers(): void {
+    clearTimeout(this.#showTimer);
+    clearTimeout(this.#hideTimer);
+    this.#showTimer = 0;
+    this.#hideTimer = 0;
+  }
+
+  /** Pointer or focus arrived on the activator or the content: cancel a pending close, schedule an open. */
+  #interestEnter(byFocus: boolean): void {
+    clearTimeout(this.#hideTimer);
+    this.#hideTimer = 0;
+    if (!this.#hoverEnabled() || this.#shown || this.#showTimer) return;
+    const open = (): void => {
+      this.#showTimer = 0;
+      if (this.#shown || !this.isConnected) return;
+      this.#hoverOpen = true;
+      this.open = true;
+      this.performUpdate();
+    };
+    const wait = byFocus ? 0 : this.#delay('show-delay');
+    if (wait === 0) open();
+    else this.#showTimer = window.setTimeout(open, wait);
+  }
+
+  /** Pointer or focus left: cancel a pending open, and close after hide-delay unless it comes back. */
+  #interestLeave(): void {
+    clearTimeout(this.#showTimer);
+    this.#showTimer = 0;
+    if (!this.#hoverOpen || this.#hideTimer) return;
+    this.#hideTimer = window.setTimeout(() => {
+      this.#hideTimer = 0;
+      if (!this.#hoverOpen || this.#stillInterested()) return;
+      this.open = false;
+      this.performUpdate();
+    }, this.#delay('hide-delay'));
+  }
+
+  #focusLeave(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && (this.contains(next) || this.#activator?.contains(next))) return;
+    this.#interestLeave();
+  }
+
+  /** At close time: the pointer or focus is still on the activator or the content. */
+  #stillInterested(): boolean {
+    const parts = [this.#activator, this.#interestSource, qs(this, '.popover')].filter(
+      (el): el is Element => Boolean(el?.isConnected),
+    );
+    if (parts.some((el) => el.matches(':hover'))) return true;
+    let active: Element | null = this.ownerDocument.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    if (!active || active === this.ownerDocument.body) return false;
+    // Only keyboard focus keeps it open; a mouse click leaves focus behind on the activator.
+    if (!active.matches(':focus-visible')) return false;
+    const host = (active.getRootNode() as Partial<ShadowRoot>).host ?? active;
+    return this.contains(host) || parts.some((el) => el.contains(host));
+  }
+
+  /** Hover applies with trigger="hover", or for interest-for sources that reported in. */
+  #hoverEnabled(): boolean {
+    return this.str('trigger') === 'hover' || this.#interestSource !== null;
+  }
+
+  #activatorFor(): Element | null {
+    if (this.str('trigger') !== 'hover') return null;
+    const candidates = [
+      this.#anchorElement,
+      findById(this, this.str('anchor')),
+      this.parentElement,
+    ];
+    return candidates.find((c) => c?.isConnected) ?? null;
+  }
+
+  #bindActivator(): void {
+    const activator = this.isConnected ? this.#activatorFor() : null;
+    if (activator === this.#activator) return;
+    this.#unbindActivator();
+    this.#activator = activator;
+    if (!activator) return;
+    this.#activatorListeners = new AbortController();
+    const { signal } = this.#activatorListeners;
+    const notTouch = (e: Event): boolean => (e as PointerEvent).pointerType !== 'touch';
+    activator.addEventListener(
+      'pointerdown',
+      (e) => (this.#lastPointer = (e as PointerEvent).pointerType),
+      { signal },
+    );
+    activator.addEventListener('pointerenter', (e) => notTouch(e) && this.#interestEnter(false), {
+      signal,
+    });
+    activator.addEventListener('pointerleave', (e) => notTouch(e) && this.#interestLeave(), {
+      signal,
+    });
+    activator.addEventListener(
+      'focusin',
+      (e) => {
+        // A press focuses too; only keyboard focus opens it.
+        const target = e.composedPath()[0];
+        if (target instanceof Element && target.matches(':focus-visible'))
+          this.#interestEnter(true);
+      },
+      { signal },
+    );
+    activator.addEventListener('focusout', (e) => this.#focusLeave(e as FocusEvent), { signal });
+    // Touch: tap to toggle, unless the activator already sends this popover a command.
+    activator.addEventListener(
+      'click',
+      (e) => {
+        if (this.#lastPointer !== 'touch') return;
+        this.#lastPointer = '';
+        if (this.contains(e.target as Node)) return;
+        const sends = ['commandfor', 'command-for', 'interestfor', 'interest-for'].some(
+          (a) => this.id && activator.getAttribute(a) === this.id,
+        );
+        if (sends) return;
+        this.#hoverOpen = !this.#shown;
+        this.open = !this.#shown;
+        this.performUpdate();
+      },
+      { signal },
+    );
+  }
+
+  #unbindActivator(): void {
+    this.#activatorListeners?.abort();
+    this.#activatorListeners = null;
+    this.#activator = null;
+  }
+
   // ---- command target (s-popover protocol) ---------------------------------------------------------------
 
   #onCommand(event: CommandEvent): void {
     const command = event.command ?? '';
+    // A click on a hover-opened popover pins it: no longer hover-owned, so leaving won't close it.
+    if (this.#hoverOpen && this.#shown && command !== '--hide' && command !== 'hide-popover') {
+      this.#hoverOpen = false;
+      this.#clearTimers();
+      if (event.source instanceof Element) this.#source = event.source;
+      return;
+    }
     if (event.source instanceof Element) this.#source = event.source;
     const show = (): void => {
       this.open = true;
@@ -241,6 +459,7 @@ class MPopover extends MolarisElement {
   // ---- rendering -----------------------------------------------------------------------------------------
 
   render(): void {
+    this.#bindActivator();
     const surface = qs(this, '.popover');
     for (const prop of SIZE_PROPS) {
       const v = this.str(prop);
@@ -267,6 +486,7 @@ class MPopover extends MolarisElement {
       this.#anchorElement,
       findById(this, this.str('anchor')),
       this.#source,
+      this.#interestSource,
       this.parentElement,
     ];
     return candidates.find((c) => c?.isConnected) ?? null;
@@ -307,8 +527,9 @@ class MPopover extends MolarisElement {
     this.#position();
     this.#listen();
     this.#syncExpanded();
-    // As auto popovers do, opening closes every open popover this one is not nested in.
-    for (const other of [...openStack]) {
+    // As auto popovers do, opening closes every open popover this one is not nested in. A hover-opened one
+    // doesn't, as hint popovers don't: resting on a thumbnail must not close an open menu.
+    for (const other of this.#hoverOpen ? [] : [...openStack]) {
       if (!other.contains(this) && other.str('dismiss') !== 'none') {
         other.#dismiss({ restoreFocus: false });
       }
@@ -327,6 +548,8 @@ class MPopover extends MolarisElement {
   #close({ silent = false }: { silent?: boolean } = {}): void {
     const surface = qs(this, '.popover');
     this.#shown = false;
+    this.#hoverOpen = false;
+    this.#clearTimers();
     this.#unlisten();
     this.#syncExpanded();
     const index = openStack.indexOf(this);
@@ -420,6 +643,12 @@ class MPopover extends MolarisElement {
         if (event.key !== 'Escape' || event.defaultPrevented || openStack.at(-1) !== this) return;
         const focusInside = event.composedPath().includes(this);
         event.preventDefault();
+        // Escape closes a hover-opened popover even with dismiss="none".
+        if (this.#hoverOpen && this.str('dismiss') === 'none') {
+          this.open = false;
+          this.performUpdate();
+          return;
+        }
         this.#dismiss({ restoreFocus: focusInside });
       },
       { signal },
@@ -464,7 +693,8 @@ class MPopover extends MolarisElement {
     const viewportWidth = this.ownerDocument.documentElement.clientWidth;
     const viewportHeight = window.innerHeight;
     const rtl =
-      getComputedStyle(this.parentElement ?? this.ownerDocument.documentElement).direction === 'rtl';
+      getComputedStyle(this.parentElement ?? this.ownerDocument.documentElement).direction ===
+      'rtl';
     const requested = this.str('placement');
     const placement = PLACEMENTS.has(requested) ? requested : 'bottom-start';
     const [side, align = 'center'] = placement.split('-');

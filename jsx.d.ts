@@ -77,6 +77,59 @@ export type MSelectJSXProps = MolarisDOMAttributes & {
   onblur?: (event: Event) => void;
 };
 
+export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "name"?: string;
+  "value"?: string;
+  "display-value"?: string;
+  "placeholder"?: string;
+  "disabled"?: MolarisBooleanish;
+  "required"?: MolarisBooleanish;
+  "details"?: string;
+  "error"?: string;
+  "icon"?: string;
+  "tone"?: string;
+  "indicator"?: MolarisBooleanish;
+  "indicator-label"?: string;
+  "loading"?: MolarisBooleanish;
+  "command-for"?: string;
+  "command"?: string;
+  "popup"?: string;
+  "appearance"?: string;
+  "expanded"?: MolarisBooleanish;
+  "background"?: string;
+  "border-color"?: string;
+  "indicator-color"?: string;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  name?: string;
+  value?: string;
+  displayValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  details?: string;
+  error?: string;
+  icon?: string;
+  tone?: string;
+  indicator?: boolean;
+  indicatorLabel?: string;
+  loading?: boolean;
+  commandFor?: string;
+  command?: string;
+  popup?: string;
+  appearance?: string;
+  expanded?: boolean;
+  background?: string;
+  borderColor?: string;
+  indicatorColor?: string;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+  onfocus?: (event: Event) => void;
+  onblur?: (event: Event) => void;
+};
+
 export type MTextFieldJSXProps = MolarisDOMAttributes & {
   "label"?: string;
   "label-accessibility-visibility"?: string;
@@ -767,6 +820,9 @@ export type MPopoverJSXProps = MolarisDOMAttributes & {
   "block-size"?: string;
   "min-block-size"?: string;
   "max-block-size"?: string;
+  "trigger"?: string;
+  "show-delay"?: number | string;
+  "hide-delay"?: number | string;
   open?: boolean;
   anchor?: string;
   placement?: string;
@@ -777,6 +833,9 @@ export type MPopoverJSXProps = MolarisDOMAttributes & {
   blockSize?: string;
   minBlockSize?: string;
   maxBlockSize?: string;
+  trigger?: string;
+  showDelay?: number;
+  hideDelay?: number;
   onshow?: (event: Event) => void;
   onaftershow?: (event: Event) => void;
   onhide?: (event: Event) => void;
@@ -822,6 +881,7 @@ declare module "react" {
       "m-tone-context": import("@matitmui/molaris/jsx").MToneContextJSXProps;
       "m-banner": import("@matitmui/molaris/jsx").MBannerJSXProps;
       "m-select": import("@matitmui/molaris/jsx").MSelectJSXProps;
+      "m-select-trigger": import("@matitmui/molaris/jsx").MSelectTriggerJSXProps;
       "m-text-field": import("@matitmui/molaris/jsx").MTextFieldJSXProps;
       "m-text-area": import("@matitmui/molaris/jsx").MTextAreaJSXProps;
       "m-email-field": import("@matitmui/molaris/jsx").MEmailFieldJSXProps;
@@ -851,6 +911,7 @@ declare namespace JSX {
     "m-tone-context": import("@matitmui/molaris/jsx").MToneContextJSXProps;
     "m-banner": import("@matitmui/molaris/jsx").MBannerJSXProps;
     "m-select": import("@matitmui/molaris/jsx").MSelectJSXProps;
+    "m-select-trigger": import("@matitmui/molaris/jsx").MSelectTriggerJSXProps;
     "m-text-field": import("@matitmui/molaris/jsx").MTextFieldJSXProps;
     "m-text-area": import("@matitmui/molaris/jsx").MTextAreaJSXProps;
     "m-email-field": import("@matitmui/molaris/jsx").MEmailFieldJSXProps;

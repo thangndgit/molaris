@@ -4,8 +4,9 @@
 import { DESKTOP_QUERY, p, defineSheet } from '../../internal/core.js';
 import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, type ControlElement } from '../../internal/input.js';
+import { css } from '../../internal/literals.js';
 
-const NUMBER_FIELD_CSS = `
+const NUMBER_FIELD_CSS = css`
 .steppers button { all: unset; }
 .steppers button:not(:disabled) { cursor: pointer; }
 .chevrons { display: none; flex-direction: column; margin-inline-end: calc(${p('space-300', '.75rem')} * -1); }

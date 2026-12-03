@@ -32,7 +32,10 @@ Password field with show/hide.
 
 ## Events
 
-_None_
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

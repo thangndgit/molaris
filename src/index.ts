@@ -43,11 +43,17 @@ import { MPasswordField } from './components/password-field/password-field.js';
 import { MSearchField } from './components/search-field/search-field.js';
 import { MNumberField } from './components/number-field/number-field.js';
 import { MMoneyField } from './components/money-field/money-field.js';
+import { MColorField } from './components/color-field/color-field.js';
+import { MDateField } from './components/date-field/date-field.js';
+import { MCheckbox } from './components/checkbox/checkbox.js';
+import { MText } from './components/text/text.js';
+import { MLink } from './components/link/link.js';
 import { MBadge } from './components/badge/badge.js';
 import { MProgress } from './components/progress/progress.js';
 import { MClickableChip } from './components/clickable-chip/clickable-chip.js';
 import { MClickableChipGroup } from './components/clickable-chip-group/clickable-chip-group.js';
 import { MPopover } from './components/popover/popover.js';
+import { MCard } from './components/card/card.js';
 
 export type MolarisGlobal = {
   readonly version: string;
@@ -85,6 +91,11 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   'search-field': MSearchField,
   'number-field': MNumberField,
   'money-field': MMoneyField,
+  'color-field': MColorField,
+  'date-field': MDateField,
+  checkbox: MCheckbox,
+  text: MText,
+  link: MLink,
   badge: MBadge,
   progress: MProgress,
   // chips before their group, so the group finds upgraded chips
@@ -92,6 +103,7 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   'clickable-chip-group': MClickableChipGroup,
   popover: MPopover,
   'choice-list': MChoiceList,
+  card: MCard,
 };
 for (const cls of Object.values(ELEMENTS)) cls.installProperties();
 
@@ -155,11 +167,17 @@ export {
   MSearchField,
   MNumberField,
   MMoneyField,
+  MColorField,
+  MDateField,
+  MCheckbox,
+  MText,
+  MLink,
   MBadge,
   MProgress,
   MClickableChip,
   MClickableChipGroup,
   MPopover,
+  MCard,
   define,
   registerTone,
   ready,

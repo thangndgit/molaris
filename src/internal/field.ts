@@ -4,12 +4,13 @@ import { DESKTOP_QUERY, p, defineSheet, badgeFor } from './core.js';
 import type { ReactiveController } from './context.js';
 import type { MolarisElement } from './element.js';
 import { LOADING_CSS, setLoading } from './loading.js';
+import { css } from './literals.js';
 
 // ---------------------------------------------------------------------------------------------------------
 // Shared field behavior (m-select, m-text-field): details/error line, tone highlight, corner badge, loading.
 // The field box carries class "m-box"; the badge is ".m-badge"; the details line is ".field-details".
 // ---------------------------------------------------------------------------------------------------------
-const FIELD_CSS = `
+const FIELD_CSS = css`
 /* details / error (Polaris field details) */
 .field-details {
   --s-icon-display§: inline-flex;

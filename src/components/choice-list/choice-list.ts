@@ -3,6 +3,7 @@ import { p, defineSheet } from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
+import { css, html } from '../../internal/literals.js';
 
 // =========================================================================================================
 // <m-choice-list> ~ <s-choice-list>: same markup and API as s-choice-list:
@@ -29,7 +30,26 @@ import { qs } from '../../internal/dom.js';
 // =========================================================================================================
 const RETURN_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12.5 3.5v4a2 2 0 0 1-2 2h-7m2.5-2.5-2.5 2.5 2.5 2.5"/></svg>`;
 
-const LIST_CSS = `
+/** Keeps a row visible inside the list's own scroll container (the rows, or a popover); never scrolls the page. */
+function revealRow(row: HTMLElement): void {
+  const parentOf = (node: Element): Element | null =>
+    node.parentElement ?? ((node.getRootNode() as ShadowRoot).host ?? null);
+  for (
+    let node = parentOf(row);
+    node && node !== document.body && node !== document.documentElement;
+    node = parentOf(node)
+  ) {
+    const { overflowY } = getComputedStyle(node);
+    if (!/(auto|scroll)/.test(overflowY) || node.scrollHeight <= node.clientHeight) continue;
+    const box = node.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    if (rect.top < box.top) node.scrollTop -= box.top - rect.top;
+    else if (rect.bottom > box.bottom) node.scrollTop += rect.bottom - box.bottom;
+    return;
+  }
+}
+
+const LIST_CSS = css`
 :host { display: block; outline: 0; }
 :host([hidden]) { display: none !important; }
 .list-label {
@@ -168,7 +188,7 @@ class MChoiceList extends MolarisElement {
   };
   // Seed has no static events (events still dispatch; no on* props).
   static sheets = ['choice-list'];
-  static template = `<div class="list-label" hidden></div><div class="rows" part="rows" hidden></div><div class="list-error" hidden aria-live="polite"><s-icon type="alert-circle" size="small" tone="auto"></s-icon><span></span></div><div class="list-details" hidden></div><div class="mirror" hidden></div>`;
+  static template = html`<div class="list-label" hidden></div><div class="rows" part="rows" hidden></div><div class="list-error" hidden aria-live="polite"><s-icon type="alert-circle" size="small" tone="auto"></s-icon><span></span></div><div class="list-details" hidden></div><div class="mirror" hidden></div>`;
 
   /** Reflected from the `variant` attribute: "auto" (default) or "list". */
   declare variant: string;
@@ -252,8 +272,11 @@ class MChoiceList extends MolarisElement {
     return this.#choices()[this.#activeIndex] ?? null;
   }
 
-  /** Moves the active row by delta (wrapping), skipping disabled rows; returns its s-choice. */
-  move(delta: number): Element | null {
+  /**
+   * Moves the active row by delta (wrapping), skipping disabled rows; returns its s-choice.
+   * Pass `{ reveal: false }` for the initial enter-hint activation so the page never jumps.
+   */
+  move(delta: number, opts: { reveal?: boolean } = {}): Element | null {
     const choices = this.#choices();
     const enabled = choices.map((c, i) => (this.#isDisabled(c) ? -1 : i)).filter((i) => i >= 0);
     if (!enabled.length) return null;
@@ -264,7 +287,10 @@ class MChoiceList extends MolarisElement {
         : enabled[(at + delta + enabled.length) % enabled.length];
     if (next === undefined) return null;
     this.#setActive(next);
-    qs(this, '.rows').children[next]?.scrollIntoView?.({ block: 'nearest' });
+    if (opts.reveal !== false) {
+      const row = qs(this, '.rows').children[next];
+      if (row instanceof HTMLElement) revealRow(row);
+    }
     return choices[next] ?? null;
   }
 
@@ -452,8 +478,8 @@ class MChoiceList extends MolarisElement {
     rows.setAttribute('role', 'listbox');
     rows.setAttribute('aria-multiselectable', String(multiple));
     rows.setAttribute('aria-label', this.str('label'));
-    // With a key hint the first row starts active, so Enter picks it.
-    if (hint && this.#activeIndex < 0) this.move(1);
+    // With a key hint the first row starts active, so Enter picks it (no page scroll on connect).
+    if (hint && this.#activeIndex < 0) this.move(1, { reveal: false });
   }
 
   #syncForm(): void {

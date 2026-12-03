@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { minifyLiteralsPlugin } from './scripts/vite-plugin-minify-literals';
 
 /** CDN / classic script build: single self-registering IIFE → dist/molaris.js */
 export default defineConfig({
+  plugins: [minifyLiteralsPlugin()],
   build: {
     emptyOutDir: true,
     sourcemap: true,

@@ -98,6 +98,43 @@ const ELEMENTS = [
     summary: 'Money field with currency symbol.',
   },
   {
+    tag: 'm-color-field',
+    path: 'components/color-field/color-field.js',
+    className: 'MColorField',
+    summary: 'Color field with picker and optional eyedropper.',
+    behavior: [
+      'Eyedropper (Molaris): opt-in trailing EyeDropper control when the API is available (eyedropper attribute).',
+    ],
+  },
+  {
+    tag: 'm-date-field',
+    path: 'components/date-field/date-field.js',
+    className: 'MDateField',
+    summary: 'Date field with calendar picker.',
+  },
+  {
+    tag: 'm-checkbox',
+    path: 'components/checkbox/checkbox.js',
+    className: 'MCheckbox',
+    summary: 'Checkbox with tone and loading.',
+  },
+  {
+    tag: 'm-text',
+    path: 'components/text/text.js',
+    className: 'MText',
+    summary: 'Inline text twin; Molaris adds line-clamp.',
+    slots: [{ name: '', description: 'Text content.' }],
+    behavior: ['lineClamp (Molaris): whole-line clamp via -webkit-line-clamp on an inline box.'],
+  },
+  {
+    tag: 'm-link',
+    path: 'components/link/link.js',
+    className: 'MLink',
+    summary: 'Link or command button; Molaris adds line-clamp.',
+    slots: [{ name: '', description: 'Link label.' }],
+    behavior: ['lineClamp (Molaris): whole-line clamp via -webkit-line-clamp on an inline box.'],
+  },
+  {
     tag: 'm-badge',
     path: 'components/badge/badge.js',
     className: 'MBadge',
@@ -143,6 +180,18 @@ const ELEMENTS = [
     className: 'MChoiceList',
     summary: 'Choice list twin; variant=list is the Index filter menu.',
   },
+  {
+    tag: 'm-card',
+    path: 'components/card/card.js',
+    className: 'MCard',
+    summary:
+      'A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.',
+    slots: [
+      { name: '', description: 'The card content.' },
+      { name: 'actions', description: 'Buttons or a menu at the end of the header, such as an Edit button.' },
+      { name: 'footer', description: 'Buttons at the end, under the content, such as Cancel and Save.' },
+    ],
+  },
 ];
 
 function propType(def) {
@@ -172,10 +221,18 @@ async function loadClass(rel) {
   return mod;
 }
 
+function inheritedEvents(ctor) {
+  const names = new Set();
+  for (let C = ctor; C?.name && C.name !== 'Function'; C = Object.getPrototypeOf(C)) {
+    for (const e of C.events ?? []) names.add(e);
+  }
+  return [...names];
+}
+
 function buildDeclaration(entry, ctor) {
   const props = { ...(ctor.props ?? {}) };
   const colorProps = ctor.colorProps ?? {};
-  const events = ctor.events ?? [];
+  const events = inheritedEvents(ctor);
 
   const attributes = [
     ...Object.entries(props).map(([name, def]) => ({
@@ -192,6 +249,11 @@ function buildDeclaration(entry, ctor) {
     })),
   ].map((a) => {
     if (a.default === undefined) delete a.default;
+    if (entry.tag === 'm-color-field' && a.name === 'eyedropper') {
+      a.default = 'false';
+      a.description =
+        'Adds an eyedropper button that picks a color from the screen. It shows only where the browser supports the EyeDropper API (Chrome and Edge on desktop).';
+    }
     return a;
   });
 

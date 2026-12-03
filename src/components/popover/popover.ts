@@ -23,6 +23,7 @@ import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { ANCHOR, EXPANDED } from '../../internal/symbols.js';
 import type { AnchorTarget } from '../../internal/symbols.js';
+import { css, html } from '../../internal/literals.js';
 
 type Placement = 'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 type PopoverState = 'open' | 'closed';
@@ -59,7 +60,7 @@ const SIZE_PROPS = [
 const SUPPORTS_POPOVER =
   typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 
-const POPOVER_CSS = (): string => `
+const POPOVER_CSS = (): string => css`
 :host { display: contents; }
 .popover {
   position: fixed;
@@ -161,7 +162,7 @@ class MPopover extends MolarisElement {
   };
   static events = ['show', 'aftershow', 'hide', 'afterhide', 'toggle'];
   static sheets = ['popover'];
-  static template = `
+  static template = html`
     <div class="popover" part="popover" tabindex="-1"${SUPPORTS_POPOVER ? ' popover="manual"' : ''}>
       <div class="scroll" part="content"><slot></slot></div>
     </div>`;

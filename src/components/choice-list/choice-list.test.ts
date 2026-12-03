@@ -68,4 +68,40 @@ describe('m-choice-list', () => {
     expect(el.values).toEqual([]);
     el.remove();
   });
+
+  it('enter-hint activation does not scroll the page', async () => {
+    const spacer = document.createElement('div');
+    spacer.style.height = '2000px';
+    document.body.append(spacer);
+    window.scrollTo(0, 0);
+    const el = await mount({ variant: 'list', 'enter-hint': 'Enter', label: 'Tag' }, CHOICES);
+    expect(window.scrollY).toBe(0);
+    expect(el.activeOption?.getAttribute('value')).toBe('a');
+    el.remove();
+    spacer.remove();
+  });
+
+  it('ArrowDown reveals the active row inside a scrolling container without moving the page', async () => {
+    const host = document.createElement('div');
+    host.style.cssText = 'height:80px;overflow:auto;margin-top:2000px';
+    document.body.append(host);
+    window.scrollTo(0, 0);
+    const many =
+      CHOICES +
+      '<s-choice value="d">D</s-choice><s-choice value="e">E</s-choice><s-choice value="f">F</s-choice><s-choice value="g">G</s-choice>';
+    const el = document.createElement('m-choice-list') as ChoiceListEl;
+    el.setAttribute('variant', 'list');
+    el.setAttribute('label', 'Tag');
+    el.innerHTML = many;
+    host.append(el);
+    await el.updateComplete;
+    const before = window.scrollY;
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(window.scrollY).toBe(before);
+    expect(el.activeOption).toBeTruthy();
+    el.remove();
+    host.remove();
+  });
 });

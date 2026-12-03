@@ -11,6 +11,7 @@ import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { setLoading } from '../../internal/loading.js';
+import { css, html } from '../../internal/literals.js';
 
 /** Tones s-badge styles itself; any other tone comes from the Molaris tone registry. */
 const POLARIS_TONES = new Set([
@@ -33,7 +34,7 @@ const polarisTone = (
 .tone-${tone} { background-color: ${bg}; color: ${text}; }
 .color-strong.tone-${tone} { background-color: ${strongBg}; color: ${strongText}; }`;
 
-const BADGE_CSS = `
+const BADGE_CSS = css`
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
 :host([hidden]) { display: none !important; }
 .badge {
@@ -85,7 +86,7 @@ class MBadge extends MolarisElement {
     loading: 'boolean',
   };
   static sheets = ['tones', 'loading', 'badge'];
-  static template = `
+  static template = html`
     <span class="badge m-box" part="badge">
       <span class="graphic" hidden></span>
       <span class="content"><slot></slot></span>

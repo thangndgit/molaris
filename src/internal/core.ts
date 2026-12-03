@@ -4,6 +4,7 @@
  * instance set stay private.
  */
 import { VERSION } from '../version.js';
+import { css } from './literals.js';
 
 export { VERSION };
 
@@ -333,7 +334,7 @@ export const scrollbarCss = (
   const transparent = p('color-bg-surface-transparent', 'rgba(0,0,0,0)');
   const thumb = p('color-scrollbar-thumb-bg', 'rgba(181,181,181,1)');
   const thumbHover = p('color-scrollbar-thumb-bg-hover', 'rgba(138,138,138,1)');
-  return `
+  return css`
 ${selector} {
   --m-scroll-thumb-default: ${thumb};
   --m-scroll-thumb-box-hover: ${thumbHover};

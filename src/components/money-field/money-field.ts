@@ -2,10 +2,11 @@
 // the value. currency-code "auto" (default) uses MolarisConfig.currencyCode, then the storefront's active
 // currency, then USD.
 import { defineSheet } from '../../internal/core.js';
+import { css } from '../../internal/literals.js';
 import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, type ControlElement } from '../../internal/input.js';
 
-defineSheet('money-field', () => '#control { text-align: start; }');
+defineSheet('money-field', () => css`#control { text-align: start; }`);
 
 const symbolCache = new Map<string, string>();
 

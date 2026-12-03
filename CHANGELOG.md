@@ -1,5 +1,29 @@
 # @matitmui/molaris
 
+## 1.0.1
+
+### Breaking
+
+- `m-banner` now matches `s-banner` and only adds the magic tone. The color attributes (`background`, `text-color`, `secondary-text-color`, `icon-color`, `glyph-color`, `action-background`, `action-background-hover`, `action-background-active`, `dismiss-background`) are gone: use `Molaris.registerTone()` for custom colors.
+- Removed `dismiss-label` from `m-banner`; the dismiss button is labeled "Dismiss", as in Polaris.
+- A banner inside a popover no longer reduces its padding.
+
+### Added
+
+- `m-color-field`: the `s-color-field` twin with tones, an indicator, loading and an optional `eyedropper` that picks a color from the screen (where the browser supports it).
+- `m-date-field`: the `s-date-field` twin with tones, an indicator and loading. Like Polaris it shows the date in the user's language and switches to YYYY-MM-DD while editing, part by part with the arrow keys.
+- `m-checkbox`: the `s-checkbox` twin with tones and loading.
+- `m-text` and `m-link`: the `s-text` and `s-link` twins with `line-clamp`, as `s-heading` and `s-paragraph` have, so a long product name stays on one line in a table cell.
+- `m-card`: a card with the look of `s-section` and the API of the old Polaris Card: a heading, header actions slot, footer slot for buttons and a subdued background. It stays a full card wherever it sits.
+
+### Changed
+
+- The playground remembers only light or dark, the canvas background and whether code shows. The component and device start fresh, or from the link.
+
+### Fixed
+
+- The Enter hint of `m-choice-list` no longer scrolls the page when the list appears.
+
 ## 1.0.0
 
 First stable release of `@matitmui/molaris`.
@@ -13,7 +37,7 @@ First stable release of `@matitmui/molaris`.
 
 ### Minor Changes
 
-- 70a0842: Add `m-popover` and `m-choice-list`, expand `m-search-field` Index filters, and align chips/banner with molaris-seed (expected bundle growth).
+- 70a0842: Add `m-popover` and `m-choice-list`, expand `m-search-field` Index filters, and align chips/banner with seed (expected bundle growth).
 
 ## 1.0.0-rc.2
 
@@ -39,8 +63,4 @@ First stable release of `@matitmui/molaris`.
 
 ### Major Changes
 
-- First release candidate: TypeScript library with CDN IIFE, ESM, CEM, JSX types, and the side-by-side playground.
-
-### Minor Changes
-
-- d55d3ff: Port full Molaris component set from prototype into TypeScript (expected bundle growth from scaffold).
+- First release candidate: TypeScript library, CDN and ESM builds, types and the playground.

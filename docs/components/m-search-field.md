@@ -38,6 +38,10 @@ Search field with clear, optional filter chips, and combobox controls.
 
 - `pendingcancel`
 - `clear`
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

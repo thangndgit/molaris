@@ -1,6 +1,6 @@
 {
   "name": "@matitmui/molaris",
-  "version": "1.0.0",
+  "version": "1.0.1-next.0",
   "description": "Companion m-* web components for Shopify Polaris — magic tone, indicators, loading, popovers, and Index-style search filters.",
   "license": "MIT",
   "author": "matitmui",
@@ -35,10 +35,9 @@
   "scripts": {
     "build": "npm run build:lib && npm run build:docs",
     "build:lib": "vite build && vite build --config vite.esm.config.ts && tsc -p tsconfig.build.json && npm run generate:types",
-    "build:docs": "node scripts/build-docs-pages.mjs && vite build --config vite.docs.config.ts && node scripts/build-docs-pages.mjs --dist && node scripts/copy-api-docs.mjs",
+    "build:docs": "node scripts/build-docs-site.mjs && vite build --config vite.docs.config.ts && node scripts/build-docs-site.mjs --copy-static && node scripts/copy-api-docs.mjs",
     "generate:types": "node scripts/generate-types.mjs",
-    "dev": "node scripts/build-docs-pages.mjs && vite --config vite.docs.config.ts",
-    "serve:seed": "npx --yes serve molaris-seed -l 4177",
+    "dev": "node scripts/build-docs-site.mjs && vite --config vite.docs.config.ts",
     "test": "vitest run",
     "test:chrome": "MOLARIS_TEST_CHANNEL=chrome vitest run",
     "test:watch": "vitest",
@@ -50,7 +49,8 @@
     "sri": "node scripts/sri.mjs",
     "sync-version": "node scripts/sync-version.mjs && node scripts/sync-docs-version.mjs",
     "check:parity": "node scripts/check-parity.mjs",
-    "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run check:parity && npm run size",
+    "test:dist": "MOLARIS_TEST_CHANNEL=chrome node scripts/check-dist-smoke.mjs",
+    "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run test:dist && npm run check:parity && npm run size",
     "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish --provenance",
     "publish:npm": "npm --registry https://registry.npmjs.org/ run _publish:npm",
     "_publish:npm": "bash ./scripts/publish.sh"

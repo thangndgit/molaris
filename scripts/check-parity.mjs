@@ -32,25 +32,7 @@ const FIELD_MOLARIS = new Set([
 const MOLARIS_ONLY = {
   'm-tone-context': new Set(['tone']),
   'm-banner': new Set([
-    ...FIELD_MOLARIS,
-    'dismissLabel',
-    'dismiss-label',
-    'textColor',
-    'text-color',
-    'secondaryTextColor',
-    'secondary-text-color',
-    'iconColor',
-    'icon-color',
-    'glyphColor',
-    'glyph-color',
-    'actionBackground',
-    'action-background',
-    'actionBackgroundHover',
-    'action-background-hover',
-    'actionBackgroundActive',
-    'action-background-active',
-    'dismissBackground',
-    'dismiss-background',
+    'tone', // magic + registerTone; Polaris tones stay in polaris-props
   ]),
   'm-badge': new Set(['tone', 'loading']),
   'm-progress': new Set(['tone', 'label', 'showValue', 'show-value', 'size']),
@@ -100,6 +82,11 @@ const MOLARIS_ONLY = {
   'm-password-field': FIELD_MOLARIS,
   'm-number-field': new Set([...FIELD_MOLARIS, 'prefix', 'suffix', 'inputMode', 'input-mode']),
   'm-money-field': new Set([...FIELD_MOLARIS, 'currencyCode', 'currency-code']),
+  'm-color-field': new Set([...FIELD_MOLARIS, 'eyedropper']),
+  'm-date-field': FIELD_MOLARIS,
+  'm-checkbox': new Set(['tone', 'loading']),
+  'm-text': new Set(['lineClamp', 'line-clamp']),
+  'm-link': new Set(['lineClamp', 'line-clamp']),
 };
 
 const twinOf = (tag) => `s-${tag.slice(2)}`;
@@ -149,8 +136,8 @@ for (const mod of cem.modules ?? []) {
     const twin = twinOf(tag);
     const twinProps = polaris[twin];
     if (!twinProps) {
-      // No Polaris twin (tone-context, chip-group) — skip shared checks.
-      if (!polaris[twin] && (tag === 'm-tone-context' || tag === 'm-clickable-chip-group')) {
+      // No Polaris twin (tone-context, chip-group, card: s-section is a sibling, not a twin) — skip shared checks.
+      if (!polaris[twin] && (tag === 'm-tone-context' || tag === 'm-clickable-chip-group' || tag === 'm-card')) {
         checked.push(`${tag} (no s-* twin; skipped)`);
         continue;
       }

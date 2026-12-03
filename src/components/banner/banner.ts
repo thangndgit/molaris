@@ -1,36 +1,21 @@
-// molaris-banner: <m-banner>, the s-banner twin with any registered tone (magic included).
+// molaris-banner: <m-banner>, the s-banner twin. Molaris adds the magic tone and any tone from registerTone().
 import { DESKTOP_QUERY, p, defineSheet, toneVars, getTone } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
+import { css, html } from '../../internal/literals.js';
 
 // =========================================================================================================
 // <m-banner> ~ <s-banner> (admin-next): same structure (.lead = icon + s-heading, s-paragraph, actions,
 // dismiss s-button), same responsive rules, plus any registered tone (magic included).
-//   Attributes: tone, heading, dismissible, dismiss-label
-//   Colors:     background, text-color, secondary-text-color, icon-color, glyph-color,
-//               action-background, action-background-hover, action-background-active, dismiss-background
+//   Attributes: tone, heading, dismissible, hidden
 //   Slots:      default (message), "secondary-actions" (s-button variant="secondary")
 //   Events:     "dismiss" (cancelable, before hiding), "afterhide"
-//   Context:    inside an s-popover or m-popover (through shadow roots too) the padding drops from 16px to
-//               12px, so it sits in a menu without looking like a page banner. Molaris only.
 // =========================================================================================================
 const BANNER_ICONS: Record<string, string> = {
   success: 'check-circle-filled',
   warning: 'alert-circle-filled',
   critical: 'alert-circle-filled',
-};
-const POPOVER_TAGS = new Set(['m-popover', 's-popover']);
-/** Whether el sits in a popover, walking out through slots' hosts and shadow roots. */
-const inPopover = (el: Element & { host?: Element }): boolean => {
-  for (
-    let node: Node | Element | null | undefined = el.parentNode ?? (el as { host?: Node }).host;
-    node;
-    node = (node as ParentNode).parentNode ?? (node as { host?: Node }).host
-  ) {
-    if (POPOVER_TAGS.has((node as Element).localName)) return true;
-  }
-  return false;
 };
 const INLINE_TAGS = new Set([
   'A',
@@ -59,7 +44,7 @@ const INLINE_TAGS = new Set([
   'S-TEXT',
 ]);
 
-const BANNER_CSS = (): string => `
+const BANNER_CSS = (): string => css`
 :host {
   display: block;
   /* auto = info palette */
@@ -148,7 +133,7 @@ s-paragraph { display: inline-block; color: var(--m-tone-text-secondary); }
   display: flex;
   justify-content: center;
   align-items: center;
-  background: var(--m-banner-dismiss-bg, var(--m-tone-surface));
+  background: var(--m-tone-surface);
   border-radius: ${p('border-radius-action', '.5rem')};
   opacity: 0;
   transition: opacity ${p('motion-duration-100', '100ms')} ${p('motion-ease', 'cubic-bezier(.25, .1, .25, 1)')};
@@ -171,9 +156,6 @@ s-paragraph { display: inline-block; color: var(--m-tone-text-secondary); }
   .dismiss { inset-inline-end: calc(-1 * ${p('space-100', '.25rem')} - ${p('border-width-025', '.0625rem')}); }
 }
 .body.stacked-actions .actions { flex-basis: 100%; }
-
-/* In a popover: the same banner with less padding; gaps and radius stay. */
-.in-popover .body { padding: ${p('space-300', '.75rem')}; }
 `;
 defineSheet('banner', BANNER_CSS);
 
@@ -182,23 +164,11 @@ class MBanner extends MolarisElement {
     tone: 'string',
     heading: 'string',
     dismissible: 'boolean',
-    'dismiss-label': 'string',
-  };
-  static colorProps = {
-    background: '--m-tone-surface',
-    'text-color': '--m-tone-text',
-    'secondary-text-color': '--m-tone-text-secondary',
-    'icon-color': '--m-tone-accent',
-    'glyph-color': '--m-tone-on-accent',
-    'action-background': '--m-tone-fill',
-    'action-background-hover': '--m-tone-fill-hover',
-    'action-background-active': '--m-tone-fill-active',
-    'dismiss-background': '--m-banner-dismiss-bg',
   };
   static events = ['dismiss', 'afterhide'];
   static sheets = ['tones', 'banner'];
   // .lead and s-paragraph flow inline, as in Polaris: keep them adjacent, a space between them would wrap the text.
-  static template = `
+  static template = html`
     <div class="banner" part="banner">
       <div class="body" part="body">
         <div class="content">
@@ -225,7 +195,6 @@ class MBanner extends MolarisElement {
     // Text-only edits inside the default slot don't fire slotchange.
     this.#observer = new MutationObserver(() => this.#syncContent());
     this.#observer.observe(this, { childList: true, characterData: true, subtree: true });
-    qs(this, '.banner').classList.toggle('in-popover', inPopover(this));
   }
 
   disconnectedCallback(): void {
@@ -243,21 +212,16 @@ class MBanner extends MolarisElement {
   render(): void {
     const tone = this.tone;
     const heading = this.str('heading');
-    this.applyColorProps();
     const icon = qs(this, 's-internal-icon');
     const type = BANNER_ICONS[tone] || 'info-filled';
     if (icon.getAttribute('type') !== type) icon.setAttribute('type', type);
     const banner = qs(this, '.banner');
     banner.setAttribute('role', tone === 'critical' ? 'alert' : 'status');
     banner.classList.toggle('has-heading', Boolean(heading));
-    banner.classList.toggle('in-popover', inPopover(this));
     qs(this, 's-heading').textContent = heading;
     qs(this, '.title').hidden = !heading;
     qs(this, '.dismiss').hidden = !this.flag('dismissible');
-    qs(this, '.dismiss s-button').setAttribute(
-      'accessibilityLabel',
-      this.str('dismiss-label') || 'Dismiss',
-    );
+    qs(this, '.dismiss s-button').setAttribute('accessibilityLabel', 'Dismiss');
     this.#syncContent();
   }
 

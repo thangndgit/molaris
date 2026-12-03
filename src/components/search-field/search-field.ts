@@ -41,8 +41,9 @@ import { OWNER_DISABLED } from '../../internal/symbols.js';
 import type { AnchorTarget } from '../../internal/symbols.js';
 import { qs } from '../../internal/dom.js';
 import { findById } from '../popover/popover.js';
+import { css } from '../../internal/literals.js';
 
-const FILTERS_CSS = `
+const FILTERS_CSS = css`
 /* the query and, with filters, the filters before it */
 .track { display: flex; flex: 1 1 auto; align-items: center; gap: ${p('space-100', '.25rem')}; min-inline-size: 0; }
 .track > input { flex: 1 1 auto; }

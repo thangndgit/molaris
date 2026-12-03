@@ -13,13 +13,15 @@ import { DESKTOP_QUERY, p, defineSheet } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
+import { CommandEventClass, findCommandTarget } from '../../internal/command.js';
 import { setLoading } from '../../internal/loading.js';
 import { EXPANDED, OWNER_DISABLED, SEGMENT } from '../../internal/symbols.js';
+import { css, html } from '../../internal/literals.js';
 
 /** Set by <m-clickable-chip-group>: where the chip sits in a segmented group, or null. */
 export type SegmentPosition = 'only' | 'first' | 'middle' | 'last' | null;
 
-const CHIP_CSS = `
+const CHIP_CSS = css`
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
 :host([hidden]) { display: none !important; }
 a { text-decoration: none; color: inherit; }
@@ -167,37 +169,6 @@ a { text-decoration: none; color: inherit; }
 `;
 defineSheet('clickable-chip', () => CHIP_CSS);
 
-type CommandEventInit = EventInit & { source?: Element | null; command?: string };
-type CommandEventCtor = new (type: string, init?: CommandEventInit) => Event;
-
-// CommandEvent is not in every lib.dom; fall back to a minimal polyfill with the same fields.
-const CommandEventClass: CommandEventCtor =
-  (globalThis as unknown as { CommandEvent?: CommandEventCtor }).CommandEvent ??
-  class CommandEvent extends Event {
-    readonly source: Element | null;
-    readonly command: string;
-    constructor(type: string, init: CommandEventInit = {}) {
-      super(type, init);
-      this.source = init.source ?? null;
-      this.command = init.command ?? '';
-    }
-  };
-
-/** The element with this id in the chip's tree, walking out through shadow roots like s-* activators do. */
-function findCommandTarget(host: HTMLElement, id: string): Element | null {
-  if (!id || !host.isConnected) return null;
-  for (
-    let root: Node | undefined = host.getRootNode();
-    root;
-    root = (root as ShadowRoot).host?.getRootNode()
-  ) {
-    const found = (root as Document | ShadowRoot).getElementById?.(id);
-    if (found) return found;
-    if (!(root instanceof ShadowRoot)) break;
-  }
-  return host.ownerDocument.getElementById(id);
-}
-
 class MClickableChip extends MolarisElement {
   static props: Record<string, PropDef> = {
     color: { type: 'string', default: 'base' },
@@ -217,7 +188,7 @@ class MClickableChip extends MolarisElement {
   static delegatesFocus = true;
   static events = ['remove', 'afterhide'];
   static sheets = ['tones', 'loading', 'clickable-chip'];
-  static template = `
+  static template = html`
     <div class="clickable-chip m-box" part="chip" role="group">
       <span class="graphic" hidden><span class="icon"></span><slot name="graphic"></slot></span>
       <span class="content"><slot></slot></span>

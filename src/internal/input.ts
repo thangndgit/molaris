@@ -14,10 +14,12 @@
 //   static defaultAutocomplete  autocomplete when the attribute is not set
 //   static props             { ...MolarisInputField.props, …their own attributes }
 //   prefixContent()          { icon, text } before the value (default: icon + prefix attributes)
+//   prefixNode()             an element placed first in the prefix (m-color-field's swatch); null for none
 //   suffixContent()          text after the value (default: suffix attribute)
 //   configureControl(el)     type-specific attributes on the control (min, max, step, rows, inputMode…)
 //   renderTrailing(el)       build / update controls after the value (reveal, clear, steppers); el persists
 //   acceptsInput(data)       false blocks typed or pasted text (beforeinput)
+//   displayValue(value)      the text the control shows for a value (default: the value; m-date-field formats it)
 //   commitValue(v, options)  set the value as if typed and dispatch 'input' (and 'change')
 import { DESKTOP_QUERY, p, defineSheet, scrollbarCss } from './core.js';
 import type { PropDef } from './props.js';
@@ -25,9 +27,10 @@ import { MolarisElement, internalsOf } from './element.js';
 import { qs } from './dom.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from './field.js';
 import { ANCHOR } from './symbols.js';
+import { css, html } from './literals.js';
 import type { AnchorTarget } from './symbols.js';
 
-const INPUT_FIELD_CSS = `
+const INPUT_FIELD_CSS = css`
 .input-field {
   display: flex;
   flex-direction: column;
@@ -216,7 +219,7 @@ defineSheet('input-field', () => INPUT_FIELD_CSS);
 type ControlKind = 'input' | 'textarea';
 export type ControlElement = HTMLInputElement | HTMLTextAreaElement;
 
-const template = (control: ControlKind): string => `
+const template = (control: ControlKind): string => html`
     <div class="input-field">
       <label class="label outside" for="control" part="label"><span class="label-content"></span></label>
       <div class="box">
@@ -254,6 +257,11 @@ const lengthProps: Record<string, PropDef> = {
 };
 
 class MolarisInputField extends MolarisElement {
+  /** @fires input - each change to the value as the user types */
+  /** @fires change - value committed on blur after typing */
+  /** @fires focus */
+  /** @fires blur */
+  static events = ['input', 'change', 'focus', 'blur'];
   static formAssociated = true;
   static delegatesFocus = true;
   static inheritsTone = true;
@@ -389,6 +397,11 @@ class MolarisInputField extends MolarisElement {
     return { icon: this.str('icon'), text: this.str('prefix') };
   }
 
+  /** An element shown first in the prefix, kept across renders (the swatch of m-color-field). */
+  prefixNode(): HTMLElement | null {
+    return null;
+  }
+
   suffixContent(): string {
     return this.str('suffix');
   }
@@ -399,6 +412,11 @@ class MolarisInputField extends MolarisElement {
 
   acceptsInput(_data: string): boolean {
     return true;
+  }
+
+  /** The text the control shows for a value. The value itself (form data, the value property) never changes. */
+  displayValue(value: string): string {
+    return value;
   }
 
   /**
@@ -415,7 +433,8 @@ class MolarisInputField extends MolarisElement {
   ): void {
     this.#value = value == null ? '' : String(value);
     const control = this.control;
-    if (!fromControl && control.value !== this.#value) control.value = this.#value;
+    const shown = this.displayValue(this.#value);
+    if (!fromControl && control.value !== shown) control.value = shown;
     this.#sync();
     this.#layoutEnd();
     if (input) this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
@@ -463,9 +482,10 @@ class MolarisInputField extends MolarisElement {
       !this.str('placeholder') &&
       !icon &&
       !text &&
+      !this.prefixNode() &&
       !this.suffixContent();
     qs(this, '.input-field').classList.toggle('transform-label', Boolean(float));
-    this.#internals?.setFormValue(control.value);
+    this.#internals?.setFormValue(this.#value);
   }
 
   render(): void {
@@ -499,7 +519,8 @@ class MolarisInputField extends MolarisElement {
 
     const { icon, text } = this.prefixContent();
     const prefix = qs(this, '.prefix-wrapper');
-    prefix.replaceChildren();
+    const node = this.prefixNode();
+    prefix.replaceChildren(...(node ? [node] : []));
     if (icon) {
       const wrap = document.createElement('span');
       wrap.className = 'icon-wrapper prefix-icon';
@@ -509,14 +530,15 @@ class MolarisInputField extends MolarisElement {
       prefix.append(wrap);
     }
     if (text) prefix.append(Object.assign(document.createElement('span'), { textContent: text }));
-    prefix.hidden = !icon && !text;
+    prefix.hidden = !icon && !text && !node;
     const suffixText = this.suffixContent();
     const suffix = qs(this, '.suffix-wrapper');
     suffix.textContent = suffixText;
     suffix.hidden = !suffixText;
 
     const control = this.control;
-    if (control.value !== this.value) control.value = this.value;
+    const shown = this.displayValue(this.value);
+    if (control.value !== shown) control.value = shown;
     control.name = this.str('name');
     control.placeholder = this.str('placeholder');
     control.disabled = disabled;

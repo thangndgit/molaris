@@ -86,85 +86,6 @@
                 "text": "boolean"
               },
               "fieldName": "dismissible"
-            },
-            {
-              "name": "dismiss-label",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "dismissLabel"
-            },
-            {
-              "name": "background",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "background",
-              "description": "Sets host CSS custom property --m-tone-surface."
-            },
-            {
-              "name": "text-color",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "textColor",
-              "description": "Sets host CSS custom property --m-tone-text."
-            },
-            {
-              "name": "secondary-text-color",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "secondaryTextColor",
-              "description": "Sets host CSS custom property --m-tone-text-secondary."
-            },
-            {
-              "name": "icon-color",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "iconColor",
-              "description": "Sets host CSS custom property --m-tone-accent."
-            },
-            {
-              "name": "glyph-color",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "glyphColor",
-              "description": "Sets host CSS custom property --m-tone-on-accent."
-            },
-            {
-              "name": "action-background",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "actionBackground",
-              "description": "Sets host CSS custom property --m-tone-fill."
-            },
-            {
-              "name": "action-background-hover",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "actionBackgroundHover",
-              "description": "Sets host CSS custom property --m-tone-fill-hover."
-            },
-            {
-              "name": "action-background-active",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "actionBackgroundActive",
-              "description": "Sets host CSS custom property --m-tone-fill-active."
-            },
-            {
-              "name": "dismiss-background",
-              "type": {
-                "text": "string"
-              },
-              "fieldName": "dismissBackground",
-              "description": "Sets host CSS custom property --m-banner-dismiss-bg."
             }
           ],
           "members": [
@@ -191,95 +112,6 @@
                 "text": "boolean"
               },
               "attribute": "dismissible"
-            },
-            {
-              "kind": "field",
-              "name": "dismissLabel",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "dismiss-label"
-            },
-            {
-              "kind": "field",
-              "name": "background",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "background",
-              "description": "Sets host CSS custom property --m-tone-surface."
-            },
-            {
-              "kind": "field",
-              "name": "textColor",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "text-color",
-              "description": "Sets host CSS custom property --m-tone-text."
-            },
-            {
-              "kind": "field",
-              "name": "secondaryTextColor",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "secondary-text-color",
-              "description": "Sets host CSS custom property --m-tone-text-secondary."
-            },
-            {
-              "kind": "field",
-              "name": "iconColor",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "icon-color",
-              "description": "Sets host CSS custom property --m-tone-accent."
-            },
-            {
-              "kind": "field",
-              "name": "glyphColor",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "glyph-color",
-              "description": "Sets host CSS custom property --m-tone-on-accent."
-            },
-            {
-              "kind": "field",
-              "name": "actionBackground",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "action-background",
-              "description": "Sets host CSS custom property --m-tone-fill."
-            },
-            {
-              "kind": "field",
-              "name": "actionBackgroundHover",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "action-background-hover",
-              "description": "Sets host CSS custom property --m-tone-fill-hover."
-            },
-            {
-              "kind": "field",
-              "name": "actionBackgroundActive",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "action-background-active",
-              "description": "Sets host CSS custom property --m-tone-fill-active."
-            },
-            {
-              "kind": "field",
-              "name": "dismissBackground",
-              "type": {
-                "text": "string"
-              },
-              "attribute": "dismiss-background",
-              "description": "Sets host CSS custom property --m-banner-dismiss-bg."
             },
             {
               "kind": "field",
@@ -612,9 +444,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [
             {
               "name": "",
@@ -1018,9 +907,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [
             {
               "name": "accessory",
@@ -1395,9 +1341,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -1751,9 +1754,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2152,9 +2212,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2508,9 +2625,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -2940,6 +3114,38 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `clear` event."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
           "events": [
@@ -2951,6 +3157,30 @@
             },
             {
               "name": "clear",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
               "type": {
                 "text": "Event"
               }
@@ -3383,9 +3613,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -3755,9 +4042,66 @@
               },
               "attribute": "indicator-color",
               "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -3772,6 +4116,1551 @@
           "declaration": {
             "name": "MMoneyField",
             "module": "src/components/money-field/money-field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/color-field/color-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Color field with picker and optional eyedropper.",
+          "name": "MColorField",
+          "tagName": "m-color-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "labelAccessibilityVisibility"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value"
+            },
+            {
+              "name": "default-value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "defaultValue"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "readOnly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "required"
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error"
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "autocomplete"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tone"
+            },
+            {
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "indicator"
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorLabel"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading"
+            },
+            {
+              "name": "alpha",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "alpha"
+            },
+            {
+              "name": "eyedropper",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "eyedropper",
+              "default": "false",
+              "description": "Adds an eyedropper button that picks a color from the screen. It shows only where the browser supports the EyeDropper API (Chrome and Edge on desktop)."
+            },
+            {
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "name": "border-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "borderColor",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "name": "indicator-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorColor",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "default-value"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "read-only"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details"
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error"
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "autocomplete"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indicator"
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-label"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "alpha",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "alpha"
+            },
+            {
+              "kind": "field",
+              "name": "eyedropper",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "eyedropper",
+              "description": "Adds an eyedropper button that picks a color from the screen. It shows only where the browser supports the EyeDropper API (Chrome and Edge on desktop)."
+            },
+            {
+              "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "kind": "field",
+              "name": "borderColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "border-color",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-color",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "slots": [],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MColorField",
+          "declaration": {
+            "name": "MColorField",
+            "module": "src/components/color-field/color-field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/date-field/date-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Date field with calendar picker.",
+          "name": "MDateField",
+          "tagName": "m-date-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "labelAccessibilityVisibility"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value"
+            },
+            {
+              "name": "default-value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "defaultValue"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "readOnly"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "required"
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error"
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "autocomplete"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tone"
+            },
+            {
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "indicator"
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorLabel"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading"
+            },
+            {
+              "name": "allow",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "allow"
+            },
+            {
+              "name": "disallow",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "disallow"
+            },
+            {
+              "name": "allow-days",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "allowDays"
+            },
+            {
+              "name": "disallow-days",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "disallowDays"
+            },
+            {
+              "name": "default-view",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "defaultView"
+            },
+            {
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "name": "border-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "borderColor",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "name": "indicator-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorColor",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "default-value"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "read-only"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details"
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error"
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "autocomplete"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indicator"
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-label"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "allow",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "allow"
+            },
+            {
+              "kind": "field",
+              "name": "disallow",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "disallow"
+            },
+            {
+              "kind": "field",
+              "name": "allowDays",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "allow-days"
+            },
+            {
+              "kind": "field",
+              "name": "disallowDays",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "disallow-days"
+            },
+            {
+              "kind": "field",
+              "name": "defaultView",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "default-view"
+            },
+            {
+              "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "kind": "field",
+              "name": "borderColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "border-color",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-color",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "onviewchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `viewchange` event."
+            },
+            {
+              "kind": "field",
+              "name": "oninvalid",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `invalid` event."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "viewchange",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "slots": [],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MDateField",
+          "declaration": {
+            "name": "MDateField",
+            "module": "src/components/date-field/date-field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/checkbox/checkbox.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Checkbox with tone and loading.",
+          "name": "MCheckbox",
+          "tagName": "m-checkbox",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "labelAccessibilityVisibility"
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel"
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "required"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value"
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "checked"
+            },
+            {
+              "name": "default-checked",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "defaultChecked"
+            },
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "indeterminate"
+            },
+            {
+              "name": "default-indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "defaultIndeterminate"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tone"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label"
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details"
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "defaultChecked",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "default-checked"
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indeterminate"
+            },
+            {
+              "kind": "field",
+              "name": "defaultIndeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "default-indeterminate"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MCheckbox",
+          "declaration": {
+            "name": "MCheckbox",
+            "module": "src/components/checkbox/checkbox.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/text/text.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Inline text twin; Molaris adds line-clamp.",
+          "name": "MText",
+          "tagName": "m-text",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "default": "generic",
+              "fieldName": "type"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "tone"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "default": "base",
+              "fieldName": "color"
+            },
+            {
+              "name": "font-size",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "fontSize"
+            },
+            {
+              "name": "font-weight",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "fontWeight"
+            },
+            {
+              "name": "font-variant-numeric",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "fontVariantNumeric"
+            },
+            {
+              "name": "accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "accessibilityVisibility"
+            },
+            {
+              "name": "dir",
+              "type": {
+                "text": "string"
+              },
+              "default": "",
+              "fieldName": "dir"
+            },
+            {
+              "name": "interest-for",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "interestFor"
+            },
+            {
+              "name": "line-clamp",
+              "type": {
+                "text": "number"
+              },
+              "default": "Infinity",
+              "fieldName": "lineClamp"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "type"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "fontSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "font-size"
+            },
+            {
+              "kind": "field",
+              "name": "fontWeight",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "font-weight"
+            },
+            {
+              "kind": "field",
+              "name": "fontVariantNumeric",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "font-variant-numeric"
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-visibility"
+            },
+            {
+              "kind": "field",
+              "name": "dir",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "dir"
+            },
+            {
+              "kind": "field",
+              "name": "interestFor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "interest-for"
+            },
+            {
+              "kind": "field",
+              "name": "lineClamp",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "line-clamp"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Text content."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MText",
+          "declaration": {
+            "name": "MText",
+            "module": "src/components/text/text.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/link/link.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Link or command button; Molaris adds line-clamp.",
+          "name": "MLink",
+          "tagName": "m-link",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "target"
+            },
+            {
+              "name": "download",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "download"
+            },
+            {
+              "name": "lang",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "lang"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "tone"
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel"
+            },
+            {
+              "name": "command-for",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "commandFor"
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "default": "--auto",
+              "fieldName": "command"
+            },
+            {
+              "name": "interest-for",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "interestFor"
+            },
+            {
+              "name": "line-clamp",
+              "type": {
+                "text": "number"
+              },
+              "default": "Infinity",
+              "fieldName": "lineClamp"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "target"
+            },
+            {
+              "kind": "field",
+              "name": "download",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "download"
+            },
+            {
+              "kind": "field",
+              "name": "lang",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "lang"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label"
+            },
+            {
+              "kind": "field",
+              "name": "commandFor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command-for"
+            },
+            {
+              "kind": "field",
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command"
+            },
+            {
+              "kind": "field",
+              "name": "interestFor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "interest-for"
+            },
+            {
+              "kind": "field",
+              "name": "lineClamp",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "line-clamp"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Link label."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MLink",
+          "declaration": {
+            "name": "MLink",
+            "module": "src/components/link/link.ts"
           }
         }
       ]
@@ -4800,6 +6689,114 @@
           "declaration": {
             "name": "MChoiceList",
             "module": "src/components/choice-list/choice-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/card/card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.",
+          "name": "MCard",
+          "tagName": "m-card",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "heading"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "default": "base",
+              "fieldName": "padding"
+            },
+            {
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "default": "base",
+              "fieldName": "background"
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "padding"
+            },
+            {
+              "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "background"
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The card content."
+            },
+            {
+              "name": "actions",
+              "description": "Buttons or a menu at the end of the header, such as an Edit button."
+            },
+            {
+              "name": "footer",
+              "description": "Buttons at the end, under the content, such as Cancel and Save."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MCard",
+          "declaration": {
+            "name": "MCard",
+            "module": "src/components/card/card.ts"
           }
         }
       ]

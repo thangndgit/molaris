@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { minifyLiteralsPlugin } from './scripts/vite-plugin-minify-literals';
 
 /** Tree-shakeable ESM build → dist/esm/ (preserve modules) */
 export default defineConfig({
+  plugins: [minifyLiteralsPlugin()],
   build: {
     emptyOutDir: false,
     sourcemap: true,

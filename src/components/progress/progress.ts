@@ -9,10 +9,11 @@ import { p, defineSheet } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
+import { css, html } from '../../internal/literals.js';
 
 const POLARIS_TONES = new Set(['auto', 'info', 'success', 'caution', 'warning', 'critical']);
 
-const PROGRESS_CSS = `
+const PROGRESS_CSS = css`
 :host { display: block; }
 :host([hidden]) { display: none !important; }
 .header {
@@ -80,7 +81,7 @@ class MProgress extends MolarisElement {
     size: { type: 'string', default: 'base' },
   };
   static sheets = ['tones', 'progress'];
-  static template = `
+  static template = html`
     <div class="root">
       <div class="header" hidden><span class="label" id="label"></span><span class="value" aria-hidden="true"></span></div>
       <div class="progress" part="track" role="progressbar"><div class="indicator" part="indicator"></div></div>

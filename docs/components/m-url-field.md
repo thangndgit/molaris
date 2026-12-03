@@ -35,7 +35,10 @@ URL input field.
 
 ## Events
 
-_None_
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

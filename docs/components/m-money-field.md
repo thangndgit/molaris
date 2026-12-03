@@ -33,7 +33,10 @@ Money field with currency symbol.
 
 ## Events
 
-_None_
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

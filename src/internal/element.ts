@@ -13,12 +13,13 @@ import {
   trackInstance,
   untrackInstance,
 } from './core.js';
+import { css } from './literals.js';
 import { ContextConsumer, toneContext, type ReactiveController } from './context.js';
 import { parseNumber, propSpec, toCamel, type PropDef } from './props.js';
 
 defineSheet(
   'base',
-  () => `
+  () => css`
 :host { display: block; }
 :host([hidden]) { display: none; }
 *, *::before, *::after { box-sizing: border-box; }

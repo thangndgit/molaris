@@ -2,8 +2,9 @@
 // its main box with class "m-box", includes LOADING_CSS in one of its sheets (or adopts the "loading" sheet)
 // and calls setLoading(box, on). Tinted boxes (class "toned" or "tinted") get a sheen in their tone's accent.
 import { p, defineSheet } from './core.js';
+import { css } from './literals.js';
 
-const LOADING_CSS = `
+const LOADING_CSS = css`
 /* loading: the content dims (like s-table's loading state) and a sheen sweeps over the whole box, so the
    element reads as busy and not editable. setLoading() makes the box inert, so it has no hover, focus or
    caret; hover rules also exclude .loading so the frozen look holds without inert support. */

@@ -14,8 +14,9 @@ import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { OWNER_DISABLED, SEGMENT } from '../../internal/symbols.js';
 import { MClickableChip, type SegmentPosition } from '../clickable-chip/clickable-chip.js';
+import { css, html } from '../../internal/literals.js';
 
-const GROUP_CSS = `
+const GROUP_CSS = css`
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
 :host([hidden]) { display: none !important; }
 .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: ${p('space-200', '.5rem')}; min-inline-size: 0; }
@@ -35,7 +36,7 @@ class MClickableChipGroup extends MolarisElement {
     'accessibility-label': 'string',
   };
   static sheets = ['clickable-chip-group'];
-  static template = `<div class="group" part="group" role="group"><slot></slot></div>`;
+  static template = html`<div class="group" part="group" role="group"><slot></slot></div>`;
 
   declare gap: string;
 

@@ -4,6 +4,7 @@ import { MolarisElement, internalsOf } from '../../internal/element.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '../../internal/field.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
+import { css, html } from '../../internal/literals.js';
 
 // =========================================================================================================
 // <m-select> ~ <s-select> (admin-next): native <select> stretched invisibly over a styled box; label inside
@@ -13,7 +14,7 @@ import { qs } from '../../internal/dom.js';
 //   Added: tone, indicator, indicator-label, loading; colors background, border-color, indicator-color.
 //   Form-associated. Events: "input", "change".
 // =========================================================================================================
-const SELECT_CSS = `
+const SELECT_CSS = css`
 .field { display: flex; flex-direction: column; inline-size: 100%; }
 .select {
   --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
@@ -138,6 +139,9 @@ const optionValue = (el: Element): string =>
 const optionText = (el: Element): string => (el.textContent ?? '').trim();
 
 class MSelect extends MolarisElement {
+  /** @fires input - each change when the user picks an option */
+  /** @fires change - when the selection is committed */
+  static events = ['input', 'change', 'focus', 'blur'];
   static formAssociated = true;
   static delegatesFocus = true;
   static props: Record<string, PropDef> = {
@@ -159,7 +163,7 @@ class MSelect extends MolarisElement {
   static colorProps = FIELD_COLOR_PROPS;
   static inheritsTone = true;
   static sheets = ['tones', 'field', 'select'];
-  static template = `
+  static template = html`
     <div class="field">
       <label class="outside" for="select" part="label"></label>
       <div class="select m-box" part="field">

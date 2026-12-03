@@ -33,7 +33,10 @@ Multiline text field.
 
 ## Events
 
-_None_
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

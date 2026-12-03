@@ -28,7 +28,10 @@ Select field with tone, indicator badge, and loading.
 
 ## Events
 
-_None_
+- `input`
+- `change`
+- `focus`
+- `blur`
 
 ## Slots
 

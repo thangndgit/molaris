@@ -2,7 +2,7 @@
 
 Behavior source of truth is `molaris-seed/` (v0.8.0). The TypeScript library mirrors seed unless packaging/tooling requires otherwise.
 
-## Seed sync (`molaris-seed` → library `1.0.1-next.0`)
+## Seed sync (`molaris-seed` → library `1.0.1`)
 
 | Change | Before (library) | After | Why |
 |---|---|---|---|

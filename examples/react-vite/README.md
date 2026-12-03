@@ -1,7 +1,7 @@
 # Molaris + Vite + React (JavaScript)
 
 ```bash
-# from repo root, after @matitmui/molaris@1.0.1-next.0 is on npm:
+# from repo root, after @matitmui/molaris@1.0.1 is on npm:
 cd examples/react-vite
 npm install
 npm run dev

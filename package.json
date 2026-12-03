@@ -1,6 +1,6 @@
 {
   "name": "@matitmui/molaris",
-  "version": "1.0.1-next.0",
+  "version": "1.0.1",
   "description": "Companion m-* web components for Shopify Polaris — magic tone, indicators, loading, popovers, and Index-style search filters.",
   "license": "MIT",
   "author": "matitmui",

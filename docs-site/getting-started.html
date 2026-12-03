@@ -20,7 +20,7 @@
 <header class="hd">
   <div class="wrap hd-in">
     <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
-    <a class="ver" href="changelog.html" title="Changelog">v1.0.1-next.0</a>
+    <a class="ver" href="changelog.html" title="Changelog">v1.0.1</a>
     <nav class="nav" aria-label="Main">
       <a href="getting-started.html" aria-current="page">Docs</a>
       <a href="components.html">Components</a>
@@ -42,7 +42,7 @@
 <h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
 <ol class="steps">
   <li><h3>Load Polaris</h3><p>Molaris uses Polaris for icons, buttons and options, and doesn't bundle it.</p><div class="code"><pre><code>&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.shopify.com/shopifycloud/polaris-2.js&quot;</span>&gt;&lt;/<span class="tk-tag">script</span>&gt;</code></pre></div></li>
-  <li><h3>Add Molaris</h3><p>From the CDN, or from npm in an app with a bundler. Pin a version in production.</p><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t1-0" aria-controls="t1-p0" aria-selected="true" tabindex="0">CDN</button><button type="button" role="tab" id="t1-1" aria-controls="t1-p1" aria-selected="false" tabindex="-1">npm</button><button type="button" role="tab" id="t1-2" aria-controls="t1-p2" aria-selected="false" tabindex="-1">ESM import</button></div><div role="tabpanel" id="t1-p0" aria-labelledby="t1-0"><div class="code"><pre><code>&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.1-next.0/dist/molaris.js&quot;</span>
+  <li><h3>Add Molaris</h3><p>From the CDN, or from npm in an app with a bundler. Pin a version in production.</p><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t1-0" aria-controls="t1-p0" aria-selected="true" tabindex="0">CDN</button><button type="button" role="tab" id="t1-1" aria-controls="t1-p1" aria-selected="false" tabindex="-1">npm</button><button type="button" role="tab" id="t1-2" aria-controls="t1-p2" aria-selected="false" tabindex="-1">ESM import</button></div><div role="tabpanel" id="t1-p0" aria-labelledby="t1-0"><div class="code"><pre><code>&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.1/dist/molaris.js&quot;</span>
   <span class="tk-attr">crossorigin</span>=<span class="tk-str">&quot;anonymous&quot;</span>&gt;&lt;/<span class="tk-tag">script</span>&gt;</code></pre></div></div><div role="tabpanel" id="t1-p1" aria-labelledby="t1-1" hidden><div class="code"><pre><code><span class="tk-kw">npm</span> <span class="tk-kw">install</span> @matitmui/molaris</code></pre></div></div><div role="tabpanel" id="t1-p2" aria-labelledby="t1-2" hidden><div class="code"><pre><code><span class="tk-kw">import</span> <span class="tk-str">'@matitmui/molaris'</span>;
 <span class="tk-com">// Every m-* element is defined on import.</span></code></pre></div></div></div><p>For subresource integrity hashes, see <a href="https://github.com/thangndgit/molaris/blob/main/docs/SRI.md">SRI.md</a>.</p></li>
   <li><h3>Use an element</h3><p>Without Molaris attributes it renders exactly like its Polaris twin.</p><div class="demo"><div class="demo-stage center"><m-text-field label="Product title" value="Linen overshirt" tone="magic" indicator></m-text-field></div><div class="code"><pre><code>&lt;<span class="tk-tag">m-text-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Product title&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;Linen overshirt&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-text-field</span>&gt;</code></pre></div></div></li>
@@ -70,7 +70,7 @@ export function ColorField({ color, onChange }) {
 <h2 id="theme">Shopify theme<a class="anchor" href="#theme" aria-label="Link to this section">#</a></h2>
 <p>Add both scripts to your layout, then use the elements in any section or block.</p>
 <div class="code"><div class="code-head">layout/theme.liquid</div><pre><code>&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.shopify.com/shopifycloud/polaris-2.js&quot;</span>&gt;&lt;/<span class="tk-tag">script</span>&gt;
-&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.1-next.0/dist/molaris.js&quot;</span> <span class="tk-attr">defer</span>&gt;&lt;/<span class="tk-tag">script</span>&gt;</code></pre></div>
+&lt;<span class="tk-tag">script</span> <span class="tk-attr">src</span>=<span class="tk-str">&quot;https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.1/dist/molaris.js&quot;</span> <span class="tk-attr">defer</span>&gt;&lt;/<span class="tk-tag">script</span>&gt;</code></pre></div>
 <p>To serve Molaris from your theme instead, see <a href="https://github.com/thangndgit/molaris/blob/main/docs/THEME_INTEGRATION.md">THEME_INTEGRATION.md</a>.</p>
 <h2 id="config">Configuration<a class="anchor" href="#config" aria-label="Link to this section">#</a></h2>
 <p>Set <code>MolarisConfig</code> before Molaris loads to change how it starts:</p>
@@ -115,7 +115,7 @@ export function ColorField({ color, onChange }) {
         <li><a href="https://github.com/thangndgit/molaris/issues">Report an issue</a></li>
       </ul></div>
     </div>
-    <div class="ft-legal"><span>v1.0.1-next.0 · MIT</span><p>Molaris is not made by Shopify. Polaris and <code>polaris-2.js</code> belong to Shopify; load them from Shopify's CDN and follow Shopify's terms.</p></div>
+    <div class="ft-legal"><span>v1.0.1 · MIT</span><p>Molaris is not made by Shopify. Polaris and <code>polaris-2.js</code> belong to Shopify; load them from Shopify's CDN and follow Shopify's terms.</p></div>
   </div>
   <div class="ft-word" aria-hidden="true">Molaris</div>
 </footer>

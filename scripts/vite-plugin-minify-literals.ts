@@ -111,8 +111,12 @@ function unescapeQuasi(s: string): string {
 }
 
 async function minifyCss(joined: string): Promise<string> {
-  const result = await esbuildTransform(joined, { loader: 'css', minify: true });
-  return result.code.trim();
+  // charset utf8: with the default (ascii) esbuild writes the Polaris token-suffix placeholder § as the CSS
+  // escape \a7, which core's replaceAll('§', suffix) never finds, so every --s-icon-*§ property stayed unresolved.
+  const result = await esbuildTransform(joined, { loader: 'css', minify: true, charset: 'utf8' });
+  const code = result.code.trim();
+  if (joined.includes('§') && !code.includes('§')) throw new Error('minify-literals: lost the § token-suffix placeholder');
+  return code;
 }
 
 /** Collapse whitespace only between tags; keep text↔element spacing. */

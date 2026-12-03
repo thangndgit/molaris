@@ -96,7 +96,8 @@ s-paragraph { display: inline-block; color: var(--m-tone-text-secondary); }
 .body.stacked-lead .lead { display: flex; margin-inline-end: 0; margin-block-end: ${p('space-100', '.25rem')}; }
 .body.stacked-lead s-paragraph { display: block; inline-size: auto; }
 
-/* Polaris filled icons have a transparent glyph; the box paints the glyph color behind it. */
+/* Polaris filled icons have a transparent glyph; the box paints the glyph color behind it.
+   The public s-icon, not s-internal-icon: app builds of Polaris don't register the internal tag. */
 .icon {
   --s-icon-color§: currentColor;
   display: flex;
@@ -106,6 +107,7 @@ s-paragraph { display: inline-block; color: var(--m-tone-text-secondary); }
   border-radius: ${p('border-radius-banner-inner', '.5rem')};
   background-image: radial-gradient(circle at 50% 50%, var(--m-tone-on-accent) 0 43.4%, #0000 43.4%);
 }
+.icon:has(> :not(:defined)) { background-image: none; }
 
 .actions {
   display: flex;
@@ -172,7 +174,7 @@ class MBanner extends MolarisElement {
     <div class="banner" part="banner">
       <div class="body" part="body">
         <div class="content">
-          <div class="lead"><div class="icon"><s-internal-icon type="info-filled"></s-internal-icon></div><div class="title" hidden><s-heading></s-heading></div></div><s-paragraph hidden><slot></slot></s-paragraph>
+          <div class="lead"><div class="icon"><s-icon type="info-filled"></s-icon></div><div class="title" hidden><s-heading></s-heading></div></div><s-paragraph hidden><slot></slot></s-paragraph>
         </div>
         <div class="actions" hidden><slot name="secondary-actions"></slot></div>
         <div class="dismiss" hidden><s-button-context size="small"><s-button icon="x" tone="auto" variant="tertiary"></s-button></s-button-context></div>
@@ -212,7 +214,7 @@ class MBanner extends MolarisElement {
   render(): void {
     const tone = this.tone;
     const heading = this.str('heading');
-    const icon = qs(this, 's-internal-icon');
+    const icon = qs(this, 's-icon');
     const type = BANNER_ICONS[tone] || 'info-filled';
     if (icon.getAttribute('type') !== type) icon.setAttribute('type', type);
     const banner = qs(this, '.banner');

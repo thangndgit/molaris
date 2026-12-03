@@ -21,6 +21,9 @@ defineSheet(
   /* a clipped inline box sits on its bottom edge; top keeps it level with the text around it */
   vertical-align: top;
   overflow-wrap: anywhere;
+  /* a clamp means wrapping: undo white-space: nowrap inherited from the app (table cells, card titles) */
+  white-space: normal;
+  min-inline-size: 0;
 }
 `,
 );

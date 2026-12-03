@@ -1,5 +1,13 @@
 # @matitmui/molaris
 
+## 1.0.2
+
+### Fixed
+
+- Icons inside Molaris elements now take Polaris colors and sizes again. The build wrote the token-suffix placeholder `§` as the CSS escape `\a7`, so every `--s-icon-*` property in banner, badge, checkbox, choice list, chip, link, number field, select, text and the field details stayed unresolved. The literal minifier now keeps UTF-8 and fails the build if the placeholder is lost.
+- `m-banner` renders its icon with the public `s-icon`. App builds of Polaris don't register `s-internal-icon`, so the banner showed an empty dot instead of the icon.
+- `line-clamp` on `m-text` and `m-link` wraps even when a parent sets `white-space: nowrap` (table cells, card titles), and shrinks inside flex rows.
+
 ## 1.0.1
 
 ### Breaking

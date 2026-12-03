@@ -79,6 +79,19 @@ describe('m-banner', () => {
     alone.remove();
   });
 
+  it('renders s-icon for the tone', async () => {
+    const el = document.createElement('m-banner') as BannerEl;
+    el.setAttribute('tone', 'warning');
+    el.textContent = 'Low stock';
+    document.body.append(el);
+    await el.updateComplete;
+
+    const icon = el.shadowRoot!.querySelector('s-icon');
+    expect(icon).toBeTruthy();
+    expect(icon!.getAttribute('type')).toBe('alert-circle-filled');
+    el.remove();
+  });
+
   it('dismiss button accessibility label is always "Dismiss"', async () => {
     const el = document.createElement('m-banner') as BannerEl;
     el.setAttribute('dismissible', '');

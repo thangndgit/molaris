@@ -63,6 +63,21 @@ describe('m-link', () => {
     el.remove();
   });
 
+  it('unwraps white-space: nowrap from a parent when clamped', async () => {
+    const parent = document.createElement('div');
+    parent.style.whiteSpace = 'nowrap';
+    document.body.append(parent);
+    const el = document.createElement('m-link') as El;
+    el.setAttribute('href', '#');
+    el.setAttribute('line-clamp', '3');
+    el.textContent = 'A title that should wrap inside a nowrap cell';
+    parent.append(el);
+    await el.updateComplete;
+    const control = el.shadowRoot!.querySelector<HTMLElement>('.link')!;
+    expect(getComputedStyle(control).whiteSpace).toBe('normal');
+    parent.remove();
+  });
+
   it('takes the critical tone and an accessibility label', async () => {
     const el = await mount('m-link', { href: '#', tone: 'critical', 'accessibility-label': 'Delete product' }, 'Delete');
     const control = el.shadowRoot!.querySelector('.link')!;

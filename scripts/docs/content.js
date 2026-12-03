@@ -150,6 +150,19 @@ export const PREVIEW = {
 
 export const CHANGELOG = [
   {
+    version: '1.0.2',
+    sections: [
+      [
+        'Fixed',
+        [
+          'Icons inside Molaris elements now take Polaris colors and sizes again. The build wrote the token-suffix placeholder <code>§</code> as the CSS escape <code>\\a7</code>, so every <code>--s-icon-*</code> property stayed unresolved. The literal minifier now keeps UTF-8 and fails the build if the placeholder is lost.',
+          '<code>m-banner</code> renders its icon with the public <code>s-icon</code>. App builds of Polaris don\'t register <code>s-internal-icon</code>, so the banner showed an empty dot instead of the icon.',
+          '<code>line-clamp</code> on <code>m-text</code> and <code>m-link</code> wraps even when a parent sets <code>white-space: nowrap</code> (table cells, card titles), and shrinks inside flex rows.',
+        ],
+      ],
+    ],
+  },
+  {
     version: '1.0.1',
     sections: [
       [

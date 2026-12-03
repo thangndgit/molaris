@@ -1,0 +1,232 @@
+// Content for the Molaris docs site. VERSION and CDN install URL are set in build-docs-site.mjs.
+export const REPO = 'https://github.com/thangndgit/molaris';
+export const POLARIS = 'https://cdn.shopify.com/shopifycloud/polaris-2.js';
+
+export const ABOUT = {
+  banner: 'Prominent messages about a task or the page. Molaris adds the magic tone for AI work.',
+  badge: 'Short status labels. Molaris adds the magic tone and a locked loading state.',
+  progress: 'Progress of a long task. Molaris adds a visible label, the value and sizes.',
+  select: 'Pick one option from a list. Molaris adds tones, an indicator and loading.',
+  'text-field': 'Single-line text input. Molaris adds tones, an indicator and loading.',
+  'text-area': 'Multi-line text input. Molaris adds tones, an indicator and loading.',
+  'number-field': 'Numeric input with steppers. Molaris adds tones, an indicator and loading.',
+  'money-field': 'Amount input in a currency. Molaris adds tones, an indicator and loading.',
+  'email-field': 'Email input. Molaris adds tones, an indicator and loading.',
+  'url-field': 'URL input. Molaris adds tones, an indicator and loading.',
+  'password-field': 'Password input. Molaris adds tones, an indicator and loading.',
+  'color-field': 'Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper.',
+  'date-field': 'Date input with a calendar. Molaris adds tones, an indicator and loading.',
+  checkbox: 'A single on/off choice. Molaris adds tones and loading.',
+  text: 'Inline text with Polaris type, tone and size. Molaris adds line-clamp.',
+  link: 'A link, or a button that controls an overlay. Molaris adds line-clamp.',
+  card: 'A card with the look of s-section and the API of the old Polaris Card: heading, header actions, footer buttons and a subdued background. Molaris only.',
+  'search-field':
+    'Search input. Molaris adds the admin Index filters: chips, a pending key and a suggestion list.',
+  'choice-list': 'Single or multiple choice. Molaris adds the admin filter-list variant with keyboard support.',
+  'clickable-chip': 'Compact, removable token. Molaris adds tones, remove on hover and loading.',
+  'clickable-chip-group': 'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
+  popover:
+    'Floating content anchored to an activator. Molaris adds placement and an anchor separate from the activator.',
+  'tone-context': 'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
+};
+
+export const GROUPS = [
+  [
+    'Fields',
+    [
+      'text-field',
+      'text-area',
+      'select',
+      'number-field',
+      'money-field',
+      'email-field',
+      'url-field',
+      'password-field',
+      'color-field',
+      'date-field',
+      'checkbox',
+      'tone-context',
+    ],
+  ],
+  ['Search and filters', ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group']],
+  ['Feedback and overlays', ['banner', 'badge', 'progress', 'popover']],
+  ['Typography', ['text', 'link']],
+  ['Layout', ['card']],
+];
+
+const opts =
+  '\n  <s-option value="black">Black</s-option>\n  <s-option value="sand" selected>Sand</s-option>\n  <s-option value="olive">Olive</s-option>\n';
+
+export const EXAMPLES = {
+  'text-field':
+    '<m-text-field label="Product title" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-text-field label="SEO title" tone="magic" loading></m-text-field>',
+  'text-area':
+    '<m-text-area label="Description" rows="3" tone="magic" indicator\n  value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>',
+  select: `<m-select label="Color" tone="magic" indicator>${opts}</m-select>`,
+  'number-field': '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>',
+  'money-field': '<m-money-field label="Price" value="890000" indicator></m-money-field>',
+  'email-field': '<m-email-field label="Contact email" value="hello@example.com" loading></m-email-field>',
+  'url-field':
+    '<m-url-field label="Size guide" value="https://example.com/size-guide" tone="magic" indicator></m-url-field>',
+  'password-field':
+    '<m-password-field label="API secret" value="hunter2hunter2" indicator indicator-label="Changed"></m-password-field>',
+  'color-field':
+    '<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator\n  indicator-label="Picked by AI" eyedropper></m-color-field>\n<m-color-field label="Overlay" value="#1A1A1AB3" alpha></m-color-field>',
+  'date-field':
+    '<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator\n  allow-days="mon,tue,wed,thu,fri"></m-date-field>\n<m-date-field label="Sale ends" loading></m-date-field>',
+  checkbox:
+    '<m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>\n<m-checkbox label="Track quantity" checked loading></m-checkbox>\n<m-checkbox label="Select all products" indeterminate></m-checkbox>',
+  text: '<s-box inlineSize="260px">\n  <m-text line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-text>\n</s-box>\n<s-box inlineSize="260px">\n  <m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked.</m-text>\n</s-box>',
+  link: '<s-box inlineSize="260px">\n  <m-link href="#overshirt" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n</s-box>',
+  card: '<m-card heading="Variants">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>\n  <s-button slot="footer">Discard</s-button>\n  <s-button slot="footer" variant="primary">Save</s-button>\n</m-card>',
+  'search-field': `<m-search-field label="Search and filter" label-accessibility-visibility="exclusive"
+  placeholder="Search and filter">
+  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Status is Active, Draft">
+    <m-clickable-chip>Status is</m-clickable-chip>
+    <m-clickable-chip tone="info" removable>Active, Draft</m-clickable-chip>
+  </m-clickable-chip-group>
+  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Columbia">
+    <m-clickable-chip>Vendor is</m-clickable-chip>
+    <m-clickable-chip tone="info" removable>Columbia</m-clickable-chip>
+  </m-clickable-chip-group>
+  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Image_Done">
+    <m-clickable-chip>Tag is</m-clickable-chip>
+    <m-clickable-chip tone="info" removable>Image_Done</m-clickable-chip>
+  </m-clickable-chip-group>
+</m-search-field>`,
+  'choice-list':
+    '<m-choice-list variant="list" label="Status" label-accessibility-visibility="exclusive">\n  <s-choice value="active" selected>Active</s-choice>\n  <s-choice value="draft">Draft</s-choice>\n  <s-choice value="archived">Archived</s-choice>\n</m-choice-list>',
+  'clickable-chip':
+    '<m-clickable-chip tone="magic">AI suggestion</m-clickable-chip>\n<m-clickable-chip tone="info" removable remove-on-hover>VIP</m-clickable-chip>\n<m-clickable-chip loading>Syncing</m-clickable-chip>',
+  'clickable-chip-group':
+    '<m-clickable-chip-group gap="none" accessibility-label="Filter: Tag is VIP">\n  <m-clickable-chip>Tag is</m-clickable-chip>\n  <m-clickable-chip tone="info" removable>VIP</m-clickable-chip>\n</m-clickable-chip-group>',
+  popover:
+    '<s-button commandfor="status-menu">Status</s-button>\n<m-popover id="status-menu">\n  <s-box padding="small">\n    <s-choice-list label="Status" label-accessibility-visibility="exclusive">\n      <s-choice value="active" selected>Active</s-choice>\n      <s-choice value="draft">Draft</s-choice>\n    </s-choice-list>\n  </s-box>\n</m-popover>',
+  banner: '<m-banner tone="magic" heading="3 fields were filled by AI">\n  Review them before you save.\n</m-banner>',
+  badge: '<m-badge tone="magic" icon="magic">AI</m-badge>\n<m-badge tone="success">Active</m-badge>\n<m-badge loading>Syncing</m-badge>',
+  progress:
+    '<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value\n  accessibility-label="Magic fill progress"></m-progress>',
+  'tone-context':
+    '<m-tone-context tone="magic">\n  <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n  <m-text-field label="Handle" value="linen-overshirt" indicator></m-text-field>\n</m-tone-context>',
+};
+
+const filterChip = (k, v) =>
+  `<m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: ${k} ${v}"><m-clickable-chip>${k}</m-clickable-chip><m-clickable-chip tone="info" removable>${v}</m-clickable-chip></m-clickable-chip-group>`;
+const opts3 = '<s-option value="black">Black</s-option><s-option value="sand" selected>Sand</s-option>';
+
+export const PREVIEW = {
+  'text-field': '<m-text-field label="Title" value="Linen overshirt" tone="magic" indicator></m-text-field>',
+  'text-area': '<m-text-area label="Description" rows="2" value="Relaxed fit with corozo buttons."></m-text-area>',
+  select: `<m-select label="Color" tone="magic" indicator>${opts3}</m-select>`,
+  'number-field': '<m-number-field label="Quantity" value="12" loading></m-number-field>',
+  'money-field': '<m-money-field label="Price" value="49.00"></m-money-field>',
+  'email-field': '<m-email-field label="Email" value="hello@matitmui.com"></m-email-field>',
+  'url-field': '<m-url-field label="Website" value="https://matitmui.com" tone="info" indicator></m-url-field>',
+  'password-field': '<m-password-field label="Password" value="linen-2026"></m-password-field>',
+  'color-field': '<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>',
+  'date-field': '<m-date-field label="Publish on" value="2025-12-24"></m-date-field>',
+  text: '<div class="demo-clamp"><m-text font-weight="semibold" line-clamp="1">Relaxed linen overshirt with corozo buttons</m-text><m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem.</m-text></div>',
+  link: '<div class="demo-clamp"><m-link href="#" line-clamp="1">Relaxed linen overshirt with corozo buttons</m-link><m-link href="#" line-clamp="1">Heavyweight cotton tee, garment dyed</m-link></div>',
+  checkbox:
+    '<div class="demo-col"><m-checkbox label="Sync with AI" tone="magic" checked></m-checkbox><m-checkbox label="Track quantity" checked loading></m-checkbox></div>',
+  'tone-context':
+    '<m-tone-context tone="magic"><m-text-field label="Title" value="Overshirt"></m-text-field><m-text-field label="Material" value="Linen"></m-text-field></m-tone-context>',
+  'search-field': `<m-search-field label="Search" label-accessibility-visibility="exclusive" placeholder="Search">${filterChip('Status is', 'Active')}${filterChip('Vendor is', 'Columbia')}</m-search-field>`,
+  'choice-list':
+    '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive"><s-choice value="a" selected>Columbia</s-choice><s-choice value="b">Matitmui</s-choice><s-choice value="c">Other</s-choice></m-choice-list>',
+  'clickable-chip':
+    '<div class="demo-row"><m-clickable-chip tone="info" removable>Active</m-clickable-chip><m-clickable-chip tone="magic">Suggested</m-clickable-chip><m-clickable-chip loading>Draft</m-clickable-chip></div>',
+  'clickable-chip-group':
+    '<div class="demo-row"><m-clickable-chip-group gap="none" accessibility-label="Filter: Tag is VIP"><m-clickable-chip>Tag is</m-clickable-chip><m-clickable-chip tone="info" removable>VIP</m-clickable-chip></m-clickable-chip-group></div>',
+  banner: '<m-banner tone="magic" heading="3 fields were filled by AI">Review them before you save.</m-banner>',
+  badge:
+    '<div class="demo-row"><m-badge tone="magic" icon="magic">AI</m-badge><m-badge tone="success">Active</m-badge><m-badge loading>Syncing</m-badge></div>',
+  progress:
+    '<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value accessibility-label="Progress"></m-progress>',
+  popover:
+    '<div class="g-pop"><s-button icon="filter">Add filter</s-button><div class="g-pop-card"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive"><s-choice value="s">Status</s-choice><s-choice value="v">Vendor</s-choice><s-choice value="t">Tag</s-choice></m-choice-list></div></div>',
+  card: '<m-card heading="Shipping">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>Ships in 2–3 days from Hanoi.</s-paragraph>\n</m-card>',
+};
+
+export const CHANGELOG = [
+  {
+    version: '1.0.1',
+    sections: [
+      [
+        'Breaking',
+        [
+          '<code>m-banner</code> now matches <code>s-banner</code> and only adds the magic tone. The color attributes (<code>background</code>, <code>text-color</code>, <code>secondary-text-color</code>, <code>icon-color</code>, <code>glyph-color</code>, <code>action-background</code>, <code>action-background-hover</code>, <code>action-background-active</code>, <code>dismiss-background</code>) are gone: use <code>Molaris.registerTone()</code> for custom colors.',
+          'Removed <code>dismiss-label</code> from <code>m-banner</code>; the dismiss button is labeled "Dismiss", as in Polaris.',
+          'A banner inside a popover no longer reduces its padding.',
+        ],
+      ],
+      [
+        'Added',
+        [
+          '<code>m-color-field</code>: the <code>s-color-field</code> twin with tones, an indicator, loading and an optional <code>eyedropper</code> that picks a color from the screen (where the browser supports it).',
+          '<code>m-date-field</code>: the <code>s-date-field</code> twin with tones, an indicator and loading. Like Polaris it shows the date in the user\'s language ("24 tháng 12, 2025") and switches to YYYY-MM-DD while editing, part by part with the arrow keys.',
+          '<code>m-card</code>: a card with the look of <code>s-section</code> and the API of the old Polaris Card: a heading, a header slot for actions, a footer slot for buttons and a subdued background. It lines up with <code>s-section</code> in a page or aside, and stays a full card wherever it sits.',
+          '<code>m-checkbox</code>: the <code>s-checkbox</code> twin with tones and loading.',
+          '<code>m-text</code> and <code>m-link</code>: the <code>s-text</code> and <code>s-link</code> twins with <code>line-clamp</code>, as <code>s-heading</code> and <code>s-paragraph</code> have, so a long product name stays on one line in a table cell.',
+        ],
+      ],
+      [
+        'Changed',
+        [
+          'The playground remembers only light or dark, the canvas background and whether code shows. The component and device start fresh, or from the link.',
+        ],
+      ],
+      [
+        'Fixed',
+        [
+          'The Enter hint of <code>m-choice-list</code> no longer scrolls the page when the list appears.',
+        ],
+      ],
+    ],
+  },
+  {
+    version: '1.0.0',
+    note: 'First stable release',
+    sections: [
+      [
+        'Added',
+        [
+          'Companion <code>m-*</code> elements for 16 Polaris components, plus <code>m-tone-context</code>.',
+          'Opt-in additions: the <code>magic</code> tone, change indicators, a loading state, anchored <code>m-popover</code>, the <code>m-choice-list</code> list variant and Index-style filters in <code>m-search-field</code>.',
+          'Search filters stay on one scrolling line (<code>filter-overflow</code>), with a configurable clear button (<code>clear-button</code>) and a cancelable <code>clear</code> event.',
+          'Polaris scrollbars in <code>m-popover</code> and <code>m-text-area</code>, through the shared <code>scrollbarCss()</code> helper.',
+          'CDN build, ESM package, Custom Elements Manifest and JSX types.',
+          'Docs site and a side-by-side playground.',
+        ],
+      ],
+    ],
+  },
+  {
+    version: '1.0.0-rc.3',
+    sections: [
+      ['Changed', ['Chips no longer take <code>disclosure</code>. Banners inside a popover use tighter padding, as Polaris does.']],
+    ],
+  },
+  {
+    version: '1.0.0-rc.2',
+    sections: [
+      [
+        'Added',
+        [
+          '<code>m-popover</code> and <code>m-choice-list</code>.',
+          '<code>m-search-field</code> filter chips, a pending filter, <code>controls</code> and <code>pendingcancel</code>.',
+          '<code>scrollbarCss()</code>, <code>filter-overflow</code> and <code>clear-button</code>.',
+        ],
+      ],
+      ['Fixed', ['A long row of filters no longer widens the search field inside grid and flex layouts.']],
+    ],
+  },
+  {
+    version: '1.0.0-rc.1',
+    sections: [['Changed', ['Package links point at the GitHub repository. Added a Shopify theme integration guide.']]],
+  },
+  {
+    version: '1.0.0-rc.0',
+    sections: [['Added', ['First release candidate: TypeScript library, CDN and ESM builds, types and the playground.']]],
+  },
+];

@@ -9,7 +9,7 @@
 | | |
 | --- | --- |
 | **Package** | [`@matitmui/molaris`](https://www.npmjs.com/package/@matitmui/molaris) |
-| **Version** | `1.0.0` |
+| **Version** | `1.0.1-next.0 (prerelease)` |
 | **License** | MIT |
 | **Peer** | Shopify `polaris-2.js` on the page (not bundled) |
 | **Playground** | **[Live demo →](https://thangndgit.github.io/molaris/)** |
@@ -57,7 +57,7 @@ Load Polaris first, then Molaris:
 ```html
 <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.0/dist/molaris.js"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.1-next.0/dist/molaris.js"
   crossorigin="anonymous"
 ></script>
 
@@ -114,9 +114,12 @@ export function Example() {
 | Element | Role |
 | --- | --- |
 | `m-tone-context` | Inherit tone into nested fields |
-| `m-banner` | Banner + magic / registered tones; tighter padding in popovers |
+| `m-banner` | Banner twin; Molaris adds magic / registered tones only |
 | `m-text-field` / `m-text-area` / `m-email-field` / `m-url-field` / `m-password-field` | Text-like fields |
 | `m-number-field` / `m-money-field` | Numeric / currency |
+| `m-color-field` / `m-date-field` | Color (optional eyedropper) / date |
+| `m-checkbox` | Checkbox with tone + loading |
+| `m-text` / `m-link` | Typography; Molaris adds `line-clamp` |
 | `m-select` | Select |
 | `m-search-field` | Search + optional filter chips / `controls` combobox |
 | `m-choice-list` | Choice list; `variant="list"` for filter menus |
@@ -130,7 +133,7 @@ Register a custom tone for every element:
 Molaris.registerTone('brand', {
   surface: '#f3e8ff',
   accent: '#7c3aed',
-  badge: 'sparkle',
+  badge: 'magic',
 });
 ```
 
@@ -167,7 +170,7 @@ npm run ci           # lint, typecheck, tests, build, size budget
 npm run publish:npm  # interactive publish (Automation token)
 ```
 
-More: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md) · [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/RELEASE.md`](./docs/RELEASE.md) · [`docs/PAGES.md`](./docs/PAGES.md) · [`docs/MIGRATION.md`](./docs/MIGRATION.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+More: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md) · [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/RELEASE.md`](./docs/RELEASE.md) · [`docs/PAGES.md`](./docs/PAGES.md) · [`docs/MIGRATION.md`](./docs/MIGRATION.md) · [`docs/ADDING-A-COMPONENT.md`](./docs/ADDING-A-COMPONENT.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
 ---
 

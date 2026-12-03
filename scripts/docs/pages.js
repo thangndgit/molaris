@@ -1,0 +1,193 @@
+import * as A from './attributes.js';
+
+export function renderPages(L, C, comps) {
+// Docs pages. Receives (L, C, comps) and returns { gettingStarted, concepts, components, changelog }, each { toc, body }.
+const { esc, code, tabs, icon, h2, h3 } = L;
+const callout = (html, kind = '') => `<div class="callout${kind ? ` callout-${kind}` : ''}"><span class="callout-icon">${icon(kind === 'molaris' ? 'sparkle' : 'info', 18)}</span><p>${html}</p></div>`;
+const demo = (src) => `<div class="demo"><div class="demo-stage center">${src}</div>${code(src, 'html')}</div>`;
+const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="desc"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+// ---- getting started ------------------------------------------------------------------------------------------
+const gettingStarted = {
+  toc: [['install', 'Install'], ['use', 'Use the elements'], ['react', 'React'], ['theme', 'Shopify theme'], ['config', 'Configuration'], ['support', 'Browser support'], ['next', 'Next steps']],
+  body: `<header><h1>Getting started</h1><p class="lede">Molaris runs next to Polaris web components. Load Polaris first, then Molaris, then use <code>m-*</code> elements where you need what Polaris doesn't have.</p></header>
+${callout('Molaris fills gaps; it doesn\'t replace Polaris. Use <code>s-*</code> wherever Polaris already does what you need. See <a href="${C.href.concepts}#when">When to use Molaris</a>.')}
+${h2('install', 'Install')}
+<ol class="steps">
+  <li><h3>Load Polaris</h3><p>Molaris uses Polaris for icons, buttons and options, and doesn't bundle it.</p>${code(`<script src="${C.POLARIS}"></script>`, 'html')}</li>
+  <li><h3>Add Molaris</h3><p>From the CDN, or from npm in an app with a bundler. Pin a version in production.</p>${tabs([
+    ['CDN', `<script src="${C.CDN}"\n  crossorigin="anonymous"></script>`, 'html'],
+    ['npm', 'npm install @matitmui/molaris', 'js'],
+    ['ESM import', "import '@matitmui/molaris';\n// Every m-* element is defined on import.", 'js'],
+  ])}<p>For subresource integrity hashes, see <a href="${C.REPO}/blob/main/docs/SRI.md">SRI.md</a>.</p></li>
+  <li><h3>Use an element</h3><p>Without Molaris attributes it renders exactly like its Polaris twin.</p>${demo('<m-text-field label="Product title" value="Linen overshirt" tone="magic" indicator></m-text-field>')}</li>
+</ol>
+${h2('use', 'Use the elements')}
+<p>Every <code>m-*</code> element takes the same props, slots and events as its <code>s-*</code> twin. Molaris additions are attributes you add when you need them:</p>
+${table(['Attribute', 'On', 'What it does'], [
+  ['<code>tone="magic"</code>', 'Fields, banner, badge, chip, progress', 'The AI tone, for values or messages AI wrote.'],
+  ['<code>indicator</code>', 'Fields', 'A small badge that marks the field as changed. Set its text with <code>indicator-label</code>.'],
+  ['<code>loading</code>', 'Fields, badge, chip', 'Makes the element inert and dimmed, with a sheen, while work happens.'],
+  ['<code>slot="chips"</code>', '<code>m-search-field</code>', 'Applied filters inside the search field.'],
+  ['<code>variant="list"</code>', '<code>m-choice-list</code>', 'A filter menu with arrow-key navigation.'],
+])}
+<p>Attributes work in camelCase (<code>labelAccessibilityVisibility</code>), as Polaris writes them, or kebab-case.</p>
+${h2('react', 'React')}
+<p>No wrapper components. Use the elements in JSX and add the types so editors autocomplete Molaris attributes:</p>
+${code('{\n  "compilerOptions": { "types": ["@matitmui/molaris/jsx"] }\n}', 'js', 'tsconfig.json / jsconfig.json')}
+${code(`import '@matitmui/molaris';\n\nexport function ColorField({ color, onChange }) {\n  return (\n    <m-select label="Color" tone="magic" indicator value={color}\n      onChange={(event) => onChange(event.currentTarget.value)}>\n      <s-option value="sand">Sand</s-option>\n      <s-option value="olive">Olive</s-option>\n    </m-select>\n  );\n}`, 'jsx', 'ColorField.jsx')}
+${h2('theme', 'Shopify theme')}
+<p>Add both scripts to your layout, then use the elements in any section or block.</p>
+${code(`<script src="${C.POLARIS}"></script>\n<script src="${C.CDN}" defer></script>`, 'html', 'layout/theme.liquid')}
+<p>To serve Molaris from your theme instead, see <a href="${C.REPO}/blob/main/docs/THEME_INTEGRATION.md">THEME_INTEGRATION.md</a>.</p>
+${h2('config', 'Configuration')}
+<p>Set <code>MolarisConfig</code> before Molaris loads to change how it starts:</p>
+${code("globalThis.MolarisConfig = {\n  autoDefine: false, // define elements yourself with Molaris.define()\n  prefix: 'm',       // the tag prefix\n  currencyCode: 'VND', // default currency for m-money-field\n};", 'js')}
+${table(['Member', 'Description'], [
+  ['<code>Molaris.version</code>', 'The package version.'],
+  ['<code>Molaris.ready</code>', 'A promise that resolves once Polaris parts, such as <code>s-icon</code>, are available. Await it before measuring elements.'],
+  ['<code>Molaris.define(prefix?)</code>', 'Registers the elements, with the prefix <code>m</code> by default.'],
+  ['<code>Molaris.registerTone(name, spec)</code>', 'Adds or replaces a tone for every Molaris element. See <a href="${C.href.concepts}#tones">Tones</a>.'],
+  ['<code>Molaris.tones</code>', 'The registered tone names.'],
+])}
+${h2('support', 'Browser support')}
+<p>Current versions of Chrome, Edge, Safari and Firefox. Molaris needs custom elements and Shadow DOM, and uses constructable stylesheets where available, with a style-tag fallback. It's tested mainly in Chromium.</p>
+${h2('next', 'Next steps')}
+<div class="comp-grid">
+  <a class="comp-card" href="${C.href.concepts}"><div class="comp-card-top"><b>Concepts</b></div><p>Parity, tokens, tones and the shared building blocks.</p></a>
+  <a class="comp-card" href="${C.href.components}"><div class="comp-card-top"><b>Components</b></div><p>Every element with its attributes, events and slots.</p></a>
+  <a class="comp-card" href="${C.href.playground}"><div class="comp-card-top"><b>Playground</b></div><p>Compare every prop with Polaris side by side.</p></a>
+</div>`,
+};
+
+// ---- concepts -------------------------------------------------------------------------------------------------
+const concepts = {
+  toc: [['when', 'When to use Molaris'], ['parity', 'Parity with Polaris'], ['fields', 'Field states'], ['line-clamp', 'Line clamp'], ['links', 'Links and overlays'], ['tones', 'Tones'], ['tokens', 'Tokens'], ['filters', 'Index search filters'], ['popovers', 'Popovers'], ['scrollbars', 'Scrollbars']],
+  body: `<header><h1>Concepts</h1><p class="lede">How Molaris stays faithful to Polaris, and the shared pieces every <code>m-*</code> element is built from. For the internals, read <a href="${C.REPO}/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p></header>
+${h2('when', 'When to use Molaris')}
+<p>Molaris is for the UI Polaris web components don't provide yet. When Polaris already does what your app needs, use the <code>s-*</code> element: Shopify maintains it and keeps it in step with the admin, so it's always the most compatible choice.</p>
+${table(['What you need', 'Use'], [
+  ['A component Polaris has, used the way Polaris designs it', '<span class="tag tag-polaris">s-*</span>'],
+  ['Mark values AI wrote, or fields that changed', '<code>tone="magic"</code>, <code>indicator</code> on <span class="tag tag-molaris">m-*</span>'],
+  ['Fields, badges or chips that wait on work', '<code>loading</code> on <span class="tag tag-molaris">m-*</span>'],
+  ['Filter chips inside a search field, like the admin\'s Index pages', '<code>m-search-field</code>'],
+  ['A popover anchored to another element than the one that opens it', '<code>m-popover</code>'],
+])}
+<p>Most of an app stays <code>s-*</code>, with <code>m-*</code> only where it needs one of these additions. An <code>m-*</code> element without Molaris attributes is a copy of its Polaris twin, so use the <code>s-*</code> element there instead.</p>
+${callout('Molaris only builds a twin when it adds something. Components without one, such as <code>s-button</code>, <code>s-option</code> and <code>s-choice</code>, already work well, so use them directly. Molaris uses them too.')}
+${h2('parity', 'Parity with Polaris')}
+<p>Every prop an element shares with its <code>s-*</code> twin behaves the same and looks the same. Everything else is a Molaris addition, and it's always opt-in.</p>
+${table(['Kind', 'Meaning', 'Example'], [
+  ['<span class="tag tag-polaris">Shared</span>', 'Polaris has the prop. Molaris matches its values, defaults and look.', '<code>label</code>, <code>error</code>, <code>details</code>'],
+  ['<span class="tag tag-molaris">Molaris</span>', 'Polaris doesn\'t have it. Without it, the element is its Polaris twin.', '<code>indicator</code>, <code>loading</code>, <code>filter-overflow</code>'],
+  ['<span class="tag tag-molaris">Molaris value</span>', 'A shared prop that takes an extra value Polaris lacks.', '<code>tone="magic"</code>'],
+])}
+<p>Parity is checked two ways: a CI script compares shared props with Polaris's own, and the <a href="${C.href.playground}">playground</a> renders both libraries side by side.</p>
+${h2('fields', 'Field states')}
+<p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code> and <code>m-checkbox</code> combine three independent Molaris states — a tone, an indicator and loading — on top of the Polaris ones. Errors show the same way they do in Polaris.</p>
+${demo('<m-text-field label="Tone and indicator" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-checkbox label="Sync with AI" tone="magic" checked loading></m-checkbox>\n<m-text-field label="Loading" tone="magic" loading></m-text-field>\n<m-text-field label="Error wins" value="Linen" tone="magic" error="Title must be at least 8 characters"></m-text-field>')}
+${h2('line-clamp', 'Line clamp')}
+<p><code>m-text</code> and <code>m-link</code> add <code>line-clamp</code>, as <code>s-heading</code> and <code>s-paragraph</code> do: a long product name or summary stays on one or two lines with an ellipsis inside a table cell or flex row. Without it, the element wraps in full, like its Polaris twin.</p>
+${demo(C.EXAMPLES.text)}
+${h2('links', 'Links and overlays')}
+<p><code>m-link</code> matches <code>s-link</code>. With an <code>href</code> it navigates; without one it behaves as a button. Set <code>commandfor</code> to send a command to another element — the same attribute Polaris uses to open popovers and modals.</p>
+<p>Set <code>interestfor</code> to an element id (typically <code>s-tooltip</code>). Hovering or focusing the link sends <code>--show</code> to that target; leaving sends <code>--hide</code> on the next frame. Escape hides the target.</p>
+${demo('<s-tooltip id="size-tip">Runs slightly large; size down for a closer fit.</s-tooltip>\n<s-box inlineSize="260px">\n  <m-link href="#size-guide" interestfor="size-tip" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n</s-box>')}
+${h2('tones', 'Tones')}
+<p>Built-in tones are <code>info</code>, <code>success</code>, <code>warning</code>, <code>critical</code> and <code>magic</code>. Register your own once and every element can use it:</p>
+${code("Molaris.registerTone('brand', {\n  surface: '#f3e8ff',\n  accent: '#7c3aed',\n  badge: 'magic', // the indicator icon\n});", 'js')}
+${code('<m-text-field label="Title" tone="brand" indicator></m-text-field>', 'html')}
+<p>To give a whole form one tone, wrap it in <code>m-tone-context</code>. It adds no layout of its own.</p>
+${h2('tokens', 'Tokens')}
+<p>Polaris CSS custom properties carry a build suffix, such as <code>--p-color-bg-surface-6e076</code>. Molaris writes styles with a placeholder for it, finds the real suffix in the page's stylesheets at runtime and rebuilds its styles in place. Every token has a literal fallback, so elements still render if a token is renamed.</p>
+${h2('filters', 'Index search filters')}
+<p><code>m-search-field</code> can hold filter chips, the way the admin's Index pages do. Remove a filter with its ×, or clear the field to drop them all.</p>
+<div class="demo"><div class="demo-stage">${(C.EXAMPLES['search-field']).replace('<m-search-field', '<m-search-field data-demo-filters')}</div>${code(C.EXAMPLES['search-field'], 'html')}</div>
+${table(['Attribute', 'Values', 'Default', 'Notes'], [
+  ['<code>filter-overflow</code>', '<code>scroll</code>, <code>wrap</code>', '<code>scroll</code>', 'Scroll keeps filters on one line that scrolls sideways, also with a vertical mouse wheel, and returns to the first filter when the field is left. Wrap lets the field grow.'],
+  ['<code>clear-button</code>', '<code>auto</code>, <code>focus</code>, <code>none</code>', '<code>auto</code>', 'Auto shows it while there is a query, and with filters also while the field has focus.'],
+  ['<code>controls</code>', 'An element ID', '', 'The popover the query drives. The input becomes a combobox, and arrow keys move through an <code>m-choice-list variant="list"</code> inside it.'],
+])}
+${callout('Clearing fires a cancelable <code>clear</code> event. Unless you cancel it, the field cancels the pending filter and fires <code>remove</code> on every removable chip. Apps that render filters from state should handle <code>clear</code> and drop them all at once.')}
+${h2('popovers', 'Popovers')}
+<p><code>m-popover</code> opens from any element with <code>commandfor</code>, like <code>s-popover</code>. It renders in the top layer, so it escapes clipping containers. Molaris adds <code>placement</code> and <code>anchor</code>, which positions it against a different element than the one that opened it, such as the whole search field rather than a chip.</p>
+${demo(C.EXAMPLES['popover'])}
+${h2('scrollbars', 'Scrollbars')}
+<p>Molaris reproduces Polaris's scrollbars with native scrollbars styled in CSS: a thin rounded thumb in a transparent track, colored by the <code>color-scrollbar-thumb-*</code> tokens and darker on hover. It's used in <code>m-popover</code> and <code>m-text-area</code>, and you can use it in your own elements:</p>
+${code("import { defineSheet, scrollbarCss } from '@matitmui/molaris';\n\ndefineSheet('my-panel', () => `\n  .panel { overflow: auto; }\n  ${scrollbarCss('.panel')}\n`);", 'js')}
+${table(['Size', 'Track', 'Inset', 'Used by'], [
+  ['Base', '10px', '3px', '<code>m-text-area</code>'],
+  ['Spacious', '16px', '6px', '<code>m-popover</code>, with <code>scrollbarCss(sel, { spacious: true })</code>'],
+])}`,
+};
+
+// ---- components -----------------------------------------------------------------------------------------------
+const meta = (c, a) => ({ ...(A.ATTRS[a.name] || {}), ...(A.OVERRIDES[`${c.tag}:${a.name}`] || {}) });
+const originTag = (a) => a.origin === 'shared' ? '<span class="tag tag-polaris">Shared</span>' : '<span class="tag tag-molaris">Molaris</span>';
+const attrRow = (c) => (a) => {
+  const m = meta(c, a);
+  const raw = String(a.def ?? '').replace(/^"(.*)"$/, '$1').replace(/^Infinity$/, '');
+  const def = raw !== '' ? raw : m.def;
+  const values = m.values || (a.type === 'boolean' ? '<code>true</code>, <code>false</code>' : a.type === 'number' ? 'A number' : 'Text');
+  const own = A.OVERRIDES[`${c.tag}:${a.name}`]?.desc;
+  const desc = own ? own : [m.desc, a.note && !(m.desc || '').includes(a.note) ? a.note : ''].filter(Boolean).join(' ');
+  return [`<code>${a.name}</code><span class="attr-origin">${originTag(a)}</span>`, values, def != null && def !== '' ? `<code>${esc(def)}</code>` : '<span class="muted">none</span>', desc || '<span class="muted">As in Polaris.</span>'];
+};
+const HANDLERS = [['change', 'onChange', '(event) => setValue(event.currentTarget.value)'], ['remove', 'onRemove', '() => removeFilter()'], ['dismiss', 'onDismiss', '() => setShown(false)'], ['clear', 'onClear', '() => clearFilters()']];
+const jsx = (c, src) => {
+  const events = new Set([...c.events.map((e) => e.name), ...(A.FIELD_KEYS.includes(c.key) ? A.FIELD_EVENTS : [])]);
+  const handler = HANDLERS.find(([name]) => events.has(name));
+  let body = src.replace(/\bclass=/g, 'className=');
+  if (handler) body = body.replace(new RegExp(`<${c.tag}\\b`), `<${c.tag} ${handler[1]}={${handler[2]}}`);
+  const indented = body.split('\n').map((line) => `    ${line}`).join('\n');
+  return `export function Example() {\n  return (\n    <>\n${indented}\n    </>\n  );\n}`;
+};
+const compSection = (c) => {
+  const main = c.attrs.filter((a) => !a.color);
+  const colors = c.attrs.filter((a) => a.color);
+  const ex = C.EXAMPLES[c.key];
+  const additions = main.filter((a) => a.origin === 'molaris');
+  const magic = main.find((a) => a.name === 'tone' && a.origin === 'shared' && /magic/.test(a.note || ''));
+  const eventNames = [...new Set([...c.events.map((e) => e.name), ...(A.FIELD_KEYS.includes(c.key) ? A.FIELD_EVENTS : [])])];
+  const methods = A.METHODS[c.key] || [];
+  const a11y = A.A11Y[c.key] || (A.FIELD_KEYS.includes(c.key) ? A.A11Y.field : '');
+  const addList = [
+    ...(magic ? [['<code>tone="magic"</code>', 'A Molaris value of the shared <code>tone</code> attribute: marks what AI made.']] : []),
+    ...additions.map((a) => [`<code>${a.name}</code>`, meta(c, a).desc || a.note || '']),
+  ];
+  return `<section class="comp" id="${c.tag}">
+  <div class="comp-head"><h2>&lt;${c.tag}&gt;<a class="anchor" href="#${c.tag}" aria-label="Link to ${c.tag}">#</a></h2>${c.twin ? `<span class="tag tag-polaris">twin of ${c.twin}</span>` : '<span class="tag tag-molaris">Molaris only</span>'}</div>
+  <p>${esc(c.about)}</p>
+  ${A.USAGE[c.key] ? `<p class="comp-usage"><b>When to use.</b> ${A.USAGE[c.key]}</p>` : ''}
+  ${ex ? `<div class="demo"><div class="demo-stage">${ex.replace('<m-search-field', '<m-search-field data-demo-filters')}</div>${tabs([['HTML', ex, 'html'], ['React', jsx(c, ex), 'jsx']])}</div>` : ''}
+  ${c.twin && addList.length ? `<h3>What Molaris adds</h3><ul class="adds-list">${addList.map(([name, desc]) => `<li>${name}<span>${desc}</span></li>`).join('')}</ul>${c.twin ? `<p class="muted">Everything else works as on <code>${c.twin}</code>, with the same names, in camelCase or kebab-case.</p>` : ''}` : ''}
+  <h3>Attributes</h3>
+  ${table(['Attribute', 'Values', 'Default', 'Description'], main.map(attrRow(c)))}
+  ${colors.length ? `<details class="more"><summary>Color overrides (${colors.length})</summary><p class="muted">Per-element colors for one-off cases. For a reusable color, register a tone with <code>Molaris.registerTone()</code> instead.</p>${table(['Attribute', 'Values', 'Default', 'Description'], colors.map((a) => [`<code>${a.name}</code>`, 'A CSS color', '<span class="muted">from the tone</span>', a.note]))}</details>` : ''}
+  ${eventNames.length ? `<h3>Events</h3>${table(['Event', 'Description'], eventNames.map((name) => [`<code>${name}</code>`, c.events.find((e) => e.name === name)?.desc || A.EVENTS[name] || '']))}` : ''}
+  ${c.slots.length ? `<h3>Slots</h3>${table(['Slot', 'Description'], c.slots.map((s) => [`<code>${esc(s.name)}</code>`, esc(s.desc)]))}` : ''}
+  ${methods.length ? `<h3>Methods</h3>${table(['Method', 'Description'], methods.map(([name, desc]) => [`<code>${name}</code>`, desc]))}` : ''}
+  ${a11y ? `<h3>Accessibility</h3><p>${a11y}</p>` : ''}
+  <p><a href="${C.href.playground}?c=${c.key}">Open in the playground →</a></p>
+</section>`;
+};
+const components = {
+  toc: null,
+  body: `<header><h1>Components</h1><p class="lede">Every Molaris element, with a live example and its attributes. Polaris components not listed here need nothing added, so use them as they are (<a href="${C.href.concepts}#when">why</a>).</p><p class="legend"><span><span class="tag tag-polaris">Shared</span> matches Polaris</span><span><span class="tag tag-molaris">Molaris</span> an addition</span></p></header>
+<div class="comp-index">${[...new Set(comps.map((c) => c.group))].map((group) => `<section class="comp-index-group"><h2 class="comp-index-title">${group}<small>${comps.filter((c) => c.group === group).length}</small></h2><div class="comp-grid">${comps.filter((c) => c.group === group).map((c) => `<a class="comp-card" href="#${c.tag}"><div class="comp-card-top"><code>&lt;${c.tag}&gt;</code></div><p>${esc(c.about)}</p></a>`).join('')}</div></section>`).join('')}</div>
+${comps.map(compSection).join('\n')}`,
+};
+
+// ---- changelog ------------------------------------------------------------------------------------------------
+const changelog = {
+  toc: null,
+  body: `<header><h1>Changelog</h1><p class="lede">What changed in each version. Molaris follows semantic versioning; releases are published to <a href="https://www.npmjs.com/package/@matitmui/molaris">npm</a>.</p></header>
+${C.CHANGELOG.map((r, i) => `<section class="release" id="v${r.version.replace(/\./g, '-')}">
+  <div class="release-meta"><h2>${r.version}</h2>${i === 0 ? '<span class="tag tag-molaris">Latest</span>' : ''}${r.note ? `<span>${r.note}</span>` : ''}</div>
+  <div>${r.sections.map(([title, items]) => `<h3>${title}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>
+</section>`).join('\n')}`,
+};
+
+return { gettingStarted, concepts, components, changelog };
+
+}

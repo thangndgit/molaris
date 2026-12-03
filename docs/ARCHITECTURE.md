@@ -191,6 +191,10 @@ Slot: `accessory`.
 | `<m-search-field>` | Prefix defaults to `search` icon; clear trailing; length props; slots `chips`/`pending`; `controls`; `filterOverflow` (`scroll`/`wrap`); `clearButton` (`auto`/`focus`/`none`); cancelable `clear` |
 | `<m-number-field>` | `min`/`max`/`step`/`input-mode`/`prefix`/`suffix`; **`type=text`** + char filter; steppers (chevrons desktop, +/− touch); ↑/↓ keys; `stepBy()`; `role=spinbutton` |
 | `<m-money-field>` | `inputType=number`; `min` default **0**; `currency-code` (`auto` → `MolarisConfig.currencyCode` → `Shopify.currency.active` → `USD`); `Intl` symbol prefix; blurs on wheel while focused; no steppers |
+| `<m-color-field>` | Swatch + `s-color-picker` panel (`AnchoredPanel`); `prefixNode()` swatch; opt-in `eyedropper`; hex (+ alpha) |
+| `<m-date-field>` | Calendar icon + `s-date-picker` panel; `YYYY-MM-DD`; `invalid` / `viewchange` |
+| `<m-checkbox>` | Choice box; tone wash on the box only; `loading` sheen on the row |
+| `<m-text>` / `<m-link>` | Typography twins; Molaris adds `line-clamp` (`clamp.ts`); command/interest helpers from `command.ts` |
 
 Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; floating label when empty and unadorned (text-area never floats).
 
@@ -201,8 +205,6 @@ Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; flo
 | `tone` | string | Does **not** inherit tone context |
 | `heading` | string | |
 | `dismissible` | boolean | |
-| `dismiss-label` | string | Default `"Dismiss"` |
-| Color props | many | `background`, `text-color`, `secondary-text-color`, `icon-color`, `glyph-color`, `action-background` (+ hover/active), `dismiss-background` |
 
 - Events: `dismiss` (**cancelable**), `afterhide`. `ondismiss` / `onafterhide` installed.
 - `dismiss()`: if `dismiss` not cancelled → `hidden = true` → `afterhide`.

@@ -1,0 +1,556 @@
+// Molaris docs site: header menu, copy buttons, tabs, the Polaris / Molaris compare, ⌘K search, table of
+// contents and the wiring live demos need. No dependencies; the page loads polaris-2.js and Molaris itself.
+(() => {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  // ---- mobile menu --------------------------------------------------------------------------------------
+  const header = $('.hd');
+  $$('.menu-btn').forEach((btn) => btn.addEventListener('click', (event) => {
+    if ($('molaris-playground')) {
+      const open = !document.body.hasAttribute('data-pg-menu');
+      document.body.toggleAttribute('data-pg-menu', open);
+      event.currentTarget.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    if (!header) return;
+    const open = !header.hasAttribute('data-open');
+    header.toggleAttribute('data-open', open);
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+  }));
+
+  // ---- copy ---------------------------------------------------------------------------------------------
+  const copyText = async (text, button) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      const label = button.textContent;
+      button.textContent = 'Copied';
+      button.dataset.done = '';
+      setTimeout(() => { button.textContent = label; delete button.dataset.done; }, 1400);
+    } catch { /* clipboard unavailable */ }
+  };
+  for (const code of $$('.code')) {
+    const pre = $('pre', code);
+    if (!pre || $('.copy', code)) continue;
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', textContent: 'Copy' });
+    button.addEventListener('click', () => copyText(pre.innerText.trim(), button));
+    code.append(button);
+  }
+  for (const button of $$('[data-copy]')) button.addEventListener('click', () => copyText(button.dataset.copy, button));
+
+  // ---- tabs ---------------------------------------------------------------------------------------------
+  for (const tabs of $$('.tabs')) {
+    const buttons = $$('.tablist button', tabs);
+    const panels = $$('[role="tabpanel"]', tabs);
+    const select = (index) => buttons.forEach((b, i) => {
+      b.setAttribute('aria-selected', String(i === index));
+      b.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => select(i));
+      b.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = (i + step + buttons.length) % buttons.length;
+        select(next);
+        buttons[next].focus();
+      });
+    });
+  }
+
+  // ---- compare (hero) -----------------------------------------------------------------------------------
+  for (const compare of $$('.compare')) {
+    const buttons = $$('.seg button', compare);
+    const show = (side) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+      $$('[data-side-panel]', compare).forEach((el) => { el.hidden = el.dataset.sidePanel !== side; });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.side)));
+  }
+
+  // ---- search -------------------------------------------------------------------------------------------
+  const dialog = $('.sd');
+  if (dialog) {
+    const input = $('input', dialog);
+    const list = $('.sd-list', dialog);
+    let index = [];
+    try { index = JSON.parse($('#search-index')?.textContent || '[]'); } catch { index = []; }
+    if (!index.length && $('molaris-playground')) {
+      fetch(new URL('search-index.json', location.href).href).then((r) => (r.ok ? r.json() : [])).then((data) => {
+        if (!data.length) return;
+        index = data;
+        const el = $('#search-index');
+        if (el) el.textContent = JSON.stringify(data);
+      }).catch(() => {});
+    }
+    let active = 0;
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      const hits = index.filter((item) => !q || `${item.title} ${item.kind} ${item.text || ''}`.toLowerCase().includes(q)).slice(0, 30);
+      active = Math.min(active, Math.max(0, hits.length - 1));
+      list.innerHTML = hits.length
+        ? hits.map((h, i) => `<li><a href="${h.href}" aria-selected="${i === active}">${h.code ? `<code>${h.title}</code>` : h.title}<span>${h.kind}</span></a></li>`).join('')
+        : '<li class="sd-empty">No results</li>';
+    };
+    const open = () => { input.value = ''; active = 0; render(); dialog.showModal(); input.focus(); };
+    $$('.search-btn').forEach((b) => b.addEventListener('click', open));
+    // The playground app owns ⌘K for its component search; there the header button opens site search.
+    if (!document.querySelector('molaris-playground')) document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); }
+      else if (event.key === '/' && !/input|textarea/i.test(document.activeElement?.tagName || '') && !document.activeElement?.closest?.('[contenteditable], m-search-field, s-search-field')) { event.preventDefault(); open(); }
+    });
+    input.addEventListener('input', () => { active = 0; render(); });
+    input.addEventListener('keydown', (event) => {
+      const links = $$('a', list);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        active = (active + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % Math.max(1, links.length);
+        links.forEach((a, i) => a.setAttribute('aria-selected', String(i === active)));
+        links[active]?.scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'Enter' && links[active]) {
+        event.preventDefault();
+        dialog.close();
+        location.href = links[active].href;
+      }
+    });
+    list.addEventListener('click', (event) => { if (event.target.closest('a')) dialog.close(); });
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  }
+
+  // ---- table of contents --------------------------------------------------------------------------------
+  // Resolve pathname-prefixed anchors too; sidebar API links aren't bare # fragments.
+  const localLinks = $$('.toc a, .side a').filter((a) => {
+    const url = new URL(a.href, location.href);
+    return url.origin === location.origin && url.pathname === location.pathname && url.hash;
+  });
+  const sections = [...new Set(localLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean))];
+  if (sections.length) {
+    let queued = false;
+    let previousSide = null;
+    const updateNavigation = () => {
+      queued = false;
+      const edge = ($('.hd')?.getBoundingClientRect().bottom || 60) + 32;
+      const activeFor = (links) => {
+        const targets = sections.filter((section) => links.some((a) => decodeURIComponent(a.hash.slice(1)) === section.id));
+        let active = targets[0];
+        for (const target of targets) { if (target.getBoundingClientRect().top <= edge) active = target; }
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) active = targets.at(-1);
+        return active?.id;
+      };
+      for (const selector of ['.side', '.toc']) {
+        const links = localLinks.filter((a) => a.closest(selector));
+        if (!links.length) continue;
+        const id = activeFor(links);
+        let activeLink;
+        for (const a of links) {
+          const on = decodeURIComponent(a.hash.slice(1)) === id;
+          if (selector === '.toc') a.toggleAttribute('data-active', on);
+          else { if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }
+          if (on) activeLink = a;
+        }
+        if (selector === '.side' && activeLink) {
+          const overview = links[0].closest('.side').querySelector('a[aria-current="page"]');
+          overview?.removeAttribute('aria-current');
+          if (activeLink !== previousSide) {
+            const side = activeLink.closest('.side');
+            const box = side.getBoundingClientRect();
+            const item = activeLink.getBoundingClientRect();
+            // Scroll only the navigation container. scrollIntoView would also jump the article.
+            if (matchMedia('(min-width: 861px)').matches) {
+              if (item.top < box.top + 12) side.scrollTop += item.top - box.top - 12;
+              else if (item.bottom > box.bottom - 12) side.scrollTop += item.bottom - box.bottom + 12;
+            } else {
+              if (item.left < box.left) side.scrollLeft += item.left - box.left;
+              else if (item.right > box.right) side.scrollLeft += item.right - box.right;
+            }
+            previousSide = activeLink;
+          }
+        }
+      }
+    };
+    const queueNavigation = () => { if (!queued) { queued = true; requestAnimationFrame(updateNavigation); } };
+    addEventListener('scroll', queueNavigation, { passive: true });
+    addEventListener('resize', queueNavigation);
+    addEventListener('hashchange', queueNavigation);
+    addEventListener('load', queueNavigation, { once: true });
+    document.fonts?.ready.then(queueNavigation);
+    updateNavigation();
+  }
+
+  // ---- motion -------------------------------------------------------------------------------------------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+
+  // Headlines: words rise in one after another (the hero on load, section titles as they scroll in).
+  const splitWords = (heading) => {
+    let index = 0;
+    const split = (node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType !== Node.TEXT_NODE) { split(child); continue; }
+        const fragment = document.createDocumentFragment();
+        for (const part of child.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { fragment.append(part); continue; }
+          const word = document.createElement('span');
+          word.className = 'w';
+          word.style.setProperty('--i', index++);
+          word.textContent = part;
+          fragment.append(word);
+        }
+        child.replaceWith(fragment);
+      }
+    };
+    split(heading);
+    heading.classList.add('is-split');
+  };
+  if (!calm) {
+    const headline = $('.hero h1');
+    if (headline) splitWords(headline);
+    for (const heading of $$('[data-reveal] h2')) splitWords(heading);
+  }
+
+  // Stats count up the first time they show.
+  const stats = $('[data-count-up]');
+  if (stats && !calm && 'IntersectionObserver' in window) {
+    const numbers = $$('b', stats).map((el) => {
+      const match = el.textContent.match(/^(\D*)(\d+)(.*)$/);
+      return match && Number(match[2]) > 0 ? { el, before: match[1], to: Number(match[2]), after: match[3] } : null;
+    }).filter(Boolean);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 1400);
+        const eased = 1 - Math.pow(1 - t, 4);
+        for (const n of numbers) n.el.textContent = n.before + Math.round(n.to * eased) + n.after;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    for (const n of numbers) n.el.textContent = n.before + '0' + n.after;
+    observer.observe(stats);
+  }
+
+  // Primary buttons lean toward the pointer.
+  if (!calm && finePointer) {
+    for (const button of $$('[data-magnetic]')) {
+      button.addEventListener('pointermove', (event) => {
+        const box = button.getBoundingClientRect();
+        const x = (event.clientX - box.left - box.width / 2) * 0.22;
+        const y = (event.clientY - box.top - box.height / 2) * 0.35;
+        button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      });
+      button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+    }
+  }
+
+  // A soft light (or a patch of dots) follows the pointer. It lives on its own empty layer, so moving it
+  // restyles only that layer rather than every component in the section, and it updates once per frame.
+  for (const section of $$('[data-spotlight]')) {
+    const spot = document.createElement('div');
+    spot.className = 'spot';
+    spot.setAttribute('aria-hidden', 'true');
+    section.prepend(spot);
+    if (calm || !finePointer) continue;
+    let point = null;
+    let frame = 0;
+    section.addEventListener('pointermove', (event) => {
+      point = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = section.getBoundingClientRect();
+        spot.style.setProperty('--mx', `${point.clientX - box.left}px`);
+        spot.style.setProperty('--my', `${point.clientY - box.top}px`);
+      });
+    });
+  }
+
+  // Components marquee: two rows run sideways in opposite directions. Scrolling the page pushes them along
+  // (scrolling back turns them around) and leans them with the speed; hovering slows a row down, and a row
+  // can be dragged. It runs only while on screen. Without motion it stays a grid.
+  const marquee = $('.gallery[data-marquee]');
+  if (marquee && !calm && 'IntersectionObserver' in window) {
+    const cards = $$('.g-card', marquee);
+    const half = Math.ceil(cards.length / 2);
+    marquee.classList.add('marquee');
+    marquee.removeAttribute('data-reveal');
+    marquee.classList.remove('in');
+    const rows = [cards.slice(0, half), cards.slice(half)].map((list, index) => {
+      const row = document.createElement('div');
+      row.className = 'mq-row';
+      const track = document.createElement('div');
+      track.className = 'mq-track';
+      row.append(track);
+      marquee.append(row);
+      for (const card of list) { card.draggable = false; track.append(card); }
+      return { row, track, list, x: 0, dir: index ? 1 : -1, speed: 1, hovered: false, drag: null, moved: 0, setWidth: 1 };
+    });
+    const copyOf = (card) => {
+      const copy = card.cloneNode(true);
+      copy.classList.add('is-copy');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.tabIndex = -1;
+      return copy;
+    };
+    // Each track holds its cards plus enough copies to cover the screen, and loops every setWidth pixels.
+    const fill = () => {
+      for (const r of rows) {
+        for (const copy of $$('.is-copy', r.track)) copy.remove();
+        const gap = parseFloat(getComputedStyle(r.track).columnGap) || 16;
+        r.setWidth = r.list.reduce((width, card) => width + card.offsetWidth + gap, 0) || 1;
+        for (let width = r.setWidth; width < r.setWidth + innerWidth; width += r.setWidth) {
+          for (const card of r.list) r.track.append(copyOf(card));
+        }
+        r.x = -((-r.x) % r.setWidth);
+      }
+    };
+    fill();
+    let resizeTimer = 0;
+    addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fill, 150); });
+
+    const BASE = 0.55;
+    let push = 0;
+    let lean = 0;
+    let lastY = scrollY;
+    let visible = false;
+    let frameId = 0;
+    const frame = () => {
+      frameId = 0;
+      const dy = scrollY - lastY;
+      lastY = scrollY;
+      push = push * 0.9 + dy * 0.1;
+      lean += (Math.max(-6, Math.min(6, push * 0.5)) - lean) * 0.12;
+      for (const r of rows) {
+        r.speed += ((r.hovered ? 0.12 : 1) - r.speed) * 0.06;
+        if (!r.drag) r.x += r.dir * (BASE * r.speed + push);
+        if (r.x <= -r.setWidth) r.x += r.setWidth;
+        if (r.x > 0) r.x -= r.setWidth;
+        r.track.style.transform = `translate3d(${r.x.toFixed(2)}px, 0, 0) skewX(${(-r.dir * lean).toFixed(2)}deg)`;
+      }
+      if (visible && !document.hidden) frameId = requestAnimationFrame(frame);
+    };
+    const run = () => {
+      if (frameId || !visible || document.hidden) return;
+      lastY = scrollY;
+      frameId = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(marquee);
+    document.addEventListener('visibilitychange', run);
+
+    for (const r of rows) {
+      r.row.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') r.hovered = true; });
+      r.row.addEventListener('pointerleave', () => { r.hovered = false; });
+      r.row.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        r.drag = { last: event.clientX, captured: false };
+        r.moved = 0;
+      });
+      r.row.addEventListener('pointermove', (event) => {
+        if (!r.drag) return;
+        const dx = event.clientX - r.drag.last;
+        r.drag.last = event.clientX;
+        r.moved += Math.abs(dx);
+        if (!r.drag.captured && r.moved > 4) {
+          r.drag.captured = true;
+          r.row.setPointerCapture(event.pointerId);
+          r.row.classList.add('is-dragging');
+        }
+        if (r.drag.captured) r.x += dx;
+      });
+      const release = () => { r.drag = null; r.row.classList.remove('is-dragging'); };
+      r.row.addEventListener('pointerup', release);
+      r.row.addEventListener('pointercancel', release);
+      r.row.addEventListener('lostpointercapture', release);
+      r.row.addEventListener('click', (event) => { if (r.moved > 4) { event.preventDefault(); event.stopPropagation(); } }, true);
+      r.row.addEventListener('dragstart', (event) => event.preventDefault());
+    }
+  }
+
+  // Reveal on scroll: siblings stagger a little. Without motion (or IntersectionObserver), everything shows.
+  const revealed = $$('[data-reveal]');
+  for (const el of revealed) {
+    const siblings = [...el.parentElement.children].filter((child) => child.hasAttribute('data-reveal'));
+    el.style.setProperty('--i', String(Math.min(siblings.indexOf(el), 5)));
+  }
+  if (calm || !('IntersectionObserver' in window)) revealed.forEach((el) => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    revealed.forEach((el) => io.observe(el));
+  }
+
+  // Hero: the Molaris card acts out an AI fill on a loop (empty, loading, filled), while it's on screen. The
+  // fields take their tone from one m-tone-context around them, so the loop only flips that one attribute.
+  const fill = $('[data-hero-fill]');
+  if (fill && !calm) {
+    const [title, color, material, description] = $$('m-text-field, m-select, m-text-area', fill);
+    const status = $('[data-hero-status]');
+    const context = $('m-tone-context', fill);
+    const filled = { title: 'Linen overshirt', material: '100% linen', description: 'Relaxed linen overshirt with a boxy fit and corozo buttons.' };
+    const set = (el, attrs) => { for (const [name, value] of Object.entries(attrs)) value === false ? el.removeAttribute(name) : el.setAttribute(name, value === true ? '' : value); };
+    // Values type in, as if AI were writing them.
+    let typing = 0;
+    const type = (el, text, delay) => {
+      const token = typing;
+      let i = 0;
+      const next = () => {
+        if (token !== typing) return;
+        el.setAttribute('value', text.slice(0, i));
+        if (i++ < text.length) setTimeout(next, i === 1 ? delay : 14);
+      };
+      next();
+    };
+    const clear = () => {
+      typing++;
+      if (context) context.removeAttribute('tone');
+      for (const el of [title, color, material, description]) set(el, { indicator: false, loading: false });
+      for (const el of [title, material, description]) el.setAttribute('value', '');
+    };
+    const steps = [
+      [900, 'AI is filling…', () => { clear(); context?.setAttribute('tone', 'magic'); [title, color, material, description].forEach((el) => set(el, { loading: true })); }],
+      [3600, 'Filled by AI', () => {
+        typing++;
+        [title, color, material, description].forEach((el) => set(el, { loading: false, indicator: true }));
+        type(title, filled.title, 0);
+        type(material, filled.material, 260);
+        type(description, filled.description, 420);
+      }],
+      [700, 'Live components', clear],
+    ];
+    let step = 0;
+    let timer = 0;
+    let visible = false;
+    const run = () => {
+      clearTimeout(timer);
+      if (!visible || document.hidden || fill.hidden) return;
+      const [wait, label, apply] = steps[step];
+      apply();
+      if (status) status.textContent = label;
+      step = (step + 1) % steps.length;
+      timer = setTimeout(run, wait);
+    };
+    if (title && color && material && description) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(fill.parentElement);
+      document.addEventListener('visibilitychange', run);
+      // The compare toggle shows or hides this card.
+      new MutationObserver(run).observe(fill, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+  // Stacked sections (home): each section sticks under the header, holds for a short stretch of scrolling
+  // (the margin after it, so it shows whole before it leaves), then the next one slides over it like a sheet
+  // while it sinks back. Per frame this only writes a transform and a shade's opacity, never a custom property
+  // on the section, so the browser doesn't restyle everything inside it. Nothing runs with reduced motion.
+  const fxSections = $$('main#main > section');
+  if (fxSections.length > 2 && $('.hero') && !calm) {
+    document.documentElement.classList.add('fx-stack');
+    const shades = fxSections.map((section, index) => {
+      section.classList.add('fx');
+      section.style.zIndex = String(index + 1);
+      const shade = document.createElement('div');
+      shade.className = 'fx-shade';
+      shade.setAttribute('aria-hidden', 'true');
+      section.append(shade);
+      return shade;
+    });
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    let header = 60;
+    // Sticky tops change only when sizes do: taller sections scroll to their end before they stick.
+    const measure = () => {
+      header = $('.hd')?.offsetHeight || 60;
+      const vh = innerHeight;
+      const heights = fxSections.map((section) => section.offsetHeight);
+      fxSections.forEach((section, index) => { section.style.top = `${header + Math.min(0, vh - header - heights[index])}px`; });
+      queue();
+    };
+    const last = fxSections.map(() => -1);
+    let queued = 0;
+    const update = () => {
+      queued = 0;
+      const vh = innerHeight;
+      const tops = fxSections.map((section) => section.getBoundingClientRect().top);
+      fxSections.forEach((section, index) => {
+        const next = tops[index + 1];
+        const raw = next === undefined ? 0 : Math.max(0, Math.min(1, (vh - next) / (vh - header)));
+        const q = Math.round(ease(raw) * 1000) / 1000;
+        if (q === last[index]) return;
+        last[index] = q;
+        section.classList.toggle('fx-on', q > 0);
+        section.style.transform = q > 0 ? `scale(${(1 - q * 0.07).toFixed(4)})` : '';
+        shades[index].style.opacity = (q * 0.45).toFixed(3);
+      });
+    };
+    function queue() { if (!queued) queued = requestAnimationFrame(update); }
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', measure);
+    if ('ResizeObserver' in window) {
+      let pending = 0;
+      const observer = new ResizeObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(measure); });
+      for (const section of fxSections) observer.observe(section);
+    }
+    measure();
+  }
+
+  // ---- live demos ---------------------------------------------------------------------------------------
+  // Filter chips in demo search fields: × removes a filter, the clear button drops them all.
+  for (const field of $$('m-search-field[data-demo-filters]')) {
+    field.addEventListener('remove', (event) => {
+      const token = event.target.closest('[slot="chips"]');
+      token?.remove();
+    });
+    field.addEventListener('clear', (event) => {
+      event.preventDefault();
+      $$('[slot="chips"], [slot="pending"]', field).forEach((el) => el.remove());
+    });
+  }
+  // A filter menu that adds real filters: picking a key adds its chip to the search field and closes the
+  // popover; keys already in the field are disabled until their chip is removed.
+  const FILTERS = { status: ['Status is', 'Active'], vendor: ['Vendor is', 'Columbia'], tag: ['Tag is', 'Image_Done'] };
+  for (const list of $$('m-choice-list[data-demo-add-filter]')) {
+    const field = document.getElementById(list.dataset.demoAddFilter);
+    const popover = list.closest('m-popover');
+    if (!field) continue;
+    const sync = () => {
+      for (const choice of $$('s-choice', list)) choice.toggleAttribute('disabled', !!field.querySelector(`[data-key="${choice.getAttribute('value')}"]`));
+    };
+    list.addEventListener('change', () => {
+      const key = list.values?.[0];
+      if (!key || !FILTERS[key]) return;
+      list.values = [];
+      for (const choice of $$('s-choice[selected]', list)) choice.removeAttribute('selected');
+      if (!field.querySelector(`[data-key="${key}"]`)) {
+        const [label, value] = FILTERS[key];
+        field.insertAdjacentHTML('beforeend', `<m-clickable-chip-group slot="chips" gap="none" data-key="${key}" accessibility-label="Filter: ${label} ${value}"><m-clickable-chip>${label}</m-clickable-chip><m-clickable-chip tone="info" removable>${value}</m-clickable-chip></m-clickable-chip-group>`);
+      }
+      if (popover?.hideOverlay) popover.hideOverlay(); else popover?.removeAttribute('open');
+      sync();
+    });
+    field.addEventListener('remove', () => setTimeout(sync));
+    field.addEventListener('clear', () => setTimeout(sync));
+  }
+  // Component gallery: group filters.
+  const galleryFilter = $('[data-gallery-filter]');
+  if (galleryFilter) {
+    galleryFilter.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-group]');
+      if (!button) return;
+      for (const other of $$('button', galleryFilter)) other.setAttribute('aria-pressed', String(other === button));
+      const group = button.dataset.group;
+      const moving = $('.gallery.marquee');
+      if (moving) {
+        // In the marquee, cards of other groups dim (copies too).
+        for (const card of $$('.g-card', moving)) card.classList.toggle('is-dim', group !== 'all' && card.dataset.group !== group);
+        return;
+      }
+      for (const card of $$('.g-card')) card.hidden = group !== 'all' && card.dataset.group !== group;
+    });
+  }
+  // Banners that can be dismissed come back after a moment, so the demo stays useful.
+  for (const banner of $$('m-banner[data-demo-return]')) {
+    banner.addEventListener('afterhide', () => setTimeout(() => { banner.hidden = false; }, 1600));
+  }
+})();

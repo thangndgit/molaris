@@ -1,72 +1,100 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Changelog · Molaris</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
-    <link rel="stylesheet" href="./site.css" />
-  </head>
-  <body class="docs-body">
-    <header class="docs-top">
-      <a class="docs-logo" href="./"><span class="docs-logo-mark" aria-hidden="true">M</span>Molaris</a>
-      <nav aria-label="Docs">
-        <a href="./">Home</a>
-        <a href="./getting-started.html">Getting started</a>
-        <a href="./concepts.html">Concepts</a>
-        <a href="./playground/">Playground</a>
-        <a href="./api/">API</a>
-        <a href="./changelog.html" aria-current="page">Changelog</a>
-        <a href="https://github.com/thangndgit/molaris">GitHub</a>
-      </nav>
-    </header>
-    <main class="docs-main">
-<h1>@matitmui/molaris</h1>
-<h2 id="1-0-0">1.0.0</h2>
-<p>First stable release of <code>@matitmui/molaris</code>.</p>
-<ul>
-<li>TypeScript library with CDN IIFE (<code>dist/molaris.js</code>), ESM, CEM, and JSX types</li>
-<li>Companion <code>m-*</code> elements for Polaris: magic tone, indicators, loading, <code>m-popover</code>, <code>m-choice-list</code>, Index-style <code>m-search-field</code> filters</li>
-<li>Docs site + side-by-side playground on GitHub Pages</li>
-<li>Seed-aligned chips (no <code>disclosure</code>; <code>EXPANDED</code> / <code>OWNER_DISABLED</code>), <code>scrollbarCss()</code>, <code>filterOverflow</code> / <code>clearButton</code></li>
-</ul>
-<h2 id="1-0-0-rc-3">1.0.0-rc.3</h2>
-<h3>Minor Changes</h3>
-<ul>
-<li>70a0842: Add <code>m-popover</code> and <code>m-choice-list</code>, expand <code>m-search-field</code> Index filters, and align chips/banner with molaris-seed (expected bundle growth).</li>
-</ul>
-<h2 id="1-0-0-rc-2">1.0.0-rc.2</h2>
-<h3>Minor Changes</h3>
-<ul>
-<li>Add <code>m-popover</code> and <code>m-choice-list</code>, and expand <code>m-search-field</code> with Index filter chips / <code>controls</code> / <code>pendingcancel</code>.</li>
-<li>Added: <code>scrollbarCss()</code> helper.</li>
-<li>Added: <code>m-search-field</code> <code>filterOverflow</code> (<code>scroll</code> | <code>wrap</code>) and <code>clearButton</code> (<code>auto</code> | <code>focus</code> | <code>none</code>), plus a cancelable <code>clear</code> event.</li>
-</ul>
-<h3>Patch Changes</h3>
-<ul>
-<li>Align chips with seed: remove <code>disclosure</code>, add EXPANDED / OWNER_DISABLED protocols; banner in-popover padding; CDN docs use <code>polaris-2.js</code>.</li>
-<li>Fixed: <code>m-popover</code> and <code>m-text-area</code> now use the Polaris scrollbar (thin rounded thumb, token colors, hover states).</li>
-<li>Fixed: Index filter chips stay on one scrolling line by default (<code>contain: inline-size</code>) so a long row no longer widens the field in grid/flex parents.</li>
-</ul>
-<h2 id="1-0-0-rc-1">1.0.0-rc.1</h2>
-<h3>Patch Changes</h3>
-<ul>
-<li>Point <code>repository</code> / <code>homepage</code> / <code>bugs</code> at https://github.com/thangndgit/molaris and add theme CDN integration guide.</li>
-</ul>
-<h2 id="1-0-0-rc-0">1.0.0-rc.0</h2>
-<h3>Major Changes</h3>
-<ul>
-<li>First release candidate: TypeScript library with CDN IIFE, ESM, CEM, JSX types, and the side-by-side playground.</li>
-</ul>
-<h3>Minor Changes</h3>
-<ul>
-<li>d55d3ff: Port full Molaris component set from prototype into TypeScript (expected bundle growth from scaffold).</li>
-</ul>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog · Molaris</title>
+  <meta name="description" content="Release notes for @matitmui/molaris.">
+  <meta property="og:title" content="Changelog · Molaris">
+  <meta property="og:description" content="Release notes for @matitmui/molaris.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./molaris-docs.css">
+</head>
+<body class="docs-page">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
+    <a class="ver" href="changelog.html" title="Changelog">v1.0.1-next.0</a>
+    <nav class="nav" aria-label="Main">
+      <a href="getting-started.html">Docs</a>
+      <a href="components.html">Components</a>
+      <a href="changelog.html" aria-current="page">Changelog</a>
+      <a href="playground/" target="_blank" rel="noopener">Playground<span class="ext" aria-hidden="true"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></span><span class="sr-only"> (opens in a new tab)</span></a>
+    </nav>
+    <div class="hd-end">
+      <button type="button" class="search-btn" aria-label="Search the docs"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search docs</span><kbd>⌘K</kbd></button>
+      <a class="icon-btn" href="https://github.com/thangndgit/molaris" aria-label="GitHub"><svg class="icon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+      <button type="button" class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs docs-nosub">
+  <aside class="side" aria-label="Docs"><nav aria-label="Documentation"><h4>Guide</h4><a href="getting-started.html">Getting started</a><a href="concepts.html">Concepts</a><a href="changelog.html" aria-current="page">Changelog</a><a href="playground/" target="_blank" rel="noopener">Playground<span class="ext" aria-hidden="true"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></span><span class="sr-only"> (opens in a new tab)</span></a>
+<h4>Components</h4><a href="components.html">Overview</a><div class="side-group"><h5>Fields</h5><a class="side-component" href="components.html#m-text-field"><span>Text field</span><code>m-text-field</code></a><a class="side-component" href="components.html#m-text-area"><span>Text area</span><code>m-text-area</code></a><a class="side-component" href="components.html#m-select"><span>Select</span><code>m-select</code></a><a class="side-component" href="components.html#m-number-field"><span>Number field</span><code>m-number-field</code></a><a class="side-component" href="components.html#m-money-field"><span>Money field</span><code>m-money-field</code></a><a class="side-component" href="components.html#m-email-field"><span>Email field</span><code>m-email-field</code></a><a class="side-component" href="components.html#m-url-field"><span>URL field</span><code>m-url-field</code></a><a class="side-component" href="components.html#m-password-field"><span>Password field</span><code>m-password-field</code></a><a class="side-component" href="components.html#m-color-field"><span>Color field</span><code>m-color-field</code></a><a class="side-component" href="components.html#m-date-field"><span>Date field</span><code>m-date-field</code></a><a class="side-component" href="components.html#m-checkbox"><span>Checkbox</span><code>m-checkbox</code></a><a class="side-component" href="components.html#m-tone-context"><span>Tone context</span><code>m-tone-context</code></a></div><div class="side-group"><h5>Search and filters</h5><a class="side-component" href="components.html#m-search-field"><span>Search field</span><code>m-search-field</code></a><a class="side-component" href="components.html#m-choice-list"><span>Choice list</span><code>m-choice-list</code></a><a class="side-component" href="components.html#m-clickable-chip"><span>Clickable chip</span><code>m-clickable-chip</code></a><a class="side-component" href="components.html#m-clickable-chip-group"><span>Clickable chip group</span><code>m-clickable-chip-group</code></a></div><div class="side-group"><h5>Feedback and overlays</h5><a class="side-component" href="components.html#m-banner"><span>Banner</span><code>m-banner</code></a><a class="side-component" href="components.html#m-badge"><span>Badge</span><code>m-badge</code></a><a class="side-component" href="components.html#m-progress"><span>Progress</span><code>m-progress</code></a><a class="side-component" href="components.html#m-popover"><span>Popover</span><code>m-popover</code></a></div><div class="side-group"><h5>Typography</h5><a class="side-component" href="components.html#m-text"><span>Text</span><code>m-text</code></a><a class="side-component" href="components.html#m-link"><span>Link</span><code>m-link</code></a></div><div class="side-group"><h5>Layout</h5><a class="side-component" href="components.html#m-card"><span>Card</span><code>m-card</code></a></div></nav></aside>
+  <article class="article"><header><h1>Changelog</h1><p class="lede">What changed in each version. Molaris follows semantic versioning; releases are published to <a href="https://www.npmjs.com/package/@matitmui/molaris">npm</a>.</p></header>
+<section class="release" id="v1-0-1">
+  <div class="release-meta"><h2>1.0.1</h2><span class="tag tag-molaris">Latest</span></div>
+  <div><h3>Breaking</h3><ul><li><code>m-banner</code> now matches <code>s-banner</code> and only adds the magic tone. The color attributes (<code>background</code>, <code>text-color</code>, <code>secondary-text-color</code>, <code>icon-color</code>, <code>glyph-color</code>, <code>action-background</code>, <code>action-background-hover</code>, <code>action-background-active</code>, <code>dismiss-background</code>) are gone: use <code>Molaris.registerTone()</code> for custom colors.</li><li>Removed <code>dismiss-label</code> from <code>m-banner</code>; the dismiss button is labeled "Dismiss", as in Polaris.</li><li>A banner inside a popover no longer reduces its padding.</li></ul><h3>Added</h3><ul><li><code>m-color-field</code>: the <code>s-color-field</code> twin with tones, an indicator, loading and an optional <code>eyedropper</code> that picks a color from the screen (where the browser supports it).</li><li><code>m-date-field</code>: the <code>s-date-field</code> twin with tones, an indicator and loading. Like Polaris it shows the date in the user's language ("24 tháng 12, 2025") and switches to YYYY-MM-DD while editing, part by part with the arrow keys.</li><li><code>m-card</code>: a card with the look of <code>s-section</code> and the API of the old Polaris Card: a heading, a header slot for actions, a footer slot for buttons and a subdued background. It lines up with <code>s-section</code> in a page or aside, and stays a full card wherever it sits.</li><li><code>m-checkbox</code>: the <code>s-checkbox</code> twin with tones and loading.</li><li><code>m-text</code> and <code>m-link</code>: the <code>s-text</code> and <code>s-link</code> twins with <code>line-clamp</code>, as <code>s-heading</code> and <code>s-paragraph</code> have, so a long product name stays on one line in a table cell.</li></ul><h3>Changed</h3><ul><li>The playground remembers only light or dark, the canvas background and whether code shows. The component and device start fresh, or from the link.</li></ul><h3>Fixed</h3><ul><li>The Enter hint of <code>m-choice-list</code> no longer scrolls the page when the list appears.</li></ul></div>
+</section>
+<section class="release" id="v1-0-0">
+  <div class="release-meta"><h2>1.0.0</h2><span>First stable release</span></div>
+  <div><h3>Added</h3><ul><li>Companion <code>m-*</code> elements for 16 Polaris components, plus <code>m-tone-context</code>.</li><li>Opt-in additions: the <code>magic</code> tone, change indicators, a loading state, anchored <code>m-popover</code>, the <code>m-choice-list</code> list variant and Index-style filters in <code>m-search-field</code>.</li><li>Search filters stay on one scrolling line (<code>filter-overflow</code>), with a configurable clear button (<code>clear-button</code>) and a cancelable <code>clear</code> event.</li><li>Polaris scrollbars in <code>m-popover</code> and <code>m-text-area</code>, through the shared <code>scrollbarCss()</code> helper.</li><li>CDN build, ESM package, Custom Elements Manifest and JSX types.</li><li>Docs site and a side-by-side playground.</li></ul></div>
+</section>
+<section class="release" id="v1-0-0-rc-3">
+  <div class="release-meta"><h2>1.0.0-rc.3</h2></div>
+  <div><h3>Changed</h3><ul><li>Chips no longer take <code>disclosure</code>. Banners inside a popover use tighter padding, as Polaris does.</li></ul></div>
+</section>
+<section class="release" id="v1-0-0-rc-2">
+  <div class="release-meta"><h2>1.0.0-rc.2</h2></div>
+  <div><h3>Added</h3><ul><li><code>m-popover</code> and <code>m-choice-list</code>.</li><li><code>m-search-field</code> filter chips, a pending filter, <code>controls</code> and <code>pendingcancel</code>.</li><li><code>scrollbarCss()</code>, <code>filter-overflow</code> and <code>clear-button</code>.</li></ul><h3>Fixed</h3><ul><li>A long row of filters no longer widens the search field inside grid and flex layouts.</li></ul></div>
+</section>
+<section class="release" id="v1-0-0-rc-1">
+  <div class="release-meta"><h2>1.0.0-rc.1</h2></div>
+  <div><h3>Changed</h3><ul><li>Package links point at the GitHub repository. Added a Shopify theme integration guide.</li></ul></div>
+</section>
+<section class="release" id="v1-0-0-rc-0">
+  <div class="release-meta"><h2>1.0.0-rc.0</h2></div>
+  <div><h3>Added</h3><ul><li>First release candidate: TypeScript library, CDN and ESM builds, types and the playground.</li></ul></div>
+</section></article>
+</div>
+<footer class="ft" data-spotlight>
+  <div class="ft-marquee" aria-hidden="true"><div class="ft-track"><div><span>&lt;m-text-field&gt;</span><span>&lt;m-text-area&gt;</span><span>&lt;m-select&gt;</span><span>&lt;m-number-field&gt;</span><span>&lt;m-money-field&gt;</span><span>&lt;m-email-field&gt;</span><span>&lt;m-url-field&gt;</span><span>&lt;m-password-field&gt;</span><span>&lt;m-color-field&gt;</span><span>&lt;m-date-field&gt;</span><span>&lt;m-checkbox&gt;</span><span>&lt;m-tone-context&gt;</span><span>&lt;m-search-field&gt;</span><span>&lt;m-choice-list&gt;</span><span>&lt;m-clickable-chip&gt;</span><span>&lt;m-clickable-chip-group&gt;</span><span>&lt;m-banner&gt;</span><span>&lt;m-badge&gt;</span><span>&lt;m-progress&gt;</span><span>&lt;m-popover&gt;</span><span>&lt;m-text&gt;</span><span>&lt;m-link&gt;</span><span>&lt;m-card&gt;</span><span>&lt;m-text-field&gt;</span><span>&lt;m-text-area&gt;</span><span>&lt;m-select&gt;</span><span>&lt;m-number-field&gt;</span><span>&lt;m-money-field&gt;</span><span>&lt;m-email-field&gt;</span><span>&lt;m-url-field&gt;</span><span>&lt;m-password-field&gt;</span><span>&lt;m-color-field&gt;</span><span>&lt;m-date-field&gt;</span><span>&lt;m-checkbox&gt;</span><span>&lt;m-tone-context&gt;</span><span>&lt;m-search-field&gt;</span><span>&lt;m-choice-list&gt;</span><span>&lt;m-clickable-chip&gt;</span><span>&lt;m-clickable-chip-group&gt;</span><span>&lt;m-banner&gt;</span><span>&lt;m-badge&gt;</span><span>&lt;m-progress&gt;</span><span>&lt;m-popover&gt;</span><span>&lt;m-text&gt;</span><span>&lt;m-link&gt;</span><span>&lt;m-card&gt;</span></div></div><div class="ft-track ft-track-rev"><div><span>&lt;m-text-field&gt;</span><span>&lt;m-text-area&gt;</span><span>&lt;m-select&gt;</span><span>&lt;m-number-field&gt;</span><span>&lt;m-money-field&gt;</span><span>&lt;m-email-field&gt;</span><span>&lt;m-url-field&gt;</span><span>&lt;m-password-field&gt;</span><span>&lt;m-color-field&gt;</span><span>&lt;m-date-field&gt;</span><span>&lt;m-checkbox&gt;</span><span>&lt;m-tone-context&gt;</span><span>&lt;m-search-field&gt;</span><span>&lt;m-choice-list&gt;</span><span>&lt;m-clickable-chip&gt;</span><span>&lt;m-clickable-chip-group&gt;</span><span>&lt;m-banner&gt;</span><span>&lt;m-badge&gt;</span><span>&lt;m-progress&gt;</span><span>&lt;m-popover&gt;</span><span>&lt;m-text&gt;</span><span>&lt;m-link&gt;</span><span>&lt;m-card&gt;</span><span>&lt;m-text-field&gt;</span><span>&lt;m-text-area&gt;</span><span>&lt;m-select&gt;</span><span>&lt;m-number-field&gt;</span><span>&lt;m-money-field&gt;</span><span>&lt;m-email-field&gt;</span><span>&lt;m-url-field&gt;</span><span>&lt;m-password-field&gt;</span><span>&lt;m-color-field&gt;</span><span>&lt;m-date-field&gt;</span><span>&lt;m-checkbox&gt;</span><span>&lt;m-tone-context&gt;</span><span>&lt;m-search-field&gt;</span><span>&lt;m-choice-list&gt;</span><span>&lt;m-clickable-chip&gt;</span><span>&lt;m-clickable-chip-group&gt;</span><span>&lt;m-banner&gt;</span><span>&lt;m-badge&gt;</span><span>&lt;m-progress&gt;</span><span>&lt;m-popover&gt;</span><span>&lt;m-text&gt;</span><span>&lt;m-link&gt;</span><span>&lt;m-card&gt;</span></div></div></div>
+  <div class="wrap">
+    <div class="ft-in">
+      <div class="ft-brand">
+        <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
+        <p>Companion web components for Shopify Polaris. Same look and behavior, plus the parts the admin uses.</p>
+        <span class="install"><b>$</b> npm i @matitmui/molaris <button type="button" data-copy="npm i @matitmui/molaris">Copy</button></span>
+      </div>
+      <div><h4>Docs</h4><ul>
+        <li><a href="getting-started.html">Getting started</a></li>
+        <li><a href="concepts.html">Concepts</a></li>
+        <li><a href="components.html">Components</a></li>
+      </ul></div>
+      <div><h4>Tools</h4><ul>
+        <li><a href="playground/">Playground</a></li>
+        <li><a href="https://www.npmjs.com/package/@matitmui/molaris">npm</a></li>
+        <li><a href="https://github.com/thangndgit/molaris/blob/main/custom-elements.json">Custom Elements Manifest</a></li>
+      </ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/thangndgit/molaris">GitHub</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+        <li><a href="https://github.com/thangndgit/molaris/issues">Report an issue</a></li>
+      </ul></div>
+    </div>
+    <div class="ft-legal"><span>v1.0.1-next.0 · MIT</span><p>Molaris is not made by Shopify. Polaris and <code>polaris-2.js</code> belong to Shopify; load them from Shopify's CDN and follow Shopify's terms.</p></div>
+  </div>
+  <div class="ft-word" aria-hidden="true">Molaris</div>
+</footer>
+<dialog class="sd" aria-label="Search">
+  <div class="sd-input"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" placeholder="Search components and docs" aria-label="Search"><kbd>Esc</kbd></div>
+  <ul class="sd-list" role="listbox"></ul>
+</dialog>
+<script type="application/json" id="search-index">[{"title":"Home","kind":"Page","href":"./"},{"title":"Getting started","kind":"Guide","href":"getting-started.html","text":"install cdn npm react theme"},{"title":"Install","kind":"Getting started","href":"getting-started.html#install"},{"title":"Use the elements","kind":"Getting started","href":"getting-started.html#use"},{"title":"React","kind":"Getting started","href":"getting-started.html#react"},{"title":"Shopify theme","kind":"Getting started","href":"getting-started.html#theme"},{"title":"Configuration","kind":"Getting started","href":"getting-started.html#config"},{"title":"Browser support","kind":"Getting started","href":"getting-started.html#support"},{"title":"Next steps","kind":"Getting started","href":"getting-started.html#next"},{"title":"Concepts","kind":"Guide","href":"concepts.html"},{"title":"When to use Molaris","kind":"Concepts","href":"concepts.html#when"},{"title":"Parity with Polaris","kind":"Concepts","href":"concepts.html#parity"},{"title":"Field states","kind":"Concepts","href":"concepts.html#fields"},{"title":"Line clamp","kind":"Concepts","href":"concepts.html#line-clamp"},{"title":"Links and overlays","kind":"Concepts","href":"concepts.html#links"},{"title":"Tones","kind":"Concepts","href":"concepts.html#tones"},{"title":"Tokens","kind":"Concepts","href":"concepts.html#tokens"},{"title":"Index search filters","kind":"Concepts","href":"concepts.html#filters"},{"title":"Popovers","kind":"Concepts","href":"concepts.html#popovers"},{"title":"Scrollbars","kind":"Concepts","href":"concepts.html#scrollbars"},{"title":"Playground","kind":"Tool","href":"playground/"},{"title":"Changelog","kind":"Releases","href":"changelog.html"},{"title":"m-text-field","code":true,"kind":"Fields","href":"components.html#m-text-field","text":"s-text-field Single-line text input. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading icon prefix suffix max-length min-length background border-color indicator-color"},{"title":"m-text-area","code":true,"kind":"Fields","href":"components.html#m-text-area","text":"s-text-area Multi-line text input. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading rows max-length min-length background border-color indicator-color"},{"title":"m-select","code":true,"kind":"Fields","href":"components.html#m-select","text":"s-select Pick one option from a list. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value placeholder disabled required details error icon tone indicator indicator-label loading background border-color indicator-color"},{"title":"m-number-field","code":true,"kind":"Fields","href":"components.html#m-number-field","text":"s-number-field Numeric input with steppers. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading min max step input-mode prefix suffix background border-color indicator-color"},{"title":"m-money-field","code":true,"kind":"Fields","href":"components.html#m-money-field","text":"s-money-field Amount input in a currency. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading min max currency-code background border-color indicator-color"},{"title":"m-email-field","code":true,"kind":"Fields","href":"components.html#m-email-field","text":"s-email-field Email input. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading max-length min-length background border-color indicator-color"},{"title":"m-url-field","code":true,"kind":"Fields","href":"components.html#m-url-field","text":"s-url-field URL input. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading icon prefix suffix max-length min-length background border-color indicator-color"},{"title":"m-password-field","code":true,"kind":"Fields","href":"components.html#m-password-field","text":"s-password-field Password input. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading max-length min-length background border-color indicator-color"},{"title":"m-color-field","code":true,"kind":"Fields","href":"components.html#m-color-field","text":"s-color-field Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading alpha eyedropper background border-color indicator-color"},{"title":"m-date-field","code":true,"kind":"Fields","href":"components.html#m-date-field","text":"s-date-field Date input with a calendar. Molaris adds tones, an indicator and loading. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading allow disallow allow-days disallow-days default-view background border-color indicator-color"},{"title":"m-checkbox","code":true,"kind":"Fields","href":"components.html#m-checkbox","text":"s-checkbox A single on/off choice. Molaris adds tones and loading. label label-accessibility-visibility accessibility-label details error required disabled name value checked default-checked indeterminate default-indeterminate tone loading"},{"title":"m-tone-context","code":true,"kind":"Fields","href":"components.html#m-tone-context","text":" A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only. tone"},{"title":"m-search-field","code":true,"kind":"Search and filters","href":"components.html#m-search-field","text":"s-search-field Search input. Molaris adds the admin Index filters: chips, a pending key and a suggestion list. label label-accessibility-visibility name value default-value placeholder disabled read-only required details error autocomplete tone indicator indicator-label loading icon controls filter-overflow clear-button max-length min-length background border-color indicator-color"},{"title":"m-choice-list","code":true,"kind":"Search and filters","href":"components.html#m-choice-list","text":"s-choice-list Single or multiple choice. Molaris adds the admin filter-list variant with keyboard support. label label-accessibility-visibility multiple disabled name details error variant enter-hint"},{"title":"m-clickable-chip","code":true,"kind":"Search and filters","href":"components.html#m-clickable-chip","text":"s-clickable-chip Compact, removable token. Molaris adds tones, remove on hover and loading. color removable disabled hidden href accessibility-label command-for command tone icon remove-label remove-on-hover loading"},{"title":"m-clickable-chip-group","code":true,"kind":"Search and filters","href":"components.html#m-clickable-chip-group","text":" Joined chips that read as one token, such as \"Tag is | VIP\". Molaris only. gap accessibility-label"},{"title":"m-banner","code":true,"kind":"Feedback and overlays","href":"components.html#m-banner","text":"s-banner Prominent messages about a task or the page. Molaris adds the magic tone for AI work. tone heading dismissible"},{"title":"m-badge","code":true,"kind":"Feedback and overlays","href":"components.html#m-badge","text":"s-badge Short status labels. Molaris adds the magic tone and a locked loading state. tone color size icon loading"},{"title":"m-progress","code":true,"kind":"Feedback and overlays","href":"components.html#m-progress","text":"s-progress Progress of a long task. Molaris adds a visible label, the value and sizes. value max tone accessibility-label label show-value size"},{"title":"m-popover","code":true,"kind":"Feedback and overlays","href":"components.html#m-popover","text":"s-popover Floating content anchored to an activator. Molaris adds placement and an anchor separate from the activator. open anchor placement dismiss inline-size min-inline-size max-inline-size block-size min-block-size max-block-size"},{"title":"m-text","code":true,"kind":"Typography","href":"components.html#m-text","text":"s-text Inline text with Polaris type, tone and size. Molaris adds line-clamp. type tone color font-size font-weight font-variant-numeric accessibility-visibility dir interest-for line-clamp"},{"title":"m-link","code":true,"kind":"Typography","href":"components.html#m-link","text":"s-link A link, or a button that controls an overlay. Molaris adds line-clamp. href target download lang tone accessibility-label command-for command interest-for line-clamp"},{"title":"m-card","code":true,"kind":"Layout","href":"components.html#m-card","text":" A card with the look of s-section and the API of the old Polaris Card: heading, header actions, footer buttons and a subdued background. Molaris only. heading padding background accessibility-label"}]</script>
+<script src="./molaris-docs.js" defer></script>
+</body>
 </html>

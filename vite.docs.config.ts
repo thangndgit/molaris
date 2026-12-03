@@ -15,8 +15,10 @@ export default defineConfig({
         main: resolve(docs, 'index.html'),
         playground: resolve(docs, 'playground/index.html'),
         gettingStarted: resolve(docs, 'getting-started.html'),
+        concepts: resolve(docs, 'concepts.html'),
+        components: resolve(docs, 'components.html'),
+        changelog: resolve(docs, 'changelog.html'),
       },
-      // Keep custom-element registration and playground define() calls.
       treeshake: {
         moduleSideEffects: true,
       },

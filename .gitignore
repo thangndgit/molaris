@@ -1,5 +1,6 @@
 node_modules
 dist
+docs-site/dist
 docs-dist
 coverage
 .DS_Store
@@ -11,5 +12,8 @@ blob-report
 .vitest-attachments
 .npmrc
 molaris-canvas-theme-*
+handoff/
+.handoff/
 *.zip
 prototype/**/*.zip
+

@@ -14,8 +14,7 @@
       button.textContent = open ? button.dataset.fewer : button.dataset.all;
       // Folding from far down would leave the reader below the table: bring its top back into view.
       if (!open && wrap.getBoundingClientRect().top < 0) {
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        wrap.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        wrap.scrollIntoView({ block: 'start' });
       }
     });
   });

@@ -30,7 +30,6 @@ defineSheet(
   inline-size: ${p('width-500', '1.25rem')};
   block-size: ${p('height-500', '1.25rem')};
   border-radius: ${p('border-radius-preview', '.25rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
   /* a checkerboard under the color, so transparency reads as transparency */
   background:
     linear-gradient(var(--m-swatch, #fff), var(--m-swatch, #fff)),

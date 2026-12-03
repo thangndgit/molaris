@@ -132,30 +132,36 @@ const attrRow = (c) => (a) => {
   const desc = own ? own : [m.desc, a.note && !(m.desc || '').includes(a.note) ? a.note : ''].filter(Boolean).join(' ');
   return [`<code>${a.name}</code>`, values, def != null && def !== '' ? `<code>${esc(def)}</code>` : '<span class="muted">none</span>', desc || '<span class="muted">As in Polaris.</span>'];
 };
-// The attributes table: Molaris attributes first, then the ones shared with the Polaris twin, each under a group
-// row when both exist. Past ATTRS_SHOWN rows the rest folds away behind a button (only when that hides a few).
-const ATTRS_SHOWN = 8;
+// Attributes as two blocks: what Molaris adds (solid header, always open) and what is the same as the Polaris
+// twin (hollow header). Past SHARED_SHOWN rows the shared block folds behind a button, when that hides a few.
+// Each row: name, accepted values and default on the left; the description on the right.
+const SHARED_SHOWN = 4;
+const attrItem = (c) => (a) => {
+  const [name, values, def, desc] = attrRow(c)(a);
+  const hasDef = !/class="muted"/.test(def);
+  return `<div class="attr-row"><div class="attr-key">${name}<div class="attr-meta"><span class="attr-values">${values}</span>${hasDef ? `<span class="attr-def">Default ${def}</span>` : ''}</div></div><div class="attr-desc">${desc}</div></div>`;
+};
 const attrTable = (c, attrs) => {
   const own = attrs.filter((a) => a.origin !== 'shared');
   const shared = attrs.filter((a) => a.origin === 'shared');
-  const groups = own.length && shared.length
-    ? [['Molaris', own], [`Shared with <code>${c.twin || 'Polaris'}</code>`, shared]]
-    : [[null, [...own, ...shared]]];
-  const fold = attrs.length > ATTRS_SHOWN + 2;
-  const id = `attrs-${c.key}`;
-  let index = 0;
-  const body = groups.map(([title, list]) => {
-    const head = title ? `<tr class="attr-group${fold && index >= ATTRS_SHOWN ? ' attr-more' : ''}"><th colspan="4" scope="colgroup">${title}<span>${list.length}</span></th></tr>` : '';
-    const rows = list.map((a) => {
-      const cells = attrRow(c)(a);
-      const more = fold && index++ >= ATTRS_SHOWN;
-      return `<tr${more ? ' class="attr-more"' : ''}>${cells.map((cell, i) => `<td${i === cells.length - 1 ? ' class="desc"' : ''}>${cell}</td>`).join('')}</tr>`;
+  const magic = shared.find((a) => a.name === 'tone' && /magic/.test(a.note || ''));
+  const magicRow = magic ? `<div class="attr-row"><div class="attr-key"><code>tone="magic"</code><div class="attr-meta"><span class="attr-values">A value of the shared <code>tone</code></span></div></div><div class="attr-desc">Marks what AI made. Polaris doesn't know it and falls back to its default tone.</div></div>` : '';
+  const blocks = [];
+  if (own.length || magicRow) {
+    const title = c.twin ? 'Molaris adds' : 'Attributes';
+    blocks.push(`<section class="attr-set attr-set-molaris"><header class="attr-set-head"><h4>${title}</h4><span class="attr-set-count">${own.length + (magicRow ? 1 : 0)}</span></header>${magicRow}${own.map(attrItem(c)).join('')}</section>`);
+  }
+  if (shared.length) {
+    const fold = shared.length > SHARED_SHOWN + 2;
+    const id = `attrs-${c.key}`;
+    const rows = shared.map((a, i) => {
+      const row = attrItem(c)(a);
+      return fold && i >= SHARED_SHOWN ? row.replace('class="attr-row"', 'class="attr-row attr-more"') : row;
     }).join('');
-    return head + rows;
-  }).join('');
-  const table = `<table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead><tbody>${body}</tbody></table>`;
-  if (!fold) return `<div class="table-wrap attrs">${table}</div>`;
-  return `<div class="table-wrap attrs" id="${id}" data-collapsed="true">${table}<button type="button" class="attrs-toggle" aria-controls="${id}" aria-expanded="false" data-all="Show all ${attrs.length} attributes" data-fewer="Show fewer">Show all ${attrs.length} attributes</button></div>`;
+    const button = fold ? `<button type="button" class="attrs-toggle" aria-controls="${id}" aria-expanded="false" data-all="Show all ${shared.length}" data-fewer="Show fewer">Show all ${shared.length}</button>` : '';
+    blocks.push(`<section class="attr-set attr-set-shared attrs"${fold ? ` id="${id}" data-collapsed="true"` : ''}><header class="attr-set-head"><h4>Same as <code>${c.twin || 'Polaris'}</code></h4><span class="attr-set-count">${shared.length}</span><span class="attr-set-note">Same names and behavior, in camelCase or kebab-case.</span></header>${rows}${button}</section>`);
+  }
+  return `<div class="attr-sets">${blocks.join('')}</div>`;
 };
 const HANDLERS = [['change', 'onChange', '(event) => setValue(event.currentTarget.value)'], ['remove', 'onRemove', '() => removeFilter()'], ['dismiss', 'onDismiss', '() => setShown(false)'], ['clear', 'onClear', '() => clearFilters()']];
 const jsx = (c, src) => {
@@ -170,21 +176,14 @@ const compSection = (c) => {
   const main = c.attrs.filter((a) => !a.color);
   const colors = c.attrs.filter((a) => a.color);
   const ex = C.EXAMPLES[c.key];
-  const additions = main.filter((a) => a.origin === 'molaris');
-  const magic = main.find((a) => a.name === 'tone' && a.origin === 'shared' && /magic/.test(a.note || ''));
   const eventNames = [...new Set([...c.events.map((e) => e.name), ...(A.FIELD_KEYS.includes(c.key) ? A.FIELD_EVENTS : [])])];
   const methods = A.METHODS[c.key] || [];
   const a11y = A.A11Y[c.key] || (A.FIELD_KEYS.includes(c.key) ? A.A11Y.field : '');
-  const addList = [
-    ...(magic ? [['<code>tone="magic"</code>', 'A Molaris value of the shared <code>tone</code> attribute: marks what AI made.']] : []),
-    ...additions.map((a) => [`<code>${a.name}</code>`, meta(c, a).desc || a.note || '']),
-  ];
   return `<section class="comp" id="${c.tag}">
   <div class="comp-head"><h2>&lt;${c.tag}&gt;<a class="anchor" href="#${c.tag}" aria-label="Link to ${c.tag}">#</a></h2>${c.twin ? `<span class="tag tag-polaris">twin of ${c.twin}</span>` : '<span class="tag tag-molaris">Molaris only</span>'}</div>
   <p>${esc(c.about)}</p>
   ${A.USAGE[c.key] ? `<p class="comp-usage"><b>When to use.</b> ${A.USAGE[c.key]}</p>` : ''}
   ${ex ? `<div class="demo"><div class="demo-stage">${ex.replace('<m-search-field', '<m-search-field data-demo-filters')}</div>${tabs([['HTML', ex, 'html'], ['React', jsx(c, ex), 'jsx']])}</div>` : ''}
-  ${c.twin && addList.length ? `<h3>What Molaris adds</h3><ul class="adds-list">${addList.map(([name, desc]) => `<li>${name}<span>${desc}</span></li>`).join('')}</ul>${c.twin ? `<p class="muted">Everything else works as on <code>${c.twin}</code>, with the same names, in camelCase or kebab-case.</p>` : ''}` : ''}
   <h3>Attributes</h3>
   ${attrTable(c, main)}
   ${colors.length ? `<details class="more"><summary>Color overrides (${colors.length})</summary><p class="muted">Per-element colors for one-off cases. For a reusable color, register a tone with <code>Molaris.registerTone()</code> instead.</p>${table(['Attribute', 'Values', 'Default', 'Description'], colors.map((a) => [`<code>${a.name}</code>`, 'A CSS color', '<span class="muted">from the tone</span>', a.note]))}</details>` : ''}

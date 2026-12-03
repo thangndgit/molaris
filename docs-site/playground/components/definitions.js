@@ -765,6 +765,13 @@ Object.assign(COMPONENTS, {
 COMPONENTS['tone-context'] = toneContext;
 
 export const PRESETS = {
+  card: [
+    { id: 'default', label: 'Polaris parity', about: 'A heading, an Edit action and content, no footer: both sides should look the same.', values: { footer: '0' } },
+    { id: 'footer', label: 'Save and discard', about: 'Molaris adds a footer: buttons at the end, under the content. s-section has no place for them.', values: { footer: '2' } },
+    { id: 'subdued', label: 'Subdued', about: 'Molaris adds a subdued background for less important content. s-section is always white.', values: { heading: 'Shipping tips', actions: false, footer: '0', background: 'subdued' } },
+    { id: 'edge', label: 'Edge to edge', about: 'Shared behavior: padding="none" lets content such as a table reach the edges. On m-card the header and footer keep their padding.', values: { padding: 'none', footer: '1' } },
+    { id: 'nested', label: 'Nested', about: 'A section inside a section: s-section turns the inner one flat, m-card keeps it a full card.', values: { nested: true, footer: '0' } },
+  ],
   banner: [
     { id: 'default', label: 'Polaris parity', about: 'An info banner: both sides should match.', values: {} },
     { id: 'magic', label: 'AI suggestion', about: 'Molaris adds the magic tone for AI work. Polaris doesn\'t know it and falls back to its default tone.', values: { tone: 'magic', actions: '1' } },

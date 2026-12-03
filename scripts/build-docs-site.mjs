@@ -27,6 +27,8 @@ if (copyStaticOnly) {
     const src = resolve(root, 'docs-site', name);
     if (existsSync(src)) cpSync(src, resolve(dist, name));
   }
+  const favicon = resolve(root, 'favicon.svg');
+  if (existsSync(favicon)) cpSync(favicon, resolve(dist, 'favicon.svg'));
   const lib = resolve(root, 'dist/molaris.js');
   if (existsSync(lib)) {
     mkdirSync(resolve(dist, 'dist'), { recursive: true });

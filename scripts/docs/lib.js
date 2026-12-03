@@ -57,6 +57,9 @@ const ICONS = {
 };
 const extLink = (label) => `${label}<span class="ext" aria-hidden="true">${icon('external', 12)}</span><span class="sr-only"> (opens in a new tab)</span>`;
 export const icon = (name, size = 18) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+/** Brand mark from favicon.svg — path is relative to the page. */
+export const logoMark = (src = './favicon.svg') =>
+  `<span class="logo-mark" aria-hidden="true"><img src="${src}" alt="" width="28" height="28" decoding="async"></span>`;
 
 const examples = {};
 /** Live examples for Concepts (set before renderPages). */
@@ -126,6 +129,7 @@ export function head({ title, description, live }, C, assets) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="${assets.favicon || './favicon.svg'}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -140,7 +144,7 @@ export function header(current, C) {
   const h = C.href;
   return `<header class="hd">
   <div class="wrap hd-in">
-    <a class="logo" href="${h.home}"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
+    <a class="logo" href="${h.home}">${logoMark('./favicon.svg')}Molaris</a>
     <a class="ver" href="${h.changelog}" title="Changelog">v${C.VERSION}</a>
     <nav class="nav" aria-label="Main">${NAV.map(([id, label, href, external]) => {
       if (id === current) return `
@@ -168,7 +172,7 @@ export function footer(searchIndex, C, assets) {
   <div class="wrap">
     <div class="ft-in">
       <div class="ft-brand">
-        <a class="logo" href="${h.home}"><span class="logo-mark" aria-hidden="true"><b>M</b></span>Molaris</a>
+        <a class="logo" href="${h.home}">${logoMark('./favicon.svg')}Molaris</a>
         <p>Companion web components for Shopify Polaris. Same look and behavior, plus the parts the admin uses.</p>
         <span class="install"><b>$</b> npm i @matitmui/molaris <button type="button" data-copy="npm i @matitmui/molaris">Copy</button></span>
       </div>

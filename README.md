@@ -44,7 +44,7 @@ Polaris web components (`s-*`) are the visual and behavioral baseline. Molaris r
 - Stay clean-room — no copy of `polaris-2.js`
 - Opt into extras only when you ask for them (`tone`, `indicator`, `loading`, filter chips, …)
 
-Typical additions: **`tone="magic"`**, corner **indicators**, **loading** sheen, **`m-popover`** (controlled / top-layer), **`m-search-field`** filter chips + combobox, **`m-choice-list variant="list"`**.
+Typical additions: **`tone="magic"`**, corner **indicators**, **loading** sheen, **`m-popover`** (click or hover), **`m-select-trigger`** (opens your modal/popover), **`m-card`**, **`m-search-field`** filter chips + combobox, **`m-choice-list variant="list"`**.
 
 ---
 
@@ -114,16 +114,18 @@ export function Example() {
 | Element | Role |
 | --- | --- |
 | `m-tone-context` | Inherit tone into nested fields |
-| `m-banner` | Banner twin; Molaris adds magic / registered tones only |
-| `m-text-field` / `m-text-area` / `m-email-field` / `m-url-field` / `m-password-field` | Text-like fields |
+| `m-banner` | Banner twin; magic / registered tones; icons follow admin vs admin-next |
+| `m-text-field` / `m-text-area` / `m-email-field` / `m-url-field` / `m-password-field` | Text-like fields (`autocomplete` defaults to `off`) |
 | `m-number-field` / `m-money-field` | Numeric / currency |
 | `m-color-field` / `m-date-field` | Color (optional eyedropper) / date |
 | `m-checkbox` | Checkbox with tone + loading |
 | `m-text` / `m-link` | Typography; Molaris adds `line-clamp` |
-| `m-select` | Select |
+| `m-select` | Select; optional `face` slot (swatch / thumbnail before the value) |
+| `m-select-trigger` | Select look-alike that opens your surface (`command-for` → modal / popover); `face` slot + `commit()` |
 | `m-search-field` | Search + optional filter chips / `controls` combobox |
-| `m-choice-list` | Choice list; `variant="list"` for filter menus |
-| `m-popover` | Anchored top-layer popover (controlled `open`, command protocol) |
+| `m-choice-list` | Choice list; `variant="list"` for filter menus (s-menu layout) |
+| `m-popover` | Anchored top-layer popover (`trigger="click"` or `"hover"`, controlled `open`, command protocol) |
+| `m-card` | Card (heading, header actions, footer) — Polaris 2 dropped Card |
 | `m-badge` / `m-progress` | Status / progress |
 | `m-clickable-chip` / `m-clickable-chip-group` | Chips + segmented groups |
 

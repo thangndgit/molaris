@@ -5,7 +5,7 @@
 ```html
 <script
   src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.2/dist/molaris.js"
-  integrity="sha384-j4MAc2NfJ3P0EBg1rHjTxqZaHuELTCXvIna3vYoP41tTGon5JC/Xi4hFklPub/PK"
+  integrity="sha384-FaVwctOSBsl1W13FPFhNmuIVDn0+jFgJXKKKPs2sVDpx41TgQnPInAAwe6aGjEuW"
   crossorigin="anonymous"
 ></script>
 ```

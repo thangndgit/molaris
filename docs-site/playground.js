@@ -712,7 +712,9 @@ class MolarisPlayground extends HTMLElement {
   }
 
   #openMenu(name) {
+    // The toolbar's own menus only: demos on the stage use data-menu too (the search field's popover content).
     this.querySelectorAll('[data-menu]').forEach((menu) => {
+      if (menu.closest('[data-stage]')) return;
       const open = menu.dataset.menu === name;
       menu.hidden = !open;
       this.$(`[data-menu-button="${menu.dataset.menu}"]`)?.setAttribute(

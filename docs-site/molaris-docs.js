@@ -4,6 +4,26 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  // ---- component gallery: group filters --------------------------------------------------------------------
+  // Wired first and delegated from the document, so nothing set up later (marquee, stacked sections, demos)
+  // can keep these buttons from working.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-gallery-filter] button[data-group]');
+    if (!button) return;
+    const galleryFilter = button.closest('[data-gallery-filter]');
+    for (const other of $$('button', galleryFilter))
+      other.setAttribute('aria-pressed', String(other === button));
+    const group = button.dataset.group;
+    const moving = $('.gallery.marquee');
+    if (moving) {
+      // In the marquee, cards of other groups dim (copies too).
+      for (const card of $$('.g-card', moving))
+        card.classList.toggle('is-dim', group !== 'all' && card.dataset.group !== group);
+      return;
+    }
+    for (const card of $$('.g-card')) card.hidden = group !== 'all' && card.dataset.group !== group;
+  });
+
   // ---- long attribute tables: fold / unfold --------------------------------------------------------------
   $$('.attrs-toggle').forEach((button) => {
     const wrap = button.closest('.attrs');
@@ -21,18 +41,20 @@
 
   // ---- mobile menu --------------------------------------------------------------------------------------
   const header = $('.hd');
-  $$('.menu-btn').forEach((btn) => btn.addEventListener('click', (event) => {
-    if ($('molaris-playground')) {
-      const open = !document.body.hasAttribute('data-pg-menu');
-      document.body.toggleAttribute('data-pg-menu', open);
+  $$('.menu-btn').forEach((btn) =>
+    btn.addEventListener('click', (event) => {
+      if ($('molaris-playground')) {
+        const open = !document.body.hasAttribute('data-pg-menu');
+        document.body.toggleAttribute('data-pg-menu', open);
+        event.currentTarget.setAttribute('aria-expanded', String(open));
+        return;
+      }
+      if (!header) return;
+      const open = !header.hasAttribute('data-open');
+      header.toggleAttribute('data-open', open);
       event.currentTarget.setAttribute('aria-expanded', String(open));
-      return;
-    }
-    if (!header) return;
-    const open = !header.hasAttribute('data-open');
-    header.toggleAttribute('data-open', open);
-    event.currentTarget.setAttribute('aria-expanded', String(open));
-  }));
+    }),
+  );
 
   // ---- copy ---------------------------------------------------------------------------------------------
   const copyText = async (text, button) => {
@@ -41,27 +63,38 @@
       const label = button.textContent;
       button.textContent = 'Copied';
       button.dataset.done = '';
-      setTimeout(() => { button.textContent = label; delete button.dataset.done; }, 1400);
-    } catch { /* clipboard unavailable */ }
+      setTimeout(() => {
+        button.textContent = label;
+        delete button.dataset.done;
+      }, 1400);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
   for (const code of $$('.code')) {
     const pre = $('pre', code);
     if (!pre || $('.copy', code)) continue;
-    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', textContent: 'Copy' });
+    const button = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: 'copy',
+      textContent: 'Copy',
+    });
     button.addEventListener('click', () => copyText(pre.innerText.trim(), button));
     code.append(button);
   }
-  for (const button of $$('[data-copy]')) button.addEventListener('click', () => copyText(button.dataset.copy, button));
+  for (const button of $$('[data-copy]'))
+    button.addEventListener('click', () => copyText(button.dataset.copy, button));
 
   // ---- tabs ---------------------------------------------------------------------------------------------
   for (const tabs of $$('.tabs')) {
     const buttons = $$('.tablist button', tabs);
     const panels = $$('[role="tabpanel"]', tabs);
-    const select = (index) => buttons.forEach((b, i) => {
-      b.setAttribute('aria-selected', String(i === index));
-      b.tabIndex = i === index ? 0 : -1;
-      panels[i].hidden = i !== index;
-    });
+    const select = (index) =>
+      buttons.forEach((b, i) => {
+        b.setAttribute('aria-selected', String(i === index));
+        b.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
     buttons.forEach((b, i) => {
       b.addEventListener('click', () => select(i));
       b.addEventListener('keydown', (event) => {
@@ -79,7 +112,9 @@
     const buttons = $$('.seg button', compare);
     const show = (side) => {
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
-      $$('[data-side-panel]', compare).forEach((el) => { el.hidden = el.dataset.sidePanel !== side; });
+      $$('[data-side-panel]', compare).forEach((el) => {
+        el.hidden = el.dataset.sidePanel !== side;
+      });
     };
     buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.side)));
   }
@@ -90,37 +125,74 @@
     const input = $('input', dialog);
     const list = $('.sd-list', dialog);
     let index = [];
-    try { index = JSON.parse($('#search-index')?.textContent || '[]'); } catch { index = []; }
+    try {
+      index = JSON.parse($('#search-index')?.textContent || '[]');
+    } catch {
+      index = [];
+    }
     if (!index.length && $('molaris-playground')) {
-      fetch(new URL('search-index.json', location.href).href).then((r) => (r.ok ? r.json() : [])).then((data) => {
-        if (!data.length) return;
-        index = data;
-        const el = $('#search-index');
-        if (el) el.textContent = JSON.stringify(data);
-      }).catch(() => {});
+      fetch(new URL('search-index.json', location.href).href)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => {
+          if (!data.length) return;
+          index = data;
+          const el = $('#search-index');
+          if (el) el.textContent = JSON.stringify(data);
+        })
+        .catch(() => {});
     }
     let active = 0;
     const render = () => {
       const q = input.value.trim().toLowerCase();
-      const hits = index.filter((item) => !q || `${item.title} ${item.kind} ${item.text || ''}`.toLowerCase().includes(q)).slice(0, 30);
+      const hits = index
+        .filter(
+          (item) => !q || `${item.title} ${item.kind} ${item.text || ''}`.toLowerCase().includes(q),
+        )
+        .slice(0, 30);
       active = Math.min(active, Math.max(0, hits.length - 1));
       list.innerHTML = hits.length
-        ? hits.map((h, i) => `<li><a href="${h.href}" aria-selected="${i === active}">${h.code ? `<code>${h.title}</code>` : h.title}<span>${h.kind}</span></a></li>`).join('')
+        ? hits
+            .map(
+              (h, i) =>
+                `<li><a href="${h.href}" aria-selected="${i === active}">${h.code ? `<code>${h.title}</code>` : h.title}<span>${h.kind}</span></a></li>`,
+            )
+            .join('')
         : '<li class="sd-empty">No results</li>';
     };
-    const open = () => { input.value = ''; active = 0; render(); dialog.showModal(); input.focus(); };
+    const open = () => {
+      input.value = '';
+      active = 0;
+      render();
+      dialog.showModal();
+      input.focus();
+    };
     $$('.search-btn').forEach((b) => b.addEventListener('click', open));
     // The playground app owns ⌘K for its component search; there the header button opens site search.
-    if (!document.querySelector('molaris-playground')) document.addEventListener('keydown', (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); }
-      else if (event.key === '/' && !/input|textarea/i.test(document.activeElement?.tagName || '') && !document.activeElement?.closest?.('[contenteditable], m-search-field, s-search-field')) { event.preventDefault(); open(); }
+    if (!document.querySelector('molaris-playground'))
+      document.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          open();
+        } else if (
+          event.key === '/' &&
+          !/input|textarea/i.test(document.activeElement?.tagName || '') &&
+          !document.activeElement?.closest?.('[contenteditable], m-search-field, s-search-field')
+        ) {
+          event.preventDefault();
+          open();
+        }
+      });
+    input.addEventListener('input', () => {
+      active = 0;
+      render();
     });
-    input.addEventListener('input', () => { active = 0; render(); });
     input.addEventListener('keydown', (event) => {
       const links = $$('a', list);
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        active = (active + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % Math.max(1, links.length);
+        active =
+          (active + (event.key === 'ArrowDown' ? 1 : -1) + links.length) %
+          Math.max(1, links.length);
         links.forEach((a, i) => a.setAttribute('aria-selected', String(i === active)));
         links[active]?.scrollIntoView({ block: 'nearest' });
       } else if (event.key === 'Enter' && links[active]) {
@@ -129,8 +201,12 @@
         location.href = links[active].href;
       }
     });
-    list.addEventListener('click', (event) => { if (event.target.closest('a')) dialog.close(); });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    list.addEventListener('click', (event) => {
+      if (event.target.closest('a')) dialog.close();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
   }
 
   // ---- table of contents --------------------------------------------------------------------------------
@@ -139,7 +215,13 @@
     const url = new URL(a.href, location.href);
     return url.origin === location.origin && url.pathname === location.pathname && url.hash;
   });
-  const sections = [...new Set(localLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean))];
+  const sections = [
+    ...new Set(
+      localLinks
+        .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+        .filter(Boolean),
+    ),
+  ];
   if (sections.length) {
     let queued = false;
     let previousSide = null;
@@ -147,10 +229,15 @@
       queued = false;
       const edge = ($('.hd')?.getBoundingClientRect().bottom || 60) + 32;
       const activeFor = (links) => {
-        const targets = sections.filter((section) => links.some((a) => decodeURIComponent(a.hash.slice(1)) === section.id));
+        const targets = sections.filter((section) =>
+          links.some((a) => decodeURIComponent(a.hash.slice(1)) === section.id),
+        );
         let active = targets[0];
-        for (const target of targets) { if (target.getBoundingClientRect().top <= edge) active = target; }
-        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) active = targets.at(-1);
+        for (const target of targets) {
+          if (target.getBoundingClientRect().top <= edge) active = target;
+        }
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
+          active = targets.at(-1);
         return active?.id;
       };
       for (const selector of ['.side', '.toc']) {
@@ -161,7 +248,10 @@
         for (const a of links) {
           const on = decodeURIComponent(a.hash.slice(1)) === id;
           if (selector === '.toc') a.toggleAttribute('data-active', on);
-          else { if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }
+          else {
+            if (on) a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+          }
           if (on) activeLink = a;
         }
         if (selector === '.side' && activeLink) {
@@ -174,7 +264,8 @@
             // Scroll only the navigation container. scrollIntoView would also jump the article.
             if (matchMedia('(min-width: 861px)').matches) {
               if (item.top < box.top + 12) side.scrollTop += item.top - box.top - 12;
-              else if (item.bottom > box.bottom - 12) side.scrollTop += item.bottom - box.bottom + 12;
+              else if (item.bottom > box.bottom - 12)
+                side.scrollTop += item.bottom - box.bottom + 12;
             } else {
               if (item.left < box.left) side.scrollLeft += item.left - box.left;
               else if (item.right > box.right) side.scrollLeft += item.right - box.right;
@@ -184,7 +275,12 @@
         }
       }
     };
-    const queueNavigation = () => { if (!queued) { queued = true; requestAnimationFrame(updateNavigation); } };
+    const queueNavigation = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(updateNavigation);
+      }
+    };
     addEventListener('scroll', queueNavigation, { passive: true });
     addEventListener('resize', queueNavigation);
     addEventListener('hashchange', queueNavigation);
@@ -202,11 +298,17 @@
     let index = 0;
     const split = (node) => {
       for (const child of [...node.childNodes]) {
-        if (child.nodeType !== Node.TEXT_NODE) { split(child); continue; }
+        if (child.nodeType !== Node.TEXT_NODE) {
+          split(child);
+          continue;
+        }
         const fragment = document.createDocumentFragment();
         for (const part of child.textContent.split(/(\s+)/)) {
           if (!part) continue;
-          if (/^\s+$/.test(part)) { fragment.append(part); continue; }
+          if (/^\s+$/.test(part)) {
+            fragment.append(part);
+            continue;
+          }
           const word = document.createElement('span');
           word.className = 'w';
           word.style.setProperty('--i', index++);
@@ -228,22 +330,29 @@
   // Stats count up the first time they show.
   const stats = $('[data-count-up]');
   if (stats && !calm && 'IntersectionObserver' in window) {
-    const numbers = $$('b', stats).map((el) => {
-      const match = el.textContent.match(/^(\D*)(\d+)(.*)$/);
-      return match && Number(match[2]) > 0 ? { el, before: match[1], to: Number(match[2]), after: match[3] } : null;
-    }).filter(Boolean);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const t = Math.min(1, (now - start) / 1400);
-        const eased = 1 - Math.pow(1 - t, 4);
-        for (const n of numbers) n.el.textContent = n.before + Math.round(n.to * eased) + n.after;
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
+    const numbers = $$('b', stats)
+      .map((el) => {
+        const match = el.textContent.match(/^(\D*)(\d+)(.*)$/);
+        return match && Number(match[2]) > 0
+          ? { el, before: match[1], to: Number(match[2]), after: match[3] }
+          : null;
+      })
+      .filter(Boolean);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / 1400);
+          const eased = 1 - Math.pow(1 - t, 4);
+          for (const n of numbers) n.el.textContent = n.before + Math.round(n.to * eased) + n.after;
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 },
+    );
     for (const n of numbers) n.el.textContent = n.before + '0' + n.after;
     observer.observe(stats);
   }
@@ -257,7 +366,9 @@
         const y = (event.clientY - box.top - box.height / 2) * 0.35;
         button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       });
-      button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+      button.addEventListener('pointerleave', () => {
+        button.style.transform = '';
+      });
     }
   }
 
@@ -300,8 +411,22 @@
       track.className = 'mq-track';
       row.append(track);
       marquee.append(row);
-      for (const card of list) { card.draggable = false; track.append(card); }
-      return { row, track, list, x: 0, dir: index ? 1 : -1, speed: 1, hovered: false, drag: null, moved: 0, setWidth: 1 };
+      for (const card of list) {
+        card.draggable = false;
+        track.append(card);
+      }
+      return {
+        row,
+        track,
+        list,
+        x: 0,
+        dir: index ? 1 : -1,
+        speed: 1,
+        hovered: false,
+        drag: null,
+        moved: 0,
+        setWidth: 1,
+      };
     });
     const copyOf = (card) => {
       const copy = card.cloneNode(true);
@@ -319,12 +444,15 @@
         for (let width = r.setWidth; width < r.setWidth + innerWidth; width += r.setWidth) {
           for (const card of r.list) r.track.append(copyOf(card));
         }
-        r.x = -((-r.x) % r.setWidth);
+        r.x = -(-r.x % r.setWidth);
       }
     };
     fill();
     let resizeTimer = 0;
-    addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fill, 150); });
+    addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(fill, 150);
+    });
 
     const BASE = 0.55;
     let push = 0;
@@ -352,12 +480,19 @@
       lastY = scrollY;
       frameId = requestAnimationFrame(frame);
     };
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(marquee);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      run();
+    }).observe(marquee);
     document.addEventListener('visibilitychange', run);
 
     for (const r of rows) {
-      r.row.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') r.hovered = true; });
-      r.row.addEventListener('pointerleave', () => { r.hovered = false; });
+      r.row.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') r.hovered = true;
+      });
+      r.row.addEventListener('pointerleave', () => {
+        r.hovered = false;
+      });
       r.row.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         r.drag = { last: event.clientX, captured: false };
@@ -375,11 +510,23 @@
         }
         if (r.drag.captured) r.x += dx;
       });
-      const release = () => { r.drag = null; r.row.classList.remove('is-dragging'); };
+      const release = () => {
+        r.drag = null;
+        r.row.classList.remove('is-dragging');
+      };
       r.row.addEventListener('pointerup', release);
       r.row.addEventListener('pointercancel', release);
       r.row.addEventListener('lostpointercapture', release);
-      r.row.addEventListener('click', (event) => { if (r.moved > 4) { event.preventDefault(); event.stopPropagation(); } }, true);
+      r.row.addEventListener(
+        'click',
+        (event) => {
+          if (r.moved > 4) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true,
+      );
       r.row.addEventListener('dragstart', (event) => event.preventDefault());
     }
   }
@@ -387,14 +534,23 @@
   // Reveal on scroll: siblings stagger a little. Without motion (or IntersectionObserver), everything shows.
   const revealed = $$('[data-reveal]');
   for (const el of revealed) {
-    const siblings = [...el.parentElement.children].filter((child) => child.hasAttribute('data-reveal'));
+    const siblings = [...el.parentElement.children].filter((child) =>
+      child.hasAttribute('data-reveal'),
+    );
     el.style.setProperty('--i', String(Math.min(siblings.indexOf(el), 5)));
   }
   if (calm || !('IntersectionObserver' in window)) revealed.forEach((el) => el.classList.add('in'));
   else {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
     revealed.forEach((el) => io.observe(el));
   }
 
@@ -405,8 +561,17 @@
     const [title, color, material, description] = $$('m-text-field, m-select, m-text-area', fill);
     const status = $('[data-hero-status]');
     const context = $('m-tone-context', fill);
-    const filled = { title: 'Linen overshirt', material: '100% linen', description: 'Relaxed linen overshirt with a boxy fit and corozo buttons.' };
-    const set = (el, attrs) => { for (const [name, value] of Object.entries(attrs)) value === false ? el.removeAttribute(name) : el.setAttribute(name, value === true ? '' : value); };
+    const filled = {
+      title: 'Linen overshirt',
+      material: '100% linen',
+      description: 'Relaxed linen overshirt with a boxy fit and corozo buttons.',
+    };
+    const set = (el, attrs) => {
+      for (const [name, value] of Object.entries(attrs))
+        value === false
+          ? el.removeAttribute(name)
+          : el.setAttribute(name, value === true ? '' : value);
+    };
     // Values type in, as if AI were writing them.
     let typing = 0;
     const type = (el, text, delay) => {
@@ -422,18 +587,33 @@
     const clear = () => {
       typing++;
       if (context) context.removeAttribute('tone');
-      for (const el of [title, color, material, description]) set(el, { indicator: false, loading: false });
+      for (const el of [title, color, material, description])
+        set(el, { indicator: false, loading: false });
       for (const el of [title, material, description]) el.setAttribute('value', '');
     };
     const steps = [
-      [900, 'AI is filling…', () => { clear(); context?.setAttribute('tone', 'magic'); [title, color, material, description].forEach((el) => set(el, { loading: true })); }],
-      [3600, 'Filled by AI', () => {
-        typing++;
-        [title, color, material, description].forEach((el) => set(el, { loading: false, indicator: true }));
-        type(title, filled.title, 0);
-        type(material, filled.material, 260);
-        type(description, filled.description, 420);
-      }],
+      [
+        900,
+        'AI is filling…',
+        () => {
+          clear();
+          context?.setAttribute('tone', 'magic');
+          [title, color, material, description].forEach((el) => set(el, { loading: true }));
+        },
+      ],
+      [
+        3600,
+        'Filled by AI',
+        () => {
+          typing++;
+          [title, color, material, description].forEach((el) =>
+            set(el, { loading: false, indicator: true }),
+          );
+          type(title, filled.title, 0);
+          type(material, filled.material, 260);
+          type(description, filled.description, 420);
+        },
+      ],
       [700, 'Live components', clear],
     ];
     let step = 0;
@@ -449,7 +629,10 @@
       timer = setTimeout(run, wait);
     };
     if (title && color && material && description) {
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(fill.parentElement);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        run();
+      }).observe(fill.parentElement);
       document.addEventListener('visibilitychange', run);
       // The compare toggle shows or hides this card.
       new MutationObserver(run).observe(fill, { attributes: true, attributeFilter: ['hidden'] });
@@ -479,7 +662,9 @@
       header = $('.hd')?.offsetHeight || 60;
       const vh = innerHeight;
       const heights = fxSections.map((section) => section.offsetHeight);
-      fxSections.forEach((section, index) => { section.style.top = `${header + Math.min(0, vh - header - heights[index])}px`; });
+      fxSections.forEach((section, index) => {
+        section.style.top = `${header + Math.min(0, vh - header - heights[index])}px`;
+      });
       queue();
     };
     const last = fxSections.map(() => -1);
@@ -499,12 +684,17 @@
         shades[index].style.opacity = (q * 0.45).toFixed(3);
       });
     };
-    function queue() { if (!queued) queued = requestAnimationFrame(update); }
+    function queue() {
+      if (!queued) queued = requestAnimationFrame(update);
+    }
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', measure);
     if ('ResizeObserver' in window) {
       let pending = 0;
-      const observer = new ResizeObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(measure); });
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(measure);
+      });
       for (const section of fxSections) observer.observe(section);
     }
     measure();
@@ -522,15 +712,282 @@
       $$('[slot="chips"], [slot="pending"]', field).forEach((el) => el.remove());
     });
   }
+  // Home: the index search tile runs the playground's admin filter flow (docs-site/playground search-field wire):
+  //   focus → the filters; pick one → "Vendor is" waits in the field with its values and operators; pick a value
+  //   → a token. A token's chips open its operators or values; × or Backspace removes it; clear drops them all.
+  const INDEX_FILTERS = {
+    vendor: {
+      label: 'Vendor',
+      multiple: true,
+      values: ['Northwind', 'Fieldhouse', 'Bluebird Co.', 'Lumen Goods', 'Acme Outfitters'],
+      ops: ['is', 'is not'],
+    },
+    tag: {
+      label: 'Tag',
+      values: ['Apparel', 'Summer', 'SS24', 'Clearance', 'New'],
+      ops: ['is', 'is not'],
+    },
+    status: {
+      label: 'Status',
+      multiple: true,
+      values: ['Active', 'Draft', 'Archived'],
+      ops: ['is', 'is not'],
+    },
+    type: {
+      label: 'Product type',
+      values: ['Shirts', 'Jackets', 'Accessories'],
+      ops: ['is', 'is not', 'contains', 'does not contain'],
+    },
+  };
+  const escHtml = (s) =>
+    String(s ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+  const markup = (target, html, append = false) => {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const nodes = document.importNode(template.content, true);
+    if (append) target.append(nodes);
+    else target.replaceChildren(nodes);
+  };
+  for (const field of $$('m-search-field[data-demo-index]')) {
+    const fieldMenu = document.getElementById(field.getAttribute('controls'));
+    const tokenMenu = document.getElementById(field.dataset.demoIndex);
+    if (!fieldMenu || !tokenMenu) continue;
+    const tokens = [
+      { key: 'status', op: 'is', values: ['Active', 'Draft'] },
+      { key: 'vendor', op: 'is', values: ['Northwind'] },
+      { key: 'tag', op: 'is', values: ['Summer'] },
+    ];
+    let pending = null; // { key, op, token: index of the token it fills, or null }
+    let editing = null; // { index, part } while the token menu is open
+    const list = (role, label, items, selected, multiple = false, hint = true) =>
+      '<m-choice-list variant="list" data-role="' +
+      role +
+      '"' +
+      (multiple ? ' multiple' : '') +
+      (hint ? ' enter-hint="Enter"' : '') +
+      ' label="' +
+      escHtml(label) +
+      '" label-accessibility-visibility="exclusive">' +
+      items
+        .map(
+          ([value, text]) =>
+            '<s-choice value="' +
+            escHtml(value) +
+            '"' +
+            (selected.includes(value) ? ' selected' : '') +
+            '>' +
+            escHtml(text) +
+            '</s-choice>',
+        )
+        .join('') +
+      '</m-choice-list>';
+    const keysList = () =>
+      list(
+        'keys',
+        'Filter by',
+        Object.entries(INDEX_FILTERS).map(([k, f]) => [k, f.label]),
+        [],
+      );
+    const opsList = (key, op, hint) =>
+      list(
+        'ops',
+        'Condition',
+        INDEX_FILTERS[key].ops.map((o) => [o, o[0].toUpperCase() + o.slice(1)]),
+        [op],
+        false,
+        hint,
+      );
+    const valuesAndOps = (key, values, op) =>
+      '<s-stack gap="none">' +
+      list(
+        'values',
+        INDEX_FILTERS[key].label,
+        INDEX_FILTERS[key].values.map((x) => [x, x]),
+        values,
+        INDEX_FILTERS[key].multiple,
+      ) +
+      '<s-divider></s-divider>' +
+      opsList(key, op, false) +
+      '</s-stack>';
+    const token = ({ key, op, values }, index) => {
+      const label = INDEX_FILTERS[key].label;
+      const value =
+        values.length > 3
+          ? values.slice(0, 3).join(', ') + ' + ' + (values.length - 3) + ' more'
+          : values.join(', ');
+      return (
+        '<m-clickable-chip-group slot="chips" gap="none" data-token="' +
+        index +
+        '" accessibility-label="Filter: ' +
+        escHtml(label + ' ' + op + ' ' + values.join(', ')) +
+        '">' +
+        '<m-clickable-chip data-part="key">' +
+        escHtml(label + ' ' + op) +
+        '</m-clickable-chip>' +
+        '<m-clickable-chip data-part="value" tone="info" removable>' +
+        escHtml(value) +
+        '</m-clickable-chip></m-clickable-chip-group>'
+      );
+    };
+    const renderField = () => {
+      $$('[data-token], [slot="pending"]', field).forEach((el) => el.remove());
+      markup(field, tokens.map(token).join(''), true);
+      if (pending && pending.token === null)
+        markup(
+          field,
+          '<m-clickable-chip slot="pending">' +
+            escHtml(INDEX_FILTERS[pending.key].label + ' ' + pending.op) +
+            '</m-clickable-chip>',
+          true,
+        );
+      if (editing && tokenMenu.open) {
+        const chip = field.querySelector(
+          '[data-token="' + editing.index + '"] [data-part="' + editing.part + '"]',
+        );
+        if (chip) tokenMenu.anchorElement = chip;
+        else tokenMenu.open = false;
+      }
+      fieldMenu.anchorElement =
+        pending && pending.token !== null
+          ? field.querySelector('[data-token="' + pending.token + '"] [data-part="value"]')
+          : null;
+    };
+    const renderFieldMenu = () =>
+      markup(
+        fieldMenu.querySelector('[data-menu]'),
+        pending
+          ? valuesAndOps(
+              pending.key,
+              pending.token === null ? [] : tokens[pending.token].values,
+              pending.op,
+            )
+          : keysList(),
+      );
+    const openFieldMenu = () => {
+      if (field.disabled) return;
+      tokenMenu.open = false;
+      renderFieldMenu();
+      fieldMenu.open = true;
+    };
+    const endPending = () => {
+      pending = null;
+      renderField();
+      renderFieldMenu();
+    };
+    renderField();
+    renderFieldMenu();
+    field.addEventListener('focus', openFieldMenu);
+    field.addEventListener('pendingcancel', endPending);
+    field.addEventListener('clear', (event) => {
+      event.preventDefault();
+      tokens.length = 0;
+      pending = null;
+      tokenMenu.open = false;
+      renderField();
+      renderFieldMenu();
+    });
+    field.addEventListener('remove', (event) => {
+      const index = Number(event.target.closest('[data-token]')?.dataset.token);
+      if (Number.isNaN(index)) return;
+      tokens.splice(index, 1);
+      if (pending?.token === index) pending = null;
+      else if (pending?.token > index) pending.token -= 1;
+      tokenMenu.open = false;
+      renderField();
+      renderFieldMenu();
+    });
+    fieldMenu.addEventListener('hide', () => {
+      if (pending) endPending();
+    });
+    field.addEventListener('click', (event) => {
+      if (field.disabled) return;
+      const chip = event.target.closest?.('m-clickable-chip[data-part]');
+      const group = chip?.closest('[data-token]');
+      if (!chip || !group) {
+        if (!event.target.closest?.('m-clickable-chip')) openFieldMenu();
+        return;
+      }
+      const index = Number(group.dataset.token);
+      const t = tokens[index];
+      editing = { index, part: chip.dataset.part };
+      markup(
+        tokenMenu.querySelector('[data-menu]'),
+        editing.part === 'key' ? opsList(t.key, t.op, true) : valuesAndOps(t.key, t.values, t.op),
+      );
+      fieldMenu.open = false;
+      tokenMenu.anchorElement = chip;
+      tokenMenu.open = true;
+    });
+    fieldMenu.addEventListener('change', (event) => {
+      const picked = event.target.closest?.('m-choice-list');
+      if (!picked) return;
+      const values = picked.values || [];
+      const role = picked.dataset.role;
+      if (role !== 'keys' && !pending) {
+        renderFieldMenu();
+        return;
+      }
+      if (role === 'keys') {
+        pending = { key: values[0], op: INDEX_FILTERS[values[0]].ops[0], token: null };
+      } else if (role === 'ops') {
+        pending.op = values[0];
+        if (pending.token !== null) tokens[pending.token].op = values[0];
+      } else if (INDEX_FILTERS[pending.key].multiple) {
+        if (pending.token === null && values.length) {
+          tokens.push({ key: pending.key, op: pending.op, values });
+          pending.token = tokens.length - 1;
+        } else if (pending.token !== null && values.length) {
+          tokens[pending.token].values = values;
+        } else if (pending.token !== null) {
+          tokens.splice(pending.token, 1);
+          pending.token = null;
+        }
+        renderField();
+        return; // keep the checkbox list as it is
+      } else {
+        tokens.push({ key: pending.key, op: pending.op, values });
+        pending = null;
+      }
+      renderField();
+      renderFieldMenu();
+      field.focus();
+    });
+    tokenMenu.addEventListener('change', (event) => {
+      const picked = event.target.closest?.('m-choice-list');
+      if (!picked || !editing) return;
+      const t = tokens[editing.index];
+      const values = picked.values || [];
+      if (picked.dataset.role === 'ops') t.op = values[0];
+      else if (values.length) t.values = values;
+      else {
+        tokens.splice(editing.index, 1);
+        editing = null;
+      }
+      const keepOpen = editing && picked.dataset.role === 'values' && INDEX_FILTERS[t.key].multiple;
+      if (!keepOpen) tokenMenu.open = false;
+      renderField();
+    });
+  }
   // A filter menu that adds real filters: picking a key adds its chip to the search field and closes the
   // popover; keys already in the field are disabled until their chip is removed.
-  const FILTERS = { status: ['Status is', 'Active'], vendor: ['Vendor is', 'Columbia'], tag: ['Tag is', 'Image_Done'] };
+  const FILTERS = {
+    status: ['Status is', 'Active'],
+    vendor: ['Vendor is', 'Northwind'],
+    tag: ['Tag is', 'Summer'],
+  };
   for (const list of $$('m-choice-list[data-demo-add-filter]')) {
     const field = document.getElementById(list.dataset.demoAddFilter);
     const popover = list.closest('m-popover');
     if (!field) continue;
     const sync = () => {
-      for (const choice of $$('s-choice', list)) choice.toggleAttribute('disabled', !!field.querySelector(`[data-key="${choice.getAttribute('value')}"]`));
+      for (const choice of $$('s-choice', list))
+        choice.toggleAttribute(
+          'disabled',
+          !!field.querySelector(`[data-key="${choice.getAttribute('value')}"]`),
+        );
     };
     list.addEventListener('change', () => {
       const key = list.values?.[0];
@@ -539,33 +996,83 @@
       for (const choice of $$('s-choice[selected]', list)) choice.removeAttribute('selected');
       if (!field.querySelector(`[data-key="${key}"]`)) {
         const [label, value] = FILTERS[key];
-        field.insertAdjacentHTML('beforeend', `<m-clickable-chip-group slot="chips" gap="none" data-key="${key}" accessibility-label="Filter: ${label} ${value}"><m-clickable-chip>${label}</m-clickable-chip><m-clickable-chip tone="info" removable>${value}</m-clickable-chip></m-clickable-chip-group>`);
+        field.insertAdjacentHTML(
+          'beforeend',
+          `<m-clickable-chip-group slot="chips" gap="none" data-key="${key}" accessibility-label="Filter: ${label} ${value}"><m-clickable-chip>${label}</m-clickable-chip><m-clickable-chip tone="info" removable>${value}</m-clickable-chip></m-clickable-chip-group>`,
+        );
       }
-      if (popover?.hideOverlay) popover.hideOverlay(); else popover?.removeAttribute('open');
+      if (popover?.hideOverlay) popover.hideOverlay();
+      else popover?.removeAttribute('open');
       sync();
     });
     field.addEventListener('remove', () => setTimeout(sync));
     field.addEventListener('clear', () => setTimeout(sync));
   }
-  // Component gallery: group filters.
-  const galleryFilter = $('[data-gallery-filter]');
-  if (galleryFilter) {
-    galleryFilter.addEventListener('click', (event) => {
-      const button = event.target.closest('button[data-group]');
-      if (!button) return;
-      for (const other of $$('button', galleryFilter)) other.setAttribute('aria-pressed', String(other === button));
-      const group = button.dataset.group;
-      const moving = $('.gallery.marquee');
-      if (moving) {
-        // In the marquee, cards of other groups dim (copies too).
-        for (const card of $$('.g-card', moving)) card.classList.toggle('is-dim', group !== 'all' && card.dataset.group !== group);
-        return;
-      }
-      for (const card of $$('.g-card')) card.hidden = group !== 'all' && card.dataset.group !== group;
+  // Home: the select trigger's brand color modal. A tile previews its color live: Molaris.registerTone("brand")
+  // repaints every brand-toned badge, progress bar and chip. "Use color" commits it to the trigger; closing the
+  // modal any other way goes back to the committed color.
+  const brandTone = (hex) => ({
+    surface: `color-mix(in srgb, ${hex} 14%, #fff)`,
+    fill: `color-mix(in srgb, ${hex} 14%, #fff)`,
+    fillHover: `color-mix(in srgb, ${hex} 22%, #fff)`,
+    fillActive: `color-mix(in srgb, ${hex} 30%, #fff)`,
+    accent: hex,
+    text: `color-mix(in srgb, ${hex} 45%, #000)`,
+    textSecondary: `color-mix(in srgb, ${hex} 60%, #000)`,
+    onAccent: '#fff',
+    border: hex,
+  });
+  const withMolaris = (fn) =>
+    window.Molaris?.registerTone
+      ? fn(window.Molaris)
+      : customElements.whenDefined('m-badge').then(() => window.Molaris && fn(window.Molaris));
+  for (const palette of $$('[data-demo-palette]')) {
+    const modal = palette.closest('s-modal');
+    const trigger = document.getElementById(palette.dataset.demoPalette);
+    const tiles = $$('button[data-color]', palette);
+    if (!modal || !trigger || !tiles.length) continue;
+    let committed = tiles.find((t) => t.hasAttribute('data-selected')) || tiles[0];
+    let picked = committed;
+    const paint = (tile) => {
+      picked = tile;
+      for (const t of tiles) t.toggleAttribute('data-selected', t === tile);
+      withMolaris((M) => M.registerTone('brand', brandTone(tile.dataset.color)));
+    };
+    paint(committed);
+    palette.addEventListener('click', (event) => {
+      const tile = event.target.closest?.('button[data-color]');
+      if (tile) paint(tile);
     });
+    // Captured on the modal: the button's own --hide command runs before a listener on the button, and the
+    // hide it causes would restore the old color before the commit could read the pick.
+    modal.addEventListener(
+      'click',
+      (event) => {
+        if (!event.composedPath().some((node) => node.hasAttribute?.('data-demo-commit'))) return;
+        committed = picked;
+        const { value, name, color } = picked.dataset;
+        if (typeof trigger.commit === 'function') trigger.commit(value, name);
+        else {
+          trigger.setAttribute('value', value);
+          trigger.setAttribute('display-value', name);
+        }
+        const swatch = trigger.querySelector('[slot="face"]');
+        if (swatch) swatch.style.background = color;
+      },
+      true,
+    );
+    const restore = () => {
+      if (picked !== committed) paint(committed);
+    };
+    modal.addEventListener('hide', restore);
+    modal.addEventListener('afterhide', restore);
   }
   // Banners that can be dismissed come back after a moment, so the demo stays useful.
   for (const banner of $$('m-banner[data-demo-return]')) {
-    banner.addEventListener('afterhide', () => setTimeout(() => { banner.hidden = false; }, 1600));
+    banner.addEventListener('afterhide', () =>
+      setTimeout(() => {
+        banner.hidden = false;
+      }, 1600),
+    );
   }
 })();

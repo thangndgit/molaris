@@ -18,9 +18,9 @@
 // Hover (trigger="hover", Molaris only): the pointer resting on the activator (the anchor element, else the parent
 // element) or focus inside it opens the popover after show-delay ms; leaving both the activator and the popover
 // closes it after hide-delay ms, so the pointer can cross the gap into the content. Escape closes it. Touch
-// screens don't hover: a tap on the activator toggles it. A click that sends a command to a hover-opened popover
-// pins it open (it no longer closes on leave), and a popover opened by `open` or a command is never closed by
-// hover. m-link and other interest-for sources that name an m-popover use the same delays and bridge.
+// screens don't hover: a tap on the activator toggles it. Hover owns a hover-opened popover: a click, or a
+// command other than hide, changes nothing, so it still closes when the pointer leaves. A popover opened by
+// `open` or a command is never closed by hover. m-link and other interest-for sources that name an m-popover use the same delays and bridge.
 // Events: show, aftershow, hide, afterhide, toggle (ToggleEvent with oldState/newState where supported).
 // Methods (Molaris additions; s-popover is driven by commands only): showOverlay(), hideOverlay(), toggleOverlay().
 import { p, defineSheet, scrollbarCss } from '../../internal/core.js';
@@ -432,13 +432,10 @@ class MPopover extends MolarisElement {
 
   #onCommand(event: CommandEvent): void {
     const command = event.command ?? '';
-    // A click on a hover-opened popover pins it: no longer hover-owned, so leaving won't close it.
-    if (this.#hoverOpen && this.#shown && command !== '--hide' && command !== 'hide-popover') {
-      this.#hoverOpen = false;
-      this.#clearTimers();
-      if (event.source instanceof Element) this.#source = event.source;
+    // Hover owns a hover-opened popover: a click that sends it a command neither closes nor pins it, so it
+    // still closes when the pointer leaves.
+    if (this.#hoverOpen && this.#shown && command !== '--hide' && command !== 'hide-popover')
       return;
-    }
     if (event.source instanceof Element) this.#source = event.source;
     const show = (): void => {
       this.open = true;
@@ -589,7 +586,8 @@ class MPopover extends MolarisElement {
   /** Whether an event's path is inside the popover, its source, its focus target or its anchor. */
   #isInside(event: Event): boolean {
     const path = event.composedPath();
-    const inside = [this, this.#source, this.#focusTarget(), this.#anchorNode()];
+    // The hover activator counts as inside: a click on it never dismisses a popover it hovers open.
+    const inside = [this, this.#source, this.#focusTarget(), this.#anchorNode(), this.#activator];
     return inside.some((el) => el && path.includes(el));
   }
 
@@ -617,6 +615,8 @@ class MPopover extends MolarisElement {
   }
 
   #listen(): void {
+    // Only a press made while open counts: one left over from before (it closed mid-press) must not dismiss it.
+    this.#pressedOutside = false;
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
     const doc = this.ownerDocument;

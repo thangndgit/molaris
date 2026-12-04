@@ -82,6 +82,27 @@ describe('m-popover trigger="hover"', () => {
     thumb.remove();
   });
 
+  it('ignores mouse clicks on the activator: hover alone opens and closes it', async () => {
+    const { thumb, el } = setup();
+    await el.updateComplete;
+    thumb.dispatchEvent(pointer('pointerenter'));
+    await sleep(40);
+    expect(el.open).toBe(true);
+    const span = thumb.querySelector('span')!;
+    const press = (type: string) =>
+      typeof PointerEvent === 'function'
+        ? new PointerEvent(type, { pointerType: 'mouse', bubbles: true, composed: true })
+        : Object.assign(new Event(type, { bubbles: true, composed: true }), {
+            pointerType: 'mouse',
+          });
+    span.dispatchEvent(press('pointerdown'));
+    span.dispatchEvent(press('pointerup'));
+    span.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    await sleep(40);
+    expect(el.open).toBe(true);
+    thumb.remove();
+  });
+
   it('keeps it open while the pointer crosses into the content (bridge)', async () => {
     const { thumb, el } = setup();
     thumb.dispatchEvent(pointer('pointerenter'));
@@ -117,14 +138,48 @@ describe('m-popover trigger="hover"', () => {
     thumb.remove();
   });
 
-  it('pins on a command instead of toggling closed', async () => {
+  it('ignores a command while hover-opened, and still closes on leave', async () => {
     const { thumb, el } = setup();
     thumb.dispatchEvent(pointer('pointerenter'));
     await sleep(40);
     el.dispatchEvent(Object.assign(new Event('command'), { command: '--toggle', source: thumb }));
+    await el.updateComplete;
+    expect(el.open).toBe(true);
     thumb.dispatchEvent(pointer('pointerleave'));
     await sleep(40);
-    expect(el.open).toBe(true);
+    expect(el.open).toBe(false);
     thumb.remove();
+  });
+});
+
+describe('m-popover light dismiss', () => {
+  it('ignores a stale outside press that began before reopen', async () => {
+    const el = document.createElement('m-popover') as PopoverEl;
+    el.textContent = 'Menu';
+    document.body.append(el);
+    await el.updateComplete;
+    el.showOverlay();
+    await el.updateComplete;
+    expect(el.open).toBe(true);
+
+    const press = (type: string) =>
+      typeof PointerEvent === 'function'
+        ? new PointerEvent(type, { pointerType: 'mouse', bubbles: true, composed: true })
+        : Object.assign(new Event(type, { bubbles: true, composed: true }), {
+            pointerType: 'mouse',
+          });
+
+    // Press outside while open, close mid-press, reopen, then release: must stay open.
+    document.body.dispatchEvent(press('pointerdown'));
+    el.hideOverlay();
+    await el.updateComplete;
+    expect(el.open).toBe(false);
+    el.showOverlay();
+    await el.updateComplete;
+    expect(el.open).toBe(true);
+    document.body.dispatchEvent(press('pointerup'));
+    await el.updateComplete;
+    expect(el.open).toBe(true);
+    el.remove();
   });
 });

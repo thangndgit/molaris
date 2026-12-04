@@ -8,7 +8,7 @@ export function renderHome(L, C, comps) {
   const hero = `<section class="hero is-screen" data-spotlight>
   <div class="wrap hero-center">
     <span class="pill"><span class="dot is-molaris"></span>v${C.VERSION} · MIT · Built on Polaris web components</span>
-    <h1><span>Polaris, <em>plus</em> the parts</span> <span>the admin needs.</span></h1>
+    <h1><span><b class="outline-word">Molaris</b> fills in</span> <span>what Polaris leaves out.</span></h1>
     <p class="lede">An <code>m-*</code> twin for every Polaris web component, plus the AI tone, indicators, loading and filters Shopify's admin uses.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" data-magnetic href="${C.href.gettingStarted}">Get started ${icon('arrow', 16)}</a>
@@ -82,9 +82,6 @@ export function renderHome(L, C, comps) {
   <div class="feature-body"><div class="feature-title"><h3>${title}</h3><a class="feature-link" href="${link}" aria-label="Try ${title} in the playground">${icon('arrow', 14)}</a></div><p>${text}</p></div>
 </div>`;
 
-  const chip = (k, v) =>
-    `<m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: ${k} ${v}"><m-clickable-chip>${k}</m-clickable-chip><m-clickable-chip tone="info" removable>${v}</m-clickable-chip></m-clickable-chip-group>`;
-
   const features = `<section class="section section-alt is-screen">
   <div class="wrap">
     <div class="section-head is-row" data-reveal>
@@ -95,8 +92,8 @@ export function renderHome(L, C, comps) {
       ${feature(
         'wide',
         'AI tone and indicators',
-        'Mark what AI wrote, and show what changed.',
-        '<div class="demo-pair"><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" indicator></m-text-field><m-text-field label="Handle" value="linen-overshirt" tone="info" indicator indicator-label="Changed"></m-text-field></div>',
+        'Mark what AI wrote, on text fields and pickers alike.',
+        '<div class="demo-pair"><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" indicator></m-text-field><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field></div>',
         pg('text-field', 'magic'),
       )}
       ${feature(
@@ -108,17 +105,17 @@ export function renderHome(L, C, comps) {
       )}
       ${feature(
         '',
-        'Filter menus',
-        'Arrow keys and an Enter hint.',
-        '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><s-choice value="columbia" selected>Columbia</s-choice><s-choice value="matitmui">Matitmui</s-choice><s-choice value="other">Other</s-choice></m-choice-list>',
-        pg('choice-list'),
+        'Selects that open anything',
+        'Looks like a select, opens a modal.',
+        '<m-select-trigger id="home-color-trigger" label="Brand color" value="purple" display-value="Purple" command-for="home-color-modal"><span slot="face" class="demo-swatch" style="background:#8051FF"></span></m-select-trigger><s-modal id="home-color-modal" heading="Brand color"><s-stack gap="base" data-demo-palette="home-color-trigger"><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center"><s-text type="strong">From your logo</s-text><m-badge tone="magic">Suggested by AI</m-badge></s-stack><div class="demo-palette"><button type="button" class="demo-palette-tile" data-color="#8051FF" data-value="purple" data-name="Purple" aria-label="Purple, #8051FF" data-selected><span class="demo-palette-dot" style="background:#8051FF"></span><s-text type="strong">Purple</s-text><s-text color="subdued">#8051FF</s-text></button><button type="button" class="demo-palette-tile" data-color="#C9B48F" data-value="sand" data-name="Sand" aria-label="Sand, #C9B48F"><span class="demo-palette-dot" style="background:#C9B48F"></span><s-text type="strong">Sand</s-text><s-text color="subdued">#C9B48F</s-text></button></div></s-stack><s-stack gap="small-200"><s-text type="strong">More colors</s-text><div class="demo-palette"><button type="button" class="demo-palette-tile" data-color="#2C6ECB" data-value="ocean" data-name="Ocean" aria-label="Ocean, #2C6ECB"><span class="demo-palette-dot" style="background:#2C6ECB"></span><s-text type="strong">Ocean</s-text><s-text color="subdued">#2C6ECB</s-text></button><button type="button" class="demo-palette-tile" data-color="#29845A" data-value="forest" data-name="Forest" aria-label="Forest, #29845A"><span class="demo-palette-dot" style="background:#29845A"></span><s-text type="strong">Forest</s-text><s-text color="subdued">#29845A</s-text></button><button type="button" class="demo-palette-tile" data-color="#E8604C" data-value="coral" data-name="Coral" aria-label="Coral, #E8604C"><span class="demo-palette-dot" style="background:#E8604C"></span><s-text type="strong">Coral</s-text><s-text color="subdued">#E8604C</s-text></button><button type="button" class="demo-palette-tile" data-color="#303030" data-value="ink" data-name="Ink" aria-label="Ink, #303030"><span class="demo-palette-dot" style="background:#303030"></span><s-text type="strong">Ink</s-text><s-text color="subdued">#303030</s-text></button></div></s-stack><s-divider></s-divider><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><s-text type="strong">Preview</s-text><s-text color="subdued">Painted live by Molaris.registerTone()</s-text></s-stack><div class="demo-brand-preview"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><s-text type="strong">Spring drop</s-text><m-badge tone="brand">Scheduled</m-badge></s-stack><m-progress tone="brand" value="5" max="8" label="Launch checklist" show-value></m-progress><s-stack direction="inline" gap="small-200"><m-clickable-chip tone="brand">New arrivals</m-clickable-chip><m-clickable-chip tone="brand">Linen</m-clickable-chip></s-stack></div></s-stack></s-stack><s-button slot="secondary-actions" commandfor="home-color-modal" command="--hide">Cancel</s-button><s-button slot="primary-action" variant="primary" data-demo-commit commandfor="home-color-modal" command="--hide">Use color</s-button></s-modal>',
+        pg('select-trigger', 'brand-color'),
       )}
       ${feature(
         'wide',
-        'Pickers that show AI',
-        'Colors and dates AI chose, marked like any field. Pick a color from the screen.',
-        '<div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-date-field label="Publish on" value="2026-12-24" tone="magic" indicator></m-date-field></div>',
-        pg('color-field'),
+        'Popovers, extended',
+        'Open on hover, or hang from another element.',
+        '<div class="demo-pair is-popovers"><div class="demo-hover"><span class="demo-thumb" tabindex="0" role="img" aria-label="Linen overshirt, sand"><m-popover trigger="hover" placement="bottom-start"><div class="demo-hover-card"><span class="demo-thumb is-lg" aria-hidden="true"></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Sand · 3 sizes · 12 in stock</s-text><s-badge tone="success">Active</s-badge></span></div></m-popover></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Hover the photo</s-text></span></div><div class="demo-stack"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div></div>',
+        pg('popover', 'hover-card'),
       )}
       ${feature(
         '',
@@ -129,17 +126,17 @@ export function renderHome(L, C, comps) {
       )}
       ${feature(
         '',
-        'Anchored popovers',
-        'Anchored to another element. Add a filter.',
-        '<m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover>',
-        pg('popover'),
+        'Card, back again',
+        'Polaris 2 dropped Card. Molaris brings it back.',
+        '<m-card heading="Shipping"><s-text color="subdued">Ships in 2–4 business days from Hanoi.</s-text></m-card>',
+        pg('card'),
       )}
       ${feature(
         'wide',
         'Index search filters',
         'Chips on one line that scrolls, like the admin.',
-        `<m-search-field label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter" data-demo-filters>${chip('Status is', 'Active, Draft')}${chip('Vendor is', 'Columbia')}${chip('Tag is', 'Image_Done')}</m-search-field>`,
-        pg('search-field'),
+        '<m-search-field id="home-search" controls="home-search-menu" data-demo-index="home-token-menu" label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><m-popover id="home-search-menu" anchor="home-search" max-block-size="320px"><div data-menu></div></m-popover><m-popover id="home-token-menu" max-block-size="320px"><div data-menu></div></m-popover>',
+        pg('search-field', 'filters'),
       )}
       ${feature(
         '',
@@ -167,10 +164,10 @@ export function renderHome(L, C, comps) {
       )}
       ${feature(
         '',
-        'Card, back again',
-        'Polaris 2 dropped Card. Molaris brings it back.',
-        '<m-card heading="Shipping"><s-text color="subdued">Ships in 2–4 business days from Hanoi.</s-text></m-card>',
-        pg('card'),
+        'Filter menus',
+        'Arrow keys and an Enter hint.',
+        '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><s-choice value="northwind" selected>Northwind</s-choice><s-choice value="fieldhouse">Fieldhouse</s-choice><s-choice value="other">Other</s-choice></m-choice-list>',
+        pg('choice-list', 'keyboard'),
       )}
     </div>
   </div>

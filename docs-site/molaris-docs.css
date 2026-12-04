@@ -2735,7 +2735,7 @@ pre {
   }
 }
 
-/* The closing line, take 2: the whole word flips, hollow "Polaris." to solid "Molaris.", the site's own markers. */
+/* The closing line, take 3: solid "Polaris." flips to an outlined "Molaris.", so the new word is the one that stands out. */
 .flip-word {
   display: inline-grid;
   margin-block: -0.1em;
@@ -2748,7 +2748,8 @@ pre {
   justify-self: start;
   font-weight: inherit;
 }
-.flip-word b:first-child {
+.flip-word b:last-child,
+.outline-word {
   color: transparent;
   -webkit-text-stroke: max(1.5px, 0.022em) var(--ink);
 }
@@ -2802,6 +2803,62 @@ pre {
 .flip-word b:last-child {
   transform: translateY(120%);
 }
+/* without motion the line rests on "Molaris." */
+@media (prefers-reduced-motion: reduce) {
+  .flip-word b:first-child {
+    visibility: hidden;
+  }
+  .flip-word b:last-child {
+    transform: none;
+  }
+}
+/* the hero's outlined "Molaris" keeps its weight; the split words inherit the stroke */
+.outline-word {
+  font-weight: inherit;
+}
+
+/* Home: hover card tile. A thumbnail opens a small product card on hover or focus. */
+.demo-hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.demo-hover-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+.demo-thumb {
+  flex: none;
+  display: block;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #e9dcc4, #c9b48f);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.demo-thumb:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.demo-thumb.is-lg {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 8px;
+}
+.demo-hover-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-inline-size: 240px;
+}
+.demo-hover-card s-badge {
+  justify-self: start;
+  margin-top: 4px;
+}
 
 /* ==== Stacked sections (home) ===========================================================================
    Each section sticks under the header and holds for --dwell of scrolling, then the next slides over it like a
@@ -2818,13 +2875,17 @@ html.fx-stack .fx {
   position: sticky;
   top: var(--header);
 }
-html.fx-stack .fx:not(:last-child) {
-  margin-bottom: var(--dwell);
+/* The hold is the next section's top margin, not this one's bottom margin: a sticky box keeps its margin box
+   inside main, so a long bottom margin let the gallery come unstuck before the last section arrived, and the
+   section behind showed through the gap. */
+html.fx-stack .fx + .fx {
+  margin-top: var(--dwell);
 }
-/* The components gallery holds three times as long, so scrolling runs the marquee through more cards. */
-html.fx-stack .fx.gallery-section:not(:last-child) {
-  margin-bottom: calc(var(--dwell) * 3);
+html.fx-stack .fx.gallery-section + .fx {
+  margin-top: calc(var(--dwell) * 5);
 }
+/* The components gallery holds five times as long (150vh on desktop, 90vh on phones), so there is time to filter and scroll the marquee through more cards. */
+
 html.fx-stack .fx.is-screen {
   min-height: calc(100svh - var(--header));
 }
@@ -3114,4 +3175,96 @@ a:hover .ext {
   a:hover .ext {
     transform: none;
   }
+}
+
+/* Home: the select trigger's swatch, and the popovers tile that holds two demos side by side. */
+.demo-swatch {
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+/* Home: the brand color modal. Tiles are plain buttons, so hover and the pick share one look: an ink ring. */
+.demo-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.demo-palette-tile {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  min-inline-size: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e3e3e3;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.demo-palette-tile:hover,
+.demo-palette-tile[data-selected] {
+  box-shadow: inset 0 0 0 2px #303030;
+}
+.demo-palette-tile:focus-visible {
+  outline: 2px solid #005bd3;
+  outline-offset: 2px;
+}
+.demo-palette-tile s-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-palette-dot {
+  grid-row: span 2;
+  display: block;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.demo-brand-preview {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7f7f7;
+}
+@media (max-width: 520px) {
+  .demo-palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-palette-tile {
+    transition: none;
+  }
+}
+
+.demo-pair.is-popovers {
+  align-items: center;
+  gap: 24px;
+}
+.demo-stack {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.demo-hover-card .demo-thumb {
+  cursor: auto;
+}
+/* room for the outline past the last glyph (the period), given back with a negative margin so spacing stays */
+.flip-word {
+  padding-inline: 0.02em 0.12em;
+  margin-inline: -0.02em -0.12em;
+}
+/* the filters sit above the marquee rows and anything the stacked sections layer nearby */
+.g-filter {
+  position: relative;
+  z-index: 3;
 }

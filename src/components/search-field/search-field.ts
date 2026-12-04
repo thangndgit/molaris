@@ -44,44 +44,96 @@ import { findById } from '../popover/popover.js';
 import { css } from '../../internal/literals.js';
 
 const FILTERS_CSS = css`
-/* the query and, with filters, the filters before it */
-.track { display: flex; flex: 1 1 auto; align-items: center; gap: ${p('space-100', '.25rem')}; min-inline-size: 0; }
-.track > input { flex: 1 1 auto; }
-.has-filters .prefix-wrapper { flex: none; }
-.has-filters .track > input { flex: 1 0 8rem; inline-size: auto; min-inline-size: 6rem; }
-.chips slot::slotted(*), .pending slot::slotted(*) { flex: none; }
+  /* the query and, with filters, the filters before it */
+  .track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: ${p('space-100', '.25rem')};
+    min-inline-size: 0;
+  }
+  .track > input {
+    flex: 1 1 auto;
+  }
+  .has-filters .prefix-wrapper {
+    flex: none;
+  }
+  .has-filters .track > input {
+    flex: 1 0 8rem;
+    inline-size: auto;
+    min-inline-size: 6rem;
+  }
+  .chips slot::slotted(*),
+  .pending slot::slotted(*) {
+    flex: none;
+  }
 
-/* scroll (default): one line that scrolls sideways, no scrollbar, faded where it's clipped */
-.has-filters:not(.wrap) .track {
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-  white-space: nowrap;
-  /* Its content doesn't size the field: without this, the one-line row of filters becomes the field's minimum
+  /* scroll (default): one line that scrolls sideways, no scrollbar, faded where it's clipped */
+  .has-filters:not(.wrap) .track {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    white-space: nowrap;
+    /* Its content doesn't size the field: without this, the one-line row of filters becomes the field's minimum
      width and stretches it out of any grid or flex parent instead of scrolling. */
-  contain: inline-size;
-  /* room for focus rings of chips at the clipped edges */
-  padding: ${p('space-050', '.125rem')};
-  margin: calc(${p('space-050', '.125rem')} * -1);
-  --m-fade: ${p('space-600', '1.5rem')};
-}
-.has-filters:not(.wrap) .track::-webkit-scrollbar { display: none; }
-.track.fade-start { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade)); }
-.track.fade-end { mask-image: linear-gradient(to left, transparent, #000 var(--m-fade)); }
-.track.fade-start.fade-end { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade), #000 calc(100% - var(--m-fade)), transparent); }
-:host(:dir(rtl)) .track.fade-start { mask-image: linear-gradient(to left, transparent, #000 var(--m-fade)); }
-:host(:dir(rtl)) .track.fade-end { mask-image: linear-gradient(to right, transparent, #000 var(--m-fade)); }
+    contain: inline-size;
+    /* room for focus rings of chips at the clipped edges */
+    padding: ${p('space-050', '.125rem')};
+    margin: calc(${p('space-050', '.125rem')} * -1);
+    --m-fade: ${p('space-600', '1.5rem')};
+  }
+  .has-filters:not(.wrap) .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track.fade-start {
+    mask-image: linear-gradient(to right, transparent, #000 var(--m-fade));
+  }
+  .track.fade-end {
+    mask-image: linear-gradient(to left, transparent, #000 var(--m-fade));
+  }
+  .track.fade-start.fade-end {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--m-fade),
+      #000 calc(100% - var(--m-fade)),
+      transparent
+    );
+  }
+  :host(:dir(rtl)) .track.fade-start {
+    mask-image: linear-gradient(to left, transparent, #000 var(--m-fade));
+  }
+  :host(:dir(rtl)) .track.fade-end {
+    mask-image: linear-gradient(to right, transparent, #000 var(--m-fade));
+  }
 
-/* wrap: filters wrap onto more lines and the field grows */
-.input-wrapper.has-filters.wrap { white-space: normal; padding-block: ${p('space-100', '.25rem')}; }
-@media (min-width: 48rem), (pointer: fine) {
-  .input-wrapper.has-filters.wrap { padding-block: ${p('space-150', '.375rem')}; }
-}
-.has-filters.wrap .track { flex-wrap: wrap; }
-.chips { display: contents; }
-.pending { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
-.chips[hidden], .pending[hidden] { display: none; }
+  /* wrap: filters wrap onto more lines and the field grows */
+  .input-wrapper.has-filters.wrap {
+    white-space: normal;
+    padding-block: ${p('space-100', '.25rem')};
+  }
+  @media (min-width: 48rem), (pointer: fine) {
+    .input-wrapper.has-filters.wrap {
+      padding-block: ${p('space-150', '.375rem')};
+    }
+  }
+  .has-filters.wrap .track {
+    flex-wrap: wrap;
+  }
+  .chips {
+    display: contents;
+  }
+  .pending {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    white-space: nowrap;
+  }
+  .chips[hidden],
+  .pending[hidden] {
+    display: none;
+  }
 `;
 defineSheet('search-field-filters', () => FILTERS_CSS);
 
@@ -168,7 +220,9 @@ class MSearchField extends MolarisInputField {
     this.control.addEventListener('focus', () => this.#revealQuery());
     this.control.addEventListener('input', () => this.#revealQuery());
     track.addEventListener('scroll', () => this.#updateFade(), { passive: true });
-    track.addEventListener('wheel', (event) => this.#onWheel(event as WheelEvent), { passive: false });
+    track.addEventListener('wheel', (event) => this.#onWheel(event as WheelEvent), {
+      passive: false,
+    });
     this.addEventListener('focusin', () => this.requestRender());
     // After a frame, so focus moving between the query and a chip doesn't count as leaving the field.
     this.addEventListener('focusout', () => requestAnimationFrame(() => this.requestRender()));
@@ -288,7 +342,8 @@ class MSearchField extends MolarisInputField {
    * its end the wheel scrolls the page again.
    */
   #onWheel(event: WheelEvent): void {
-    if (!this.#scrolls() || !this.#track || event.shiftKey || event.ctrlKey || event.metaKey) return;
+    if (!this.#scrolls() || !this.#track || event.shiftKey || event.ctrlKey || event.metaKey)
+      return;
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     const track = this.#track;
     const max = track.scrollWidth - track.clientWidth;
@@ -464,6 +519,8 @@ class MSearchField extends MolarisInputField {
     if (id) {
       control.setAttribute('role', 'combobox');
       control.setAttribute('aria-autocomplete', 'list');
+      // A combobox shows its own list: the browser's saved-entry suggestions would cover it.
+      if (!this.str('autocomplete')) control.autocomplete = 'off';
     } else {
       control.removeAttribute('role');
       control.removeAttribute('aria-autocomplete');

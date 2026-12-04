@@ -30,4 +30,31 @@ describe('m-select', () => {
     expect(saw).toBe(true);
     el.remove();
   });
+
+  it('shows the face slot before the value, ignored as an option', async () => {
+    const el = document.createElement('m-select') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    };
+    el.setAttribute('label', 'Color');
+    el.innerHTML =
+      '<span slot="face" class="swatch"></span><s-option value="blue">Blue</s-option><s-option value="red">Red</s-option>';
+    document.body.append(el);
+    await el.updateComplete;
+    const face = el.shadowRoot!.querySelector('.face') as HTMLElement;
+    expect(face.hidden).toBe(false);
+    expect(el.shadowRoot!.querySelector('.value')!.textContent).toBe('Blue');
+    expect(el.shadowRoot!.querySelectorAll('select option').length).toBe(2);
+    el.remove();
+  });
+
+  it('hides the face box without a face', async () => {
+    const el = document.createElement('m-select') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    };
+    el.innerHTML = '<s-option value="a">A</s-option>';
+    document.body.append(el);
+    await el.updateComplete;
+    expect((el.shadowRoot!.querySelector('.face') as HTMLElement).hidden).toBe(true);
+    el.remove();
+  });
 });

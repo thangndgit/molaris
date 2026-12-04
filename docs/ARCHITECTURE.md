@@ -44,22 +44,22 @@ Theme resolution today: `snippets/import-map.liquid` maps `@theme/molaris-*` →
 
 **Config (`window.MolarisConfig` before load):**
 
-| Key | Effect |
-|---|---|
-| `autoDefine: false` | Skip automatic `define()` |
-| `prefix` | Tag prefix (default `'m'`) |
-| `currencyCode` | Money field `auto` currency |
+| Key                 | Effect                      |
+| ------------------- | --------------------------- |
+| `autoDefine: false` | Skip automatic `define()`   |
+| `prefix`            | Tag prefix (default `'m'`)  |
+| `currencyCode`      | Money field `auto` currency |
 
 **Public runtime API (`window.Molaris` / exports):**
 
-| Member | Description |
-|---|---|
-| `version` | Semver string from `package.json` / `src/version.ts` |
-| `ready` | `Promise<boolean>` — Polaris `s-icon` defined within 6s |
-| `define(prefix?)` | Register elements |
-| `registerTone(name, spec)` | Add/replace a tone; rebuilds sheets; re-renders tracked instances |
-| `tones` | Registered tone names |
-| `DESKTOP_QUERY` | `'(min-width: 48rem), (pointer: fine)'` |
+| Member                                  | Description                                                                                                          |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `version`                               | Semver string from `package.json` / `src/version.ts`                                                                 |
+| `ready`                                 | `Promise<boolean>` — Polaris `s-icon` defined within 6s                                                              |
+| `define(prefix?)`                       | Register elements                                                                                                    |
+| `registerTone(name, spec)`              | Add/replace a tone; rebuilds sheets; re-renders tracked instances                                                    |
+| `tones`                                 | Registered tone names                                                                                                |
+| `DESKTOP_QUERY`                         | `'(min-width: 48rem), (pointer: fine)'`                                                                              |
 | `scrollbarCss(selector, { spacious? })` | Named export of molaris-core: Polaris scroll-box CSS for shadow sheets (see [CONCEPTS.md](./CONCEPTS.md#scrollbars)) |
 
 Also exported for extension authors: element classes, `MolarisElement`, `createContext`, `ContextProvider`, `ContextConsumer`, `scrollbarCss`.
@@ -81,19 +81,19 @@ Also exported for extension authors: element classes, `MolarisElement`, `createC
 
 Modeled after Polaris-style bases (described in comments; not copied):
 
-| Feature | Behaviour |
-|---|---|
-| `static props` | Type `'string' \| 'boolean' \| 'number'` or `{ type, default, min, max, floor }` → observed attrs + camelCase properties |
-| `static colorProps` | Attr → CSS custom property on the host |
-| `static events` | Installs `on<event>` handler properties |
-| React 18 aliases | Lowercased camelCase attrs (`commandfor`) map to kebab (`command-for`) |
-| Boolean `"false"` | Treated as off (attribute removed) |
-| Update batching | Microtask `requestRender` → `willUpdate` → controllers → `render` → `updated`; `updateComplete` |
-| Controllers | Lit-style `{ hostConnected, hostDisconnected, hostUpdate, hostUpdated }` |
-| Shadow | Open; optional `delegatesFocus`; sheets `base` then `static.sheets` |
-| `ElementInternals` | Attached once; exposed via private `internalsOf(el)` |
-| Tone | Own registered attr, else `<m-tone-context>` if `inheritsTone`, else `'auto'`. `tone="auto"` opts out of context. Custom state `tone-*` for inheritance |
-| Breakpoint | Shared `matchMedia(DESKTOP_QUERY)` via `watchBreakpoint()` |
+| Feature             | Behaviour                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `static props`      | Type `'string' \| 'boolean' \| 'number'` or `{ type, default, min, max, floor }` → observed attrs + camelCase properties                                |
+| `static colorProps` | Attr → CSS custom property on the host                                                                                                                  |
+| `static events`     | Installs `on<event>` handler properties                                                                                                                 |
+| React 18 aliases    | Lowercased camelCase attrs (`commandfor`) map to kebab (`command-for`)                                                                                  |
+| Boolean `"false"`   | Treated as off (attribute removed)                                                                                                                      |
+| Update batching     | Microtask `requestRender` → `willUpdate` → controllers → `render` → `updated`; `updateComplete`                                                         |
+| Controllers         | Lit-style `{ hostConnected, hostDisconnected, hostUpdate, hostUpdated }`                                                                                |
+| Shadow              | Open; optional `delegatesFocus`; sheets `base` then `static.sheets`                                                                                     |
+| `ElementInternals`  | Attached once; exposed via private `internalsOf(el)`                                                                                                    |
+| Tone                | Own registered attr, else `<m-tone-context>` if `inheritsTone`, else `'auto'`. `tone="auto"` opts out of context. Custom state `tone-*` for inheritance |
+| Breakpoint          | Shared `matchMedia(DESKTOP_QUERY)` via `watchBreakpoint()`                                                                                              |
 
 ### 2.3 `molaris-context` — community context protocol
 
@@ -113,14 +113,14 @@ Modeled after Polaris-style bases (described in comments; not copied):
 
 **Loading (`setLoading`):**
 
-| Rule | Spec |
-|---|---|
-| Freeze | `.loading` + `aria-busy` + `inert` (no hover, caret, focus, Tab) |
-| Dim | Direct children opacity `.45`, **except** native `<select>` overlay and `.m-badge` |
-| Badge | `.m-badge` at `z-index: 2` |
-| Sheen | `::after`, `z-index: 1`, 12% neutral or 24% toned accent, `1.2s` linear |
-| Reduced motion | `1.6s` pulse to opacity `.35` |
-| Host | `:host([loading]) { cursor: progress }` |
+| Rule           | Spec                                                                               |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Freeze         | `.loading` + `aria-busy` + `inert` (no hover, caret, focus, Tab)                   |
+| Dim            | Direct children opacity `.45`, **except** native `<select>` overlay and `.m-badge` |
+| Badge          | `.m-badge` at `z-index: 2`                                                         |
+| Sheen          | `::after`, `z-index: 1`, 12% neutral or 24% toned accent, `1.2s` linear            |
+| Reduced motion | `1.6s` pulse to opacity `.35`                                                      |
+| Host           | `:host([loading]) { cursor: progress }`                                            |
 
 **Tone + focus (fields):**
 
@@ -138,13 +138,13 @@ Convention: every declared attribute is also a camelCase property. UI copy is En
 
 ### 3.1 `<m-tone-context>`
 
-| | |
-|---|---|
-| Class | `MToneContext` |
-| Props | `tone` |
-| Sheets | `tone-context` (`display: contents`) |
-| Slot | default |
-| Notes | Layout-free provider; fields with `inheritsTone` consume it. Banner / badge / progress / chip do **not**. |
+|        |                                                                                                           |
+| ------ | --------------------------------------------------------------------------------------------------------- |
+| Class  | `MToneContext`                                                                                            |
+| Props  | `tone`                                                                                                    |
+| Sheets | `tone-context` (`display: contents`)                                                                      |
+| Slot   | default                                                                                                   |
+| Notes  | Layout-free provider; fields with `inheritsTone` consume it. Banner / badge / progress / chip do **not**. |
 
 ### 3.2 Fields — shared surface
 
@@ -156,12 +156,12 @@ Convention: every declared attribute is also a camelCase property. UI copy is En
 
 #### `<m-select>` — `MSelect`
 
-| Attr | Type |
-|---|---|
-| `label`, `label-accessibility-visibility`, `name`, `value`, `placeholder` | string |
-| `disabled`, `required`, `indicator`, `loading` | boolean |
-| `details`, `error`, `icon`, `tone`, `indicator-label` | string |
-| + color props | string |
+| Attr                                                                      | Type    |
+| ------------------------------------------------------------------------- | ------- |
+| `label`, `label-accessibility-visibility`, `name`, `value`, `placeholder` | string  |
+| `disabled`, `required`, `indicator`, `loading`                            | boolean |
+| `details`, `error`, `icon`, `tone`, `indicator-label`                     | string  |
+| + color props                                                             | string  |
 
 - Light-DOM children: `s-option` / `option`, `s-option-group` / `optgroup` (MutationObserver rebuild).
 - Invisible native `<select>` overlay + painted value + `s-icon type="select"`.
@@ -181,30 +181,30 @@ Shared methods: `value`, `form`, `focus`, `blur`, `select()`, `commitValue()`, `
 
 Slot: `accessory`.
 
-| Element | Extra / overrides |
-|---|---|
-| `<m-text-field>` | `icon`, `prefix`, `suffix`, `max-length`, `min-length` |
-| `<m-text-area>` | `control=textarea`, `floatingLabel=false`, `counter=bottom`, `rows` (default 2), length props; no icon/prefix/suffix props |
-| `<m-email-field>` | `inputType=email`, `defaultAutocomplete=email`, length props |
-| `<m-url-field>` | `inputType=url`, `defaultAutocomplete=url`, icon/prefix/suffix, length props |
-| `<m-password-field>` | Reveal trailing (`view`/`hide`); length props; autocomplete stays base `'on'` |
-| `<m-search-field>` | Prefix defaults to `search` icon; clear trailing; length props; slots `chips`/`pending`; `controls`; `filterOverflow` (`scroll`/`wrap`); `clearButton` (`auto`/`focus`/`none`); cancelable `clear` |
-| `<m-number-field>` | `min`/`max`/`step`/`input-mode`/`prefix`/`suffix`; **`type=text`** + char filter; steppers (chevrons desktop, +/− touch); ↑/↓ keys; `stepBy()`; `role=spinbutton` |
-| `<m-money-field>` | `inputType=number`; `min` default **0**; `currency-code` (`auto` → `MolarisConfig.currencyCode` → `Shopify.currency.active` → `USD`); `Intl` symbol prefix; blurs on wheel while focused; no steppers |
-| `<m-color-field>` | Swatch + `s-color-picker` panel (`AnchoredPanel`); `prefixNode()` swatch; opt-in `eyedropper`; hex (+ alpha) |
-| `<m-date-field>` | Calendar icon + `s-date-picker` panel; `YYYY-MM-DD`; `invalid` / `viewchange` |
-| `<m-checkbox>` | Choice box; tone wash on the box only; `loading` sheen on the row |
-| `<m-text>` / `<m-link>` | Typography twins; Molaris adds `line-clamp` (`clamp.ts`); command/interest helpers from `command.ts` |
+| Element                 | Extra / overrides                                                                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<m-text-field>`        | `icon`, `prefix`, `suffix`, `max-length`, `min-length`                                                                                                                                                |
+| `<m-text-area>`         | `control=textarea`, `floatingLabel=false`, `counter=bottom`, `rows` (default 2), length props; no icon/prefix/suffix props                                                                            |
+| `<m-email-field>`       | `inputType=email`, length props                                                                                                                                                                       |
+| `<m-url-field>`         | `inputType=url`, icon/prefix/suffix, length props                                                                                                                                                     |
+| `<m-password-field>`    | Reveal trailing (`view`/`hide`); length props; autocomplete stays base `'off'`                                                                                                                        |
+| `<m-search-field>`      | Prefix defaults to `search` icon; clear trailing; length props; slots `chips`/`pending`; `controls`; `filterOverflow` (`scroll`/`wrap`); `clearButton` (`auto`/`focus`/`none`); cancelable `clear`    |
+| `<m-number-field>`      | `min`/`max`/`step`/`input-mode`/`prefix`/`suffix`; **`type=text`** + char filter; steppers (chevrons desktop, +/− touch); ↑/↓ keys; `stepBy()`; `role=spinbutton`                                     |
+| `<m-money-field>`       | `inputType=number`; `min` default **0**; `currency-code` (`auto` → `MolarisConfig.currencyCode` → `Shopify.currency.active` → `USD`); `Intl` symbol prefix; blurs on wheel while focused; no steppers |
+| `<m-color-field>`       | Swatch + `s-color-picker` panel (`AnchoredPanel`); `prefixNode()` swatch; opt-in `eyedropper`; hex (+ alpha)                                                                                          |
+| `<m-date-field>`        | Calendar icon + `s-date-picker` panel; `YYYY-MM-DD`; `invalid` / `viewchange`                                                                                                                         |
+| `<m-checkbox>`          | Choice box; tone wash on the box only; `loading` sheen on the row                                                                                                                                     |
+| `<m-text>` / `<m-link>` | Typography twins; Molaris adds `line-clamp` (`clamp.ts`); command/interest helpers from `command.ts`                                                                                                  |
 
 Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; floating label when empty and unadorned (text-area never floats).
 
 ### 3.3 `<m-banner>` — `MBanner`
 
-| Attr | Type | Notes |
-|---|---|---|
-| `tone` | string | Does **not** inherit tone context |
-| `heading` | string | |
-| `dismissible` | boolean | |
+| Attr          | Type    | Notes                             |
+| ------------- | ------- | --------------------------------- |
+| `tone`        | string  | Does **not** inherit tone context |
+| `heading`     | string  |                                   |
+| `dismissible` | boolean |                                   |
 
 - Events: `dismiss` (**cancelable**), `afterhide`. `ondismiss` / `onafterhide` installed.
 - `dismiss()`: if `dismiss` not cancelled → `hidden = true` → `afterhide`.
@@ -215,27 +215,27 @@ Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; flo
 
 ### 3.4 `<m-badge>` — `MBadge`
 
-| Attr | Type | Notes |
-|---|---|---|
-| `tone` | string | Polaris set includes `neutral`, `caution`; other registered tones → `.tinted` |
-| `color` | string | `base` \| `strong` |
-| `size` | string | `base` \| `large` \| `large-100` |
-| `icon` | string | icon-only when slot empty |
-| `loading` | boolean | Molaris-only |
+| Attr      | Type    | Notes                                                                         |
+| --------- | ------- | ----------------------------------------------------------------------------- |
+| `tone`    | string  | Polaris set includes `neutral`, `caution`; other registered tones → `.tinted` |
+| `color`   | string  | `base` \| `strong`                                                            |
+| `size`    | string  | `base` \| `large` \| `large-100`                                              |
+| `icon`    | string  | icon-only when slot empty                                                     |
+| `loading` | boolean | Molaris-only                                                                  |
 
 - Slot: default label. Creates `s-icon` when `icon` set.
 - No `colorProps`, no tone inheritance.
 
 ### 3.5 `<m-progress>` — `MProgress`
 
-| Attr | Type | Notes |
-|---|---|---|
-| `value` | number | **Absent** = indeterminate; empty string parses as `0` |
-| `max` | number | default `1` |
-| `tone` | string | `magic` gets AI gradient via `[tone="magic"]` attr selector |
-| `accessibility-label`, `label` | string | `label` is Molaris-only |
-| `show-value` | boolean | Molaris-only; ignored when indeterminate |
-| `size` | string | `small` \| `base` \| `large` (Molaris) |
+| Attr                           | Type    | Notes                                                       |
+| ------------------------------ | ------- | ----------------------------------------------------------- |
+| `value`                        | number  | **Absent** = indeterminate; empty string parses as `0`      |
+| `max`                          | number  | default `1`                                                 |
+| `tone`                         | string  | `magic` gets AI gradient via `[tone="magic"]` attr selector |
+| `accessibility-label`, `label` | string  | `label` is Molaris-only                                     |
+| `show-value`                   | boolean | Molaris-only; ignored when indeterminate                    |
+| `size`                         | string  | `small` \| `base` \| `large` (Molaris)                      |
 
 - ARIA `role=progressbar`; reduced-motion pulse for indeterminate.
 - No Polaris child elements; tokens only. No events.
@@ -246,24 +246,24 @@ Label layout: outside on desktop (`watchBreakpoint` / CSS), inside on touch; flo
 
 **Molaris:** `tone`, `icon`, `remove-label` (default `"Remove"`), `loading`, `remove-on-hover`. No disclosure chevron (matches `s-clickable-chip` / seed).
 
-| Behaviour | Detail |
-|---|---|
-| Focus | `delegatesFocus`; `focus`/`blur` forward to inner `button`/`a` |
-| Command | Dispatches `CommandEvent` to target (shadow-piercing id walk); outside click / Escape → `--hide` |
-| Remove | Bubbling **non-cancelable** `remove`; does **not** auto-hide |
-| Afterhide | When `hidden` becomes set |
-| remove-on-hover | Fine pointer: chip looks plain until hover or keyboard-focus on ×; **grows** to reveal × (never clips label); × has no own hover; chip keeps hover fill |
-| strong | Intentionally paints like `base` (admin-next parity comment) |
-| Segment | `[SEGMENT](position)` symbol API for chip group |
-| Expanded / owner | `[EXPANDED](open)` and `[OWNER_DISABLED](disabled)` symbol protocols for filter / menu owners |
+| Behaviour        | Detail                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Focus            | `delegatesFocus`; `focus`/`blur` forward to inner `button`/`a`                                                                                          |
+| Command          | Dispatches `CommandEvent` to target (shadow-piercing id walk); outside click / Escape → `--hide`                                                        |
+| Remove           | Bubbling **non-cancelable** `remove`; does **not** auto-hide                                                                                            |
+| Afterhide        | When `hidden` becomes set                                                                                                                               |
+| remove-on-hover  | Fine pointer: chip looks plain until hover or keyboard-focus on ×; **grows** to reveal × (never clips label); × has no own hover; chip keeps hover fill |
+| strong           | Intentionally paints like `base` (admin-next parity comment)                                                                                            |
+| Segment          | `[SEGMENT](position)` symbol API for chip group                                                                                                         |
+| Expanded / owner | `[EXPANDED](open)` and `[OWNER_DISABLED](disabled)` symbol protocols for filter / menu owners                                                           |
 
 Events installed: `onremove`, `onafterhide`.
 
 ### 3.7 `<m-clickable-chip-group>` — `MClickableChipGroup`
 
-| Attr | Type |
-|---|---|
-| `gap` | `base` \| `none` |
+| Attr                  | Type                           |
+| --------------------- | ------------------------------ |
+| `gap`                 | `base` \| `none`               |
 | `accessibility-label` | string → `aria-label` on group |
 
 - `gap="none"`: joins visible chips as segments (`first`/`middle`/`last`/`only`); re-joins when a chip is `hidden` (MutationObserver).
@@ -273,16 +273,16 @@ Events installed: `onremove`, `onafterhide`.
 
 ## 4. Behaviour checklist (must preserve; write tests before refactor)
 
-| Spec | Status in source |
-|---|---|
-| Tone wash kept on focus; desktop accent inner border + blue outline; touch blue inset; `auto` = neutral | Implemented in `molaris-field` + input/select CSS |
-| Loading: inert freeze, dim .45, sheen 1.2s / reduced-motion pulse 1.6s; select overlay + badge not dimmed; badge z-index 2 | `molaris-loading` |
-| Required asterisk ` *`, critical color, `aria-hidden` | `renderLabel` |
-| Number: steppers, ↑/↓, filter, min/max/step | `molaris-number-field` |
-| Money: Intl currency; auto → Config → Shopify → USD; blur on wheel | `molaris-money-field` |
-| Chip: Polaris props + Molaris extras; remove-on-hover grow; delegatesFocus; `remove` + `afterhide`; CommandEvent | `molaris-clickable-chip` |
-| Chip group `gap` base/none + re-join on hide | `molaris-clickable-chip-group` |
-| Badge / Progress: tones, sizes, icon/icon-only, indeterminate, magic gradient, show-value | As documented above |
+| Spec                                                                                                                       | Status in source                                  |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Tone wash kept on focus; desktop accent inner border + blue outline; touch blue inset; `auto` = neutral                    | Implemented in `molaris-field` + input/select CSS |
+| Loading: inert freeze, dim .45, sheen 1.2s / reduced-motion pulse 1.6s; select overlay + badge not dimmed; badge z-index 2 | `molaris-loading`                                 |
+| Required asterisk ` *`, critical color, `aria-hidden`                                                                      | `renderLabel`                                     |
+| Number: steppers, ↑/↓, filter, min/max/step                                                                                | `molaris-number-field`                            |
+| Money: Intl currency; auto → Config → Shopify → USD; blur on wheel                                                         | `molaris-money-field`                             |
+| Chip: Polaris props + Molaris extras; remove-on-hover grow; delegatesFocus; `remove` + `afterhide`; CommandEvent           | `molaris-clickable-chip`                          |
+| Chip group `gap` base/none + re-join on hide                                                                               | `molaris-clickable-chip-group`                    |
+| Badge / Progress: tones, sizes, icon/icon-only, indeterminate, magic gradient, show-value                                  | As documented above                               |
 
 ---
 
@@ -295,7 +295,7 @@ Intentional or seed-parity gaps — change only with an explicit API decision:
 3. **Select `name` fallback to `label`** — asymmetric with text fields.
 4. **No `static events` on fields** — no `oninput`/`onchange` props; use DOM events / JSX listeners on the element.
 5. **Number vs money control model:** number uses `type=text` + filter + steppers; money uses native `type=number` + currency prefix; default `min` differs (`-Infinity` vs `0`).
-6. **Password `autocomplete`:** default `'on'` (seed); not forced to `current-password`.
+6. **`autocomplete`:** every field defaults to `'off'` (1.0.2; was `'on'`, `email` and `url`). With `off`, the inner input gets a unique name so Chrome has no shared typing history to suggest. Not forced to `current-password`.
 7. **Banner default paint:** CSS defaults to info palette while JS tone is `'auto'` with no attribute.
 8. **Tone inheritance split:** fields yes; banner / badge / progress / chip no.
 9. **Dismiss vs remove asymmetry:** banner `dismiss` cancelable + auto-hides; chip `remove` not cancelable + does not hide.
@@ -311,12 +311,12 @@ Fixed vs early prototype notes: single `VERSION` from `package.json`; warn once 
 
 ## 6. Playground
 
-| Piece | Path |
-|---|---|
-| Docs site shell | `docs-site/` (Vite; `npm run dev`) |
-| Playground page | `docs-site/playground/` |
+| Piece             | Path                                              |
+| ----------------- | ------------------------------------------------- |
+| Docs site shell   | `docs-site/` (Vite; `npm run dev`)                |
+| Playground page   | `docs-site/playground/`                           |
 | Component catalog | `docs-site/playground/components/` + `catalog.js` |
-| Shared UI helpers | `docs-site/playground/shared.js` |
+| Shared UI helpers | `docs-site/playground/shared.js`                  |
 
 Side-by-side `s-*` vs `m-*` with live controls, presets, device frames, and markup dump. Deployed at `/playground/` on GitHub Pages — see [`PAGES.md`](./PAGES.md).
 
@@ -334,10 +334,10 @@ Shadow parts in use: `label`, `field`, `value`, `indicator`, `details`, `badge`,
 
 ## 8. Dependencies
 
-| Kind | Detail |
-|---|---|
-| Runtime peer | Polaris web components on the page (`polaris-2.js` → `s-*`, `--p-*` tokens) |
-| Runtime npm deps | **None** — `@matitmui/molaris` is dependency-free |
-| Publish | IIFE + ESM under `dist/`; MIT |
+| Kind             | Detail                                                                      |
+| ---------------- | --------------------------------------------------------------------------- |
+| Runtime peer     | Polaris web components on the page (`polaris-2.js` → `s-*`, `--p-*` tokens) |
+| Runtime npm deps | **None** — `@matitmui/molaris` is dependency-free                           |
+| Publish          | IIFE + ESM under `dist/`; MIT                                               |
 
 Preserve public attribute / event / slot names unless a change is justified and approved. Tests load real Polaris from the Shopify CDN.

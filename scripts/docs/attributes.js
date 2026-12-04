@@ -32,7 +32,7 @@ export const ATTRS = {
   autocomplete: {
     values:
       '<code>on</code>, <code>off</code> or an autofill token (<code>email</code>, <code>name</code>…)',
-    desc: 'Browser autofill, as on a native input.',
+    desc: "Browser autofill, as on a native input. Off by default on every field, so suggestions never cover the admin's own menus.",
   },
   prefix: { desc: 'Text before the value inside the field, such as a unit.' },
   suffix: { desc: 'Text after the value inside the field, such as a unit.' },

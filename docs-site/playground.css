@@ -1079,6 +1079,118 @@ html[data-mpg-theme='dark'] .mpg-logo {
   border: 1px dashed #cacaca;
   border-radius: 8px;
 }
+
+/* ---- demo content shared with the home page: the hover card's product, the brand color modal ------------ */
+.demo-hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.demo-thumb {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: block;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #e9dcc4, #c9b48f);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.demo-thumb:focus-visible {
+  outline: 2px solid #005bd3;
+  outline-offset: 2px;
+}
+.demo-thumb.is-lg {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 8px;
+  cursor: auto;
+}
+.demo-hover-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-inline-size: 240px;
+}
+.demo-hover-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+.demo-hover-card s-badge {
+  justify-self: start;
+  margin-top: 4px;
+}
+.demo-swatch {
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.demo-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.demo-palette-tile {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  min-inline-size: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e3e3e3;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.demo-palette-tile:hover,
+.demo-palette-tile[data-selected] {
+  box-shadow: inset 0 0 0 2px #303030;
+}
+.demo-palette-tile:focus-visible {
+  outline: 2px solid #005bd3;
+  outline-offset: 2px;
+}
+.demo-palette-tile s-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-palette-dot {
+  grid-row: span 2;
+  display: block;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.demo-brand-preview {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7f7f7;
+}
+@media (max-width: 520px) {
+  .demo-palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-palette-tile {
+    transition: none;
+  }
+}
 /* Marker wrapper for the text-area overflow preset; height is applied to the native textarea in wire(). */
 .mpg-textarea-scroll {
   display: block;
@@ -2105,6 +2217,14 @@ body.docs-playground .mpg-inspector {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+/* Phones: the inspector is the end of one long page, so it scrolls with the page. As its own scroll box it held
+   every swipe that started on it, and the page could only be scrolled back up from the strip above it. */
+@media (max-width: 760px) {
+  body.docs-playground .mpg-inspector {
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+}
 body.docs-playground .mpg-inspector-head {
   position: sticky;
   top: 0;
@@ -2167,4 +2287,62 @@ html[data-mpg-theme='dark'] .nav {
 html[data-mpg-theme='dark'] .sd {
   background: var(--bg);
   color: var(--ink);
+}
+
+/* ---- phones: the bar ------------------------------------------------------------------------------------- */
+/* The logo reads as on every docs page, not as a visited link. */
+body.docs-playground .mpg-top .logo {
+  color: var(--ink);
+}
+/* Two even rows instead of a wrap that splits the tools: the logo and the site links, then every playground
+   tool, the example picker on the left and the rest on the right. The bar scrolls away; the component nav
+   below it sticks to the top, so switching components is always one tap away. */
+@media (max-width: 760px) {
+  body.docs-playground .mpg-top {
+    position: relative;
+    top: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'start end' 'tools tools';
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+  body.docs-playground .pg-start {
+    grid-area: start;
+  }
+  body.docs-playground .pg-end {
+    grid-area: end;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.docs-playground .mpg-top-tools {
+    grid-area: tools;
+    justify-content: flex-end;
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  body.docs-playground .mpg-top-tools > .pg-examples {
+    margin-inline-end: auto;
+  }
+  body.docs-playground .pg-start .nav {
+    position: absolute;
+    inset: 100% 0 auto;
+  }
+  body.docs-playground .mpg-side {
+    top: 0;
+  }
+  /* The example menu hangs from its button, which now sits on the second row. */
+  body.docs-playground .pg-examples {
+    position: relative;
+  }
+  body.docs-playground .pg-examples-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: auto;
+    width: min(320px, calc(100vw - 24px));
+  }
 }

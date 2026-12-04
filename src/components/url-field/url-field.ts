@@ -4,7 +4,6 @@ import { MolarisInputField, lengthProps } from '../../internal/input.js';
 
 class MUrlField extends MolarisInputField {
   static inputType = 'url';
-  static defaultAutocomplete = 'url';
   static props: Record<string, PropDef> = {
     ...MolarisInputField.props,
     icon: 'string',

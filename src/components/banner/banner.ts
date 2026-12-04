@@ -18,21 +18,20 @@ import { css, html } from '../../internal/literals.js';
 // <m-banner> ~ <s-banner> (admin-next): same structure (.lead = icon + s-heading, s-paragraph, actions,
 // dismiss s-button), same responsive rules, plus any registered tone (magic included).
 //   Attributes: tone, heading, dismissible, hidden
+//   Molaris: inside m-popover or s-popover the padding tightens from 16px to 12px.
 //   Slots:      default (message), "secondary-actions" (s-button variant="secondary")
 //   Events:     "dismiss" (cancelable, before hiding), "afterhide"
 // =========================================================================================================
 // The icons s-banner shows, per theme. Tones it doesn't know (magic, registered tones) take the info icon.
-// The -filled types only resolve in admin-next (s-icon's experimental set); the admin set resolves everywhere.
+// As s-banner does: in admin-next an s-internal-icon with the filled type (Polaris resolves those from its
+// experimental set there), otherwise an s-icon with the admin type. Builds without s-internal-icon (app builds)
+// use s-icon for both; in admin-next it resolves the same filled types.
 const BANNER_ICONS: Record<string, { base: string; next: string }> = {
   info: { base: 'info', next: 'info-filled' },
   success: { base: 'check', next: 'check-circle-filled' },
   warning: { base: 'alert-triangle', next: 'alert-circle-filled' },
   critical: { base: 'alert-circle', next: 'alert-circle-filled' },
 };
-// Set once a filled icon came back empty: this Polaris build can't resolve them, so every banner uses the
-// admin set from then on rather than show a blank icon.
-let filledUnavailable = false;
-const FILLED_CHECK_MS = 4000;
 const INLINE_TAGS = new Set([
   'A',
   'ABBR',
@@ -93,6 +92,11 @@ const BANNER_CSS = (): string => css`
     gap: ${p('space-300', '.75rem')} ${p('space-400', '1rem')};
     padding: ${p('space-400', '1rem')};
   }
+  /* Molaris: inside a popover the banner is one part of a small surface, so it tightens to 12px (Polaris keeps 16px). */
+  .banner.in-popover .body {
+    gap: ${p('space-200', '.5rem')} ${p('space-300', '.75rem')};
+    padding: ${p('space-300', '.75rem')};
+  }
   .content {
     display: block;
     flex: 1 1 min-content;
@@ -137,7 +141,7 @@ const BANNER_CSS = (): string => css`
     inline-size: auto;
   }
 
-  /* The icon: the public s-icon (app builds of Polaris don't register s-internal-icon), in the tone accent. */
+  /* The icon: s-internal-icon in admin-next, else s-icon (both take --s-icon-*), in the tone accent. */
   .icon {
     --s-icon-color§: currentColor;
     display: flex;
@@ -145,9 +149,13 @@ const BANNER_CSS = (): string => css`
     line-height: 0;
     color: var(--m-tone-accent);
     border-radius: ${p('border-radius-banner-inner', '.5rem')};
+    /* holds the icon's 20px from the first paint, so nothing shifts or shows a stray shape while it loads */
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
   /* admin-next filled icons have a transparent glyph; the box paints the glyph color behind it, only once
-   s-icon is defined (before that there is nothing to cut the glyph out of). */
+   the glyph has rendered (before that there is nothing to cut it out of, and it would show as a dot). */
   .icon.filled {
     background-image: radial-gradient(
       circle at 50% 50%,
@@ -155,7 +163,7 @@ const BANNER_CSS = (): string => css`
       #0000 43.4%
     );
   }
-  .icon.filled:has(> :not(:defined)) {
+  .icon.filled:not(.ready) {
     background-image: none;
   }
 
@@ -276,40 +284,67 @@ class MBanner extends MolarisElement {
     this.#observer = new MutationObserver(() => this.#syncContent());
     this.#observer.observe(this, { childList: true, characterData: true, subtree: true });
     trackTheme(this);
+    this.#syncContainer();
+  }
+
+  // Inside m-popover or s-popover the banner tightens its padding. Checked on connect, so moving it updates it.
+  #syncContainer(): void {
+    qs(this, '.banner').classList.toggle(
+      'in-popover',
+      Boolean(this.parentElement?.closest('m-popover, s-popover')),
+    );
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#observer?.disconnect();
+    this.#glyphObserver?.disconnect();
     untrackTheme(this);
-    clearTimeout(this.#iconCheck);
   }
-
-  #iconCheck: ReturnType<typeof setTimeout> | undefined;
 
   /** The tone's icon for the theme Polaris applied, as s-banner picks it. */
   #renderIcon(tone: string): void {
-    const icon = qs(this, 's-icon');
     const icons = BANNER_ICONS[tone] ?? BANNER_ICONS.info!;
-    const filled = isAdminNext() && !filledUnavailable;
-    const type = filled ? icons.next : icons.base;
-    qs(this, '.icon').classList.toggle('filled', filled);
-    if (icon.getAttribute('type') === type) return;
+    const adminNext = isAdminNext();
+    const tag = adminNext && customElements.get('s-internal-icon') ? 's-internal-icon' : 's-icon';
+    const type = adminNext ? icons.next : icons.base;
+    const box = qs(this, '.icon');
+    box.classList.toggle('filled', adminNext);
+    let icon = box.firstElementChild as HTMLElement | null;
+    if (!icon || icon.localName !== tag) {
+      icon = document.createElement(tag);
+      box.replaceChildren(icon);
+    } else if (icon.getAttribute('type') === type) {
+      return;
+    }
     icon.setAttribute('type', type);
-    clearTimeout(this.#iconCheck);
-    if (!filled) return;
-    // Safety net: if s-icon can't resolve the filled type it renders an empty box. Then fall back to the
-    // admin set for every banner. s-icon's shadow root is open; without one we can't tell, so leave it.
+    this.#watchGlyph(icon, type);
+  }
+
+  #glyphObserver: MutationObserver | undefined;
+
+  /** Marks the icon box ready once s-icon has drawn its glyph; until then the box stays an empty 20px. */
+  #watchGlyph(icon: HTMLElement, type: string): void {
+    const box = qs(this, '.icon');
+    box.classList.remove('ready');
+    this.#glyphObserver?.disconnect();
     void customElements.whenDefined('s-icon').then(() => {
-      this.#iconCheck = setTimeout(() => {
-        const box = icon.shadowRoot?.querySelector('.icon');
-        if (!box || box.firstElementChild || icon.getAttribute('type') !== type) return;
-        filledUnavailable = true;
-        console.warn(
-          `[molaris] s-icon could not load "${type}"; m-banner uses the admin icon set instead.`,
-        );
-        this.requestRender();
-      }, FILLED_CHECK_MS);
+      const root = icon.shadowRoot;
+      // Without an open shadow root there is no way to tell; treat it as drawn.
+      if (!root) {
+        box.classList.add('ready');
+        return;
+      }
+      const drawn = (): boolean => {
+        if (icon.getAttribute('type') !== type || !root.querySelector('.icon')?.firstElementChild)
+          return false;
+        box.classList.add('ready');
+        this.#glyphObserver?.disconnect();
+        return true;
+      };
+      if (drawn()) return;
+      this.#glyphObserver = new MutationObserver(drawn);
+      this.#glyphObserver.observe(root, { childList: true, subtree: true });
     });
   }
 

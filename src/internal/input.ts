@@ -31,187 +31,316 @@ import { css, html } from './literals.js';
 import type { AnchorTarget } from './symbols.js';
 
 const INPUT_FIELD_CSS = css`
-.input-field {
-  display: flex;
-  flex-direction: column;
-  gap: ${p('space-150', '.375rem')};
-  position: relative;
-  inline-size: 100%;
-  color: ${p('color-text', '#303030')};
-}
-.box { position: relative; }
-.input-wrapper {
-  --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
-  --bw: ${p('border-width-025', '.0625rem')};
-  position: relative;
-  display: flex;
-  gap: ${p('space-200', '.5rem')};
-  align-items: center;
-  background-color: ${p('color-input-bg-surface', '#fdfdfd')};
-  box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border', '#8a8a8a')}`)};
-  border-radius: ${p('border-radius-control', '.5rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  padding-inline: ${p('space-300', '.75rem')};
-  min-block-size: calc(${p('height-1600', '4rem')} - ${p('height-050', '.125rem')});
-  white-space: nowrap;
-  overflow: hidden;
-  cursor: text;
-}
-.input-wrapper.no-label { min-block-size: calc(${p('height-1000', '2.5rem')} + ${p('height-100', '.25rem')}); }
-.input-wrapper.read-only { background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')}; box-shadow: none; color: ${p('color-text-secondary', '#616161')}; }
-.input-wrapper.disabled {
-  --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
-  color: ${p('color-text-disabled', '#b5b5b5')};
-  background-color: ${p('color-input-bg-surface', '#fdfdfd')};
-  box-shadow: ${p('shadow-input-disabled', 'none')};
-  cursor: default;
-}
-.input-wrapper.error { box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)}; }
-@media ${DESKTOP_QUERY} {
-  .input-wrapper {
-    --bw: ${p('border-width-0165', '.04125rem')};
-    font-size: ${p('font-size-body-medium', '.8125rem')};
-    line-height: ${p('font-line-height-body-medium', '1.25rem')};
-    min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))};
-  }
-  .input-wrapper.no-label { min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))}; }
-  .input-wrapper.error {
-    background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
-    box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)};
-  }
-  .input-wrapper:hover:not(.disabled, .error, .read-only, .loading) {
-    --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')};
-    background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
-    box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border-hover', '#616161')}`)};
-  }
-}
-.input-wrapper:focus-within {
-  --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
-  background-color: ${p('color-input-bg-surface-active', '#f7f7f7')};
-  box-shadow: ${p('shadow-input-focus', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-focus', '#005bd3')}`)};
-  outline: 0;
-}
-.input-wrapper.read-only:focus-within { background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')}; box-shadow: none; }
-@media ${DESKTOP_QUERY} {
-  .input-wrapper:focus-within {
-    --bw: ${p('border-width-025', '.0625rem')};
-    box-shadow: ${p('shadow-input-focus', `inset 0 0 0 var(--bw) ${p('color-input-border-active', '#1a1a1a')}`)};
-    outline: ${p('border-width-outline-input-focus', `${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}`)};
-    outline-offset: ${p('border-width-025', '.0625rem')};
-  }
-  .input-wrapper.error:focus-within {
-    background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
-    box-shadow: ${p('shadow-input-critical-focus', p('shadow-input-critical', `inset 0 0 0 var(--bw) ${p('color-border-critical-secondary', '#8e0b21')}`))};
-  }
-}
-.input-wrapper.error:hover:not(.disabled, .read-only, .loading, :focus-within) { background-color: ${p('color-input-bg-surface-hover', '#fafafa')}; }
-/* outline sits outside the wrapper, which clips; keep it visible */
-.box:has(.input-wrapper:focus-within) { z-index: 1; }
-
-.content { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
-.prefix-suffix-wrapper, .prefix-wrapper, .suffix-wrapper, .connected-right, .icon-wrapper {
-  display: flex; flex-direction: row; gap: ${p('space-100', '.25rem')}; align-items: center;
-}
-.prefix-wrapper, .suffix-wrapper, .connected-right { color: ${p('color-text-secondary', '#616161')}; }
-.disabled .prefix-wrapper, .disabled .suffix-wrapper, .disabled .connected-right { color: ${p('color-text-disabled', '#b5b5b5')}; }
-@media ${DESKTOP_QUERY} {
-  .prefix-wrapper .icon-wrapper:first-child { margin-inline-start: calc(${p('space-100', '.25rem')} * -1); }
-  .connected-right > .accessory:not(:has(~ :not([hidden]))) { margin-inline: 0 calc(${p('space-100', '.25rem')} * -1); }
-}
-
-input {
-  all: unset;
-  display: block;
-  inline-size: 100%;
-  min-block-size: ${p('width-600', '1.5rem')};
-  min-inline-size: ${p('width-800', '2rem')};
-  padding: 0;
-  font-size: ${p('font-size-input-value', '.8125rem')};
-  line-height: ${p('font-line-height-input-value', '1.25rem')};
-  color: inherit;
-}
-@media ${DESKTOP_QUERY} { input { min-block-size: ${p('height-500', '1.25rem')}; } }
-input:not(:placeholder-shown) { font-weight: ${p('font-weight-regular', '450')}; }
-input::placeholder { color: ${p('color-text-secondary', '#616161')}; opacity: 1; }
-input:disabled, input:disabled::placeholder { color: ${p('color-text-disabled', '#b5b5b5')}; }
-
-.label {
-  --s-icon-display§: inline-flex;
-  --s-icon-vertical-align§: middle;
-  display: block;
-  position: relative;
-  block-size: ${p('height-400', '1rem')};
-  font-size: ${p('font-size-input-label-small', '.75rem')};
-  font-weight: ${p('font-weight-regular', '450')};
-  line-height: ${p('font-line-height-input-label-small', '1rem')};
-  color: ${p('color-text-secondary', '#616161')};
-}
-.label-content { position: absolute; inset-block-start: 0; inset-inline: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
-.label.label-disabled { color: ${p('color-text-disabled', '#b5b5b5')}; }
-@media ${DESKTOP_QUERY} {
-  .label { block-size: auto; }
-  .label-content { position: relative; overflow: visible; white-space: normal; }
-  .label.outside {
-    font-size: ${p('font-size-input-label', '.8125rem')};
-    line-height: ${p('font-line-height-input-label', '1.25rem')};
-    font-weight: ${p('font-weight-input-label', '450')};
+  .input-field {
+    display: flex;
+    flex-direction: column;
+    gap: ${p('space-150', '.375rem')};
+    position: relative;
+    inline-size: 100%;
     color: ${p('color-text', '#303030')};
   }
-}
-.transform-label .label.inside {
-  font-size: ${p('font-size-input-label', '.8125rem')};
-  line-height: ${p('font-line-height-input-label', '1.25rem')};
-  transform: translateY(66%);
-  transition: all ${p('motion-duration-150', '150ms')} ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
-}
-.transform-label:focus-within .label.inside { font-size: ${p('font-size-input-label-small', '.75rem')}; line-height: ${p('font-line-height-input-label-small', '1rem')}; transform: none; }
+  .box {
+    position: relative;
+  }
+  .input-wrapper {
+    --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
+    --bw: ${p('border-width-025', '.0625rem')};
+    position: relative;
+    display: flex;
+    gap: ${p('space-200', '.5rem')};
+    align-items: center;
+    background-color: ${p('color-input-bg-surface', '#fdfdfd')};
+    box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border', '#8a8a8a')}`)};
+    border-radius: ${p('border-radius-control', '.5rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    padding-inline: ${p('space-300', '.75rem')};
+    min-block-size: calc(${p('height-1600', '4rem')} - ${p('height-050', '.125rem')});
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: text;
+  }
+  .input-wrapper.no-label {
+    min-block-size: calc(${p('height-1000', '2.5rem')} + ${p('height-100', '.25rem')});
+  }
+  .input-wrapper.read-only {
+    background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')};
+    box-shadow: none;
+    color: ${p('color-text-secondary', '#616161')};
+  }
+  .input-wrapper.disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    color: ${p('color-text-disabled', '#b5b5b5')};
+    background-color: ${p('color-input-bg-surface', '#fdfdfd')};
+    box-shadow: ${p('shadow-input-disabled', 'none')};
+    cursor: default;
+  }
+  .input-wrapper.error {
+    box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)};
+  }
+  @media ${DESKTOP_QUERY} {
+    .input-wrapper {
+      --bw: ${p('border-width-0165', '.04125rem')};
+      font-size: ${p('font-size-body-medium', '.8125rem')};
+      line-height: ${p('font-line-height-body-medium', '1.25rem')};
+      min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))};
+    }
+    .input-wrapper.no-label {
+      min-block-size: ${p('height-field-min-block-size', p('height-800', '2rem'))};
+    }
+    .input-wrapper.error {
+      background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
+      box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)};
+    }
+    .input-wrapper:hover:not(.disabled, .error, .read-only, .loading) {
+      --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')};
+      background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
+      box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border-hover', '#616161')}`)};
+    }
+  }
+  .input-wrapper:focus-within {
+    --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
+    background-color: ${p('color-input-bg-surface-active', '#f7f7f7')};
+    box-shadow: ${p('shadow-input-focus', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-focus', '#005bd3')}`)};
+    outline: 0;
+  }
+  .input-wrapper.read-only:focus-within {
+    background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')};
+    box-shadow: none;
+  }
+  @media ${DESKTOP_QUERY} {
+    .input-wrapper:focus-within {
+      --bw: ${p('border-width-025', '.0625rem')};
+      box-shadow: ${p('shadow-input-focus', `inset 0 0 0 var(--bw) ${p('color-input-border-active', '#1a1a1a')}`)};
+      outline: ${p('border-width-outline-input-focus', `${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}`)};
+      outline-offset: ${p('border-width-025', '.0625rem')};
+    }
+    .input-wrapper.error:focus-within {
+      background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
+      box-shadow: ${p('shadow-input-critical-focus', p('shadow-input-critical', `inset 0 0 0 var(--bw) ${p('color-border-critical-secondary', '#8e0b21')}`))};
+    }
+  }
+  .input-wrapper.error:hover:not(.disabled, .read-only, .loading, :focus-within) {
+    background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
+  }
+  /* outline sits outside the wrapper, which clips; keep it visible */
+  .box:has(.input-wrapper:focus-within) {
+    z-index: 1;
+  }
 
-/* trailing controls (password reveal, search clear, number steppers) */
-.trailing { display: flex; align-items: center; gap: ${p('space-100', '.25rem')}; }
-.trailing:empty { display: none; }
-.icon-button {
-  all: unset;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: ${p('space-500', '1.25rem')};
-  block-size: ${p('space-500', '1.25rem')};
-  border-radius: ${p('border-radius-control-inner', '.25rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  cursor: pointer;
-}
-.icon-button:active { --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')}; }
-.icon-button:focus-visible { outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}; outline-offset: ${p('space-025', '.0625rem')}; }
-.icon-button:disabled { --s-icon-color§: ${p('color-icon-disabled', '#ccc')}; cursor: default; }
-@media ${DESKTOP_QUERY} { .icon-button { margin-inline-end: calc(${p('space-150', '.375rem')} * -1); } }
-input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
-input[type="number"] { -moz-appearance: textfield; }
-input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .prefix-suffix-wrapper,
+  .prefix-wrapper,
+  .suffix-wrapper,
+  .connected-right,
+  .icon-wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: ${p('space-100', '.25rem')};
+    align-items: center;
+  }
+  .prefix-wrapper,
+  .suffix-wrapper,
+  .connected-right {
+    color: ${p('color-text-secondary', '#616161')};
+  }
+  .disabled .prefix-wrapper,
+  .disabled .suffix-wrapper,
+  .disabled .connected-right {
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .prefix-wrapper .icon-wrapper:first-child {
+      margin-inline-start: calc(${p('space-100', '.25rem')} * -1);
+    }
+    .connected-right > .accessory:not(:has(~ :not([hidden]))) {
+      margin-inline: 0 calc(${p('space-100', '.25rem')} * -1);
+    }
+  }
 
-/* multiline (m-text-area): grows with its content from "rows" lines; the label never floats */
-.input-wrapper.multiline { align-items: stretch; padding-block: ${p('space-200', '.5rem')}; }
-@media ${DESKTOP_QUERY} { .input-wrapper.multiline { padding-block: ${p('space-150', '.375rem')}; } }
-textarea {
-  all: unset;
-  display: block;
-  inline-size: 100%;
-  min-block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
-  field-sizing: content;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: ${p('font-size-input-value', '.8125rem')};
-  line-height: ${p('font-line-height-input-value', '1.25rem')};
-  color: inherit;
-}
-/* s-text-area's textarea uses the scroll-box scrollbar, its track kept off the rounded corners */
-${scrollbarCss('textarea')}
-textarea::-webkit-scrollbar-track { margin-block: ${p('space-050', '.125rem')}; }
-textarea:not(:placeholder-shown) { font-weight: ${p('font-weight-regular', '450')}; }
-textarea::placeholder { color: ${p('color-text-secondary', '#616161')}; opacity: 1; }
-textarea:disabled, textarea:disabled::placeholder { color: ${p('color-text-disabled', '#b5b5b5')}; }
-.multiline .prefix-suffix-wrapper { align-items: flex-start; }
-.counter-bottom { align-self: flex-end; color: ${p('color-text-secondary', '#616161')}; font-size: ${p('font-size-details-text', '.75rem')}; line-height: ${p('font-line-height-body-small', '1rem')}; }
-.disabled .counter-bottom { color: ${p('color-text-disabled', '#b5b5b5')}; }
+  input {
+    all: unset;
+    display: block;
+    inline-size: 100%;
+    min-block-size: ${p('width-600', '1.5rem')};
+    min-inline-size: ${p('width-800', '2rem')};
+    padding: 0;
+    font-size: ${p('font-size-input-value', '.8125rem')};
+    line-height: ${p('font-line-height-input-value', '1.25rem')};
+    color: inherit;
+  }
+  @media ${DESKTOP_QUERY} {
+    input {
+      min-block-size: ${p('height-500', '1.25rem')};
+    }
+  }
+  input:not(:placeholder-shown) {
+    font-weight: ${p('font-weight-regular', '450')};
+  }
+  input::placeholder {
+    color: ${p('color-text-secondary', '#616161')};
+    opacity: 1;
+  }
+  input:disabled,
+  input:disabled::placeholder {
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
+
+  .label {
+    --s-icon-display§: inline-flex;
+    --s-icon-vertical-align§: middle;
+    display: block;
+    position: relative;
+    block-size: ${p('height-400', '1rem')};
+    font-size: ${p('font-size-input-label-small', '.75rem')};
+    font-weight: ${p('font-weight-regular', '450')};
+    line-height: ${p('font-line-height-input-label-small', '1rem')};
+    color: ${p('color-text-secondary', '#616161')};
+  }
+  .label-content {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .label.label-disabled {
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .label {
+      block-size: auto;
+    }
+    .label-content {
+      position: relative;
+      overflow: visible;
+      white-space: normal;
+    }
+    .label.outside {
+      font-size: ${p('font-size-input-label', '.8125rem')};
+      line-height: ${p('font-line-height-input-label', '1.25rem')};
+      font-weight: ${p('font-weight-input-label', '450')};
+      color: ${p('color-text', '#303030')};
+    }
+  }
+  .transform-label .label.inside {
+    font-size: ${p('font-size-input-label', '.8125rem')};
+    line-height: ${p('font-line-height-input-label', '1.25rem')};
+    transform: translateY(66%);
+    transition: all ${p('motion-duration-150', '150ms')}
+      ${p('motion-ease-in-out', 'cubic-bezier(.42,0,.58,1)')};
+  }
+  .transform-label:focus-within .label.inside {
+    font-size: ${p('font-size-input-label-small', '.75rem')};
+    line-height: ${p('font-line-height-input-label-small', '1rem')};
+    transform: none;
+  }
+
+  /* trailing controls (password reveal, search clear, number steppers) */
+  .trailing {
+    display: flex;
+    align-items: center;
+    gap: ${p('space-100', '.25rem')};
+  }
+  .trailing:empty {
+    display: none;
+  }
+  .icon-button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: ${p('space-500', '1.25rem')};
+    block-size: ${p('space-500', '1.25rem')};
+    border-radius: ${p('border-radius-control-inner', '.25rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    cursor: pointer;
+  }
+  .icon-button:active {
+    --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
+  }
+  .icon-button:focus-visible {
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: ${p('space-025', '.0625rem')};
+  }
+  .icon-button:disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    cursor: default;
+  }
+  @media ${DESKTOP_QUERY} {
+    .icon-button {
+      margin-inline-end: calc(${p('space-150', '.375rem')} * -1);
+    }
+  }
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* multiline (m-text-area): grows with its content from "rows" lines; the label never floats */
+  .input-wrapper.multiline {
+    align-items: stretch;
+    padding-block: ${p('space-200', '.5rem')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .input-wrapper.multiline {
+      padding-block: ${p('space-150', '.375rem')};
+    }
+  }
+  textarea {
+    all: unset;
+    display: block;
+    inline-size: 100%;
+    min-block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
+    field-sizing: content;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: ${p('font-size-input-value', '.8125rem')};
+    line-height: ${p('font-line-height-input-value', '1.25rem')};
+    color: inherit;
+  }
+  /* s-text-area's textarea uses the scroll-box scrollbar, its track kept off the rounded corners */
+  ${scrollbarCss('textarea')}
+  textarea::-webkit-scrollbar-track {
+    margin-block: ${p('space-050', '.125rem')};
+  }
+  textarea:not(:placeholder-shown) {
+    font-weight: ${p('font-weight-regular', '450')};
+  }
+  textarea::placeholder {
+    color: ${p('color-text-secondary', '#616161')};
+    opacity: 1;
+  }
+  textarea:disabled,
+  textarea:disabled::placeholder {
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
+  .multiline .prefix-suffix-wrapper {
+    align-items: flex-start;
+  }
+  .counter-bottom {
+    align-self: flex-end;
+    color: ${p('color-text-secondary', '#616161')};
+    font-size: ${p('font-size-details-text', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+  }
+  .disabled .counter-bottom {
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
 `;
 defineSheet('input-field', () => INPUT_FIELD_CSS);
 
@@ -219,34 +348,36 @@ defineSheet('input-field', () => INPUT_FIELD_CSS);
 type ControlKind = 'input' | 'textarea';
 export type ControlElement = HTMLInputElement | HTMLTextAreaElement;
 
-const template = (control: ControlKind): string => html`
-    <div class="input-field">
-      <label class="label outside" for="control" part="label"><span class="label-content"></span></label>
-      <div class="box">
-        <div class="input-wrapper m-box${control === 'textarea' ? ' multiline' : ''}" part="field">
-          <div class="content">
-            <label class="label inside" for="control"><span class="label-content"></span></label>
-            <div class="prefix-suffix-wrapper">
-              <div class="prefix-wrapper" hidden></div>
-              ${
-                control === 'textarea'
-                  ? '<textarea id="control" aria-describedby="details"></textarea>'
-                  : '<input id="control" type="text" size="1" aria-describedby="details">'
-              }
-              <div class="suffix-wrapper" hidden></div>
-            </div>
-            <span class="counter-bottom" hidden></span>
+const template = (control: ControlKind): string =>
+  html` <div class="input-field">
+    <label class="label outside" for="control" part="label"
+      ><span class="label-content"></span
+    ></label>
+    <div class="box">
+      <div class="input-wrapper m-box${control === 'textarea' ? ' multiline' : ''}" part="field">
+        <div class="content">
+          <label class="label inside" for="control"><span class="label-content"></span></label>
+          <div class="prefix-suffix-wrapper">
+            <div class="prefix-wrapper" hidden></div>
+            ${
+              control === 'textarea'
+                ? '<textarea id="control" aria-describedby="details"></textarea>'
+                : '<input id="control" type="text" size="1" aria-describedby="details">'
+            }
+            <div class="suffix-wrapper" hidden></div>
           </div>
-          <div class="connected-right" hidden>
-            <div class="trailing"></div>
-            <span class="accessory" hidden><slot name="accessory"></slot></span>
-            <span class="counter" hidden></span>
-          </div>
+          <span class="counter-bottom" hidden></span>
         </div>
-        <span class="m-badge" part="indicator" role="img" hidden></span>
+        <div class="connected-right" hidden>
+          <div class="trailing"></div>
+          <span class="accessory" hidden><slot name="accessory"></slot></span>
+          <span class="counter" hidden></span>
+        </div>
       </div>
-      <div class="field-details" id="details" part="details" hidden></div>
-    </div>`;
+      <span class="m-badge" part="indicator" role="img" hidden></span>
+    </div>
+    <div class="field-details" id="details" part="details" hidden></div>
+  </div>`;
 
 const hasLimit = (n: number): boolean => n > 0 && n !== Infinity;
 
@@ -269,7 +400,10 @@ class MolarisInputField extends MolarisElement {
   static inputType = 'text';
   static floatingLabel = true;
   static counter: 'end' | 'bottom' | 'none' = 'end';
-  static defaultAutocomplete = 'on';
+  // Off: the inner input is not a form field (the host submits through ElementInternals), and browser
+  // suggestions would cover the admin's own menus. Set the autocomplete attribute to opt back in.
+  static defaultAutocomplete = 'off';
+  readonly #noHistoryName = `m-${Math.random().toString(36).slice(2, 10)}`;
   static colorProps = FIELD_COLOR_PROPS;
   static sheets = ['tones', 'field', 'input-field'];
   /** Attributes every text-like field has (the s-* base field props + Molaris tone and loading). */
@@ -539,12 +673,16 @@ class MolarisInputField extends MolarisElement {
     const control = this.control;
     const shown = this.displayValue(this.value);
     if (control.value !== shown) control.value = shown;
-    control.name = this.str('name');
+    const autocomplete = this.str('autocomplete') || ctor.defaultAutocomplete;
+    // Every inner input has the id "control", and Chrome keys its typing history by name, then id, so one
+    // field's history showed up in every other, even with autocomplete off. With suggestions off, the inner
+    // input gets a name no other field shares, so there is no history to match.
+    control.name = autocomplete === 'off' ? this.#noHistoryName : this.str('name');
     control.placeholder = this.str('placeholder');
     control.disabled = disabled;
     control.readOnly = readOnly;
     control.required = this.flag('required');
-    control.autocomplete = (this.str('autocomplete') || ctor.defaultAutocomplete) as AutoFill; // free-form token list
+    control.autocomplete = autocomplete as AutoFill; // free-form token list
     if (hasLimit(max)) control.maxLength = max;
     else control.removeAttribute('maxlength');
     if (min > 0) control.minLength = min;

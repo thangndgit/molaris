@@ -4,7 +4,6 @@ import { MolarisInputField, lengthProps } from '../../internal/input.js';
 
 class MEmailField extends MolarisInputField {
   static inputType = 'email';
-  static defaultAutocomplete = 'email';
   static props: Record<string, PropDef> = { ...MolarisInputField.props, ...lengthProps };
 }
 

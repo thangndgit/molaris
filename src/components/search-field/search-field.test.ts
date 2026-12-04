@@ -45,6 +45,15 @@ describe('m-search-field', () => {
     el.remove();
   });
 
+  it('turns off browser autofill suggestions when it controls a popup, unless autocomplete is set', async () => {
+    const combo = await create({ controls: 'menu' });
+    expect(combo.shadowRoot!.querySelector('input')!.autocomplete).toBe('off');
+    combo.remove();
+    const own = await create({ controls: 'menu', autocomplete: 'on' });
+    expect(own.shadowRoot!.querySelector('input')!.autocomplete).toBe('on');
+    own.remove();
+  });
+
   it('exposes the controls attribute as a property', async () => {
     const el = await create({ controls: 'menu' });
     expect(el.controls).toBe('menu');

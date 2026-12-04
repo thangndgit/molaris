@@ -61,32 +61,31 @@ export const GROUPS = [
   ['Layout', ['card']],
 ];
 
-const opts =
-  '\n  <s-option value="black">Black</s-option>\n  <s-option value="sand" selected>Sand</s-option>\n  <s-option value="olive">Olive</s-option>\n';
-
 export const EXAMPLES = {
   'text-field':
     '<m-text-field label="Product title" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-text-field label="SEO title" tone="magic" loading></m-text-field>',
   'text-area':
-    '<m-text-area label="Description" rows="3" tone="magic" indicator\n  value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>',
-  select: `<m-select label="Color" tone="magic" indicator>${opts}</m-select>`,
+    '<m-text-area label="Description" rows="3"\n  value="Relaxed linen overshirt with a boxy fit and corozo buttons." tone="magic" indicator></m-text-area>\n<m-text-area label="Care instructions" rows="3" tone="magic" loading></m-text-area>',
+  select:
+    '<m-select label="Color" tone="magic" indicator>\n  <s-option value="black">Black</s-option>\n  <s-option value="sand" selected>Sand</s-option>\n  <s-option value="olive">Olive</s-option>\n</m-select>\n<m-select label="Material" tone="magic" loading>\n  <s-option value="linen">Linen</s-option>\n  <s-option value="cotton">Cotton</s-option>\n</m-select>',
   'select-trigger':
-    '<m-select-trigger label="Appearance" value="grid" display-value="Grid" command-for="appearance-modal"></m-select-trigger>\n<s-modal id="appearance-modal" heading="Appearance">\n  <s-choice-list label="Layout" label-accessibility-visibility="exclusive">\n    <s-choice value="grid" selected>Grid</s-choice>\n    <s-choice value="list">List</s-choice>\n  </s-choice-list>\n  <s-button slot="primary-action" variant="primary" commandfor="appearance-modal" command="--hide">Done</s-button>\n</s-modal>\n\n<m-select-trigger label="Swatch" value="#8051ff" display-value="Purple" command-for="swatch-modal">\n  <span slot="face" style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:#8051ff"></span>\n</m-select-trigger>\n<s-modal id="swatch-modal" heading="Swatch">\n  <s-paragraph>Your swatch picker goes here.</s-paragraph>\n</s-modal>\n\n<m-select-trigger label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="columbia">Columbia</s-choice>\n    <s-choice value="matitmui">Matitmui</s-choice>\n  </m-choice-list>\n</m-popover>',
+    '<m-select-trigger label="Appearance" value="grid" display-value="Grid" command-for="appearance-modal"></m-select-trigger>\n<s-modal id="appearance-modal" heading="Appearance">\n  <s-choice-list label="Layout" label-accessibility-visibility="exclusive">\n    <s-choice value="grid" selected>Grid</s-choice>\n    <s-choice value="list">List</s-choice>\n  </s-choice-list>\n  <s-button slot="primary-action" variant="primary" commandfor="appearance-modal" command="--hide">Done</s-button>\n</s-modal>\n\n<m-select-trigger label="Swatch" value="#8051ff" display-value="Purple" command-for="swatch-modal">\n  <span slot="face" style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:#8051ff"></span>\n</m-select-trigger>\n<s-modal id="swatch-modal" heading="Swatch">\n  <s-paragraph>Your swatch picker goes here.</s-paragraph>\n</s-modal>\n\n<m-select-trigger label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="northwind">Northwind</s-choice>\n    <s-choice value="fieldhouse">Fieldhouse</s-choice>\n  </m-choice-list>\n</m-popover>',
   'number-field':
-    '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>',
-  'money-field': '<m-money-field label="Price" value="890000" indicator></m-money-field>',
+    '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>\n<m-number-field label="Stock" tone="magic" loading></m-number-field>',
+  'money-field':
+    '<m-money-field label="Price" value="890000" tone="magic" indicator></m-money-field>\n<m-money-field label="Compare-at price" tone="magic" loading></m-money-field>',
   'email-field':
-    '<m-email-field label="Contact email" value="hello@example.com" loading></m-email-field>',
+    '<m-email-field label="Support email" value="hello@example.com" tone="magic" indicator></m-email-field>\n<m-email-field label="Contact email" tone="magic" loading></m-email-field>',
   'url-field':
-    '<m-url-field label="Size guide" value="https://example.com/size-guide" tone="magic" indicator></m-url-field>',
+    '<m-url-field label="Size guide" value="https://example.com/size-guide" tone="magic" indicator></m-url-field>\n<m-url-field label="Product video" tone="magic" loading></m-url-field>',
   'password-field':
-    '<m-password-field label="API secret" value="hunter2hunter2" indicator indicator-label="Changed"></m-password-field>',
+    '<m-password-field label="API secret" value="hunter2hunter2" tone="magic" indicator></m-password-field>\n<m-password-field label="Webhook secret" tone="magic" loading></m-password-field>',
   'color-field':
-    '<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator\n  indicator-label="Picked by AI" eyedropper></m-color-field>\n<m-color-field label="Overlay" value="#1A1A1AB3" alpha></m-color-field>',
+    '<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator eyedropper></m-color-field>\n<m-color-field label="Accent color" tone="magic" loading></m-color-field>',
   'date-field':
-    '<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator\n  allow-days="mon,tue,wed,thu,fri"></m-date-field>\n<m-date-field label="Sale ends" loading></m-date-field>',
+    '<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-date-field label="Sale ends" tone="magic" loading></m-date-field>',
   checkbox:
-    '<m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>\n<m-checkbox label="Track quantity" checked loading></m-checkbox>\n<m-checkbox label="Select all products" indeterminate></m-checkbox>',
+    '<m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>\n<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox>',
   text: '<s-box inlineSize="260px">\n  <m-text line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-text>\n</s-box>\n<s-box inlineSize="260px">\n  <m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked.</m-text>\n</s-box>',
   link: '<s-box inlineSize="260px">\n  <m-link href="#overshirt" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n</s-box>',
   card: '<m-card heading="Variants">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>\n  <s-button slot="footer">Discard</s-button>\n  <s-button slot="footer" variant="primary">Save</s-button>\n</m-card>',
@@ -96,13 +95,13 @@ export const EXAMPLES = {
     <m-clickable-chip>Status is</m-clickable-chip>
     <m-clickable-chip tone="info" removable>Active, Draft</m-clickable-chip>
   </m-clickable-chip-group>
-  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Columbia">
+  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Northwind">
     <m-clickable-chip>Vendor is</m-clickable-chip>
-    <m-clickable-chip tone="info" removable>Columbia</m-clickable-chip>
+    <m-clickable-chip tone="info" removable>Northwind</m-clickable-chip>
   </m-clickable-chip-group>
-  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Image_Done">
+  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Summer">
     <m-clickable-chip>Tag is</m-clickable-chip>
-    <m-clickable-chip tone="info" removable>Image_Done</m-clickable-chip>
+    <m-clickable-chip tone="info" removable>Summer</m-clickable-chip>
   </m-clickable-chip-group>
 </m-search-field>`,
   'choice-list':
@@ -132,26 +131,31 @@ export const PREVIEW = {
   'text-field':
     '<m-text-field label="Title" value="Linen overshirt" tone="magic" indicator></m-text-field>',
   'text-area':
-    '<m-text-area label="Description" rows="2" value="Relaxed fit with corozo buttons."></m-text-area>',
+    '<m-text-area label="Description" rows="2" value="Relaxed fit with corozo buttons." tone="magic" indicator></m-text-area>',
   select: `<m-select label="Color" tone="magic" indicator>${opts3}</m-select>`,
-  'number-field': '<m-number-field label="Quantity" value="12" loading></m-number-field>',
-  'money-field': '<m-money-field label="Price" value="49.00"></m-money-field>',
-  'email-field': '<m-email-field label="Email" value="hello@matitmui.com"></m-email-field>',
+  'number-field':
+    '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>',
+  'money-field':
+    '<m-money-field label="Price" value="49.00" tone="magic" indicator></m-money-field>',
+  'email-field':
+    '<m-email-field label="Email" value="hello@example.com" tone="magic" indicator></m-email-field>',
   'url-field':
-    '<m-url-field label="Website" value="https://matitmui.com" tone="info" indicator></m-url-field>',
-  'password-field': '<m-password-field label="Password" value="linen-2026"></m-password-field>',
+    '<m-url-field label="Website" value="https://example.com" tone="magic" indicator></m-url-field>',
+  'password-field':
+    '<m-password-field label="Password" value="linen-2026" tone="magic" indicator></m-password-field>',
   'color-field':
     '<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>',
-  'date-field': '<m-date-field label="Publish on" value="2025-12-24"></m-date-field>',
+  'date-field':
+    '<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>',
   text: '<div class="demo-clamp"><m-text font-weight="semibold" line-clamp="1">Relaxed linen overshirt with corozo buttons</m-text><m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem.</m-text></div>',
   link: '<div class="demo-clamp"><m-link href="#" line-clamp="1">Relaxed linen overshirt with corozo buttons</m-link><m-link href="#" line-clamp="1">Heavyweight cotton tee, garment dyed</m-link></div>',
   checkbox:
     '<div class="demo-col"><m-checkbox label="Sync with AI" tone="magic" checked></m-checkbox><m-checkbox label="Track quantity" checked loading></m-checkbox></div>',
   'tone-context':
     '<m-tone-context tone="magic"><m-text-field label="Title" value="Overshirt"></m-text-field><m-text-field label="Material" value="Linen"></m-text-field></m-tone-context>',
-  'search-field': `<m-search-field label="Search" label-accessibility-visibility="exclusive" placeholder="Search">${filterChip('Status is', 'Active')}${filterChip('Vendor is', 'Columbia')}</m-search-field>`,
+  'search-field': `<m-search-field label="Search" label-accessibility-visibility="exclusive" placeholder="Search">${filterChip('Status is', 'Active')}${filterChip('Vendor is', 'Northwind')}</m-search-field>`,
   'choice-list':
-    '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive"><s-choice value="a" selected>Columbia</s-choice><s-choice value="b">Matitmui</s-choice><s-choice value="c">Other</s-choice></m-choice-list>',
+    '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive"><s-choice value="a" selected>Northwind</s-choice><s-choice value="b">Fieldhouse</s-choice><s-choice value="c">Other</s-choice></m-choice-list>',
   'clickable-chip':
     '<div class="demo-row"><m-clickable-chip tone="info" removable>Active</m-clickable-chip><m-clickable-chip tone="magic">Suggested</m-clickable-chip><m-clickable-chip loading>Draft</m-clickable-chip></div>',
   'clickable-chip-group':
@@ -177,7 +181,10 @@ export const CHANGELOG = [
         'Added',
         [
           '<code>m-select-trigger</code>: a field that looks like <code>m-select</code> but opens a surface you build (<code>s-modal</code>, <code>m-popover</code>) with <code>command-for</code>. It never opens a native list. It holds no options: it shows <code>display-value</code>, with an optional <code>face</code> slot for a swatch or thumbnail before it. It takes <code>popup</code> for <code>aria-haspopup</code>, an <code>expanded</code> state that follows the surface, and <code>commit()</code> to fire <code>change</code> when the user confirms. Molaris only.',
-          '<code>m-popover</code> opens on hover and keyboard focus with <code>trigger="hover"</code>, after <code>show-delay</code> (120 ms) and until <code>hide-delay</code> (160 ms) after the pointer leaves both the activator and the content. Escape closes it, a tap toggles it on touch screens, and a click that sends it a command pins it open. <code>m-link</code> and <code>m-text</code> with <code>interest-for</code> on an <code>m-popover</code> use the same delays.',
+          '<code>m-popover</code> opens on hover and keyboard focus with <code>trigger="hover"</code>, after <code>show-delay</code> (120 ms) and until <code>hide-delay</code> (160 ms) after the pointer leaves both the activator and the content. Escape closes it, a tap toggles it on touch screens, and a mouse click changes nothing. <code>m-link</code> and <code>m-text</code> with <code>interest-for</code> on an <code>m-popover</code> use the same delays.',
+          '<code>m-select</code> takes a <code>face</code> slot: a small visual before the value, such as a color swatch or a thumbnail, inside the same field. The value text still shows. <code>m-select-trigger</code> has the same slot.',
+          '<code>m-banner</code> inside <code>m-popover</code> or <code>s-popover</code> tightens its padding to 12px again, so it fits the small surface.',
+          "Every field's <code>autocomplete</code> defaults to <code>off</code>, so browser suggestions never cover the admin's menus. Set it to opt back in.",
         ],
       ],
       [
@@ -192,6 +199,9 @@ export const CHANGELOG = [
         [
           'Icons inside Molaris elements take Polaris colors and sizes again: the build had escaped the token placeholder, so <code>--s-icon-*</code> properties stayed unresolved.',
           '<code>m-banner</code> icons no longer go blank: like <code>s-banner</code>, it shows the outline icons in the admin theme and the filled ones only in admin-next, where Polaris can load them.',
+          '<code>m-banner</code> icons show right away and from the right set: in admin-next it renders <code>s-internal-icon</code> with the filled type, as <code>s-banner</code> does. A 4-second check that misfired and switched every banner to the outline set is gone.',
+          "<code>m-search-field</code> with <code>controls</code> turns off the browser's saved-entry suggestions, which covered its list. Set <code>autocomplete</code> to keep them.",
+          '<code>m-popover trigger="hover"</code>: a click on the activator never closes a popover the pointer opened.',
           '<code>m-progress</code> and <code>m-badge</code> show <code>tone="caution"</code> in the caution color again instead of the default.',
           '<code>line-clamp</code> on <code>m-text</code> and <code>m-link</code> wraps inside <code>white-space: nowrap</code> parents and shrinks in flex rows.',
         ],

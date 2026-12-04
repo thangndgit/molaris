@@ -11,11 +11,6 @@ beforeAll(() => {
   define('m');
 });
 
-function bodyPadding(el: BannerEl): string {
-  const body = el.shadowRoot!.querySelector('.body') as HTMLElement;
-  return getComputedStyle(body).padding;
-}
-
 describe('m-banner', () => {
   it('tone="magic" paints the magic surface on the banner', async () => {
     const el = document.createElement('m-banner') as BannerEl;
@@ -54,12 +49,11 @@ describe('m-banner', () => {
     el.remove();
   });
 
-  it('padding matches inside and outside m-popover', async () => {
+  it('tightens its padding inside m-popover and s-popover only', async () => {
     const alone = document.createElement('m-banner') as BannerEl;
     alone.textContent = 'Standalone';
     document.body.append(alone);
     await alone.updateComplete;
-    const alonePadding = bodyPadding(alone);
 
     const pop = document.createElement('m-popover') as HTMLElement & {
       updateComplete: Promise<boolean>;
@@ -71,12 +65,17 @@ describe('m-banner', () => {
     await pop.updateComplete;
     await nested.updateComplete;
 
-    expect(bodyPadding(nested)).toBe(alonePadding);
-    expect(alone.shadowRoot!.querySelector('.banner')!.classList.contains('in-popover')).toBe(
-      false,
-    );
+    const inPopover = (el: BannerEl) =>
+      el.shadowRoot!.querySelector('.banner')!.classList.contains('in-popover');
+    expect(inPopover(alone)).toBe(false);
+    expect(inPopover(nested)).toBe(true);
+
+    // Moved out of the popover, it goes back to the page padding.
+    document.body.append(nested);
+    expect(inPopover(nested)).toBe(false);
     pop.remove();
     alone.remove();
+    nested.remove();
   });
 
   it('dismiss button accessibility label is always "Dismiss"', async () => {
@@ -124,8 +123,7 @@ describe('m-banner', () => {
 
 describe('m-banner icons', () => {
   const ADMIN_NEXT = 'p-partial-theme-admin-next';
-  const iconOf = (el: BannerEl) =>
-    el.shadowRoot!.querySelector('.icon s-icon')!.getAttribute('type');
+  const iconOf = (el: BannerEl) => el.shadowRoot!.querySelector('.icon > *')!.getAttribute('type');
   const filled = (el: BannerEl) =>
     el.shadowRoot!.querySelector('.icon')!.classList.contains('filled');
   const make = async (tone = '') => {
@@ -173,6 +171,21 @@ describe('m-banner icons', () => {
     const el = await make();
     expect(el.shadowRoot!.querySelector('s-internal-icon')).toBeNull();
     expect(iconOf(el)).not.toMatch(/-filled$/);
+    el.remove();
+  });
+
+  it('renders s-internal-icon in admin-next when Polaris registers it, as s-banner does', async () => {
+    if (!customElements.get('s-internal-icon'))
+      customElements.define('s-internal-icon', class extends HTMLElement {});
+    document.documentElement.classList.add(ADMIN_NEXT);
+    const el = await make('warning');
+    expect(el.shadowRoot!.querySelector('.icon > *')!.localName).toBe('s-internal-icon');
+    expect(iconOf(el)).toBe('alert-circle-filled');
+    document.documentElement.classList.remove(ADMIN_NEXT);
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.icon > *')!.localName).toBe('s-icon');
+    expect(iconOf(el)).toBe('alert-triangle');
     el.remove();
   });
 });

@@ -21,7 +21,7 @@
 // hanging from the trigger, or by the app for surfaces it opens itself. aria-expanded follows it.
 // Value: display only. Setting value never fires events; call commit(value, displayValue?) when the user
 // confirms a choice in the surface, which fires "input" and "change" like a select. Form-associated.
-import { p, defineSheet } from '../../internal/core.js';
+import { defineSheet } from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '../../internal/field.js';
 import type { PropDef } from '../../internal/props.js';
@@ -34,7 +34,7 @@ import { css, html } from '../../internal/literals.js';
 const POPUPS: ReadonlySet<string> = new Set(['dialog', 'listbox', 'menu', 'grid', 'tree']);
 const OPEN_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp']);
 
-// Only what m-select's sheet doesn't cover: the button overlay (m-select's is a native <select>) and the face slot.
+// Only what m-select's sheet doesn't cover: the button overlay (m-select's is a native <select>).
 const TRIGGER_CSS = css`
   .trigger {
     position: absolute;
@@ -56,19 +56,7 @@ const TRIGGER_CSS = css`
   .trigger:focus {
     outline: 0;
   }
-  .face {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    margin-inline-end: ${p('space-150', '.375rem')};
-  }
-  .face[hidden] {
-    display: none;
-  }
-  ::slotted([slot='face']) {
-    display: block;
-    max-block-size: 1.25rem;
-  }
+  /* The face slot and the one-line row come from m-select's sheet. */
 `;
 defineSheet('select-trigger', () => TRIGGER_CSS);
 

@@ -194,7 +194,7 @@ const ELEMENTS = [
     slots: [{ name: '', description: 'Popover content.' }],
     behavior: [
       'Scrollbar matches Polaris (`s-popover`): spacious thin rounded thumb with token colors and hover states on the content scroll area. This is parity, not a Molaris addition.',
-      'trigger="hover" opens it when the pointer rests on the activator (anchor element, else parent) for show-delay ms or keyboard focus lands there, and closes it hide-delay ms after both the activator and the content are left. Escape closes it; a tap toggles it on touch screens; a command from a click pins it open.',
+      'trigger="hover" opens it when the pointer rests on the activator (anchor element, else parent) for show-delay ms or keyboard focus lands there, and closes it hide-delay ms after both the activator and the content are left. Escape closes it; a tap toggles it on touch screens; a mouse click or a command changes nothing while it is hover-opened.',
     ],
   },
   {

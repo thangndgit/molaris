@@ -6,7 +6,7 @@ beforeAll(() => {
 });
 
 describe('m-password-field', () => {
-  it('inherits the input default autocomplete (on)', async () => {
+  it('inherits the input default autocomplete (off) and a name no other field shares', async () => {
     const el = document.createElement('m-password-field') as HTMLElement & {
       updateComplete: Promise<boolean>;
     };
@@ -14,7 +14,8 @@ describe('m-password-field', () => {
     document.body.append(el);
     await el.updateComplete;
     const input = el.shadowRoot?.querySelector('input');
-    expect(input?.autocomplete).toBe('on');
+    expect(input?.autocomplete).toBe('off');
+    expect(input?.name).toMatch(/^m-/);
     el.remove();
   });
 

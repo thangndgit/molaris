@@ -51,7 +51,7 @@
     "check:parity": "node scripts/check-parity.mjs",
     "test:dist": "MOLARIS_TEST_CHANNEL=chrome node scripts/check-dist-smoke.mjs",
     "ci": "npm run sync-version && npm run lint && npm run typecheck && npm run test:chrome && npm run build:lib && npm run test:dist && npm run check:parity && npm run size",
-    "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish --provenance",
+    "release": "npm run sync-version && npm run build:lib && npm run sri && changeset publish",
     "publish:npm": "npm --registry https://registry.npmjs.org/ run _publish:npm",
     "_publish:npm": "bash ./scripts/publish.sh"
   },

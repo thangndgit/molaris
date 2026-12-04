@@ -28,7 +28,7 @@
    npm publish --access public --tag latest
    ```
 
-   Do **not** pass `--provenance` from a laptop — that only works in GitHub Actions (OIDC). The `release` script adds provenance in CI.
+   Do **not** enable provenance from a laptop — that only works in GitHub Actions (OIDC). The Release workflow sets `NPM_CONFIG_PROVENANCE=true` for CI publishes.
 
 3. Verify CDN (jsDelivr npm mirror):
 

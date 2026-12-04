@@ -23,12 +23,10 @@ const version = pkg.version;
 if (copyStaticOnly) {
   const dist = resolve(root, 'docs-dist');
   mkdirSync(dist, { recursive: true });
-  for (const name of ['molaris-docs.css', 'molaris-docs.js']) {
+  for (const name of ['molaris-docs.css', 'molaris-docs.js', 'molaris-favicon.svg']) {
     const src = resolve(root, 'docs-site', name);
     if (existsSync(src)) cpSync(src, resolve(dist, name));
   }
-  const favicon = resolve(root, 'favicon.svg');
-  if (existsSync(favicon)) cpSync(favicon, resolve(dist, 'favicon.svg'));
   const lib = resolve(root, 'dist/molaris.js');
   if (existsSync(lib)) {
     mkdirSync(resolve(dist, 'dist'), { recursive: true });
@@ -36,7 +34,9 @@ if (copyStaticOnly) {
     mkdirSync(resolve(dist, 'playground/dist'), { recursive: true });
     cpSync(lib, resolve(dist, 'playground/dist', 'molaris.js'));
   } else {
-    console.warn('[build-docs-site] dist/molaris.js missing — live demos on Pages need npm run build:lib');
+    console.warn(
+      '[build-docs-site] dist/molaris.js missing — live demos on Pages need npm run build:lib',
+    );
   }
   console.log('[build-docs-site] copied static assets → docs-dist/');
   process.exit(0);
@@ -56,7 +56,11 @@ const href = {
   playground: 'playground/',
 };
 
-const assetsRoot = { css: './molaris-docs.css', js: './molaris-docs.js' };
+const assetsRoot = {
+  css: './molaris-docs.css',
+  js: './molaris-docs.js',
+  favicon: './molaris-favicon.svg',
+};
 
 /** Local IIFE in docs-site/dist (and docs-dist/dist after --copy-static). Install snippets use C.CDN. */
 const molarisRoot = './dist/molaris.js';
@@ -144,7 +148,9 @@ function ensureAssets() {
 function copyMolarisBuild() {
   const lib = resolve(root, 'dist/molaris.js');
   if (!existsSync(lib)) {
-    console.warn('[build-docs-site] dist/molaris.js missing — run npm run build:lib for live demos');
+    console.warn(
+      '[build-docs-site] dist/molaris.js missing — run npm run build:lib for live demos',
+    );
     return;
   }
   const destDir = resolve(outDir, 'dist');
@@ -166,7 +172,10 @@ function writePlaygroundAssets() {
           : `../${item.href.replace(/^\.\//, '')}`;
     return { ...item, href: next };
   });
-  writeFileSync(resolve(playgroundDir, 'search-index.json'), `${JSON.stringify(playgroundSearch)}\n`);
+  writeFileSync(
+    resolve(playgroundDir, 'search-index.json'),
+    `${JSON.stringify(playgroundSearch)}\n`,
+  );
 
   const siteNav = [
     ['getting-started', 'Docs', '../getting-started.html'],
@@ -207,7 +216,8 @@ const pages = {
   'getting-started.html': page(
     {
       title: 'Getting started · Molaris',
-      description: 'Install Molaris from the CDN or npm and use m-* elements in HTML, React or a Shopify theme.',
+      description:
+        'Install Molaris from the CDN or npm and use m-* elements in HTML, React or a Shopify theme.',
       live: true,
     },
     'getting-started',
@@ -216,7 +226,8 @@ const pages = {
   'concepts.html': page(
     {
       title: 'Concepts · Molaris',
-      description: 'Parity with Polaris, field states, tones, tokens, search filters, popovers and scrollbars.',
+      description:
+        'Parity with Polaris, field states, tones, tokens, search filters, popovers and scrollbars.',
       live: true,
     },
     'concepts',

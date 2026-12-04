@@ -1,10 +1,11 @@
 export function renderHome(L, C, comps) {
-const { esc, code, tabs, icon } = L;
-const pg = (c, p) => `${C.href.playground}?c=${c}${p ? `&p=${p}` : ''}`;
+  const { esc, code, tabs, icon } = L;
+  const pg = (c, p) => `${C.href.playground}?c=${c}${p ? `&p=${p}` : ''}`;
 
-const sOpts = '<s-option value="black">Black</s-option><s-option value="sand" selected>Sand</s-option><s-option value="olive">Olive</s-option>';
+  const sOpts =
+    '<s-option value="black">Black</s-option><s-option value="sand" selected>Sand</s-option><s-option value="olive">Olive</s-option>';
 
-const hero = `<section class="hero is-screen" data-spotlight>
+  const hero = `<section class="hero is-screen" data-spotlight>
   <div class="wrap hero-center">
     <span class="pill"><span class="dot is-molaris"></span>v${C.VERSION} · MIT · Built on Polaris web components</span>
     <h1><span>Polaris, <em>plus</em> the parts</span> <span>the admin needs.</span></h1>
@@ -48,12 +49,14 @@ const hero = `<section class="hero is-screen" data-spotlight>
   </div>
 </section>`;
 
-// The same field three times: Polaris, its Molaris twin (identical), then one Molaris addition. Each row
-// shows its code and the live result, so the point makes itself.
-const tagLine = (prefix, mark, rest) => `&lt;<span class="lc-tag">${prefix === 'm' ? '<mark>m</mark>' : 's'}-text-field</span> <span class="lc-attr">label</span>=<span class="lc-str">"Title"</span> <span class="lc-attr">value</span>=<span class="lc-str">"Linen overshirt"</span>${mark ? ` <mark><span class="lc-attr">tone</span>=<span class="lc-str">"magic"</span> <span class="lc-attr">indicator</span></mark>` : ''}&gt;`;
-const ladderRow = (name, note, line, live) => `<li data-reveal><div class="ladder-name"><b>${name}</b><span>${note}</span></div><code class="ladder-code">${line}</code><div class="ladder-live">${live}</div></li>`;
+  // The same field three times: Polaris, its Molaris twin (identical), then one Molaris addition. Each row
+  // shows its code and the live result, so the point makes itself.
+  const tagLine = (prefix, mark, rest) =>
+    `&lt;<span class="lc-tag">${prefix === 'm' ? '<mark>m</mark>' : 's'}-text-field</span> <span class="lc-attr">label</span>=<span class="lc-str">"Title"</span> <span class="lc-attr">value</span>=<span class="lc-str">"Linen overshirt"</span>${mark ? ` <mark><span class="lc-attr">tone</span>=<span class="lc-str">"magic"</span> <span class="lc-attr">indicator</span></mark>` : ''}&gt;`;
+  const ladderRow = (name, note, line, live) =>
+    `<li data-reveal><div class="ladder-name"><b>${name}</b><span>${note}</span></div><code class="ladder-code">${line}</code><div class="ladder-live">${live}</div></li>`;
 
-const oneLetter = `<section class="section letter is-screen">
+  const oneLetter = `<section class="section letter is-screen">
   <div class="wrap">
     <div class="section-head is-center" data-reveal>
       <h2>Change one letter. Keep everything else.</h2>
@@ -68,41 +71,112 @@ const oneLetter = `<section class="section letter is-screen">
   </div>
 </section>`;
 
-const feature = (size, title, text, demo, link) => `<div class="feature${size ? ` is-${size}` : ''}">
+  const feature = (
+    size,
+    title,
+    text,
+    demo,
+    link,
+  ) => `<div class="feature${size ? ` is-${size}` : ''}">
   <div class="feature-demo">${demo}</div>
   <div class="feature-body"><div class="feature-title"><h3>${title}</h3><a class="feature-link" href="${link}" aria-label="Try ${title} in the playground">${icon('arrow', 14)}</a></div><p>${text}</p></div>
 </div>`;
 
-const chip = (k, v) => `<m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: ${k} ${v}"><m-clickable-chip>${k}</m-clickable-chip><m-clickable-chip tone="info" removable>${v}</m-clickable-chip></m-clickable-chip-group>`;
+  const chip = (k, v) =>
+    `<m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: ${k} ${v}"><m-clickable-chip>${k}</m-clickable-chip><m-clickable-chip tone="info" removable>${v}</m-clickable-chip></m-clickable-chip-group>`;
 
-const features = `<section class="section section-alt is-screen">
+  const features = `<section class="section section-alt is-screen">
   <div class="wrap">
     <div class="section-head is-row" data-reveal>
       <h2>Built for the screens Polaris stops short of.</h2>
       <p>AI-assisted forms, bulk editors and Index pages need states Polaris doesn't have. Every demo is the real component.</p>
     </div>
     <div class="bento is-3row" data-reveal>
-      ${feature('wide', 'AI tone and indicators', 'Mark what AI wrote, and show what changed.',
-        '<div class="demo-pair"><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" indicator></m-text-field><m-text-field label="Handle" value="linen-overshirt" tone="info" indicator indicator-label="Changed"></m-text-field></div>', pg('text-field', 'magic'))}
-      ${feature('', 'Loading states', 'Inert and dimmed, with a sheen.',
-        '<m-select label="Category" tone="magic" loading><s-option>Shirts</s-option></m-select><m-text-field label="Product type" value="Overshirts" loading></m-text-field>', pg('select', 'loading'))}
-      ${feature('', 'Filter menus', 'Arrow keys and an Enter hint.',
-        '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><s-choice value="columbia" selected>Columbia</s-choice><s-choice value="matitmui">Matitmui</s-choice><s-choice value="other">Other</s-choice></m-choice-list>', pg('choice-list'))}
-      ${feature('wide', 'Index search filters', 'Chips on one line that scrolls, like the admin.',
-        `<m-search-field label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter" data-demo-filters>${chip('Status is', 'Active, Draft')}${chip('Vendor is', 'Columbia')}${chip('Tag is', 'Image_Done')}</m-search-field>`, pg('search-field'))}
-      ${feature('', 'Anchored popovers', 'Anchored to another element. Add a filter.',
-        '<m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover>', pg('popover'))}
-      ${feature('', 'AI feedback', 'Banners, badges and progress.',
-        '<m-banner tone="magic" heading="3 fields filled by AI" dismissible data-demo-return></m-banner><m-progress value="6" max="8" tone="magic" label="Assigning" show-value accessibility-label="Magic fill progress"></m-progress>', pg('banner', 'magic'))}
-      ${feature('wide', 'Pickers that show AI', 'Colors and dates AI chose, marked like any field. Pick a color from the screen.',
-        '<div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-date-field label="Publish on" value="2026-12-24" tone="magic" indicator></m-date-field></div>', pg('color-field'))}
-      ${feature('wide', 'Rows that stay tidy', 'Long names on one line, and the boxes AI ticked.',
-        '<div class="demo-lines">' + [['Relaxed linen overshirt with corozo buttons and a boxy fit', true], ['Heavyweight cotton tee, garment dyed in small batches', true], ['Wide-leg trousers in washed twill with a drawstring waist', false]].map(([name, on]) => '<div class="demo-line"><m-checkbox label="Select ' + name + '" label-accessibility-visibility="exclusive" tone="magic"' + (on ? ' checked' : '') + '></m-checkbox><m-link href="#" line-clamp="1">' + name + '</m-link></div>').join('') + '</div>', pg('link', 'clamp-1'))}
+      ${feature(
+        'wide',
+        'AI tone and indicators',
+        'Mark what AI wrote, and show what changed.',
+        '<div class="demo-pair"><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" indicator></m-text-field><m-text-field label="Handle" value="linen-overshirt" tone="info" indicator indicator-label="Changed"></m-text-field></div>',
+        pg('text-field', 'magic'),
+      )}
+      ${feature(
+        '',
+        'Loading states',
+        'Inert and dimmed, with a sheen.',
+        '<m-select label="Category" tone="magic" loading><s-option>Shirts</s-option></m-select><m-text-field label="Product type" value="Overshirts" loading></m-text-field>',
+        pg('select', 'loading'),
+      )}
+      ${feature(
+        '',
+        'Filter menus',
+        'Arrow keys and an Enter hint.',
+        '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><s-choice value="columbia" selected>Columbia</s-choice><s-choice value="matitmui">Matitmui</s-choice><s-choice value="other">Other</s-choice></m-choice-list>',
+        pg('choice-list'),
+      )}
+      ${feature(
+        'wide',
+        'Pickers that show AI',
+        'Colors and dates AI chose, marked like any field. Pick a color from the screen.',
+        '<div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-date-field label="Publish on" value="2026-12-24" tone="magic" indicator></m-date-field></div>',
+        pg('color-field'),
+      )}
+      ${feature(
+        '',
+        'AI feedback',
+        'Banners, badges and progress.',
+        '<m-banner tone="magic" heading="3 fields filled by AI" dismissible data-demo-return></m-banner><m-progress value="6" max="8" tone="magic" label="Assigning" show-value accessibility-label="Magic fill progress"></m-progress>',
+        pg('banner', 'magic'),
+      )}
+      ${feature(
+        '',
+        'Anchored popovers',
+        'Anchored to another element. Add a filter.',
+        '<m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover>',
+        pg('popover'),
+      )}
+      ${feature(
+        'wide',
+        'Index search filters',
+        'Chips on one line that scrolls, like the admin.',
+        `<m-search-field label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter" data-demo-filters>${chip('Status is', 'Active, Draft')}${chip('Vendor is', 'Columbia')}${chip('Tag is', 'Image_Done')}</m-search-field>`,
+        pg('search-field'),
+      )}
+      ${feature(
+        '',
+        'Rows that stay tidy',
+        'Long names cut to one line; AI ticks marked.',
+        '<div class="demo-lines">' +
+          [
+            ['Relaxed linen overshirt with corozo buttons and a boxy fit', true],
+            ['Heavyweight cotton tee, garment dyed in small batches', true],
+            ['Wide-leg trousers in washed twill with a drawstring waist', false],
+          ]
+            .map(
+              ([name, on]) =>
+                '<div class="demo-line"><m-checkbox label="Select ' +
+                name +
+                '" label-accessibility-visibility="exclusive" tone="magic"' +
+                (on ? ' checked' : '') +
+                '></m-checkbox><m-link href="#" line-clamp="1">' +
+                name +
+                '</m-link></div>',
+            )
+            .join('') +
+          '</div>',
+        pg('link', 'clamp-1'),
+      )}
+      ${feature(
+        '',
+        'Card, back again',
+        'Polaris 2 dropped Card. Molaris brings it back.',
+        '<m-card heading="Shipping"><s-text color="subdued">Ships in 2–4 business days from Hanoi.</s-text></m-card>',
+        pg('card'),
+      )}
     </div>
   </div>
 </section>`;
 
-const pillars = `<section class="section is-screen">
+  const pillars = `<section class="section is-screen">
   <div class="wrap editorial">
     <div class="editorial-lead">
       <div class="section-head" data-reveal>
@@ -124,13 +198,29 @@ const pillars = `<section class="section is-screen">
   </div>
 </section>`;
 
-const anywhere = `<section class="section section-alt is-screen">
+  const anywhere = `<section class="section section-alt is-screen">
   <div class="wrap split is-flipped">
     ${tabs([
-      ['HTML', `<script src="${C.POLARIS}"></script>\n<script src="${C.CDN}"\n  crossorigin="anonymous"></script>\n\n<m-text-field label="Title" tone="magic" indicator></m-text-field>`, 'html'],
-      ['React', `import '@matitmui/molaris';\n\nexport function TitleField({ value, aiWritten }) {\n  return (\n    <m-text-field label="Title" value={value}\n      tone={aiWritten ? 'magic' : undefined} indicator={aiWritten} />\n  );\n}`, 'jsx'],
-      ['npm', 'npm install @matitmui/molaris\n\n// main.js\nimport \'@matitmui/molaris\'; // defines every m-* element', 'js'],
-      ['Shopify theme', `{%- comment -%} layout/theme.liquid {%- endcomment -%}\n<script src="${C.POLARIS}"></script>\n<script src="${C.CDN}" defer></script>`, 'html'],
+      [
+        'HTML',
+        `<script src="${C.POLARIS}"></script>\n<script src="${C.CDN}"\n  crossorigin="anonymous"></script>\n\n<m-text-field label="Title" tone="magic" indicator></m-text-field>`,
+        'html',
+      ],
+      [
+        'React',
+        `import '@matitmui/molaris';\n\nexport function TitleField({ value, aiWritten }) {\n  return (\n    <m-text-field label="Title" value={value}\n      tone={aiWritten ? 'magic' : undefined} indicator={aiWritten} />\n  );\n}`,
+        'jsx',
+      ],
+      [
+        'npm',
+        "npm install @matitmui/molaris\n\n// main.js\nimport '@matitmui/molaris'; // defines every m-* element",
+        'js',
+      ],
+      [
+        'Shopify theme',
+        `{%- comment -%} layout/theme.liquid {%- endcomment -%}\n<script src="${C.POLARIS}"></script>\n<script src="${C.CDN}" defer></script>`,
+        'html',
+      ],
     ])}
     <div class="section-head" data-reveal>
       <h2>One script tag, or one import.</h2>
@@ -144,15 +234,22 @@ const anywhere = `<section class="section section-alt is-screen">
   </div>
 </section>`;
 
-const byKey = Object.fromEntries(comps.map((c) => [c.key, c]));
-const slug = (title) => title.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
-const homeGroups = C.GROUPS.map(([title, keys]) => [slug(title), title, keys]);
-const shortAbout = (c) => c.about.split('. ')[0].replace(/\.$/, '') + '.';
-const gCard = (group, c) => `<a class="g-card" data-group="${group}" href="${C.href.components}#${c.tag}">
+  const byKey = Object.fromEntries(comps.map((c) => [c.key, c]));
+  const slug = (title) =>
+    title
+      .toLowerCase()
+      .replace(/[^a-z]+/g, '-')
+      .replace(/^-|-$/g, '');
+  const homeGroups = C.GROUPS.map(([title, keys]) => [slug(title), title, keys]);
+  const shortAbout = (c) => c.about.split('. ')[0].replace(/\.$/, '') + '.';
+  const gCard = (
+    group,
+    c,
+  ) => `<a class="g-card" data-group="${group}" href="${C.href.components}#${c.tag}">
   <div class="g-preview" inert aria-hidden="true"><div class="g-stage">${C.PREVIEW[c.key] || ''}</div></div>
   <div class="g-body"><div class="g-top"><code class="comp-name">${c.tag}</code>${c.twin ? `<span class="g-twin">${c.twin}</span>` : '<span class="g-own">Molaris only</span>'}</div><p>${esc(shortAbout(c))}</p></div>
 </a>`;
-const grid = `<section class="section gallery-section is-screen" data-spotlight>
+  const grid = `<section class="section gallery-section is-screen" data-spotlight>
   <div class="wrap">
     <div class="section-head" data-reveal>
       <h2>${comps.length} components: ${comps.filter((c) => c.twin).length} Polaris twins, ${comps.filter((c) => !c.twin).length} of our own.</h2>
@@ -165,7 +262,7 @@ const grid = `<section class="section gallery-section is-screen" data-spotlight>
   </div>
 </section>`;
 
-const cta = `<section class="cta-big is-screen" data-spotlight>
+  const cta = `<section class="cta-big is-screen" data-spotlight>
   <div class="wrap" data-reveal>
     <h2 class="cta-title">See every prop next to <span class="flip"><span class="sr-only">Polaris.</span><span class="flip-word" aria-hidden="true"><b>Polaris.</b><b>Molaris.</b></span></span></h2>
     <p>The playground renders both libraries side by side, with examples and device frames.</p>
@@ -173,5 +270,5 @@ const cta = `<section class="cta-big is-screen" data-spotlight>
   </div>
 </section>`;
 
-return `<main id="main">${hero}${oneLetter}${features}${pillars}${anywhere}${grid}${cta}</main>`
+  return `<main id="main">${hero}${oneLetter}${features}${pillars}${anywhere}${grid}${cta}</main>`;
 }

@@ -9,10 +9,10 @@
   <meta property="og:title" content="Molaris: Polaris web components, plus the parts the admin needs">
   <meta property="og:description" content="Companion m-* web components for Shopify Polaris: the same look and behavior, plus an AI tone, indicators, loading states, anchored popovers and Index search filters.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="icon" type="image/svg+xml" href="./molaris-favicon.svg">
   <link rel="stylesheet" href="./molaris-docs.css">
   <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
   <script src="./dist/molaris.js" crossorigin="anonymous"></script>
@@ -20,7 +20,7 @@
 <body class="docs-page">
 <header class="hd">
   <div class="wrap hd-in">
-    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><img src="./favicon.svg" alt="" width="28" height="28" decoding="async"></span>Molaris</a>
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"></span>Molaris</a>
     <a class="ver" href="changelog.html" title="Changelog">v1.0.2</a>
     <nav class="nav" aria-label="Main">
       <a href="getting-started.html">Docs</a>
@@ -123,24 +123,28 @@
   <div class="feature-body"><div class="feature-title"><h3>Filter menus</h3><a class="feature-link" href="playground/?c=choice-list" aria-label="Try Filter menus in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Arrow keys and an Enter hint.</p></div>
 </div>
       <div class="feature is-wide">
-  <div class="feature-demo"><m-search-field label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter" data-demo-filters><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Status is Active, Draft"><m-clickable-chip>Status is</m-clickable-chip><m-clickable-chip tone="info" removable>Active, Draft</m-clickable-chip></m-clickable-chip-group><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Columbia"><m-clickable-chip>Vendor is</m-clickable-chip><m-clickable-chip tone="info" removable>Columbia</m-clickable-chip></m-clickable-chip-group><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Image_Done"><m-clickable-chip>Tag is</m-clickable-chip><m-clickable-chip tone="info" removable>Image_Done</m-clickable-chip></m-clickable-chip-group></m-search-field></div>
-  <div class="feature-body"><div class="feature-title"><h3>Index search filters</h3><a class="feature-link" href="playground/?c=search-field" aria-label="Try Index search filters in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Chips on one line that scrolls, like the admin.</p></div>
-</div>
-      <div class="feature">
-  <div class="feature-demo"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div>
-  <div class="feature-body"><div class="feature-title"><h3>Anchored popovers</h3><a class="feature-link" href="playground/?c=popover" aria-label="Try Anchored popovers in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Anchored to another element. Add a filter.</p></div>
+  <div class="feature-demo"><div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-date-field label="Publish on" value="2026-12-24" tone="magic" indicator></m-date-field></div></div>
+  <div class="feature-body"><div class="feature-title"><h3>Pickers that show AI</h3><a class="feature-link" href="playground/?c=color-field" aria-label="Try Pickers that show AI in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Colors and dates AI chose, marked like any field. Pick a color from the screen.</p></div>
 </div>
       <div class="feature">
   <div class="feature-demo"><m-banner tone="magic" heading="3 fields filled by AI" dismissible data-demo-return></m-banner><m-progress value="6" max="8" tone="magic" label="Assigning" show-value accessibility-label="Magic fill progress"></m-progress></div>
   <div class="feature-body"><div class="feature-title"><h3>AI feedback</h3><a class="feature-link" href="playground/?c=banner&p=magic" aria-label="Try AI feedback in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Banners, badges and progress.</p></div>
 </div>
-      <div class="feature is-wide">
-  <div class="feature-demo"><div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-date-field label="Publish on" value="2026-12-24" tone="magic" indicator></m-date-field></div></div>
-  <div class="feature-body"><div class="feature-title"><h3>Pickers that show AI</h3><a class="feature-link" href="playground/?c=color-field" aria-label="Try Pickers that show AI in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Colors and dates AI chose, marked like any field. Pick a color from the screen.</p></div>
+      <div class="feature">
+  <div class="feature-demo"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div>
+  <div class="feature-body"><div class="feature-title"><h3>Anchored popovers</h3><a class="feature-link" href="playground/?c=popover" aria-label="Try Anchored popovers in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Anchored to another element. Add a filter.</p></div>
 </div>
       <div class="feature is-wide">
+  <div class="feature-demo"><m-search-field label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter" data-demo-filters><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Status is Active, Draft"><m-clickable-chip>Status is</m-clickable-chip><m-clickable-chip tone="info" removable>Active, Draft</m-clickable-chip></m-clickable-chip-group><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Columbia"><m-clickable-chip>Vendor is</m-clickable-chip><m-clickable-chip tone="info" removable>Columbia</m-clickable-chip></m-clickable-chip-group><m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Image_Done"><m-clickable-chip>Tag is</m-clickable-chip><m-clickable-chip tone="info" removable>Image_Done</m-clickable-chip></m-clickable-chip-group></m-search-field></div>
+  <div class="feature-body"><div class="feature-title"><h3>Index search filters</h3><a class="feature-link" href="playground/?c=search-field" aria-label="Try Index search filters in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Chips on one line that scrolls, like the admin.</p></div>
+</div>
+      <div class="feature">
   <div class="feature-demo"><div class="demo-lines"><div class="demo-line"><m-checkbox label="Select Relaxed linen overshirt with corozo buttons and a boxy fit" label-accessibility-visibility="exclusive" tone="magic" checked></m-checkbox><m-link href="#" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link></div><div class="demo-line"><m-checkbox label="Select Heavyweight cotton tee, garment dyed in small batches" label-accessibility-visibility="exclusive" tone="magic" checked></m-checkbox><m-link href="#" line-clamp="1">Heavyweight cotton tee, garment dyed in small batches</m-link></div><div class="demo-line"><m-checkbox label="Select Wide-leg trousers in washed twill with a drawstring waist" label-accessibility-visibility="exclusive" tone="magic"></m-checkbox><m-link href="#" line-clamp="1">Wide-leg trousers in washed twill with a drawstring waist</m-link></div></div></div>
-  <div class="feature-body"><div class="feature-title"><h3>Rows that stay tidy</h3><a class="feature-link" href="playground/?c=link&p=clamp-1" aria-label="Try Rows that stay tidy in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Long names on one line, and the boxes AI ticked.</p></div>
+  <div class="feature-body"><div class="feature-title"><h3>Rows that stay tidy</h3><a class="feature-link" href="playground/?c=link&p=clamp-1" aria-label="Try Rows that stay tidy in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Long names cut to one line; AI ticks marked.</p></div>
+</div>
+      <div class="feature">
+  <div class="feature-demo"><m-card heading="Shipping"><s-text color="subdued">Ships in 2–4 business days from Hanoi.</s-text></m-card></div>
+  <div class="feature-body"><div class="feature-title"><h3>Card, back again</h3><a class="feature-link" href="playground/?c=card" aria-label="Try Card, back again in the playground"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div><p>Polaris 2 dropped Card. Molaris brings it back.</p></div>
 </div>
     </div>
   </div>
@@ -291,7 +295,7 @@ export function TitleField({ value, aiWritten }) {
   <div class="wrap">
     <div class="ft-in">
       <div class="ft-brand">
-        <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><img src="./favicon.svg" alt="" width="28" height="28" decoding="async"></span>Molaris</a>
+        <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"></span>Molaris</a>
         <p>Companion web components for Shopify Polaris. Same look and behavior, plus the parts the admin uses.</p>
         <span class="install"><b>$</b> npm i @matitmui/molaris <button type="button" data-copy="npm i @matitmui/molaris">Copy</button></span>
       </div>

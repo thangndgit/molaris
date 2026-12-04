@@ -1,7 +1,12 @@
 // Shared helpers: escaping, highlighting, the page shell and component data from the manifest.
 /** @typedef {{ css: string, js: string }} DocsAssets */
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 export function hlHtml(src) {
   let out = '';
@@ -9,15 +14,19 @@ export function hlHtml(src) {
   const tagRe = /<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g;
   for (const m of src.matchAll(tagRe)) {
     out += esc(src.slice(last, m.index));
-    const attrs = m[3].replace(/([^\s=]+)(?:(=)("[^"]*"|\{[^}]*\}))?/g, (all, name, eq, val) =>
-      `<span class="tk-attr">${esc(name)}</span>${eq ? '=' : ''}${val ? `<span class="tk-str">${esc(val)}</span>` : ''}`);
+    const attrs = m[3].replace(
+      /([^\s=]+)(?:(=)("[^"]*"|\{[^}]*\}))?/g,
+      (all, name, eq, val) =>
+        `<span class="tk-attr">${esc(name)}</span>${eq ? '=' : ''}${val ? `<span class="tk-str">${esc(val)}</span>` : ''}`,
+    );
     out += `&lt;${m[1]}<span class="tk-tag">${m[2]}</span>${attrs}${m[4]}&gt;`;
     last = m.index + m[0].length;
   }
   return out + esc(src.slice(last));
 }
 export function hlJs(src) {
-  const re = /(\/\/[^\n]*|#[^\n!]*$)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|\b(import|from|const|let|await|export|new|return|function|npm|install)\b/gm;
+  const re =
+    /(\/\/[^\n]*|#[^\n!]*$)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|\b(import|from|const|let|await|export|new|return|function|npm|install)\b/gm;
   let out = '';
   let last = 0;
   for (const m of src.matchAll(re)) {
@@ -38,28 +47,37 @@ export const code = (src, lang = 'html', label = '') =>
 let tabSeq = 0;
 export const tabs = (items) => {
   const id = `t${++tabSeq}`;
-  return `<div class="tabs"><div class="tablist" role="tablist">${items.map(([label], i) =>
-    `<button type="button" role="tab" id="${id}-${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(label)}</button>`).join('')}</div>${items.map(([, src, lang], i) =>
-    `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-${i}"${i ? ' hidden' : ''}>${code(src, lang)}</div>`).join('')}</div>`;
+  return `<div class="tabs"><div class="tablist" role="tablist">${items
+    .map(
+      ([label], i) =>
+        `<button type="button" role="tab" id="${id}-${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(label)}</button>`,
+    )
+    .join('')}</div>${items
+    .map(
+      ([, src, lang], i) =>
+        `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-${i}"${i ? ' hidden' : ''}>${code(src, lang)}</div>`,
+    )
+    .join('')}</div>`;
 };
 
 const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+  github:
+    '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.5v.5"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
   token: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M8.5 10.5h7"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
-  sparkle: '<path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9Z"/>',
+  sparkle:
+    '<path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9Z"/>',
   external: '<path d="M7 17 17 7M9 7h8v8"/>',
 };
-const extLink = (label) => `${label}<span class="ext" aria-hidden="true">${icon('external', 12)}</span><span class="sr-only"> (opens in a new tab)</span>`;
-export const icon = (name, size = 18) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
-/** Brand mark from favicon.svg — path is relative to the page. */
-export const logoMark = (src = './favicon.svg') =>
-  `<span class="logo-mark" aria-hidden="true"><img src="${src}" alt="" width="28" height="28" decoding="async"></span>`;
+const extLink = (label) =>
+  `${label}<span class="ext" aria-hidden="true">${icon('external', 12)}</span><span class="sr-only"> (opens in a new tab)</span>`;
+export const icon = (name, size = 18) =>
+  `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const examples = {};
 /** Live examples for Concepts (set before renderPages). */
@@ -74,30 +92,56 @@ export function componentData(cem, polarisProps, ABOUT, GROUPS) {
   const PLAIN_TONE = new Set(['text', 'link']);
   const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   const list = [];
-  for (const mod of cem.modules) for (const d of mod.declarations || []) {
-    if (!d.tagName) continue;
-    const key = d.tagName.slice(2);
-    const twin = polarisProps[`s-${key}`] ? `s-${key}` : null;
-    const pprops = twin ? polarisProps[twin] : {};
-    const plower = new Map(Object.keys(pprops).map((k) => [k.toLowerCase(), k]));
-    const attrs = (d.attributes || []).map((a) => {
-      // Polaris form fields take `value` through a property the props dump doesn't list (defaultValue on
-      // inputs, value on s-select), so `value` is shared whenever there is a twin.
-      const pk = plower.get(camel(a.name).toLowerCase()) ?? (a.name === 'value' && twin ? 'value' : undefined);
-      const color = /^Sets host CSS custom property/.test(a.description || '');
-      let origin = pk ? 'shared' : 'molaris';
-      let note = color ? a.description.replace('Sets host CSS custom property', 'Sets').replace(/\.$/, '') : (a.description || '');
-      if (pk && a.name === 'tone' && !PLAIN_TONE.has(key) && !/magic/.test(pprops[pk])) note = note || '<code>magic</code> is a Molaris value';
-      return { name: a.name, type: a.type?.text || '', def: a.default, origin, color, note };
-    });
-    const adds = attrs.filter((a) => a.origin === 'molaris' && !a.color).map((a) => a.name);
-    if (attrs.some((a) => a.name === 'tone' && a.origin === 'shared' && a.note.includes('magic') && !PLAIN_TONE.has(key)))
-      adds.unshift('magic tone');
-    const group = GROUPS.find(([, keys]) => keys.includes(key))?.[0] || 'Other';
-    list.push({ tag: d.tagName, key, twin, desc: d.description || '', about: ABOUT[key] || d.description, group, attrs, adds,
-      events: (d.events || []).map((e) => ({ name: e.name, desc: e.description || '' })),
-      slots: (d.slots || []).map((s) => ({ name: s.name || '(default)', desc: s.description || '' })) });
-  }
+  for (const mod of cem.modules)
+    for (const d of mod.declarations || []) {
+      if (!d.tagName) continue;
+      const key = d.tagName.slice(2);
+      const twin = polarisProps[`s-${key}`] ? `s-${key}` : null;
+      const pprops = twin ? polarisProps[twin] : {};
+      const plower = new Map(Object.keys(pprops).map((k) => [k.toLowerCase(), k]));
+      const attrs = (d.attributes || []).map((a) => {
+        // Polaris form fields take `value` through a property the props dump doesn't list (defaultValue on
+        // inputs, value on s-select), so `value` is shared whenever there is a twin.
+        const pk =
+          plower.get(camel(a.name).toLowerCase()) ??
+          (a.name === 'value' && twin ? 'value' : undefined);
+        const color = /^Sets host CSS custom property/.test(a.description || '');
+        let origin = pk ? 'shared' : 'molaris';
+        let note = color
+          ? a.description.replace('Sets host CSS custom property', 'Sets').replace(/\.$/, '')
+          : a.description || '';
+        if (pk && a.name === 'tone' && !PLAIN_TONE.has(key) && !/magic/.test(pprops[pk]))
+          note = note || '<code>magic</code> is a Molaris value';
+        return { name: a.name, type: a.type?.text || '', def: a.default, origin, color, note };
+      });
+      const adds = attrs.filter((a) => a.origin === 'molaris' && !a.color).map((a) => a.name);
+      if (
+        attrs.some(
+          (a) =>
+            a.name === 'tone' &&
+            a.origin === 'shared' &&
+            a.note.includes('magic') &&
+            !PLAIN_TONE.has(key),
+        )
+      )
+        adds.unshift('magic tone');
+      const group = GROUPS.find(([, keys]) => keys.includes(key))?.[0] || 'Other';
+      list.push({
+        tag: d.tagName,
+        key,
+        twin,
+        desc: d.description || '',
+        about: ABOUT[key] || d.description,
+        group,
+        attrs,
+        adds,
+        events: (d.events || []).map((e) => ({ name: e.name, desc: e.description || '' })),
+        slots: (d.slots || []).map((s) => ({
+          name: s.name || '(default)',
+          desc: s.description || '',
+        })),
+      });
+    }
   const order = GROUPS.flatMap(([, keys]) => keys);
   return list.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
@@ -129,28 +173,40 @@ export function head({ title, description, live }, C, assets) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="${assets.favicon || './favicon.svg'}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="${assets.css}">${live ? `
+  <link rel="icon" type="image/svg+xml" href="${assets.favicon ?? './molaris-favicon.svg'}">
+  <link rel="stylesheet" href="${assets.css}">${
+    live
+      ? `
   <script src="${C.POLARIS}"></script>
-  <script src="${C.MOLARIS}" crossorigin="anonymous"></script>` : ''}
+  <script src="${C.MOLARIS}" crossorigin="anonymous"></script>`
+      : ''
+  }
 </head>`;
 }
 
 export function header(current, C) {
-  const NAV = [...mainNav(C), ...(current === 'playground' ? [['playground', 'Playground', C.href.playground]] : [playgroundNavItem(C)])];
+  const NAV = [
+    ...mainNav(C),
+    ...(current === 'playground'
+      ? [['playground', 'Playground', C.href.playground]]
+      : [playgroundNavItem(C)]),
+  ];
   const h = C.href;
   return `<header class="hd">
   <div class="wrap hd-in">
-    <a class="logo" href="${h.home}">${logoMark('./favicon.svg')}Molaris</a>
+    <a class="logo" href="${h.home}"><span class="logo-mark" aria-hidden="true"></span>Molaris</a>
     <a class="ver" href="${h.changelog}" title="Changelog">v${C.VERSION}</a>
     <nav class="nav" aria-label="Main">${NAV.map(([id, label, href, external]) => {
-      if (id === current) return `
+      if (id === current)
+        return `
       <a href="${href}" aria-current="page">${label}</a>`;
-      return external ? `
-      <a href="${href}" target="_blank" rel="noopener">${extLink(label)}</a>` : `
+      return external
+        ? `
+      <a href="${href}" target="_blank" rel="noopener">${extLink(label)}</a>`
+        : `
       <a href="${href}">${label}</a>`;
     }).join('')}
     </nav>
@@ -166,13 +222,14 @@ export function header(current, C) {
 export function footer(searchIndex, C, assets) {
   const h = C.href;
   const tags = searchIndex.filter((item) => item.code).map((item) => item.title);
-  const track = (reverse) => `<div class="ft-track${reverse ? ' ft-track-rev' : ''}"><div>${[...tags, ...tags].map((tag) => `<span>&lt;${tag}&gt;</span>`).join('')}</div></div>`;
+  const track = (reverse) =>
+    `<div class="ft-track${reverse ? ' ft-track-rev' : ''}"><div>${[...tags, ...tags].map((tag) => `<span>&lt;${tag}&gt;</span>`).join('')}</div></div>`;
   return `<footer class="ft" data-spotlight>
   <div class="ft-marquee" aria-hidden="true">${track(false)}${track(true)}</div>
   <div class="wrap">
     <div class="ft-in">
       <div class="ft-brand">
-        <a class="logo" href="${h.home}">${logoMark('./favicon.svg')}Molaris</a>
+        <a class="logo" href="${h.home}"><span class="logo-mark" aria-hidden="true"></span>Molaris</a>
         <p>Companion web components for Shopify Polaris. Same look and behavior, plus the parts the admin uses.</p>
         <span class="install"><b>$</b> npm i @matitmui/molaris <button type="button" data-copy="npm i @matitmui/molaris">Copy</button></span>
       </div>
@@ -208,29 +265,43 @@ export function footer(searchIndex, C, assets) {
 }
 
 /** Section heading with an anchor link. */
-export const h2 = (id, text) => `<h2 id="${id}">${text}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h2>`;
-export const h3 = (id, text) => `<h3 id="${id}">${text}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h3>`;
+export const h2 = (id, text) =>
+  `<h2 id="${id}">${text}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h2>`;
+export const h3 = (id, text) =>
+  `<h3 id="${id}">${text}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h3>`;
 
 /** Docs layout: sidebar, article, and an optional table of contents. */
 export function docs({ side, body, toc }) {
   return `<div class="wrap docs${toc ? '' : ' docs-nosub'}">
   <aside class="side" aria-label="Docs">${side}</aside>
-  <article class="article">${body}</article>${toc ? `
-  <nav class="toc" aria-label="On this page"><h4>On this page</h4>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>` : ''}
+  <article class="article">${body}</article>${
+    toc
+      ? `
+  <nav class="toc" aria-label="On this page"><h4>On this page</h4>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>`
+      : ''
+  }
 </div>`;
 }
 
 export function docsSide(current, comps, C) {
   const h = C.href;
-  const link = (href, label, id) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`;
+  const link = (href, label, id) =>
+    `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`;
   const names = { 'url-field': 'URL field', 'tone-context': 'Tone context' };
-  const label = (c) => names[c.key] || (c.key.charAt(0).toUpperCase() + c.key.slice(1).replace(/-/g, ' '));
+  const label = (c) =>
+    names[c.key] || c.key.charAt(0).toUpperCase() + c.key.slice(1).replace(/-/g, ' ');
   const groups = [...new Set(comps.map((c) => c.group))];
-  const playground = current === 'playground'
-    ? link(h.playground, 'Playground', 'playground')
-    : `<a href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
+  const playground =
+    current === 'playground'
+      ? link(h.playground, 'Playground', 'playground')
+      : `<a href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
   return `<nav aria-label="Documentation"><h4>Guide</h4>${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}
-<h4>Components</h4>${link(h.components, 'Overview', 'components')}${groups.map((group) => { const items = comps.filter((c) => c.group === group); return `<div class="side-group"><h5>${esc(group)}<span>${items.length}</span></h5><div class="side-list">${items.map((c) => `<a class="side-component" href="${h.components}#${c.tag}" title="&lt;${c.tag}&gt;">${esc(label(c))}</a>`).join('')}</div></div>`; }).join('')}</nav>`;
+<h4>Components</h4>${link(h.components, 'Overview', 'components')}${groups
+    .map((group) => {
+      const items = comps.filter((c) => c.group === group);
+      return `<div class="side-group"><h5>${esc(group)}<span>${items.length}</span></h5><div class="side-list">${items.map((c) => `<a class="side-component" href="${h.components}#${c.tag}" title="&lt;${c.tag}&gt;">${esc(label(c))}</a>`).join('')}</div></div>`;
+    })
+    .join('')}</nav>`;
 }
 
 export function footerTail(searchIndex) {

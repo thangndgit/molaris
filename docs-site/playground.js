@@ -427,7 +427,7 @@ class MolarisPlayground extends HTMLElement {
       <div class="mpg-app">
         <header class="mpg-top">
           <div class="pg-start">
-            <a class="logo" href="../"><span class="logo-mark" aria-hidden="true"><img src="../favicon.svg" alt="" width="28" height="28" decoding="async"></span>Molaris</a>
+            <a class="logo" href="../"><span class="logo-mark" aria-hidden="true"></span>Molaris</a>
             <a class="ver" href="../changelog.html" title="Changelog" data-site-version>v${site.version}</a>
             <nav class="nav" aria-label="Main">${nav}</nav>
           </div>

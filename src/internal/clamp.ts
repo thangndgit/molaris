@@ -11,21 +11,21 @@ export const LINE_CLAMP_PROP: PropSpec = { type: 'number', default: Infinity, mi
 defineSheet(
   'line-clamp',
   () => css`
-.line-clamp {
-  display: -webkit-inline-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--m-line-clamp);
-  line-clamp: var(--m-line-clamp);
-  overflow: hidden;
-  max-inline-size: 100%;
-  /* a clipped inline box sits on its bottom edge; top keeps it level with the text around it */
-  vertical-align: top;
-  overflow-wrap: anywhere;
-  /* a clamp means wrapping: undo white-space: nowrap inherited from the app (table cells, card titles) */
-  white-space: normal;
-  min-inline-size: 0;
-}
-`,
+    .line-clamp {
+      display: -webkit-inline-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--m-line-clamp);
+      line-clamp: var(--m-line-clamp);
+      overflow: hidden;
+      max-inline-size: 100%;
+      /* a clipped inline box sits on its bottom edge; top keeps it level with the text around it */
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      /* a clamp means wrapping: undo white-space: nowrap inherited from the app (table cells, card titles) */
+      white-space: normal;
+      min-inline-size: 0;
+    }
+  `,
 );
 
 /** Clamps `el` to `lines` lines, or removes the clamp when `lines` is not a finite number. */

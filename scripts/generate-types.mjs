@@ -43,12 +43,18 @@ const ELEMENTS = [
     summary:
       'A field that looks like m-select but opens a surface you build (s-modal, m-popover) with commandfor. Molaris only.',
     slots: [
-      { name: '', description: 'Optional s-option / option children that map a value to its text.' },
-      { name: 'face', description: 'A custom face (swatch, thumbnail, chip) shown instead of the value text.' },
+      {
+        name: '',
+        description: 'Optional s-option / option children that map a value to its text.',
+      },
+      {
+        name: 'face',
+        description: 'A custom face (swatch, thumbnail, chip) shown instead of the value text.',
+      },
     ],
     behavior: [
       'Never opens a native list. Click, Enter, Space, ArrowDown or ArrowUp send `command` (default --toggle) to the `commandfor` element; without commandfor only the click event fires.',
-      'aria-haspopup comes from `popup` (dialog, listbox, menu, grid, tree); aria-expanded follows `expanded`, which tracks the surface\'s show and hide events or m-popover hanging from the trigger.',
+      "aria-haspopup comes from `popup` (dialog, listbox, menu, grid, tree); aria-expanded follows `expanded`, which tracks the surface's show and hide events or m-popover hanging from the trigger.",
       'Setting value fires nothing; commit(value, displayValue?) sets it and fires input and change. Form-associated.',
     ],
   },
@@ -205,8 +211,14 @@ const ELEMENTS = [
       'A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.',
     slots: [
       { name: '', description: 'The card content.' },
-      { name: 'actions', description: 'Buttons or a menu at the end of the header, such as an Edit button.' },
-      { name: 'footer', description: 'Buttons at the end, under the content, such as Cancel and Save.' },
+      {
+        name: 'actions',
+        description: 'Buttons or a menu at the end of the header, such as an Edit button.',
+      },
+      {
+        name: 'footer',
+        description: 'Buttons at the end, under the content, such as Cancel and Save.',
+      },
     ],
   },
 ];
@@ -364,11 +376,7 @@ function jsxFromCem(cem) {
     const camel = (d.attributes ?? [])
       .map((a) => {
         const t =
-          a.type?.text === 'boolean'
-            ? 'boolean'
-            : a.type?.text === 'number'
-              ? 'number'
-              : 'string';
+          a.type?.text === 'boolean' ? 'boolean' : a.type?.text === 'number' ? 'number' : 'string';
         return `  ${a.fieldName}?: ${t};`;
       })
       .join('\n');
@@ -389,10 +397,7 @@ function jsxFromCem(cem) {
   }
   lines.push('    }', '  }', '}', '');
 
-  lines.push(
-    'declare namespace JSX {',
-    '  interface IntrinsicElements {',
-  );
+  lines.push('declare namespace JSX {', '  interface IntrinsicElements {');
   for (const d of decls) {
     lines.push(`    "${d.tagName}": import("@matitmui/molaris/jsx").${d.name}JSXProps;`);
   }
@@ -446,13 +451,7 @@ async function maybeRunAnalyzer() {
     const bin = resolve(root, 'node_modules/.bin/cem');
     execFileSync(
       bin,
-      [
-        'analyze',
-        '--globs',
-        'src/components/**/*.ts',
-        '--outdir',
-        'dist/cem-analyzer',
-      ],
+      ['analyze', '--globs', 'src/components/**/*.ts', '--outdir', 'dist/cem-analyzer'],
       { cwd: root, stdio: 'pipe' },
     );
   } catch {
@@ -473,7 +472,14 @@ async function main() {
       path: `src/${entry.path.replace(/\.js$/, '.ts')}`,
       declarations: [buildDeclaration(entry, ctor)],
       exports: [
-        { kind: 'js', name: entry.className, declaration: { name: entry.className, module: `src/${entry.path.replace(/\.js$/, '.ts')}` } },
+        {
+          kind: 'js',
+          name: entry.className,
+          declaration: {
+            name: entry.className,
+            module: `src/${entry.path.replace(/\.js$/, '.ts')}`,
+          },
+        },
       ],
     });
   }

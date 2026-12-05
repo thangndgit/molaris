@@ -17,7 +17,10 @@
 - `m-choice-list`: picks made with clicks, keys or `values` no longer reset when options change, such as hiding options to filter them; hidden options also stay picked.
 - Suggestion buttons: the check is lifted half a pixel so it lines up with the x (Polaris draws the check lower in its box).
 - `m-text-area` places its scrollbar the way `s-text-area` does: the box has no block padding (the textarea carries it, so the scrollbar runs the full height) and the value area reaches 10px into the end padding with 8px kept for the text, so the scrollbar sits against the border instead of floating inside the padding. Not while suggestion buttons or a counter show at the end.
-- Suggested fields keep their dashed border while focused: the dashes are drawn on their own layer in place of the inner border, and the focus outline stays as on any field.
+- Fields keep their focus look while hovered, as in Polaris: the desktop hover rule outranked the focus rule, so hovering a focused field dropped its focus border.
+- Fields look focused while their own input has focus (`:has(input:focus, textarea:focus)`, as in Polaris), not while a button inside them has focus, such as accept, dismiss, reveal, clear or a stepper.
+- Toned fields focus exactly like plain ones: Polaris' inner border, focus outline and touch inset ring. Only the tone's wash stays. The inner border was the tone accent before.
+- Suggested fields keep their dashed border while focused. The dashes are drawn on their own layer in place of the inner border, and on focus they take its color and width.
 - Accept and dismiss buttons are round.
 
 ## 1.0.2

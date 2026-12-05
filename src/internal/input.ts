@@ -93,39 +93,53 @@ const INPUT_FIELD_CSS = css`
       background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
       box-shadow: ${p('shadow-input-critical', `inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border-critical-secondary', '#8e0b21')}`)};
     }
-    .input-wrapper:hover:not(.disabled, .error, .read-only, .loading) {
+    /* Polaris keeps the focus look while a focused field is hovered: hover never applies to it. */
+    .input-wrapper:hover:not(
+        .disabled,
+        .error,
+        .read-only,
+        .loading,
+        :has(input:focus, textarea:focus)
+      ) {
       --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')};
       background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
       box-shadow: ${p('shadow-input', `inset 0 0 0 var(--bw) ${p('color-input-border-hover', '#616161')}`)};
     }
   }
-  .input-wrapper:focus-within {
+  /* Focus follows Polaris: the field looks focused while its own input has focus, not while a button
+     inside it (accept, dismiss, reveal, clear, steppers) does. */
+  .input-wrapper:has(input:focus, textarea:focus) {
     --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
     background-color: ${p('color-input-bg-surface-active', '#f7f7f7')};
     box-shadow: ${p('shadow-input-focus', `inset 0 0 0 ${p('border-width-050', '.125rem')} ${p('color-border-focus', '#005bd3')}`)};
     outline: 0;
   }
-  .input-wrapper.read-only:focus-within {
+  .input-wrapper.read-only:has(input:focus, textarea:focus) {
     background-color: ${p('color-bg-surface-disabled', 'rgba(0,0,0,.05)')};
     box-shadow: none;
   }
   @media ${DESKTOP_QUERY} {
-    .input-wrapper:focus-within {
+    .input-wrapper:has(input:focus, textarea:focus) {
       --bw: ${p('border-width-025', '.0625rem')};
       box-shadow: ${p('shadow-input-focus', `inset 0 0 0 var(--bw) ${p('color-input-border-active', '#1a1a1a')}`)};
       outline: ${p('border-width-outline-input-focus', `${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}`)};
       outline-offset: ${p('border-width-025', '.0625rem')};
     }
-    .input-wrapper.error:focus-within {
+    .input-wrapper.error:has(input:focus, textarea:focus) {
       background-color: ${p('color-input-bg-surface-error', '#fee8eb')};
       box-shadow: ${p('shadow-input-critical-focus', p('shadow-input-critical', `inset 0 0 0 var(--bw) ${p('color-border-critical-secondary', '#8e0b21')}`))};
     }
   }
-  .input-wrapper.error:hover:not(.disabled, .read-only, .loading, :focus-within) {
+  .input-wrapper.error:hover:not(
+      .disabled,
+      .read-only,
+      .loading,
+      :has(input:focus, textarea:focus)
+    ) {
     background-color: ${p('color-input-bg-surface-hover', '#fafafa')};
   }
   /* outline sits outside the wrapper, which clips; keep it visible */
-  .box:has(.input-wrapper:focus-within) {
+  .box:has(.input-wrapper :is(input, textarea):focus) {
     z-index: 1;
   }
 

@@ -1,6 +1,6 @@
 // molaris-field: what m-select and m-text-field share (details/error line, tone highlight, corner badge,
 // loading sheen). Elements create a FieldController and adopt the "field" sheet.
-import { DESKTOP_QUERY, p, defineSheet, badgeFor } from './core.js';
+import { p, defineSheet, badgeFor } from './core.js';
 import type { ReactiveController } from './context.js';
 import type { MolarisElement } from './element.js';
 import { LOADING_CSS, setLoading } from './loading.js';
@@ -40,22 +40,35 @@ const FIELD_CSS = css`
   .m-box.toned:not(.error, .disabled, .read-only) {
     background-color: var(--m-tone-field-bg);
   }
-  .m-box.toned:not(.error, .disabled, .read-only, :focus-within) {
+  .m-box.toned:not(
+      .error,
+      .disabled,
+      .read-only,
+      :has(input:focus, textarea:focus),
+      .select:focus-within
+    ) {
     box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-border);
   }
-  .m-box.toned:hover:not(.error, .disabled, .read-only, .loading, :focus-within) {
+  .m-box.toned:hover:not(
+      .error,
+      .disabled,
+      .read-only,
+      .loading,
+      :has(input:focus, textarea:focus),
+      .select:focus-within
+    ) {
     background-color: var(--m-tone-field-bg-hover);
   }
-  /* Focus keeps the tone: the wash stays and, where Polaris draws a thin inner border plus the blue focus
-   outline (fine pointer), the inner border takes the tone's accent. Touch screens keep Polaris' blue inset
-   ring. :host raises specificity above the element's own :focus-within rules. */
-  :host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) {
+  /* Focus looks exactly like Polaris' (inner border, focus outline, touch inset ring); only the tone's wash
+     stays. :host raises specificity above the element's own focus background. */
+  :host
+    .m-box.toned:is(:has(input:focus, textarea:focus), .select:focus-within):not(
+      .error,
+      .disabled,
+      .read-only,
+      .loading
+    ) {
     background-color: var(--m-tone-field-bg);
-  }
-  @media ${DESKTOP_QUERY} {
-    :host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) {
-      box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-accent);
-    }
   }
   :host([tone='magic']) .m-box.toned:not(.error, .disabled) .prefix-icon {
     --s-icon-color§: ${p('color-icon-ai', '#8051ff')};

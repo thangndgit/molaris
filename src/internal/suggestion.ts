@@ -83,20 +83,26 @@ const SUGGESTION_CSS = css`
     border-radius: inherit;
     pointer-events: none;
   }
-  /* Focus looks like any focused field, but the inner border stays dashed: the solid inner border goes and
-     the dashed layer stands in for it. Polaris' own focus outline (the glow outside) is untouched. Touch
-     screens draw focus as a 2px blue inset ring, so the dashes take that width and color there. */
-  :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only) {
-    box-shadow: none;
-  }
-  :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only)::before {
+  /* Focus looks like any focused field: Polaris' focus outline stays, and the dashes take the color and
+     width of its inner border (a 2px blue inset ring on touch screens, a 1px dark border with a fine pointer). */
+  :host
+    .m-box.suggested.suggested:is(:has(input:focus, textarea:focus), .select:focus-within):not(
+      .error,
+      .disabled,
+      .read-only
+    )::before {
     border-width: ${p('border-width-050', '.125rem')};
     border-color: ${p('color-border-focus', '#005bd3')};
   }
   @media ${DESKTOP_QUERY} {
-    :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only)::before {
+    :host
+      .m-box.suggested.suggested:is(:has(input:focus, textarea:focus), .select:focus-within):not(
+        .error,
+        .disabled,
+        .read-only
+      )::before {
       border-width: ${p('border-width-025', '.0625rem')};
-      border-color: var(--m-tone-accent, ${p('color-icon-ai', '#8051ff')});
+      border-color: ${p('color-input-border-active', '#1a1a1a')};
     }
   }
 `;

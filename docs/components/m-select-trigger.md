@@ -27,6 +27,7 @@ A field that looks like m-select but opens a surface you build (s-modal, m-popov
 | `command` | `command` | `string` | `--toggle` |  |
 | `popup` | `popup` | `string` | `dialog` |  |
 | `expanded` | `expanded` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
 | `border-color` | `borderColor` | `string` | — | Sets host CSS custom property --m-tone-border. |
 | `indicator-color` | `indicatorColor` | `string` | — | Sets host CSS custom property --m-tone-badge-fg. |
@@ -37,6 +38,8 @@ A field that looks like m-select but opens a surface you build (s-modal, m-popov
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

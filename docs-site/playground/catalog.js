@@ -17,25 +17,25 @@ export const defaults = () =>
 
 // ---- shell: catalogue -----------------------------------------------------------------------------------
 
+// The same groups, in the same order, as the docs' Components pages.
 export const GROUPS = [
   [
-    'Fields',
+    'Text inputs',
     'text-field',
     [
       'text-field',
       'text-area',
-      'select',
-      'select-trigger',
       'number-field',
       'money-field',
       'email-field',
       'url-field',
       'password-field',
-      'color-field',
-      'date-field',
-      'checkbox',
-      'tone-context',
     ],
+  ],
+  [
+    'Choices and pickers',
+    'select',
+    ['select', 'select-trigger', 'color-field', 'date-field', 'checkbox', 'tone-context'],
   ],
   [
     'Search and filters',
@@ -43,8 +43,7 @@ export const GROUPS = [
     ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group'],
   ],
   ['Feedback and overlays', 'info', ['banner', 'badge', 'progress', 'popover']],
-  ['Typography', 'text', ['text', 'link']],
-  ['Layout', 'layers', ['card']],
+  ['Typography and layout', 'text', ['text', 'link', 'card']],
 ];
 export const groupOf = (key) =>
   GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];

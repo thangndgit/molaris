@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@matitmui/molaris": "1.0.2",
+    "@matitmui/molaris": "1.0.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

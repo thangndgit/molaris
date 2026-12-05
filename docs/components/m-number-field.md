@@ -24,6 +24,7 @@ Number field with steppers.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `min` | `min` | `number` | `-Infinity` |  |
 | `max` | `max` | `number` | `Infinity` |  |
 | `step` | `step` | `number` | `1` |  |
@@ -40,6 +41,8 @@ Number field with steppers.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

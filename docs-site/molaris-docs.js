@@ -209,6 +209,45 @@
     });
   }
 
+  // ---- old component links ------------------------------------------------------------------------------
+  // Components used to share one page. A link like components#m-text-field that finds no element here goes to
+  // the group page the sidebar links that component to.
+  {
+    const tag = decodeURIComponent(location.hash.slice(1));
+    if (/^m-[a-z-]+$/.test(tag) && !document.getElementById(tag)) {
+      const target = $$('.side a.side-component').find((a) => new URL(a.href).hash === `#${tag}`);
+      if (target && new URL(target.href).pathname !== location.pathname)
+        location.replace(target.href);
+    }
+  }
+
+  // ---- sidebar sections ---------------------------------------------------------------------------------
+  // The section holding the current page always opens. The others start closed, or as the reader last left
+  // them. On phones the sidebar is one row of the current section's links, so every group in it opens.
+  {
+    const KEY = 'molaris-docs:side';
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch {}
+    for (const sec of $$('.side-sec')) {
+      if (!sec.hasAttribute('data-current') && typeof saved[sec.dataset.sec] === 'boolean')
+        sec.open = saved[sec.dataset.sec];
+      sec.querySelector(':scope > summary').addEventListener('click', () => {
+        // The click runs before the toggle; store the state it is about to become.
+        saved[sec.dataset.sec] = !sec.open;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(saved));
+        } catch {}
+      });
+    }
+    if (matchMedia('(max-width: 860px)').matches)
+      for (const group of $$('.side-sec[data-current] .side-group')) group.open = true;
+    // A group the reader opens or closes by hand stays that way while scrolling.
+    for (const summary of $$('.side-group > summary'))
+      summary.addEventListener('click', () => delete summary.parentElement.dataset.auto);
+  }
+
   // ---- table of contents --------------------------------------------------------------------------------
   // Resolve pathname-prefixed anchors too; sidebar API links aren't bare # fragments.
   const localLinks = $$('.toc a, .side a').filter((a) => {
@@ -258,6 +297,17 @@
           const overview = links[0].closest('.side').querySelector('a[aria-current="page"]');
           overview?.removeAttribute('aria-current');
           if (activeLink !== previousSide) {
+            // Open the group of the item in view; close the group the scroll opened before it.
+            const group = activeLink.closest('details.side-group');
+            const before = previousSide?.closest('details.side-group');
+            if (before && before !== group && before.dataset.auto) {
+              before.open = false;
+              delete before.dataset.auto;
+            }
+            if (group && !group.open) {
+              group.open = true;
+              group.dataset.auto = '1';
+            }
             const side = activeLink.closest('.side');
             const box = side.getBoundingClientRect();
             const item = activeLink.getBoundingClientRect();
@@ -712,9 +762,14 @@
       $$('[slot="chips"], [slot="pending"]', field).forEach((el) => el.remove());
     });
   }
-  // Home: the index search tile runs the playground's admin filter flow (docs-site/playground search-field wire):
-  //   focus → the filters; pick one → "Vendor is" waits in the field with its values and operators; pick a value
-  //   → a token. A token's chips open its operators or values; × or Backspace removes it; clear drops them all.
+  // #region index-filters
+  // Index filters, as in the admin's product list. The field needs controls="<filter menu id>" and
+  // data-token-menu="<token menu id>", two m-popover elements with an empty <div data-menu> each:
+  //   focus → the filter keys; pick one → "Vendor is" waits in the field with its values and conditions; pick
+  //   a value → a filter token. A token's chips reopen its condition or values; × or Backspace removes it, and
+  //   clearing the field drops them all. Replace INDEX_FILTERS and the starting tokens with your own, or set
+  //   field.indexFilters = { filters, tokens } before the page finishes loading. Every change fires
+  //   "filterschange" on the field with the tokens in event.detail.tokens, for the page to filter its rows.
   const INDEX_FILTERS = {
     vendor: {
       label: 'Vendor',
@@ -751,15 +806,18 @@
     if (append) target.append(nodes);
     else target.replaceChildren(nodes);
   };
-  for (const field of $$('m-search-field[data-demo-index]')) {
+  function indexFilters(field, options = field.indexFilters || {}) {
     const fieldMenu = document.getElementById(field.getAttribute('controls'));
-    const tokenMenu = document.getElementById(field.dataset.demoIndex);
-    if (!fieldMenu || !tokenMenu) continue;
-    const tokens = [
-      { key: 'status', op: 'is', values: ['Active', 'Draft'] },
-      { key: 'vendor', op: 'is', values: ['Northwind'] },
-      { key: 'tag', op: 'is', values: ['Summer'] },
-    ];
+    const tokenMenu = document.getElementById(field.dataset.tokenMenu);
+    if (!fieldMenu || !tokenMenu) return;
+    const defs = options.filters || INDEX_FILTERS;
+    const tokens = (
+      options.tokens || [
+        { key: 'status', op: 'is', values: ['Active', 'Draft'] },
+        { key: 'vendor', op: 'is', values: ['Northwind'] },
+        { key: 'tag', op: 'is', values: ['Summer'] },
+      ]
+    ).map((t) => ({ ...t, values: [...t.values] }));
     let pending = null; // { key, op, token: index of the token it fills, or null }
     let editing = null; // { index, part } while the token menu is open
     const list = (role, label, items, selected, multiple = false, hint = true) =>
@@ -788,14 +846,14 @@
       list(
         'keys',
         'Filter by',
-        Object.entries(INDEX_FILTERS).map(([k, f]) => [k, f.label]),
+        Object.entries(defs).map(([k, f]) => [k, f.label]),
         [],
       );
     const opsList = (key, op, hint) =>
       list(
         'ops',
         'Condition',
-        INDEX_FILTERS[key].ops.map((o) => [o, o[0].toUpperCase() + o.slice(1)]),
+        defs[key].ops.map((o) => [o, o[0].toUpperCase() + o.slice(1)]),
         [op],
         false,
         hint,
@@ -804,16 +862,16 @@
       '<s-stack gap="none">' +
       list(
         'values',
-        INDEX_FILTERS[key].label,
-        INDEX_FILTERS[key].values.map((x) => [x, x]),
+        defs[key].label,
+        defs[key].values.map((x) => [x, x]),
         values,
-        INDEX_FILTERS[key].multiple,
+        defs[key].multiple,
       ) +
       '<s-divider></s-divider>' +
       opsList(key, op, false) +
       '</s-stack>';
     const token = ({ key, op, values }, index) => {
-      const label = INDEX_FILTERS[key].label;
+      const label = defs[key].label;
       const value =
         values.length > 3
           ? values.slice(0, 3).join(', ') + ' + ' + (values.length - 3) + ' more'
@@ -833,13 +891,13 @@
       );
     };
     const renderField = () => {
-      $$('[data-token], [slot="pending"]', field).forEach((el) => el.remove());
+      field.querySelectorAll('[data-token], [slot="pending"]').forEach((el) => el.remove());
       markup(field, tokens.map(token).join(''), true);
       if (pending && pending.token === null)
         markup(
           field,
           '<m-clickable-chip slot="pending">' +
-            escHtml(INDEX_FILTERS[pending.key].label + ' ' + pending.op) +
+            escHtml(defs[pending.key].label + ' ' + pending.op) +
             '</m-clickable-chip>',
           true,
         );
@@ -854,6 +912,11 @@
         pending && pending.token !== null
           ? field.querySelector('[data-token="' + pending.token + '"] [data-part="value"]')
           : null;
+      field.dispatchEvent(
+        new CustomEvent('filterschange', {
+          detail: { tokens: tokens.map((t) => ({ ...t, values: [...t.values] })) },
+        }),
+      );
     };
     const renderFieldMenu = () =>
       markup(
@@ -931,11 +994,11 @@
         return;
       }
       if (role === 'keys') {
-        pending = { key: values[0], op: INDEX_FILTERS[values[0]].ops[0], token: null };
+        pending = { key: values[0], op: defs[values[0]].ops[0], token: null };
       } else if (role === 'ops') {
         pending.op = values[0];
         if (pending.token !== null) tokens[pending.token].op = values[0];
-      } else if (INDEX_FILTERS[pending.key].multiple) {
+      } else if (defs[pending.key].multiple) {
         if (pending.token === null && values.length) {
           tokens.push({ key: pending.key, op: pending.op, values });
           pending.token = tokens.length - 1;
@@ -966,9 +1029,67 @@
         tokens.splice(editing.index, 1);
         editing = null;
       }
-      const keepOpen = editing && picked.dataset.role === 'values' && INDEX_FILTERS[t.key].multiple;
+      const keepOpen = editing && picked.dataset.role === 'values' && defs[t.key].multiple;
       if (!keepOpen) tokenMenu.open = false;
       renderField();
+    });
+  }
+  // Start once the page has loaded, so scripts that set field.indexFilters can run in any order.
+  const startIndexFilters = () => {
+    for (const field of document.querySelectorAll('m-search-field[data-token-menu]'))
+      indexFilters(field);
+  };
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', startIndexFilters);
+  else startIndexFilters();
+  // #endregion
+
+  // Eyedropper: Chrome exposes the EyeDropper API on Android, but it throws there before Chrome 158 on the
+  // newest Android, so the button shows and does nothing. On phones and touch-only tablets the demos drop it.
+  {
+    const touchOnly =
+      matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    if (navigator.userAgentData?.mobile || touchOnly)
+      for (const field of $$('m-color-field[eyedropper]')) field.removeAttribute('eyedropper');
+  }
+
+  // Fill with AI (m-tone-context demo): the button clears the form, shows it loading, then fills it back in
+  // with the magic tone and indicators, the way the home page hero does.
+  for (const button of $$('[data-fill-run]')) {
+    const form = button.closest('s-section')?.querySelector('m-tone-context');
+    if (!form) continue;
+    const fields = $$(
+      'm-text-field, m-text-area, m-select, m-money-field, m-number-field, m-checkbox',
+      form,
+    );
+    const typed = fields.filter(
+      (el) => el.localName !== 'm-select' && el.localName !== 'm-checkbox',
+    );
+    const filled = new Map(typed.map((el) => [el, el.getAttribute('value') || '']));
+    let running = false;
+    button.addEventListener('click', () => {
+      if (running) return;
+      running = true;
+      button.setAttribute('loading', '');
+      form.removeAttribute('tone');
+      fields.forEach((el) => el.removeAttribute('indicator'));
+      typed.forEach((el) => el.setAttribute('value', ''));
+      setTimeout(() => {
+        form.setAttribute('tone', 'magic');
+        fields.forEach((el) => el.setAttribute('loading', ''));
+      }, 350);
+      setTimeout(
+        () => {
+          fields.forEach((el) => {
+            el.removeAttribute('loading');
+            el.setAttribute('indicator', '');
+          });
+          typed.forEach((el) => el.setAttribute('value', filled.get(el)));
+          button.removeAttribute('loading');
+          running = false;
+        },
+        calm ? 600 : 1700,
+      );
     });
   }
   // A filter menu that adds real filters: picking a key adds its chip to the search field and closes the
@@ -1008,9 +1129,58 @@
     field.addEventListener('remove', () => setTimeout(sync));
     field.addEventListener('clear', () => setTimeout(sync));
   }
-  // Home: the select trigger's brand color modal. A tile previews its color live: Molaris.registerTone("brand")
-  // repaints every brand-toned badge, progress bar and chip. "Use color" commits it to the trigger; closing the
-  // modal any other way goes back to the committed color.
+  // #region select-trigger
+  // A select trigger with a searchable list: the query filters the vendors, picking one commits it to the
+  // trigger and closes the popover. The popover names its trigger in data-autocomplete.
+  function autocompleteTrigger(popover) {
+    const trigger = document.getElementById(popover.dataset.autocomplete);
+    const search = popover.querySelector('m-search-field');
+    const list = popover.querySelector('m-choice-list');
+    const empty = popover.querySelector('[data-empty]');
+    if (!trigger || !search || !list) return;
+    const choices = [...list.querySelectorAll('s-choice')];
+    const filter = () => {
+      const query = (search.value || '').trim().toLowerCase();
+      let shown = 0;
+      for (const choice of choices) {
+        const hit = choice.textContent.toLowerCase().includes(query);
+        choice.hidden = !hit;
+        if (hit) shown++;
+      }
+      list.hidden = shown === 0;
+      if (empty) empty.hidden = shown > 0;
+    };
+    search.addEventListener('input', filter);
+    const focusSearch = () => setTimeout(() => search.focus(), 0);
+    popover.addEventListener('show', focusSearch);
+    popover.addEventListener('aftershow', focusSearch);
+    popover.addEventListener('afterhide', () => {
+      search.value = '';
+      filter();
+    });
+    list.addEventListener('change', () => {
+      const value = list.values?.[0];
+      const choice = choices.find((c) => c.getAttribute('value') === value);
+      if (!choice) return;
+      // m-choice-list 1.0.2 re-reads selected attributes when its options change (the filter toggles hidden),
+      // so mark the pick there too or it shows as unpicked next time.
+      for (const c of choices) c.toggleAttribute('selected', c === choice);
+      const name = choice.textContent.trim();
+      if (typeof trigger.commit === 'function') trigger.commit(value, name);
+      else {
+        trigger.setAttribute('value', value);
+        trigger.setAttribute('display-value', name);
+      }
+      popover.open = false;
+      trigger.focus?.();
+    });
+  }
+  for (const popover of document.querySelectorAll('m-popover[data-autocomplete]'))
+    autocompleteTrigger(popover);
+
+  // A brand color modal. A tile previews its color live: Molaris.registerTone("brand") repaints every
+  // brand-toned badge, progress bar and chip. "Use color" commits it to the trigger; closing the modal any
+  // other way goes back to the committed color.
   const brandTone = (hex) => ({
     surface: `color-mix(in srgb, ${hex} 14%, #fff)`,
     fill: `color-mix(in srgb, ${hex} 14%, #fff)`,
@@ -1026,10 +1196,10 @@
     window.Molaris?.registerTone
       ? fn(window.Molaris)
       : customElements.whenDefined('m-badge').then(() => window.Molaris && fn(window.Molaris));
-  for (const palette of $$('[data-demo-palette]')) {
+  for (const palette of document.querySelectorAll('[data-demo-palette]')) {
     const modal = palette.closest('s-modal');
     const trigger = document.getElementById(palette.dataset.demoPalette);
-    const tiles = $$('button[data-color]', palette);
+    const tiles = [...palette.querySelectorAll('button[data-color]')];
     if (!modal || !trigger || !tiles.length) continue;
     let committed = tiles.find((t) => t.hasAttribute('data-selected')) || tiles[0];
     let picked = committed;
@@ -1067,6 +1237,7 @@
     modal.addEventListener('hide', restore);
     modal.addEventListener('afterhide', restore);
   }
+  // #endregion
   // Banners that can be dismissed come back after a moment, so the demo stays useful.
   for (const banner of $$('m-banner[data-demo-return]')) {
     banner.addEventListener('afterhide', () =>

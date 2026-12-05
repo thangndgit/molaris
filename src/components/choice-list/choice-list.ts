@@ -337,10 +337,12 @@ class MChoiceList extends MolarisElement {
   connectedCallback(): void {
     this.#readValues();
     super.connectedCallback();
-    this.#observer ??= new MutationObserver(() => {
+    // Options can change without changing the picks (filtering toggles `hidden`, apps re-render labels),
+    // so only a `selected` change, a new selected option or a changed value updates the values.
+    this.#observer ??= new MutationObserver((records) => {
       this.#rowsDirty = true;
       this.#mirrorDirty = true;
-      this.#readValues();
+      this.#applySelection(records);
       this.requestRender();
     });
     this.#observer.observe(this, {
@@ -425,11 +427,38 @@ class MChoiceList extends MolarisElement {
     return this.flag('disabled') || choice.hasAttribute('disabled');
   }
 
+  /** Every s-choice child, hidden ones included: hiding an option filters it, it never unpicks it. */
+  #allChoices(): HTMLElement[] {
+    return Array.from(this.querySelectorAll<HTMLElement>(':scope > s-choice'));
+  }
+
   #readValues(): void {
-    const values = this.#choices()
+    const values = this.#allChoices()
       .filter((c) => c.hasAttribute('selected'))
       .map(choiceValue);
     this.#values = this.flag('multiple') ? values : values.slice(0, 1);
+  }
+
+  #setPicked(value: string, picked: boolean): void {
+    const has = this.#values.includes(value);
+    if (picked && !has) this.#values = this.flag('multiple') ? [...this.#values, value] : [value];
+    else if (!picked && has) this.#values = this.#values.filter((v) => v !== value);
+  }
+
+  #applySelection(records: MutationRecord[]): void {
+    const isChoice = (node: Node): node is HTMLElement =>
+      node instanceof HTMLElement && node.localName === 's-choice' && node.parentElement === this;
+    for (const record of records) {
+      if (record.type === 'attributes' && isChoice(record.target)) {
+        if (record.attributeName === 'value') return this.#readValues();
+        if (record.attributeName === 'selected')
+          this.#setPicked(choiceValue(record.target), record.target.hasAttribute('selected'));
+      } else if (record.type === 'childList' && record.target === this) {
+        for (const node of record.addedNodes)
+          if (isChoice(node) && node.hasAttribute('selected'))
+            this.#setPicked(choiceValue(node), true);
+      }
+    }
   }
 
   #emit(): void {

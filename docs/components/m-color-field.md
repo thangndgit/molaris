@@ -24,6 +24,7 @@ Color field with picker and optional eyedropper.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `alpha` | `alpha` | `boolean` | — |  |
 | `eyedropper` | `eyedropper` | `boolean` | `false` | Adds an eyedropper button that picks a color from the screen. It shows only where the browser supports the EyeDropper API (Chrome and Edge on desktop). |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
@@ -36,6 +37,8 @@ Color field with picker and optional eyedropper.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

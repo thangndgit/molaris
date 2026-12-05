@@ -234,6 +234,14 @@ export const COMPONENTS = {
       },
       { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
       {
+        key: 'suggested',
+        label: 'Suggested',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'accept and dismiss before the chevron',
+      },
+      {
         key: 'face',
         label: 'Swatch face',
         type: 'bool',
@@ -258,7 +266,7 @@ export const COMPONENTS = {
             .join('')}</s-option-group>`
         : COLORS.map((c) => `\n  ${opt(c)}`).join('');
       const extras = m
-        ? `${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('indicator', v.indicator)}${attr('indicator-label', v.indicatorLabel)}${attr('loading', v.loading)}`
+        ? `${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('indicator', v.indicator)}${attr('indicator-label', v.indicatorLabel)}${attr('loading', v.loading)}${attr('suggested', v.suggested)}`
         : '';
       // The face slot: a swatch in the picked color (the first color until one is picked), before the value.
       const swatch = v.value || COLORS[0][0];
@@ -340,6 +348,14 @@ export const COMPONENTS = {
         when: (v) => v.tone !== 'auto' && !v.disabled && !v.error,
       },
       { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+      {
+        key: 'suggested',
+        label: 'Suggested',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'accept and dismiss before the chevron',
+      },
     ],
     markup(side, v) {
       if (side === 'm' && v.surface === 'modal') return brandPalette(v);
@@ -372,7 +388,8 @@ export const COMPONENTS = {
         attr('command-for', id) +
         attr('tone', v.tone === 'auto' ? '' : v.tone) +
         attr('indicator', v.indicator) +
-        attr('loading', v.loading);
+        attr('loading', v.loading) +
+        attr('suggested', v.suggested);
       const face =
         v.face && picked
           ? `\n  <span slot="face" data-swatch style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:${picked[0]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span>`
@@ -488,12 +505,20 @@ export const COMPONENTS = {
         when: (v) => v.tone !== 'auto' && v.indicator && !v.disabled && !v.error,
       },
       { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+      {
+        key: 'suggested',
+        label: 'Suggested',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'accept and dismiss at the end of the box',
+      },
     ],
     markup(side, v) {
       const tag = `${side}-text-field`;
       const m = side === 'm';
       const extras = m
-        ? `${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('indicator', v.indicator)}${attr('indicator-label', v.indicatorLabel)}${attr('loading', v.loading)}`
+        ? `${attr('tone', v.tone === 'auto' ? '' : v.tone)}${attr('indicator', v.indicator)}${attr('indicator-label', v.indicatorLabel)}${attr('loading', v.loading)}${attr('suggested', v.suggested)}`
         : '';
       const accessory = v.accessory
         ? '\n  <s-button slot="accessory" variant="tertiary" icon="x-circle" accessibilityLabel="Clear"></s-button>\n'
@@ -524,6 +549,14 @@ const fieldExtras = (indicatorLabel) => [
     when: (v) => v.tone !== 'auto' && v.indicator && !v.disabled && !v.error,
   },
   { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+  {
+    key: 'suggested',
+    label: 'Suggested',
+    type: 'bool',
+    value: false,
+    mOnly: true,
+    note: 'accept and dismiss at the end of the box',
+  },
 ];
 const fieldState = [
   { key: 'details', label: 'Details', type: 'text', value: '' },
@@ -582,7 +615,8 @@ function textLike({
           ? attr('tone', v.tone === 'auto' ? '' : v.tone) +
             attr('indicator', v.indicator) +
             attr('indicator-label', v.indicatorLabel) +
-            attr('loading', v.loading)
+            attr('loading', v.loading) +
+            attr('suggested', v.suggested)
           : '';
       const ownAttrs = own
         .filter((c) => c.attribute && (side === 'm' || !c.mOnly))
@@ -1996,7 +2030,8 @@ Object.assign(COMPONENTS, {
         label: 'Footer buttons',
         type: 'select',
         options: ['0', '1', '2'],
-        value: '2',
+        // The default is the Polaris-neutral value: the Polaris side is covered only when it differs.
+        value: '0',
         mOnly: true,
       },
       {

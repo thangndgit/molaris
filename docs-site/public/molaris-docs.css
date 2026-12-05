@@ -115,6 +115,10 @@ body:where(.docs-page) {
   border-bottom: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(1.4) blur(10px);
+  /* Own compositing layer: Chrome repaints blurred layers when a modal's backdrop appears or goes, which
+     flashed the page each time the brand color modal opened or closed. */
+  transform: translateZ(0);
+  will-change: transform;
 }
 .hd-in {
   display: flex;
@@ -997,28 +1001,132 @@ body:where(.docs-page) {
 .side nav {
   min-inline-size: 0;
 }
-/* component groups: a title, then a guide line the items hang from (the current one marks it) */
-.side-group {
-  margin-block: 18px 0;
+/* Sections fold. A summary is a title, a count and a chevron; the section holding the current page opens. */
+.side-sec + .side-sec,
+.side-sec + .side-sec-link {
+  margin-top: 6px;
 }
-.side-group h5 {
+.side-sec > summary,
+.side-sec-link {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0 10px 6px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.005em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
 }
-.side-group h5 span {
+.side-sec > summary::-webkit-details-marker,
+.side-group > summary::-webkit-details-marker {
+  display: none;
+}
+.side-sec > summary:hover,
+.side .side-sec-link:hover {
+  background: var(--surface);
+}
+.side .side-sec-title {
+  display: inline;
+  flex: 1;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+}
+.side .side-sec-title:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.side .side-sec-title[aria-current],
+.side .side-sec-link[aria-current] {
+  background: none;
+}
+.side .side-sec-link[aria-current] {
+  background: var(--surface-2);
+}
+.side-count {
   color: var(--ink-3);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
 }
+.side-sec-link .side-count {
+  margin-inline-end: 20px;
+}
+.side-chevron {
+  flex: none;
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s var(--ease);
+}
+details[open] > summary > .side-chevron {
+  transform: rotate(90deg);
+}
+.side-sec > summary:focus-visible,
+.side-group > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.side-sec-body {
+  padding: 2px 0 8px;
+}
+/* component groups: a folding title, then a guide line the items hang from (the current one marks it) */
+.side-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.side .side-group-title {
+  display: inline;
+  flex: 1;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+}
+.side .side-group-title:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.comp-index-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.comp-index-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.side-group > summary .side-count {
+  margin-inline-start: auto;
+}
+.side-group > summary:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.side-group:has(a[aria-current]) > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
 .side-list {
-  margin-inline-start: 10px;
+  margin: 2px 0 6px 10px;
   border-inline-start: 1px solid var(--line);
 }
 .side a.side-component {
@@ -1041,17 +1149,28 @@ body:where(.docs-page) {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
+/* Phones: one scrolling row with the current section's links only (the header has the sections). */
 @media (max-width: 860px) {
+  .side:not(:has(.side-sec[data-current])) {
+    display: none !important;
+  }
   .side nav {
     display: flex;
     gap: 6px;
   }
-  .side-group,
-  .side-list {
-    display: contents;
-  }
-  .side-group h5 {
+  .side-sec:not([data-current]),
+  .side-sec-link,
+  .side-sec > summary,
+  .side-group > summary {
     display: none;
+  }
+  .side-sec-body,
+  .side-list {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
   .side a.side-component {
     display: flex;
@@ -1304,27 +1423,82 @@ td.desc {
 .demo-stage.center {
   justify-items: start;
 }
+/* One width for every field demo: a field fills the stage up to 380px, also inside m-tone-context (which has
+   no box of its own), so fields of different kinds line up. Search fields with filters take the full width. */
 .demo-stage
   > :is(
     m-text-field,
     m-text-area,
     m-select,
+    m-select-trigger,
     m-number-field,
     m-money-field,
     m-email-field,
     m-url-field,
     m-password-field,
-    m-search-field,
+    m-color-field,
+    m-date-field,
     s-text-field,
-    s-select
+    s-text-area,
+    s-select,
+    s-number-field,
+    s-money-field,
+    s-email-field,
+    s-url-field,
+    s-password-field,
+    s-color-field,
+    s-date-field
+  ),
+.demo-stage
+  > m-tone-context
+  > :is(
+    m-text-field,
+    m-text-area,
+    m-select,
+    m-select-trigger,
+    m-number-field,
+    m-money-field,
+    m-email-field,
+    m-url-field,
+    m-password-field,
+    m-color-field,
+    m-date-field,
+    s-text-field,
+    s-text-area,
+    s-select,
+    s-number-field,
+    s-money-field,
+    s-email-field,
+    s-url-field,
+    s-password-field,
+    s-color-field,
+    s-date-field
   ) {
   justify-self: stretch;
   width: 100%;
   max-width: 380px;
 }
+.demo-stage > :is(m-search-field, s-search-field) {
+  justify-self: stretch;
+  width: 100%;
+}
+/* Banners and progress bars fill up to 560px, the width of a card demo, so they line up with the cards. */
+.demo-stage > :is(m-banner, s-banner, m-progress, s-progress) {
+  justify-self: stretch;
+  width: 100%;
+  max-width: 560px;
+}
+/* A form or a group of controls in a card, like the admin. s-section may not have a box of its own, so the
+   stage's single full-width column carries the width. */
+.demo-stage.demo-stage:has(> :is(s-section, m-card)) {
+  justify-items: stretch;
+  grid-template-columns: minmax(0, 560px);
+}
 .demo .code pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  max-height: 460px;
+  overscroll-behavior: contain;
 }
 .demo .code {
   margin: 0;
@@ -2883,6 +3057,13 @@ html.fx-stack .fx + .fx {
 }
 html.fx-stack .fx.gallery-section + .fx {
   margin-top: calc(var(--dwell) * 5);
+}
+/* The last section holds as long as the others before the footer takes over: a spacer at the end of main, so
+   the sticky section has room to stay put (a padding wouldn't count; sticky stays inside the content box). */
+html.fx-stack main#main::after {
+  content: '';
+  display: block;
+  height: var(--dwell);
 }
 /* The components gallery holds five times as long (150vh on desktop, 90vh on phones), so there is time to filter and scroll the marquee through more cards. */
 

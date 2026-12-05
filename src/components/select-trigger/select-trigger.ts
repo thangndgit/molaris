@@ -21,6 +21,9 @@
 // hanging from the trigger, or by the app for surfaces it opens itself. aria-expanded follows it.
 // Value: display only. Setting value never fires events; call commit(value, displayValue?) when the user
 // confirms a choice in the surface, which fires "input" and "change" like a select. Form-associated.
+// Suggestions: `suggested` / suggest(value, displayValue?) add accept and dismiss before the chevron.
+// Lists: with popup="listbox", a single-pick m-choice-list or s-choice-list inside the surface needs no glue.
+// A pick commits its value and the choice's text and closes the surface; each open marks the current value.
 import { defineSheet } from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '../../internal/field.js';
@@ -30,6 +33,19 @@ import { CommandEventClass, findCommandTarget } from '../../internal/command.js'
 import { ANCHOR, EXPANDED } from '../../internal/symbols.js';
 import type { AnchorTarget } from '../../internal/symbols.js';
 import { css, html } from '../../internal/literals.js';
+
+type ChoiceListEl = HTMLElement & { values?: string[]; multiple?: boolean };
+const LISTS = 'm-choice-list, s-choice-list';
+
+/** A choice's text without its details slot. */
+function choiceText(choice: Element): string {
+  let text = '';
+  for (const node of choice.childNodes) {
+    if (node instanceof Element && node.hasAttribute('slot')) continue;
+    text += node.textContent ?? '';
+  }
+  return text.replace(/\s+/g, ' ').trim();
+}
 
 const POPUPS: ReadonlySet<string> = new Set(['dialog', 'listbox', 'menu', 'grid', 'tree']);
 const OPEN_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp']);
@@ -63,7 +79,9 @@ defineSheet('select-trigger', () => TRIGGER_CSS);
 class MSelectTrigger extends MolarisElement {
   /** @fires input - after commit(), when the app confirms a value */
   /** @fires change - after commit(), when the app confirms a value */
-  static events = ['input', 'change', 'focus', 'blur'];
+  /** @fires suggestionaccept - the user kept a suggested value (detail.edited: by committing another) */
+  /** @fires suggestiondismiss - the user turned a suggested value down; cancelable */
+  static events = ['input', 'change', 'focus', 'blur', 'suggestionaccept', 'suggestiondismiss'];
   static formAssociated = true;
   static delegatesFocus = true;
   static props: Record<string, PropDef> = {
@@ -86,10 +104,11 @@ class MSelectTrigger extends MolarisElement {
     command: { type: 'string', default: '--toggle' },
     popup: { type: 'string', default: 'dialog' },
     expanded: 'boolean',
+    suggested: 'boolean',
   };
   static colorProps = FIELD_COLOR_PROPS;
   static inheritsTone = true;
-  static sheets = ['tones', 'field', 'select', 'select-trigger'];
+  static sheets = ['tones', 'field', 'select', 'select-trigger', 'suggestion'];
   static template = html` <div class="field">
     <label class="outside" id="label" part="label"></label>
     <div class="select m-box" part="field">
@@ -101,6 +120,7 @@ class MSelectTrigger extends MolarisElement {
           <span class="value" id="value" part="value"></span>
         </div>
       </div>
+      <span class="m-suggestion" hidden></span>
       <span class="select-arrow"><s-icon type="select" aria-hidden="true"></s-icon></span>
       <button
         class="trigger"
@@ -121,9 +141,11 @@ class MSelectTrigger extends MolarisElement {
   #watched: Element | null = null;
   #watch: AbortController | null = null;
 
+  readonly #field: FieldController;
+
   constructor() {
     super();
-    new FieldController(this);
+    this.#field = new FieldController(this);
     const button = this.#button();
     button.addEventListener('click', () => this.#open());
     button.addEventListener('keydown', (event) => {
@@ -171,6 +193,13 @@ class MSelectTrigger extends MolarisElement {
     this.performUpdate();
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.dispatchEvent(new Event('change', { bubbles: true }));
+    // Committing a value makes a suggested one the user's own.
+    if (this.flag('suggested')) this.#field.suggestion.accept(true);
+  }
+
+  /** Shows a suggested value and its text with accept and dismiss; a dismiss puts back the current ones. */
+  suggest(value: unknown, displayValue?: string): void {
+    this.#field.suggestion.suggest(value, displayValue);
   }
 
   /** The box m-popover lines up with, not the label above it. */
@@ -209,9 +238,51 @@ class MSelectTrigger extends MolarisElement {
     this.#watched = target;
     this.#watch = new AbortController();
     const { signal } = this.#watch;
-    target.addEventListener('show', () => (this.expanded = true), { signal });
+    target.addEventListener(
+      'show',
+      () => {
+        this.expanded = true;
+        this.#markList(target);
+      },
+      { signal },
+    );
+    // Capture: the list's change reaches the surface whether or not it bubbles.
+    target.addEventListener('change', (event) => this.#listChange(target, event), {
+      signal,
+      capture: true,
+    });
     target.addEventListener('hide', () => (this.expanded = false), { signal });
     target.addEventListener('afterhide', () => (this.expanded = false), { signal });
+  }
+
+  /** The single-pick list a popup="listbox" surface holds, if any. */
+  #list(target: Element, from?: EventTarget | null): ChoiceListEl | null {
+    if (this.str('popup') !== 'listbox') return null;
+    const list = (from ?? target.querySelector(LISTS)) as ChoiceListEl | null;
+    if (!(list instanceof Element) || !list.matches(LISTS) || !target.contains(list)) return null;
+    if (list.hasAttribute('multiple') || list.multiple) return null;
+    return list;
+  }
+
+  // Opening marks the current value, so the list shows what the field shows.
+  #markList(target: Element): void {
+    const list = this.#list(target);
+    if (!list) return;
+    const value = this.str('value');
+    list.values = value ? [value] : [];
+  }
+
+  // A pick in the list commits it and closes the surface, as a select's list does.
+  #listChange(target: Element, event: Event): void {
+    const list = this.#list(target, event.target);
+    if (!list) return;
+    const value = list.values?.[0];
+    if (value == null) return;
+    const choice = [...list.querySelectorAll('s-choice')].find(
+      (c) => c.getAttribute('value') === value,
+    );
+    this.commit(value, choice ? choiceText(choice) : undefined);
+    target.dispatchEvent(new CommandEventClass('command', { source: this, command: '--hide' }));
   }
 
   #unwatch(): void {

@@ -22,6 +22,7 @@ Select field with tone, indicator badge, and loading.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
 | `border-color` | `borderColor` | `string` | — | Sets host CSS custom property --m-tone-border. |
 | `indicator-color` | `indicatorColor` | `string` | — | Sets host CSS custom property --m-tone-badge-fg. |
@@ -32,6 +33,8 @@ Select field with tone, indicator badge, and loading.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

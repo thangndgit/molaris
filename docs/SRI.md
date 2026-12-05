@@ -1,11 +1,11 @@
-# SRI — @matitmui/molaris@1.0.2
+# SRI — @matitmui/molaris@1.0.3
 
 ## `dist/molaris.js`
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.2/dist/molaris.js"
-  integrity="sha384-FaVwctOSBsl1W13FPFhNmuIVDn0+jFgJXKKKPs2sVDpx41TgQnPInAAwe6aGjEuW"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.3/dist/molaris.js"
+  integrity="sha384-RKGwSnpKzvg7tcA8hupyKtKB6E8rnFs4atfyymeN+xZgVAl9HOEUtlB6LpzqfmCK"
   crossorigin="anonymous"
 ></script>
 ```

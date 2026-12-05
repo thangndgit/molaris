@@ -24,6 +24,7 @@ Search field with clear, optional filter chips, and combobox controls.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `icon` | `icon` | `string` | — |  |
 | `controls` | `controls` | `string` | — |  |
 | `filter-overflow` | `filterOverflow` | `string` | — |  |
@@ -42,6 +43,8 @@ Search field with clear, optional filter chips, and combobox controls.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

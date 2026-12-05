@@ -24,6 +24,7 @@ Date field with calendar picker.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `allow` | `allow` | `string` | — |  |
 | `disallow` | `disallow` | `string` | — |  |
 | `allow-days` | `allowDays` | `string` | — |  |
@@ -41,6 +42,8 @@ Date field with calendar picker.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

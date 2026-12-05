@@ -21,6 +21,7 @@ const FIELD_MOLARIS = new Set([
   'indicatorLabel',
   'indicator-label',
   'loading',
+  'suggested',
   'background',
   'borderColor',
   'border-color',

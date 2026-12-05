@@ -24,6 +24,7 @@ Multiline text field.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `rows` | `rows` | `number` | `2` |  |
 | `max-length` | `maxLength` | `number` | `Infinity` |  |
 | `min-length` | `minLength` | `number` | `0` |  |
@@ -37,6 +38,8 @@ Multiline text field.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

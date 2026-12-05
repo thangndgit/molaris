@@ -73,6 +73,11 @@ const SELECT_CSS = css`
   .placeholder {
     color: ${p('color-text-secondary', '#616161')};
   }
+  /* Suggestion actions take the chevron's place, above the invisible native select. */
+  .select:has(> .m-suggestion:not([hidden])) {
+    grid-template-columns: 1fr auto;
+    column-gap: ${p('space-100', '.25rem')};
+  }
   .select-arrow {
     display: contents;
     --s-icon-color§: ${p('color-icon-tertiary', '#8a8a8a')};
@@ -231,7 +236,9 @@ const optionText = (el: Element): string => (el.textContent ?? '').trim();
 class MSelect extends MolarisElement {
   /** @fires input - each change when the user picks an option */
   /** @fires change - when the selection is committed */
-  static events = ['input', 'change', 'focus', 'blur'];
+  /** @fires suggestionaccept - the user kept a suggested value (detail.edited: by picking another) */
+  /** @fires suggestiondismiss - the user turned a suggested value down; cancelable */
+  static events = ['input', 'change', 'focus', 'blur', 'suggestionaccept', 'suggestiondismiss'];
   static formAssociated = true;
   static delegatesFocus = true;
   static props: Record<string, PropDef> = {
@@ -249,10 +256,11 @@ class MSelect extends MolarisElement {
     indicator: 'boolean',
     'indicator-label': 'string',
     loading: 'boolean',
+    suggested: 'boolean',
   };
   static colorProps = FIELD_COLOR_PROPS;
   static inheritsTone = true;
-  static sheets = ['tones', 'field', 'select'];
+  static sheets = ['tones', 'field', 'select', 'suggestion'];
   static template = html` <div class="field">
     <label class="outside" for="select" part="label"></label>
     <div class="select m-box" part="field">
@@ -264,6 +272,7 @@ class MSelect extends MolarisElement {
           ><span class="value" part="value"></span>
         </div>
       </div>
+      <span class="m-suggestion" hidden></span>
       <span class="select-arrow"><s-icon type="select" aria-hidden="true"></s-icon></span>
       <select id="select" aria-describedby="details"></select>
       <span class="m-badge" part="indicator" role="img" hidden></span>
@@ -275,15 +284,19 @@ class MSelect extends MolarisElement {
   #value: string | null = null; // explicit value; null = derive from the options, like s-select
   #observer: MutationObserver | undefined;
 
+  readonly #field: FieldController;
+
   constructor() {
     super();
-    new FieldController(this);
+    this.#field = new FieldController(this);
     const select = qs<HTMLSelectElement>(this, 'select');
     select.addEventListener('change', (e) => {
       e.stopPropagation();
       this.#value = select.value;
       this.performUpdate();
       this.dispatchEvent(new Event('change', { bubbles: true }));
+      // Picking another option makes a suggested value the user's own.
+      if (this.flag('suggested')) this.#field.suggestion.accept(true);
     });
     // The native input event is composed; re-dispatch it once from the host.
     select.addEventListener('input', (e) => {
@@ -338,6 +351,11 @@ class MSelect extends MolarisElement {
   get form(): HTMLFormElement | null {
     return this.#internals?.form ?? null;
   }
+  /** Shows a suggested value with accept and dismiss; a dismiss puts back the current value. */
+  suggest(value: unknown): void {
+    this.#field.suggestion.suggest(value);
+  }
+
   focus(options?: FocusOptions): void {
     qs<HTMLSelectElement>(this, 'select').focus(options);
   }

@@ -19,6 +19,8 @@ export default tseslint.config(
       'docs-site/playground/**',
       'docs-site/molaris-docs.js',
       'docs-site/molaris-docs.css',
+      'docs-site/molaris-patterns.js',
+      'docs-site/molaris-patterns.css',
       'docs-site/public/**',
       'docs-site/dist/**',
       'docs-dist/**',

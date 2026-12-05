@@ -135,7 +135,7 @@ export function renderHome(L, C, comps) {
         'wide',
         'Index search filters',
         'Chips on one line that scrolls, like the admin.',
-        '<m-search-field id="home-search" controls="home-search-menu" data-demo-index="home-token-menu" label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><m-popover id="home-search-menu" anchor="home-search" max-block-size="320px"><div data-menu></div></m-popover><m-popover id="home-token-menu" max-block-size="320px"><div data-menu></div></m-popover>',
+        '<m-search-field id="home-search" controls="home-search-menu" data-token-menu="home-token-menu" label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><m-popover id="home-search-menu" anchor="home-search" max-block-size="320px"><div data-menu></div></m-popover><m-popover id="home-token-menu" max-block-size="320px"><div data-menu></div></m-popover>',
         pg('search-field', 'filters'),
       )}
       ${feature(
@@ -242,7 +242,7 @@ export function renderHome(L, C, comps) {
   const gCard = (
     group,
     c,
-  ) => `<a class="g-card" data-group="${group}" href="${C.href.components}#${c.tag}">
+  ) => `<a class="g-card" data-group="${group}" href="${L.compHref(C, c.tag)}">
   <div class="g-preview" inert aria-hidden="true"><div class="g-stage">${C.PREVIEW[c.key] || ''}</div></div>
   <div class="g-body"><div class="g-top"><code class="comp-name">${c.tag}</code>${c.twin ? `<span class="g-twin">${c.twin}</span>` : '<span class="g-own">Molaris only</span>'}</div><p>${esc(shortAbout(c))}</p></div>
 </a>`;

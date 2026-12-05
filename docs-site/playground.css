@@ -111,10 +111,9 @@ molaris-playground {
 /* ---- app grid ---------------------------------------------------------------------------------------- */
 .mpg-app {
   display: grid;
-  grid-template: 'top top top' 52px 'side main inspector' minmax(0, 1fr) / 224px minmax(
-      0,
-      1fr
-    ) 312px;
+  grid-template:
+    'top top top' 52px 'side main inspector' minmax(0, 1fr) / 224px minmax(0, 1fr)
+    312px;
   height: 100vh;
   height: 100dvh;
 }
@@ -1038,8 +1037,8 @@ html[data-mpg-theme='dark'] .mpg-logo {
   padding: 12px;
   pointer-events: none;
   background:
-    repeating-linear-gradient(-45deg, rgba(110, 110, 110, 0.14) 0 1.5px, transparent 1.5px 9px),
-    rgba(255, 255, 255, 0.55);
+    repeating-linear-gradient(-45deg, rgba(110, 110, 110, 0.1) 0 1.5px, transparent 1.5px 9px),
+    rgba(255, 255, 255, 0.35);
 }
 .mpg-unsupported[hidden] {
   display: none;

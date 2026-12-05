@@ -4,6 +4,7 @@ import { DESKTOP_QUERY, p, defineSheet, badgeFor } from './core.js';
 import type { ReactiveController } from './context.js';
 import type { MolarisElement } from './element.js';
 import { LOADING_CSS, setLoading } from './loading.js';
+import { SuggestionController } from './suggestion.js';
 import { css } from './literals.js';
 
 // ---------------------------------------------------------------------------------------------------------
@@ -11,55 +12,86 @@ import { css } from './literals.js';
 // The field box carries class "m-box"; the badge is ".m-badge"; the details line is ".field-details".
 // ---------------------------------------------------------------------------------------------------------
 const FIELD_CSS = css`
-/* details / error (Polaris field details) */
-.field-details {
-  --s-icon-display§: inline-flex;
-  --s-icon-vertical-align§: middle;
-  display: flex;
-  align-items: flex-start;
-  gap: ${p('space-050', '.125rem')};
-  font-size: ${p('font-size-details-text', '.75rem')};
-  line-height: ${p('font-line-height-body-small', '1rem')};
-  color: ${p('color-text-secondary', '#616161')};
-}
-.field-details.is-error { --s-icon-color§: ${p('color-details-text-critical', '#8e0b21')}; color: ${p('color-details-text-critical', '#8e0b21')}; }
-.field-details.is-disabled { --s-icon-color§: ${p('color-icon-disabled', '#ccc')}; color: ${p('color-text-disabled', '#b5b5b5')}; }
-.field-details-icon { flex-shrink: 0; display: inline-flex; }
+  /* details / error (Polaris field details) */
+  .field-details {
+    --s-icon-display§: inline-flex;
+    --s-icon-vertical-align§: middle;
+    display: flex;
+    align-items: flex-start;
+    gap: ${p('space-050', '.125rem')};
+    font-size: ${p('font-size-details-text', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+    color: ${p('color-text-secondary', '#616161')};
+  }
+  .field-details.is-error {
+    --s-icon-color§: ${p('color-details-text-critical', '#8e0b21')};
+    color: ${p('color-details-text-critical', '#8e0b21')};
+  }
+  .field-details.is-disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
+  .field-details-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+  }
 
-/* tone highlight: never replaces the focus ring, error or disabled states */
-.m-box.toned:not(.error, .disabled, .read-only) { background-color: var(--m-tone-field-bg); }
-.m-box.toned:not(.error, .disabled, .read-only, :focus-within) { box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-border); }
-.m-box.toned:hover:not(.error, .disabled, .read-only, .loading, :focus-within) { background-color: var(--m-tone-field-bg-hover); }
-/* Focus keeps the tone: the wash stays and, where Polaris draws a thin inner border plus the blue focus
+  /* tone highlight: never replaces the focus ring, error or disabled states */
+  .m-box.toned:not(.error, .disabled, .read-only) {
+    background-color: var(--m-tone-field-bg);
+  }
+  .m-box.toned:not(.error, .disabled, .read-only, :focus-within) {
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-border);
+  }
+  .m-box.toned:hover:not(.error, .disabled, .read-only, .loading, :focus-within) {
+    background-color: var(--m-tone-field-bg-hover);
+  }
+  /* Focus keeps the tone: the wash stays and, where Polaris draws a thin inner border plus the blue focus
    outline (fine pointer), the inner border takes the tone's accent. Touch screens keep Polaris' blue inset
    ring. :host raises specificity above the element's own :focus-within rules. */
-:host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) { background-color: var(--m-tone-field-bg); }
-@media ${DESKTOP_QUERY} {
-  :host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) { box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-accent); }
-}
-:host([tone="magic"]) .m-box.toned:not(.error, .disabled) .prefix-icon { --s-icon-color§: ${p('color-icon-ai', '#8051ff')}; }
-:host(:state(tone-magic)) .m-box.toned:not(.error, .disabled) .prefix-icon { --s-icon-color§: ${p('color-icon-ai', '#8051ff')}; }
+  :host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) {
+    background-color: var(--m-tone-field-bg);
+  }
+  @media ${DESKTOP_QUERY} {
+    :host .m-box.toned:focus-within:not(.error, .disabled, .read-only, .loading) {
+      box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-accent);
+    }
+  }
+  :host([tone='magic']) .m-box.toned:not(.error, .disabled) .prefix-icon {
+    --s-icon-color§: ${p('color-icon-ai', '#8051ff')};
+  }
+  :host(:state(tone-magic)) .m-box.toned:not(.error, .disabled) .prefix-icon {
+    --s-icon-color§: ${p('color-icon-ai', '#8051ff')};
+  }
 
-/* corner badge */
-.m-badge {
-  position: absolute;
-  inset-block-start: -0.375rem;
-  inset-inline-end: -0.375rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: 1rem;
-  block-size: 1rem;
-  border-radius: 50%;
-  color: var(--m-tone-badge-fg);
-  background: var(--m-tone-badge-bg);
-  box-shadow: 0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-badge-ring), 0 0 0 .125rem ${p('color-bg-surface', '#fff')};
-}
-.m-badge svg { display: block; inline-size: 100%; block-size: 100%; }
+  /* corner badge */
+  .m-badge {
+    position: absolute;
+    inset-block-start: -0.375rem;
+    inset-inline-end: -0.375rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    color: var(--m-tone-badge-fg);
+    background: var(--m-tone-badge-bg);
+    box-shadow:
+      0 0 0 ${p('border-width-025', '.0625rem')} var(--m-tone-badge-ring),
+      0 0 0 0.125rem ${p('color-bg-surface', '#fff')};
+  }
+  .m-badge svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
 
-/* required: " *" after the label, as s-* fields render it */
-.required-asterisk { color: ${p('color-text-critical', '#8e0b21')}; }
-${LOADING_CSS}
+  /* required: " *" after the label, as s-* fields render it */
+  .required-asterisk {
+    color: ${p('color-text-critical', '#8e0b21')};
+  }
+  ${LOADING_CSS}
 `;
 defineSheet('field', () => FIELD_CSS);
 
@@ -80,9 +112,12 @@ const FIELD_COLOR_PROPS: Record<string, string> = {
  */
 class FieldController implements ReactiveController {
   readonly host: MolarisElement;
+  /** Accept and dismiss for a suggested value (the `suggested` attribute, suggest()); see molaris-suggestion. */
+  readonly suggestion: SuggestionController;
 
   constructor(host: MolarisElement) {
     this.host = host;
+    this.suggestion = new SuggestionController(host);
     host.addController(this);
   }
 
@@ -95,6 +130,7 @@ class FieldController implements ReactiveController {
     const badge = host.$('.m-badge') as HTMLElement | null;
     if (details) this.#renderDetails(details, { error, text: host.str('details'), disabled });
     if (box && badge) this.#renderTone(box, badge, { disabled, error });
+    this.suggestion.render(host.$('.m-suggestion') as HTMLElement | null, box);
   }
 
   #renderDetails(

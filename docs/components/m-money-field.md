@@ -24,6 +24,7 @@ Money field with currency symbol.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `min` | `min` | `number` | `0` |  |
 | `max` | `max` | `number` | `Infinity` |  |
 | `currency-code` | `currencyCode` | `string` | `auto` |  |
@@ -37,6 +38,8 @@ Money field with currency symbol.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

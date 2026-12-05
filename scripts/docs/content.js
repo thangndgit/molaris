@@ -36,29 +36,95 @@ export const ABOUT = {
     'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
 };
 
+// Each group is its own Components page (C.href.group(slug)); the overview links to all of them.
 export const GROUPS = [
   [
-    'Fields',
+    'Text inputs',
     [
       'text-field',
       'text-area',
-      'select',
-      'select-trigger',
       'number-field',
       'money-field',
       'email-field',
       'url-field',
       'password-field',
-      'color-field',
-      'date-field',
-      'checkbox',
-      'tone-context',
     ],
+  ],
+  [
+    'Choices and pickers',
+    ['select', 'select-trigger', 'color-field', 'date-field', 'checkbox', 'tone-context'],
   ],
   ['Search and filters', ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group']],
   ['Feedback and overlays', ['banner', 'badge', 'progress', 'popover']],
-  ['Typography', ['text', 'link']],
-  ['Layout', ['card']],
+  ['Typography and layout', ['text', 'link', 'card']],
+];
+
+/** Patterns: UI built from Polaris s-* and Molaris m-* elements. Each has a live demo and copyable code. */
+export const PATTERNS = [
+  {
+    id: 'autocomplete',
+    name: 'Autocomplete',
+    about:
+      'A search field that suggests options as you type. Pick one, or pick many and show them as chips.',
+    uses: ['m-search-field', 'm-popover', 'm-choice-list', 's-choice', 's-clickable-chip'],
+  },
+  {
+    id: 'date-range-picker',
+    name: 'Date range picker',
+    about:
+      'A button that opens presets, start and end fields, times and a two-month calendar. Apply is on whenever the range is valid.',
+    uses: [
+      's-button',
+      'm-popover',
+      'm-choice-list',
+      's-text-field',
+      's-press-button',
+      's-date-picker',
+      's-select',
+    ],
+  },
+  {
+    id: 'index-table',
+    name: 'Index table',
+    about:
+      'A resource list with views, search and filters, sorting, column settings, bulk actions and paging. Becomes a list on phones.',
+    uses: [
+      'm-card',
+      's-table',
+      's-button',
+      's-button-group',
+      'm-search-field',
+      'm-popover',
+      'm-choice-list',
+      'm-clickable-chip-group',
+      's-checkbox',
+      's-menu',
+      's-modal',
+    ],
+  },
+  {
+    id: 'ai-suggestion-form',
+    name: 'AI suggestion form',
+    about:
+      'A banner offers to fill the form. The fields load, fill with suggestions, and each one can be accepted or rejected.',
+    uses: [
+      'm-card',
+      'm-banner',
+      'm-progress',
+      's-button',
+      'm-text-field',
+      'm-text-area',
+      'm-money-field',
+      's-clickable',
+      's-icon',
+    ],
+  },
+  {
+    id: 'accordion',
+    name: 'Accordion',
+    about: 'Sections that expand and collapse. One open at a time, or several.',
+    uses: ['m-card', 's-text', 's-icon', 's-paragraph', 's-switch'],
+  },
 ];
 
 export const EXAMPLES = {
@@ -69,11 +135,11 @@ export const EXAMPLES = {
   select:
     '<m-select label="Color" tone="magic" indicator>\n  <s-option value="black">Black</s-option>\n  <s-option value="sand" selected>Sand</s-option>\n  <s-option value="olive">Olive</s-option>\n</m-select>\n<m-select label="Material" tone="magic" loading>\n  <s-option value="linen">Linen</s-option>\n  <s-option value="cotton">Cotton</s-option>\n</m-select>',
   'select-trigger':
-    '<m-select-trigger label="Appearance" value="grid" display-value="Grid" command-for="appearance-modal"></m-select-trigger>\n<s-modal id="appearance-modal" heading="Appearance">\n  <s-choice-list label="Layout" label-accessibility-visibility="exclusive">\n    <s-choice value="grid" selected>Grid</s-choice>\n    <s-choice value="list">List</s-choice>\n  </s-choice-list>\n  <s-button slot="primary-action" variant="primary" commandfor="appearance-modal" command="--hide">Done</s-button>\n</s-modal>\n\n<m-select-trigger label="Swatch" value="#8051ff" display-value="Purple" command-for="swatch-modal">\n  <span slot="face" style="display:block;inline-size:16px;block-size:16px;border-radius:50%;background:#8051ff"></span>\n</m-select-trigger>\n<s-modal id="swatch-modal" heading="Swatch">\n  <s-paragraph>Your swatch picker goes here.</s-paragraph>\n</s-modal>\n\n<m-select-trigger label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="northwind">Northwind</s-choice>\n    <s-choice value="fieldhouse">Fieldhouse</s-choice>\n  </m-choice-list>\n</m-popover>',
+    '<m-select-trigger id="brand-trigger" label="Brand color" value="purple" display-value="Purple" command-for="brand-modal">\n  <span slot="face" class="demo-swatch" style="background:#8051FF"></span>\n</m-select-trigger>\n<s-modal id="brand-modal" heading="Brand color">\n  <s-stack gap="base" data-demo-palette="brand-trigger">\n    <s-stack gap="small-200">\n      <s-stack direction="inline" gap="small-200" alignItems="center">\n        <s-text type="strong">From your logo</s-text>\n        <m-badge tone="magic">Suggested by AI</m-badge>\n      </s-stack>\n      <div class="demo-palette">\n        <button type="button" class="demo-palette-tile" data-color="#8051FF" data-value="purple" data-name="Purple" aria-label="Purple, #8051FF" data-selected>\n          <span class="demo-palette-dot" style="background:#8051FF"></span>\n          <s-text type="strong">Purple</s-text>\n          <s-text color="subdued">#8051FF</s-text>\n        </button>\n        <button type="button" class="demo-palette-tile" data-color="#C9B48F" data-value="sand" data-name="Sand" aria-label="Sand, #C9B48F">\n          <span class="demo-palette-dot" style="background:#C9B48F"></span>\n          <s-text type="strong">Sand</s-text>\n          <s-text color="subdued">#C9B48F</s-text>\n        </button>\n      </div>\n    </s-stack>\n    <s-stack gap="small-200">\n      <s-text type="strong">More colors</s-text>\n      <div class="demo-palette">\n        <button type="button" class="demo-palette-tile" data-color="#2C6ECB" data-value="ocean" data-name="Ocean" aria-label="Ocean, #2C6ECB">\n          <span class="demo-palette-dot" style="background:#2C6ECB"></span>\n          <s-text type="strong">Ocean</s-text>\n          <s-text color="subdued">#2C6ECB</s-text>\n        </button>\n        <button type="button" class="demo-palette-tile" data-color="#29845A" data-value="forest" data-name="Forest" aria-label="Forest, #29845A">\n          <span class="demo-palette-dot" style="background:#29845A"></span>\n          <s-text type="strong">Forest</s-text>\n          <s-text color="subdued">#29845A</s-text>\n        </button>\n        <button type="button" class="demo-palette-tile" data-color="#E8604C" data-value="coral" data-name="Coral" aria-label="Coral, #E8604C">\n          <span class="demo-palette-dot" style="background:#E8604C"></span>\n          <s-text type="strong">Coral</s-text>\n          <s-text color="subdued">#E8604C</s-text>\n        </button>\n        <button type="button" class="demo-palette-tile" data-color="#303030" data-value="ink" data-name="Ink" aria-label="Ink, #303030">\n          <span class="demo-palette-dot" style="background:#303030"></span>\n          <s-text type="strong">Ink</s-text>\n          <s-text color="subdued">#303030</s-text>\n        </button>\n      </div>\n    </s-stack>\n    <s-divider></s-divider>\n    <s-stack gap="small-200">\n      <s-text type="strong">Preview</s-text>\n      <div class="demo-brand-preview">\n        <s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between">\n          <s-text type="strong">Spring drop</s-text>\n          <m-badge tone="brand">Scheduled</m-badge>\n        </s-stack>\n        <m-progress tone="brand" value="5" max="8" label="Launch checklist" show-value></m-progress>\n      </div>\n    </s-stack>\n  </s-stack>\n  <s-button slot="secondary-actions" commandfor="brand-modal" command="--hide">Cancel</s-button>\n  <s-button slot="primary-action" variant="primary" data-demo-commit commandfor="brand-modal" command="--hide">Use color</s-button>\n</s-modal>\n\n<m-select-trigger id="vendor-trigger" label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>\n<m-popover id="vendor-menu" inline-size="anchor" max-block-size="300px" data-autocomplete="vendor-trigger">\n  <s-box padding="small-200">\n    <m-search-field controls="vendor-menu" label="Search vendors" label-accessibility-visibility="exclusive" placeholder="Search vendors"></m-search-field>\n  </s-box>\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="northwind">Northwind</s-choice>\n    <s-choice value="fieldhouse">Fieldhouse</s-choice>\n    <s-choice value="harbor">Harbor &amp; Pine</s-choice>\n    <s-choice value="bluebird">Bluebird Co.</s-choice>\n    <s-choice value="lumen">Lumen Goods</s-choice>\n    <s-choice value="acme">Acme Outfitters</s-choice>\n    <s-choice value="oak">Oak &amp; Thread</s-choice>\n    <s-choice value="tidal">Tidal Supply</s-choice>\n  </m-choice-list>\n  <div data-empty hidden>\n    <s-box padding="base">\n      <s-text color="subdued">No vendors match</s-text>\n    </s-box>\n  </div>\n</m-popover>',
   'number-field':
     '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>\n<m-number-field label="Stock" tone="magic" loading></m-number-field>',
   'money-field':
-    '<m-money-field label="Price" value="890000" tone="magic" indicator></m-money-field>\n<m-money-field label="Compare-at price" tone="magic" loading></m-money-field>',
+    '<m-money-field label="Price" value="49.00" tone="magic" indicator></m-money-field>\n<m-money-field label="Compare-at price" tone="magic" loading></m-money-field>',
   'email-field':
     '<m-email-field label="Support email" value="hello@example.com" tone="magic" indicator></m-email-field>\n<m-email-field label="Contact email" tone="magic" loading></m-email-field>',
   'url-field':
@@ -86,24 +152,11 @@ export const EXAMPLES = {
     '<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-date-field label="Sale ends" tone="magic" loading></m-date-field>',
   checkbox:
     '<m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>\n<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox>',
-  text: '<s-box inlineSize="260px">\n  <m-text line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-text>\n</s-box>\n<s-box inlineSize="260px">\n  <m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked.</m-text>\n</s-box>',
-  link: '<s-box inlineSize="260px">\n  <m-link href="#overshirt" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n</s-box>',
+  text: '<m-card>\n  <s-stack gap="base">\n    <s-box inlineSize="260px">\n      <m-text line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-text>\n    </s-box>\n    <s-box inlineSize="260px">\n      <m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked.</m-text>\n    </s-box>\n  </s-stack>\n</m-card>',
+  link: '<m-card>\n  <s-box inlineSize="260px">\n    <m-link href="#overshirt" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n  </s-box>\n</m-card>',
   card: '<m-card heading="Variants">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>\n  <s-button slot="footer">Discard</s-button>\n  <s-button slot="footer" variant="primary">Save</s-button>\n</m-card>',
-  'search-field': `<m-search-field label="Search and filter" label-accessibility-visibility="exclusive"
-  placeholder="Search and filter">
-  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Status is Active, Draft">
-    <m-clickable-chip>Status is</m-clickable-chip>
-    <m-clickable-chip tone="info" removable>Active, Draft</m-clickable-chip>
-  </m-clickable-chip-group>
-  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Vendor is Northwind">
-    <m-clickable-chip>Vendor is</m-clickable-chip>
-    <m-clickable-chip tone="info" removable>Northwind</m-clickable-chip>
-  </m-clickable-chip-group>
-  <m-clickable-chip-group slot="chips" gap="none" accessibility-label="Filter: Tag is Summer">
-    <m-clickable-chip>Tag is</m-clickable-chip>
-    <m-clickable-chip tone="info" removable>Summer</m-clickable-chip>
-  </m-clickable-chip-group>
-</m-search-field>`,
+  'search-field':
+    '<m-search-field id="product-search" controls="product-filter-menu" data-token-menu="product-token-menu"\n  label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field>\n<m-popover id="product-filter-menu" anchor="product-search" max-block-size="320px"><div data-menu></div></m-popover>\n<m-popover id="product-token-menu" max-block-size="320px"><div data-menu></div></m-popover>',
   'choice-list':
     '<m-choice-list variant="list" label="Status" label-accessibility-visibility="exclusive">\n  <s-choice value="active" selected>Active</s-choice>\n  <s-choice value="draft">Draft</s-choice>\n  <s-choice value="archived">Archived</s-choice>\n</m-choice-list>',
   'clickable-chip':
@@ -111,7 +164,7 @@ export const EXAMPLES = {
   'clickable-chip-group':
     '<m-clickable-chip-group gap="none" accessibility-label="Filter: Tag is VIP">\n  <m-clickable-chip>Tag is</m-clickable-chip>\n  <m-clickable-chip tone="info" removable>VIP</m-clickable-chip>\n</m-clickable-chip-group>',
   popover:
-    '<s-button commandfor="status-menu">Status</s-button>\n<m-popover id="status-menu">\n  <s-box padding="small">\n    <s-choice-list label="Status" label-accessibility-visibility="exclusive">\n      <s-choice value="active" selected>Active</s-choice>\n      <s-choice value="draft">Draft</s-choice>\n    </s-choice-list>\n  </s-box>\n</m-popover>\n\n<span class=\"thumb\" tabindex=\"0\" style=\"display:inline-block;inline-size:40px;block-size:40px;border-radius:8px;background:#e3e3e3\">\n  <m-popover trigger=\"hover\" show-delay=\"120\" hide-delay=\"160\" placement=\"top-start\">\n    <s-box padding=\"base\"><s-text type=\"strong\">Linen overshirt</s-text><br><s-text color=\"subdued\">Sand · 3 sizes</s-text></s-box>\n  </m-popover>\n</span>',
+    '<m-card>\n  <s-stack direction="inline" gap="large-300" alignItems="start">\n    <s-stack gap="small-200">\n      <s-text color="subdued">Click</s-text>\n      <s-button icon="filter" commandfor="status-menu">Status</s-button>\n    </s-stack>\n    <s-stack gap="small-200">\n      <s-text color="subdued">Hover or focus</s-text>\n      <span style="display:inline-block">\n        <s-button icon="product">Linen overshirt</s-button>\n        <m-popover trigger="hover" show-delay="120" hide-delay="160" placement="top-start">\n          <s-box padding="base">\n            <s-text type="strong">Linen overshirt</s-text>\n            <s-paragraph color="subdued">Sand · 3 sizes</s-paragraph>\n          </s-box>\n        </m-popover>\n      </span>\n    </s-stack>\n  </s-stack>\n</m-card>\n<m-popover id="status-menu">\n  <s-box padding="small">\n    <s-choice-list label="Status" label-accessibility-visibility="exclusive">\n      <s-choice value="active" selected>Active</s-choice>\n      <s-choice value="draft">Draft</s-choice>\n    </s-choice-list>\n  </s-box>\n</m-popover>',
   banner:
     '<m-banner tone="magic" heading="3 fields were filled by AI">\n  Review them before you save.\n</m-banner>',
   badge:
@@ -119,7 +172,7 @@ export const EXAMPLES = {
   progress:
     '<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value\n  accessibility-label="Magic fill progress"></m-progress>',
   'tone-context':
-    '<m-tone-context tone="magic">\n  <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n  <m-text-field label="Handle" value="linen-overshirt" indicator></m-text-field>\n</m-tone-context>',
+    '<m-card>\n  <s-stack gap="base">\n    <s-stack direction="inline" justifyContent="space-between" alignItems="center">\n      <s-heading>Product details</s-heading>\n      <s-button icon="magic" data-fill-run>Fill with AI</s-button>\n    </s-stack>\n    <m-tone-context tone="magic">\n      <s-stack gap="base">\n        <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n        <s-query-container>\n          <s-grid gridTemplateColumns="@container (inline-size > 420px) 1fr 1fr, 1fr" gap="base">\n            <m-select label="Color" indicator>\n              <s-option value="sand" selected>Sand</s-option>\n              <s-option value="olive">Olive</s-option>\n            </m-select>\n            <m-text-field label="Material" value="100% linen" indicator></m-text-field>\n            <m-money-field label="Price" value="49.00" indicator></m-money-field>\n            <m-number-field label="Weight (g)" value="320" indicator></m-number-field>\n          </s-grid>\n        </s-query-container>\n        <m-text-area label="Description" rows="3" indicator\n          value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>\n        <m-checkbox label="Continue selling when out of stock" indicator checked></m-checkbox>\n      </s-stack>\n    </m-tone-context>\n  </s-stack>\n</m-card>',
 };
 
 const filterChip = (k, v) =>
@@ -174,6 +227,26 @@ export const PREVIEW = {
 };
 
 export const CHANGELOG = [
+  {
+    version: '1.0.3',
+    sections: [
+      [
+        'Added',
+        [
+          'Suggestions on every field (<code>m-select</code> and <code>m-select-trigger</code> included): a <code>suggested</code> attribute shows accept and dismiss icon buttons and dashes the border. <code>suggest(value)</code> remembers the current value; accept fires <code>suggestionaccept</code>, dismiss fires cancelable <code>suggestiondismiss</code>. Neither fires <code>input</code> or <code>change</code>. While suggested, trailing controls hide. Pair with <code>tone="magic"</code>.',
+          '<code>m-select-trigger</code> with <code>popup="listbox"</code> commits a single-pick choice list in its surface on its own.',
+          'Docs: Patterns page (autocomplete, date range, index table, accordion, AI suggestion form) and Components split into one page per group.',
+        ],
+      ],
+      [
+        'Fixed',
+        [
+          '<code>m-text-area</code> keeps the height of <code>rows</code> and scrolls longer text, like <code>s-text-area</code>.',
+          '<code>m-choice-list</code> picks survive when options change (for example filtering with <code>hidden</code>).',
+        ],
+      ],
+    ],
+  },
   {
     version: '1.0.2',
     sections: [

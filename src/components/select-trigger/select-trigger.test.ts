@@ -100,6 +100,44 @@ describe('m-select-trigger', () => {
     wrap.remove();
   });
 
+  it('with popup="listbox", a pick in a single choice list commits its text and closes the surface', async () => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <m-select-trigger label="Vendor" commandfor="vendor-pop" popup="listbox" value="b"></m-select-trigger>
+      <div id="vendor-pop">
+        <m-choice-list label="Vendor" variant="list">
+          <s-choice value="a">Northwind <span slot="details">12 products</span></s-choice>
+          <s-choice value="b">Fieldhouse</s-choice>
+        </m-choice-list>
+      </div>`;
+    document.body.append(wrap);
+    const el = wrap.querySelector('m-select-trigger') as TriggerEl;
+    const surface = wrap.querySelector('#vendor-pop')!;
+    const list = wrap.querySelector('m-choice-list') as HTMLElement & { values: string[] };
+    const commands: string[] = [];
+    surface.addEventListener('command', (e) =>
+      commands.push((e as Event & { command: string }).command),
+    );
+    await el.updateComplete;
+    surface.dispatchEvent(new Event('show'));
+    expect(list.values).toEqual(['b']);
+    let changes = 0;
+    el.addEventListener('change', () => changes++);
+    list.values = ['a'];
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.value).toBe('a');
+    expect(el.getAttribute('display-value')).toBe('Northwind');
+    expect(changes).toBe(1);
+    expect(commands.at(-1)).toBe('--hide');
+    el.setAttribute('popup', 'dialog');
+    await el.updateComplete;
+    list.values = ['b'];
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(el.value).toBe('a');
+    wrap.remove();
+  });
+
   it('does nothing while disabled or loading', async () => {
     const { wrap, el, button } = setup('label="X" command-for="t-y" loading');
     const target = document.createElement('div');

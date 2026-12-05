@@ -152,6 +152,7 @@ function mainNav(C) {
   return [
     ['getting-started', 'Docs', h.gettingStarted],
     ['components', 'Components', h.components],
+    ['patterns', 'Patterns', h.patterns],
     ['changelog', 'Changelog', h.changelog],
   ];
 }
@@ -177,7 +178,9 @@ export function head({ title, description, live }, C, assets) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="${assets.favicon ?? './molaris-favicon.svg'}">
-  <link rel="stylesheet" href="${assets.css}">${
+  <link rel="stylesheet" href="${assets.css}">${(assets.extraCss || [])
+    .map((href) => `\n  <link rel="stylesheet" href="${href}">`)
+    .join('')}${
     live
       ? `
   <script src="${C.POLARIS}"></script>
@@ -237,6 +240,7 @@ export function footer(searchIndex, C, assets) {
         <li><a href="${h.gettingStarted}">Getting started</a></li>
         <li><a href="${h.concepts}">Concepts</a></li>
         <li><a href="${h.components}">Components</a></li>
+        <li><a href="${h.patterns}">Patterns</a></li>
       </ul></div>
       <div><h4>Tools</h4><ul>
         <li><a href="${h.playground}">Playground</a></li>
@@ -258,7 +262,9 @@ export function footer(searchIndex, C, assets) {
   <ul class="sd-list" role="listbox"></ul>
 </dialog>
 <script type="application/json" id="search-index">${JSON.stringify(searchIndex).replace(/</g, '\\u003c')}</script>
-<script src="${assets.js}" defer></script>
+<script src="${assets.js}" defer></script>${(assets.extraJs || [])
+    .map((href) => `\n<script src="${href}" defer></script>`)
+    .join('')}
 </body>
 </html>
 `;
@@ -283,6 +289,38 @@ export function docs({ side, body, toc }) {
 </div>`;
 }
 
+// The lines between "#region <id>" and "#endregion", without their shared indent.
+export function region(text, id) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) =>
+    new RegExp(`^\\s*(//|/\\*) #region ${id}( \\*/)?\\s*$`).test(line),
+  );
+  const end = lines.findIndex((line, i) => i > start && /^\s*(\/\/|\/\*) #endregion/.test(line));
+  if (start < 0 || end < 0) throw new Error(`#region ${id} is missing`);
+  const body = lines.slice(start + 1, end);
+  const indent = Math.min(
+    ...body.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length),
+  );
+  return body
+    .map((line) => line.slice(indent))
+    .join('\n')
+    .trim();
+}
+/** A group's page slug: "Text inputs" → "text-inputs". */
+export function groupSlug(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+/** Where a component's docs live: its group's page, at the component's anchor. */
+export function compHref(C, tag) {
+  const key = tag.replace(/^m-/, '');
+  const group = C.GROUPS.find(([, keys]) => keys.includes(key));
+  return group ? `${C.href.group(groupSlug(group[0]))}#${tag}` : `${C.href.components}#${tag}`;
+}
+
+// current is a page id; a group page is "group:<slug>".
 export function docsSide(current, comps, C) {
   const h = C.href;
   const link = (href, label, id) =>
@@ -295,13 +333,43 @@ export function docsSide(current, comps, C) {
     current === 'playground'
       ? link(h.playground, 'Playground', 'playground')
       : `<a href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
-  return `<nav aria-label="Documentation"><h4>Guide</h4>${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}
-<h4>Components</h4>${link(h.components, 'Overview', 'components')}${groups
-    .map((group) => {
-      const items = comps.filter((c) => c.group === group);
-      return `<div class="side-group"><h5>${esc(group)}<span>${items.length}</span></h5><div class="side-list">${items.map((c) => `<a class="side-component" href="${h.components}#${c.tag}" title="&lt;${c.tag}&gt;">${esc(label(c))}</a>`).join('')}</div></div>`;
-    })
-    .join('')}</nav>`;
+  const chevron =
+    '<svg class="side-chevron" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const count = (n) => `<span class="side-count">${n}</span>`;
+  // Sections fold: the one holding the current page opens, the others show one line. molaris-docs.js remembers
+  // what the reader opens or closes, and opens the group of the component in view.
+  const guidePages = ['getting-started', 'concepts', 'changelog', 'playground'];
+  const sectionFor = guidePages.includes(current)
+    ? 'guide'
+    : String(current).startsWith('group:')
+      ? 'components'
+      : current;
+  const section = (id, title, n, body) => {
+    const here = sectionFor === id;
+    return `<details class="side-sec" data-sec="${id}"${here ? ' data-current open' : ''}><summary>${title}${count(n)}${chevron}</summary><div class="side-sec-body">${body}</div></details>`;
+  };
+  const guide = section(
+    'guide',
+    '<span class="side-sec-title">Guide</span>',
+    4,
+    `${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}`,
+  );
+  const components = section(
+    'components',
+    `<a class="side-sec-title" href="${h.components}"${current === 'components' ? ' aria-current="page"' : ''}>Components</a>`,
+    comps.length,
+    groups
+      .map((group) => {
+        const items = comps.filter((c) => c.group === group);
+        const slug = groupSlug(group);
+        const here = current === `group:${slug}`;
+        return `<details class="side-group"${here ? ' open' : ''}><summary><a class="side-group-title" href="${h.group(slug)}"${here ? ' aria-current="page"' : ''}>${esc(group)}</a>${count(items.length)}${chevron}</summary><div class="side-list">${items.map((c) => `<a class="side-component" href="${compHref(C, c.tag)}" title="&lt;${c.tag}&gt;">${esc(label(c))}</a>`).join('')}</div></details>`;
+      })
+      .join(''),
+  );
+  // Patterns is one line: the page's own "On this page" column lists the patterns.
+  const patterns = `<a class="side-sec-link" href="${h.patterns}"${current === 'patterns' ? ' aria-current="page" data-current' : ''}><span class="side-sec-title">Patterns</span>${count((C.PATTERNS || []).length)}</a>`;
+  return `<nav aria-label="Documentation">${guide}${components}${patterns}</nav>`;
 }
 
 export function footerTail(searchIndex) {

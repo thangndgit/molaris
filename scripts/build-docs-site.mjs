@@ -10,6 +10,7 @@ import * as content from './docs/content.js';
 import * as L from './docs/lib.js';
 import { renderHome } from './docs/home.js';
 import { renderPages } from './docs/pages.js';
+import { renderPatterns } from './docs/patterns.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const copyStaticOnly = process.argv.includes('--copy-static');
@@ -23,7 +24,13 @@ const version = pkg.version;
 if (copyStaticOnly) {
   const dist = resolve(root, 'docs-dist');
   mkdirSync(dist, { recursive: true });
-  for (const name of ['molaris-docs.css', 'molaris-docs.js', 'molaris-favicon.svg']) {
+  for (const name of [
+    'molaris-docs.css',
+    'molaris-docs.js',
+    'molaris-patterns.css',
+    'molaris-patterns.js',
+    'molaris-favicon.svg',
+  ]) {
     const src = resolve(root, 'docs-site', name);
     if (existsSync(src)) cpSync(src, resolve(dist, name));
   }
@@ -52,14 +59,22 @@ const href = {
   gettingStarted: 'getting-started.html',
   concepts: 'concepts.html',
   components: 'components.html',
+  patterns: 'patterns.html',
   changelog: 'changelog.html',
   playground: 'playground/',
+  group: (slug) => `components-${slug}.html`,
 };
 
 const assetsRoot = {
   css: './molaris-docs.css',
   js: './molaris-docs.js',
   favicon: './molaris-favicon.svg',
+};
+
+const assetsPatterns = {
+  ...assetsRoot,
+  extraCss: ['./molaris-patterns.css'],
+  extraJs: ['./molaris-patterns.js'],
 };
 
 /** Local IIFE in docs-site/dist (and docs-dist/dist after --copy-static). Install snippets use C.CDN. */
@@ -76,7 +91,13 @@ const C = {
 
 const comps = L.componentData(cem, polarisProps, C.ABOUT, C.GROUPS);
 L.setExamples(C.EXAMPLES);
-const P = renderPages(L, C, comps);
+
+const docsJs = readFileSync(resolve(root, 'docs-site/molaris-docs.js'), 'utf8');
+const patternsJs = readFileSync(resolve(root, 'docs-site/molaris-patterns.js'), 'utf8');
+const patternsCss = readFileSync(resolve(root, 'docs-site/molaris-patterns.css'), 'utf8');
+
+const P = renderPages(L, C, comps, { docsJs });
+const patternsPage = renderPatterns(L, C, { js: patternsJs, css: patternsCss, docsJs });
 const homeBody = renderHome(L, C, comps);
 
 const searchIndex = [
@@ -98,13 +119,20 @@ const searchIndex = [
     kind: 'Concepts',
     href: `${href.concepts}#${id}`,
   })),
+  { title: 'Components', kind: 'Guide', href: href.components },
+  { title: 'Patterns', kind: 'Guide', href: href.patterns },
+  ...patternsPage.toc.map(([id, t]) => ({
+    title: t,
+    kind: 'Patterns',
+    href: `${href.patterns}#${id}`,
+  })),
   { title: 'Playground', kind: 'Tool', href: href.playground },
   { title: 'Changelog', kind: 'Releases', href: href.changelog },
   ...comps.map((c) => ({
     title: c.tag,
     code: true,
     kind: c.group,
-    href: `${href.components}#${c.tag}`,
+    href: L.compHref(C, c.tag),
     text: `${c.twin || ''} ${c.about} ${c.attrs.map((a) => a.name).join(' ')}`,
   })),
 ];
@@ -180,6 +208,7 @@ function writePlaygroundAssets() {
   const siteNav = [
     ['getting-started', 'Docs', '../getting-started.html'],
     ['components', 'Components', '../components.html'],
+    ['patterns', 'Patterns', '../patterns.html'],
     ['changelog', 'Changelog', '../changelog.html'],
     ['playground', 'Playground', './', false],
   ];
@@ -242,6 +271,17 @@ const pages = {
     'components',
     docsPage('components', P.components),
   ),
+  'patterns.html': page(
+    {
+      title: 'Patterns · Molaris',
+      description:
+        'UI patterns built from Polaris and Molaris: autocomplete, date range, index table, accordion and AI suggestion form.',
+      live: true,
+    },
+    'patterns',
+    docsPage('patterns', patternsPage),
+    assetsPatterns,
+  ),
   'changelog.html': page(
     {
       title: 'Changelog · Molaris',
@@ -252,6 +292,18 @@ const pages = {
     docsPage('changelog', P.changelog),
   ),
 };
+
+for (const [slug, group] of Object.entries(P.componentGroups || {})) {
+  pages[`components-${slug}.html`] = page(
+    {
+      title: `${group.name} · Components · Molaris`,
+      description: `Molaris ${group.name.toLowerCase()}: live examples, attributes, events and slots.`,
+      live: true,
+    },
+    `group:${slug}`,
+    docsPage(`group:${slug}`, group),
+  );
+}
 
 for (const [name, html] of Object.entries(pages)) {
   writeFileSync(resolve(outDir, name), html);

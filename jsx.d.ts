@@ -51,6 +51,7 @@ export type MSelectJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "background"?: string;
   "border-color"?: string;
   "indicator-color"?: string;
@@ -68,6 +69,7 @@ export type MSelectJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
@@ -75,6 +77,8 @@ export type MSelectJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
@@ -97,6 +101,7 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   "command"?: string;
   "popup"?: string;
   "expanded"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "background"?: string;
   "border-color"?: string;
   "indicator-color"?: string;
@@ -119,6 +124,7 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   command?: string;
   popup?: string;
   expanded?: boolean;
+  suggested?: boolean;
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
@@ -126,6 +132,8 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MTextFieldJSXProps = MolarisDOMAttributes & {
@@ -145,6 +153,7 @@ export type MTextFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "icon"?: string;
   "prefix"?: string;
   "suffix"?: string;
@@ -169,6 +178,7 @@ export type MTextFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   icon?: string;
   prefix?: string;
   suffix?: string;
@@ -181,6 +191,8 @@ export type MTextFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MTextAreaJSXProps = MolarisDOMAttributes & {
@@ -200,6 +212,7 @@ export type MTextAreaJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "rows"?: number | string;
   "max-length"?: number | string;
   "min-length"?: number | string;
@@ -222,6 +235,7 @@ export type MTextAreaJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   rows?: number;
   maxLength?: number;
   minLength?: number;
@@ -232,6 +246,8 @@ export type MTextAreaJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MEmailFieldJSXProps = MolarisDOMAttributes & {
@@ -251,6 +267,7 @@ export type MEmailFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "max-length"?: number | string;
   "min-length"?: number | string;
   "background"?: string;
@@ -272,6 +289,7 @@ export type MEmailFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   maxLength?: number;
   minLength?: number;
   background?: string;
@@ -281,6 +299,8 @@ export type MEmailFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MUrlFieldJSXProps = MolarisDOMAttributes & {
@@ -300,6 +320,7 @@ export type MUrlFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "icon"?: string;
   "prefix"?: string;
   "suffix"?: string;
@@ -324,6 +345,7 @@ export type MUrlFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   icon?: string;
   prefix?: string;
   suffix?: string;
@@ -336,6 +358,8 @@ export type MUrlFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
@@ -355,6 +379,7 @@ export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "max-length"?: number | string;
   "min-length"?: number | string;
   "background"?: string;
@@ -376,6 +401,7 @@ export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   maxLength?: number;
   minLength?: number;
   background?: string;
@@ -385,6 +411,8 @@ export type MPasswordFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MSearchFieldJSXProps = MolarisDOMAttributes & {
@@ -404,6 +432,7 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "icon"?: string;
   "controls"?: string;
   "filter-overflow"?: string;
@@ -429,6 +458,7 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   icon?: string;
   controls?: string;
   filterOverflow?: string;
@@ -444,6 +474,8 @@ export type MSearchFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MNumberFieldJSXProps = MolarisDOMAttributes & {
@@ -463,6 +495,7 @@ export type MNumberFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "min"?: number | string;
   "max"?: number | string;
   "step"?: number | string;
@@ -488,6 +521,7 @@ export type MNumberFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -501,6 +535,8 @@ export type MNumberFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
@@ -520,6 +556,7 @@ export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "min"?: number | string;
   "max"?: number | string;
   "currency-code"?: string;
@@ -542,6 +579,7 @@ export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   min?: number;
   max?: number;
   currencyCode?: string;
@@ -552,6 +590,8 @@ export type MMoneyFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MColorFieldJSXProps = MolarisDOMAttributes & {
@@ -571,6 +611,7 @@ export type MColorFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "alpha"?: MolarisBooleanish;
   "eyedropper"?: MolarisBooleanish;
   "background"?: string;
@@ -592,6 +633,7 @@ export type MColorFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   alpha?: boolean;
   eyedropper?: boolean;
   background?: string;
@@ -601,6 +643,8 @@ export type MColorFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MDateFieldJSXProps = MolarisDOMAttributes & {
@@ -620,6 +664,7 @@ export type MDateFieldJSXProps = MolarisDOMAttributes & {
   "indicator"?: MolarisBooleanish;
   "indicator-label"?: string;
   "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
   "allow"?: string;
   "disallow"?: string;
   "allow-days"?: string;
@@ -644,6 +689,7 @@ export type MDateFieldJSXProps = MolarisDOMAttributes & {
   indicator?: boolean;
   indicatorLabel?: string;
   loading?: boolean;
+  suggested?: boolean;
   allow?: string;
   disallow?: string;
   allowDays?: string;
@@ -658,6 +704,8 @@ export type MDateFieldJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
   onfocus?: (event: Event) => void;
   onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
 };
 
 export type MCheckboxJSXProps = MolarisDOMAttributes & {

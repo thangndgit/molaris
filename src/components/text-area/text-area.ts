@@ -1,5 +1,5 @@
-// molaris-text-area: <m-text-area>, the s-text-area twin. Grows with its content from `rows` lines
-// (field-sizing), keeps its label at rest on touch screens and shows the max-length counter under the text.
+// molaris-text-area: <m-text-area>, the s-text-area twin. Shows `rows` lines and scrolls inside like
+// s-text-area, keeps its label at rest on touch screens and shows the max-length counter under the text.
 import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, type ControlElement, lengthProps } from '../../internal/input.js';
 

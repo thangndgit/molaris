@@ -104,4 +104,26 @@ describe('m-choice-list', () => {
     el.remove();
     host.remove();
   });
+
+  it('keeps picks made through values or clicks when options are filtered or re-rendered', async () => {
+    const el = await mount(
+      { variant: 'list', multiple: '', label: 'Vendor' },
+      '<s-choice value="a" selected>A</s-choice><s-choice value="b">B</s-choice><s-choice value="c">C</s-choice>',
+    );
+    el.values = ['a', 'b'];
+    await el.updateComplete;
+    const [, b, c] = Array.from(el.querySelectorAll('s-choice')) as HTMLElement[];
+    b!.hidden = true;
+    c!.textContent = 'C2';
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+    expect(el.values).toEqual(['a', 'b']);
+    b!.hidden = false;
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelectorAll('.row.selected').length).toBe(2);
+    c!.setAttribute('selected', '');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(el.values).toEqual(['a', 'b', 'c']);
+  });
 });

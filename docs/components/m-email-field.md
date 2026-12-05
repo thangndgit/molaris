@@ -24,6 +24,7 @@ Email input field.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `max-length` | `maxLength` | `number` | `Infinity` |  |
 | `min-length` | `minLength` | `number` | `0` |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
@@ -36,6 +37,8 @@ Email input field.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

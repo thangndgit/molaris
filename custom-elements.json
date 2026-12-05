@@ -281,6 +281,13 @@
               "fieldName": "loading"
             },
             {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
+            },
+            {
               "name": "background",
               "type": {
                 "text": "string"
@@ -420,6 +427,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "background",
               "type": {
                 "text": "string"
@@ -476,6 +491,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -499,6 +530,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -672,6 +715,13 @@
                 "text": "boolean"
               },
               "fieldName": "expanded"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "background",
@@ -853,6 +903,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "background",
               "type": {
                 "text": "string"
@@ -909,6 +967,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -932,6 +1006,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -1086,6 +1172,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "icon",
@@ -1280,6 +1373,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -1376,6 +1477,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -1399,6 +1516,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -1549,6 +1678,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "rows",
@@ -1730,6 +1866,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "rows",
               "type": {
                 "text": "number"
@@ -1810,6 +1954,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -1833,6 +1993,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -1978,6 +2150,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "max-length",
@@ -2151,6 +2330,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "maxLength",
               "type": {
                 "text": "number"
@@ -2223,6 +2410,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -2246,6 +2449,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -2391,6 +2606,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "icon",
@@ -2585,6 +2807,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -2681,6 +2911,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -2704,6 +2950,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -2849,6 +3107,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "max-length",
@@ -3022,6 +3287,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "maxLength",
               "type": {
                 "text": "number"
@@ -3094,6 +3367,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -3117,6 +3406,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -3262,6 +3563,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "icon",
@@ -3463,6 +3771,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -3583,6 +3899,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -3618,6 +3950,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -3776,6 +4120,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "min",
@@ -3978,6 +4329,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "min",
               "type": {
                 "text": "number"
@@ -4082,6 +4441,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -4105,6 +4480,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -4250,6 +4637,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "min",
@@ -4431,6 +4825,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "min",
               "type": {
                 "text": "number"
@@ -4511,6 +4913,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -4534,6 +4952,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -4679,6 +5109,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "alpha",
@@ -4852,6 +5289,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "alpha",
               "type": {
                 "text": "boolean"
@@ -4925,6 +5370,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -4948,6 +5409,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }
@@ -5093,6 +5566,13 @@
                 "text": "boolean"
               },
               "fieldName": "loading"
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "suggested"
             },
             {
               "name": "allow",
@@ -5285,6 +5765,14 @@
             },
             {
               "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested"
+            },
+            {
+              "kind": "field",
               "name": "allow",
               "type": {
                 "text": "string"
@@ -5397,6 +5885,22 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
             }
           ],
           "events": [
@@ -5432,6 +5936,18 @@
             },
             {
               "name": "blur",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "Event"
+              }
+            },
+            {
+              "name": "suggestiondismiss",
               "type": {
                 "text": "Event"
               }

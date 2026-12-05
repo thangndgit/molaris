@@ -6,13 +6,13 @@
 [![license](https://img.shields.io/npm/l/@matitmui/molaris)](./LICENSE)
 [![playground](https://img.shields.io/badge/playground-live-c8401f)](https://thangndgit.github.io/molaris/playground/)
 
-| | |
-| --- | --- |
-| **Package** | [`@matitmui/molaris`](https://www.npmjs.com/package/@matitmui/molaris) |
-| **Version** | `1.0.2` |
-| **License** | MIT |
-| **Peer** | Shopify `polaris-2.js` on the page (not bundled) |
-| **Playground** | **[Live demo →](https://thangndgit.github.io/molaris/)** |
+|                |                                                                        |
+| -------------- | ---------------------------------------------------------------------- |
+| **Package**    | [`@matitmui/molaris`](https://www.npmjs.com/package/@matitmui/molaris) |
+| **Version**    | `1.0.3`                                                                |
+| **License**    | MIT                                                                    |
+| **Peer**       | Shopify `polaris-2.js` on the page (not bundled)                       |
+| **Playground** | **[Live demo →](https://thangndgit.github.io/molaris/)**               |
 
 ---
 
@@ -44,7 +44,7 @@ Polaris web components (`s-*`) are the visual and behavioral baseline. Molaris r
 - Stay clean-room — no copy of `polaris-2.js`
 - Opt into extras only when you ask for them (`tone`, `indicator`, `loading`, filter chips, …)
 
-Typical additions: **`tone="magic"`**, corner **indicators**, **loading** sheen, **`m-popover`** (click or hover), **`m-select-trigger`** (opens your modal/popover), **`m-card`**, **`m-search-field`** filter chips + combobox, **`m-choice-list variant="list"`**.
+Typical additions: **`tone="magic"`**, **suggestions** (`suggested` / `suggest()`), corner **indicators**, **loading** sheen, **`m-popover`** (click or hover), **`m-select-trigger`** (opens your modal/popover), **`m-card`**, **`m-search-field`** filter chips + combobox, **`m-choice-list variant="list"`**.
 
 ---
 
@@ -57,7 +57,7 @@ Load Polaris first, then Molaris:
 ```html
 <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.2/dist/molaris.js"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.3/dist/molaris.js"
   crossorigin="anonymous"
 ></script>
 
@@ -94,8 +94,8 @@ No wrappers — use custom elements directly. For JSX types:
   "compilerOptions": {
     "checkJs": true,
     "jsx": "react-jsx",
-    "types": ["@matitmui/molaris/jsx"]
-  }
+    "types": ["@matitmui/molaris/jsx"],
+  },
 }
 ```
 
@@ -111,23 +111,23 @@ export function Example() {
 
 ## Components
 
-| Element | Role |
-| --- | --- |
-| `m-tone-context` | Inherit tone into nested fields |
-| `m-banner` | Banner twin; magic / registered tones; icons follow admin vs admin-next |
-| `m-text-field` / `m-text-area` / `m-email-field` / `m-url-field` / `m-password-field` | Text-like fields (`autocomplete` defaults to `off`) |
-| `m-number-field` / `m-money-field` | Numeric / currency |
-| `m-color-field` / `m-date-field` | Color (optional eyedropper) / date |
-| `m-checkbox` | Checkbox with tone + loading |
-| `m-text` / `m-link` | Typography; Molaris adds `line-clamp` |
-| `m-select` | Select; optional `face` slot (swatch / thumbnail before the value) |
-| `m-select-trigger` | Select look-alike that opens your surface (`command-for` → modal / popover); `face` slot + `commit()` |
-| `m-search-field` | Search + optional filter chips / `controls` combobox |
-| `m-choice-list` | Choice list; `variant="list"` for filter menus (s-menu layout) |
-| `m-popover` | Anchored top-layer popover (`trigger="click"` or `"hover"`, controlled `open`, command protocol) |
-| `m-card` | Card (heading, header actions, footer) — Polaris 2 dropped Card |
-| `m-badge` / `m-progress` | Status / progress |
-| `m-clickable-chip` / `m-clickable-chip-group` | Chips + segmented groups |
+| Element                                                                               | Role                                                                                                  |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `m-tone-context`                                                                      | Inherit tone into nested fields                                                                       |
+| `m-banner`                                                                            | Banner twin; magic / registered tones; icons follow admin vs admin-next                               |
+| `m-text-field` / `m-text-area` / `m-email-field` / `m-url-field` / `m-password-field` | Text-like fields (`autocomplete` defaults to `off`)                                                   |
+| `m-number-field` / `m-money-field`                                                    | Numeric / currency                                                                                    |
+| `m-color-field` / `m-date-field`                                                      | Color (optional eyedropper) / date                                                                    |
+| `m-checkbox`                                                                          | Checkbox with tone + loading                                                                          |
+| `m-text` / `m-link`                                                                   | Typography; Molaris adds `line-clamp`                                                                 |
+| `m-select`                                                                            | Select; optional `face` slot (swatch / thumbnail before the value)                                    |
+| `m-select-trigger`                                                                    | Select look-alike that opens your surface (`command-for` → modal / popover); `face` slot + `commit()` |
+| `m-search-field`                                                                      | Search + optional filter chips / `controls` combobox                                                  |
+| `m-choice-list`                                                                       | Choice list; `variant="list"` for filter menus (s-menu layout)                                        |
+| `m-popover`                                                                           | Anchored top-layer popover (`trigger="click"` or `"hover"`, controlled `open`, command protocol)      |
+| `m-card`                                                                              | Card (heading, header actions, footer) — Polaris 2 dropped Card                                       |
+| `m-badge` / `m-progress`                                                              | Status / progress                                                                                     |
+| `m-clickable-chip` / `m-clickable-chip-group`                                         | Chips + segmented groups                                                                              |
 
 Register a custom tone for every element:
 
@@ -145,13 +145,13 @@ Molaris.registerTone('brand', {
 
 Exposed as `globalThis.Molaris` and package exports:
 
-| Member | Description |
-| --- | --- |
-| `Molaris.version` | Package version string |
-| `Molaris.ready` | `Promise<boolean>` — Polaris `s-icon` available |
-| `Molaris.define(prefix?)` | Register tags (default prefix `m`) |
-| `Molaris.registerTone(name, spec)` | Add / replace a shared tone |
-| `Molaris.tones` | Registered tone names |
+| Member                             | Description                                     |
+| ---------------------------------- | ----------------------------------------------- |
+| `Molaris.version`                  | Package version string                          |
+| `Molaris.ready`                    | `Promise<boolean>` — Polaris `s-icon` available |
+| `Molaris.define(prefix?)`          | Register tags (default prefix `m`)              |
+| `Molaris.registerTone(name, spec)` | Add / replace a shared tone                     |
+| `Molaris.tones`                    | Registered tone names                           |
 
 Config before load: `globalThis.MolarisConfig = { autoDefine?, prefix?, currencyCode? }`.
 

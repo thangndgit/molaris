@@ -24,6 +24,7 @@ URL input field.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `icon` | `icon` | `string` | — |  |
 | `prefix` | `prefix` | `string` | — |  |
 | `suffix` | `suffix` | `string` | — |  |
@@ -39,6 +40,8 @@ URL input field.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

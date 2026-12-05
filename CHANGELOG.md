@@ -1,5 +1,17 @@
 # @matitmui/molaris
 
+## 1.0.3
+
+### Added
+
+- Suggestions on every field (`m-select` and `m-select-trigger` included): a `suggested` attribute shows two icon buttons at standard icon size, accept (check) and dismiss (x), with no gap, and dashes the border, as the admin shows an AI-suggested value. `suggest(value)` (`suggest(value, displayValue?)` on `m-select-trigger`) shows a suggested value and remembers the current one. Accept keeps it and fires `suggestionaccept`. Dismiss fires a cancelable `suggestiondismiss`, then puts back the remembered value. Editing a suggested value accepts it, with `detail.edited` true. Neither fires `input` or `change`. While the buttons show, everything else at the end of the box hides (suffix such as a unit, steppers, eyedropper, reveal, clear, accessory, counter); selects show them in place of the chevron. Pair with `tone="magic"`.
+- `m-select-trigger`: with `popup="listbox"`, a single-pick `m-choice-list` or `s-choice-list` inside the surface commits on its own. A pick sets the value and the choice's text and closes the surface, and each open marks the current value. No `change` listener or `commit()` call is needed.
+
+### Fixed
+
+- `m-text-area`: keeps the height of `rows` lines and scrolls longer text inside the field, like `s-text-area`, instead of growing with its value.
+- `m-choice-list`: picks made with clicks, keys or `values` no longer reset when options change, such as hiding options to filter them; hidden options also stay picked.
+
 ## 1.0.2
 
 ### Added

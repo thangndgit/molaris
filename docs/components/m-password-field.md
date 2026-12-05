@@ -24,6 +24,7 @@ Password field with show/hide.
 | `indicator` | `indicator` | `boolean` | — |  |
 | `indicator-label` | `indicatorLabel` | `string` | — |  |
 | `loading` | `loading` | `boolean` | — |  |
+| `suggested` | `suggested` | `boolean` | — |  |
 | `max-length` | `maxLength` | `number` | `Infinity` |  |
 | `min-length` | `minLength` | `number` | `0` |  |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
@@ -36,6 +37,8 @@ Password field with show/hide.
 - `change`
 - `focus`
 - `blur`
+- `suggestionaccept`
+- `suggestiondismiss`
 
 ## Slots
 

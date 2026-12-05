@@ -4,7 +4,8 @@
 //
 // The core renders: label (outside on desktop, inside and floating on touch screens), prefix (icon + text),
 // the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
-// through FieldController the tone highlight, corner badge and loading freeze.
+// through FieldController the tone highlight, corner badge, loading freeze and suggestion actions
+// (`suggested`, suggest(): accept and dismiss buttons before the trailing controls; see molaris-suggestion).
 //
 // Subclasses describe only what differs:
 //   static control           'input' (default) | 'textarea'
@@ -26,6 +27,7 @@ import type { PropDef } from './props.js';
 import { MolarisElement, internalsOf } from './element.js';
 import { qs } from './dom.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from './field.js';
+import { suggestionShown } from './suggestion.js';
 import { ANCHOR } from './symbols.js';
 import { css, html } from './literals.js';
 import type { AnchorTarget } from './symbols.js';
@@ -305,8 +307,11 @@ const INPUT_FIELD_CSS = css`
     all: unset;
     display: block;
     inline-size: 100%;
-    min-block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
-    field-sizing: content;
+    /* s-text-area parity: show rows lines and scroll inside instead of growing with the value */
+    block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
+    overflow-x: hidden;
+    overflow-y: auto;
+    resize: none;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font-size: ${p('font-size-input-value', '.8125rem')};
@@ -369,6 +374,7 @@ const template = (control: ControlKind): string =>
           <span class="counter-bottom" hidden></span>
         </div>
         <div class="connected-right" hidden>
+          <span class="m-suggestion" hidden></span>
           <div class="trailing"></div>
           <span class="accessory" hidden><slot name="accessory"></slot></span>
           <span class="counter" hidden></span>
@@ -392,7 +398,9 @@ class MolarisInputField extends MolarisElement {
   /** @fires change - value committed on blur after typing */
   /** @fires focus */
   /** @fires blur */
-  static events = ['input', 'change', 'focus', 'blur'];
+  /** @fires suggestionaccept - the user kept a suggested value (detail.edited: by changing it) */
+  /** @fires suggestiondismiss - the user turned a suggested value down; cancelable */
+  static events = ['input', 'change', 'focus', 'blur', 'suggestionaccept', 'suggestiondismiss'];
   static formAssociated = true;
   static delegatesFocus = true;
   static inheritsTone = true;
@@ -405,7 +413,7 @@ class MolarisInputField extends MolarisElement {
   static defaultAutocomplete = 'off';
   readonly #noHistoryName = `m-${Math.random().toString(36).slice(2, 10)}`;
   static colorProps = FIELD_COLOR_PROPS;
-  static sheets = ['tones', 'field', 'input-field'];
+  static sheets = ['tones', 'field', 'input-field', 'suggestion'];
   /** Attributes every text-like field has (the s-* base field props + Molaris tone and loading). */
   static props: Record<string, PropDef> = {
     label: 'string',
@@ -424,6 +432,7 @@ class MolarisInputField extends MolarisElement {
     indicator: 'boolean',
     'indicator-label': 'string',
     loading: 'boolean',
+    suggested: 'boolean',
   };
 
   // Built per class from static control, so subclasses never write markup.
@@ -437,10 +446,11 @@ class MolarisInputField extends MolarisElement {
 
   #internals = internalsOf(this);
   #value: string | null = null;
+  readonly #field: FieldController;
 
   constructor() {
     super();
-    new FieldController(this);
+    this.#field = new FieldController(this);
     const control = this.control;
     const ctor = this.constructor as typeof MolarisInputField;
     if (ctor.control === 'input') (control as HTMLInputElement).type = ctor.inputType;
@@ -452,7 +462,15 @@ class MolarisInputField extends MolarisElement {
         slot?: string;
         classList?: DOMTokenList;
       })[];
-      if (path.some((node) => node.slot || node.classList?.contains('trailing'))) return;
+      if (
+        path.some(
+          (node) =>
+            node.slot ||
+            node.classList?.contains('trailing') ||
+            node.classList?.contains('m-suggestion'),
+        )
+      )
+        return;
       control.focus();
     });
     control.addEventListener('beforeinput', (event) => {
@@ -503,6 +521,10 @@ class MolarisInputField extends MolarisElement {
   }
   focus(options?: FocusOptions): void {
     this.control.focus(options);
+  }
+  /** Shows a suggested value with accept and dismiss; a dismiss puts back the current value. */
+  suggest(value: unknown): void {
+    this.#field.suggestion.suggest(value);
   }
   blur(): void {
     this.control.blur();
@@ -573,6 +595,8 @@ class MolarisInputField extends MolarisElement {
     this.#layoutEnd();
     if (input) this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     if (change) this.dispatchEvent(new Event('change', { bubbles: true }));
+    // An edit makes a suggested value the user's own.
+    if (this.flag('suggested')) this.#field.suggestion.accept(true);
   }
 
   /** A Polaris-styled icon button for trailing controls. */
@@ -704,7 +728,9 @@ class MolarisInputField extends MolarisElement {
     this.renderTrailing(trailing);
     const counterOn = ctor.counter !== 'none' && hasLimit(this.maxLength);
     const hasAccessory = qs<HTMLSlotElement>(this, 'slot').assignedElements().length > 0;
-    const hasTrailing = Array.from(trailing.children).some((c) => !(c as HTMLElement).hidden);
+    const hasTrailing =
+      suggestionShown(this) ||
+      Array.from(trailing.children).some((c) => !(c as HTMLElement).hidden);
     qs(this, '.accessory').hidden = !hasAccessory;
     qs(this, '.counter').hidden = !(counterOn && ctor.counter === 'end');
     qs(this, '.counter-bottom').hidden = !(counterOn && ctor.counter === 'bottom');

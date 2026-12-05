@@ -17,6 +17,8 @@
 - `m-choice-list`: picks made with clicks, keys or `values` no longer reset when options change, such as hiding options to filter them; hidden options also stay picked.
 - Suggestion buttons: the check is lifted half a pixel so it lines up with the x (Polaris draws the check lower in its box).
 - `m-text-area` places its scrollbar the way `s-text-area` does: the box has no block padding (the textarea carries it, so the scrollbar runs the full height) and the value area reaches 10px into the end padding with 8px kept for the text, so the scrollbar sits against the border instead of floating inside the padding. Not while suggestion buttons or a counter show at the end.
+- Suggested fields keep their dashed border while focused: the dashes are drawn on their own layer, the solid inner border is dropped, and the focus ring sits 2px outside.
+- Accept and dismiss buttons are round.
 
 ## 1.0.2
 

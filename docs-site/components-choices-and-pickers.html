@@ -43,7 +43,12 @@
   <div class="comp-head"><h2>&lt;m-select&gt;<a class="anchor" href="#m-select" aria-label="Link to m-select">#</a></h2><span class="tag tag-polaris">twin of s-select</span></div>
   <p>Pick one option from a list. Molaris adds tones, an indicator, loading and suggestions to accept or dismiss.</p>
   <p class="comp-usage"><b>When to use.</b> For a choice AI suggests, such as a category or product type, while it is being worked out or once it is set.</p>
-  <div class="demo"><div class="demo-stage"><m-select label="Color" tone="magic" indicator>
+  <div class="demo"><div class="demo-stage"><m-select label="Size">
+  <s-option value="s">Small</s-option>
+  <s-option value="m" selected>Medium</s-option>
+  <s-option value="l">Large</s-option>
+</m-select>
+<m-select label="Color" tone="magic" indicator>
   <s-option value="black">Black</s-option>
   <s-option value="sand" selected>Sand</s-option>
   <s-option value="olive">Olive</s-option>
@@ -55,7 +60,17 @@
 <m-select label="Fit" tone="magic" suggested>
   <s-option value="slim">Slim</s-option>
   <s-option value="relaxed" selected>Relaxed</s-option>
-</m-select></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t10-0" aria-controls="t10-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t10-1" aria-controls="t10-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t10-p0" aria-labelledby="t10-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Color&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;
+</m-select>
+<m-select label="Season" error="Pick a season">
+  <s-option value="" selected>Select</s-option>
+  <s-option value="spring">Spring</s-option>
+  <s-option value="fall">Fall</s-option>
+</m-select></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t10-0" aria-controls="t10-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t10-1" aria-controls="t10-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t10-p0" aria-labelledby="t10-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Size&quot;</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;s&quot;</span>&gt;Small&lt;/<span class="tk-tag">s-option</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;m&quot;</span> <span class="tk-attr">selected</span>&gt;Medium&lt;/<span class="tk-tag">s-option</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;l&quot;</span>&gt;Large&lt;/<span class="tk-tag">s-option</span>&gt;
+&lt;/<span class="tk-tag">m-select</span>&gt;
+&lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Color&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;
   &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;black&quot;</span>&gt;Black&lt;/<span class="tk-tag">s-option</span>&gt;
   &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;sand&quot;</span> <span class="tk-attr">selected</span>&gt;Sand&lt;/<span class="tk-tag">s-option</span>&gt;
   &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;olive&quot;</span>&gt;Olive&lt;/<span class="tk-tag">s-option</span>&gt;
@@ -67,10 +82,20 @@
 &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Fit&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;
   &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;slim&quot;</span>&gt;Slim&lt;/<span class="tk-tag">s-option</span>&gt;
   &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;relaxed&quot;</span> <span class="tk-attr">selected</span>&gt;Relaxed&lt;/<span class="tk-tag">s-option</span>&gt;
+&lt;/<span class="tk-tag">m-select</span>&gt;
+&lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Season&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Pick a season&quot;</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;&quot;</span> <span class="tk-attr">selected</span>&gt;Select&lt;/<span class="tk-tag">s-option</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;spring&quot;</span>&gt;Spring&lt;/<span class="tk-tag">s-option</span>&gt;
+  &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;fall&quot;</span>&gt;Fall&lt;/<span class="tk-tag">s-option</span>&gt;
 &lt;/<span class="tk-tag">m-select</span>&gt;</code></pre></div></div><div role="tabpanel" id="t10-p1" aria-labelledby="t10-1" hidden><div class="code"><pre><code>export function Example() {
   return (
     &lt;&gt;
-    &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Color&quot; tone=&quot;magic&quot; indicator&gt;
+    &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Size&quot;&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;s&quot;</span>&gt;Small&lt;/<span class="tk-tag">s-option</span>&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;m&quot;</span> <span class="tk-attr">selected</span>&gt;Medium&lt;/<span class="tk-tag">s-option</span>&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;l&quot;</span>&gt;Large&lt;/<span class="tk-tag">s-option</span>&gt;
+    &lt;/<span class="tk-tag">m-select</span>&gt;
+    &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Color&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;
       &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;black&quot;</span>&gt;Black&lt;/<span class="tk-tag">s-option</span>&gt;
       &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;sand&quot;</span> <span class="tk-attr">selected</span>&gt;Sand&lt;/<span class="tk-tag">s-option</span>&gt;
       &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;olive&quot;</span>&gt;Olive&lt;/<span class="tk-tag">s-option</span>&gt;
@@ -82,6 +107,11 @@
     &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Fit&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;
       &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;slim&quot;</span>&gt;Slim&lt;/<span class="tk-tag">s-option</span>&gt;
       &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;relaxed&quot;</span> <span class="tk-attr">selected</span>&gt;Relaxed&lt;/<span class="tk-tag">s-option</span>&gt;
+    &lt;/<span class="tk-tag">m-select</span>&gt;
+    &lt;<span class="tk-tag">m-select</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Season&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Pick a season&quot;</span>&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;&quot;</span> <span class="tk-attr">selected</span>&gt;Select&lt;/<span class="tk-tag">s-option</span>&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;spring&quot;</span>&gt;Spring&lt;/<span class="tk-tag">s-option</span>&gt;
+      &lt;<span class="tk-tag">s-option</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;fall&quot;</span>&gt;Fall&lt;/<span class="tk-tag">s-option</span>&gt;
     &lt;/<span class="tk-tag">m-select</span>&gt;
     &lt;/&gt;
   );
@@ -99,9 +129,7 @@
   <div class="comp-head"><h2>&lt;m-select-trigger&gt;<a class="anchor" href="#m-select-trigger" aria-label="Link to m-select-trigger">#</a></h2><span class="tag tag-molaris">Molaris only</span></div>
   <p>Looks like a select, opens what you build: a modal, a popover or a picker. For choices a native list can't show, such as swatches, layouts or filters. Molaris only.</p>
   <p class="comp-usage"><b>When to use.</b> When a choice needs more than a native list, such as swatches, layouts with previews or a filter, but should still look like a select in the form.</p>
-  <div class="demo"><div class="demo-stage"><m-select-trigger label="Size" value="m" display-value="Medium" tone="magic" suggested></m-select-trigger>
-
-<m-select-trigger id="brand-trigger" label="Brand color" value="purple" display-value="Purple" command-for="brand-modal">
+  <div class="demo"><div class="demo-stage"><m-select-trigger id="brand-trigger" label="Brand color" value="purple" display-value="Purple" command-for="brand-modal">
   <span slot="face" class="demo-swatch" style="background:#8051FF"></span>
 </m-select-trigger>
 <s-modal id="brand-modal" heading="Brand color">
@@ -165,13 +193,13 @@
   <s-button slot="primary-action" variant="primary" data-demo-commit commandfor="brand-modal" command="--hide">Use color</s-button>
 </s-modal>
 
-<m-select-trigger id="vendor-trigger" label="Vendor" placeholder="Any vendor" popup="listbox" command-for="vendor-menu"></m-select-trigger>
+<m-select-trigger id="vendor-trigger" label="Vendor" value="northwind" display-value="Northwind" placeholder="Any vendor" popup="listbox" command-for="vendor-menu" tone="magic" indicator></m-select-trigger>
 <m-popover id="vendor-menu" inline-size="anchor" max-block-size="300px" data-autocomplete="vendor-trigger">
   <s-box padding="small-200">
     <m-search-field controls="vendor-menu" label="Search vendors" label-accessibility-visibility="exclusive" placeholder="Search vendors"></m-search-field>
   </s-box>
   <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">
-    <s-choice value="northwind">Northwind</s-choice>
+    <s-choice value="northwind" selected>Northwind</s-choice>
     <s-choice value="fieldhouse">Fieldhouse</s-choice>
     <s-choice value="harbor">Harbor &amp; Pine</s-choice>
     <s-choice value="bluebird">Bluebird Co.</s-choice>
@@ -185,9 +213,11 @@
       <s-text color="subdued">No vendors match</s-text>
     </s-box>
   </div>
-</m-popover></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t11-0" aria-controls="t11-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t11-1" aria-controls="t11-p1" aria-selected="false" tabindex="-1">React</button><button type="button" role="tab" id="t11-2" aria-controls="t11-p2" aria-selected="false" tabindex="-1">JavaScript</button></div><div role="tabpanel" id="t11-p0" aria-labelledby="t11-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Size&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;m&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Medium&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+</m-popover>
 
-&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;brand-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;purple&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Purple&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;brand-modal&quot;</span>&gt;
+<m-select-trigger label="Collection" placeholder="Choose a collection" tone="magic" loading></m-select-trigger>
+<m-select-trigger label="Size" value="m" display-value="Medium" tone="magic" suggested></m-select-trigger>
+<m-select-trigger label="Category" placeholder="Choose a category" error="Choose a category"></m-select-trigger></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t11-0" aria-controls="t11-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t11-1" aria-controls="t11-p1" aria-selected="false" tabindex="-1">React</button><button type="button" role="tab" id="t11-2" aria-controls="t11-p2" aria-selected="false" tabindex="-1">JavaScript</button></div><div role="tabpanel" id="t11-p0" aria-labelledby="t11-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;brand-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;purple&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Purple&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;brand-modal&quot;</span>&gt;
   &lt;<span class="tk-tag">span</span> <span class="tk-attr">slot</span>=<span class="tk-str">&quot;face&quot;</span> <span class="tk-attr">class</span>=<span class="tk-str">&quot;demo-swatch&quot;</span> <span class="tk-attr">style</span>=<span class="tk-str">&quot;background:#8051FF&quot;</span>&gt;&lt;/<span class="tk-tag">span</span>&gt;
 &lt;/<span class="tk-tag">m-select-trigger</span>&gt;
 &lt;<span class="tk-tag">s-modal</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;brand-modal&quot;</span> <span class="tk-attr">heading</span>=<span class="tk-str">&quot;Brand color&quot;</span>&gt;
@@ -251,13 +281,13 @@
   &lt;<span class="tk-tag">s-button</span> <span class="tk-attr">slot</span>=<span class="tk-str">&quot;primary-action&quot;</span> <span class="tk-attr">variant</span>=<span class="tk-str">&quot;primary&quot;</span> <span class="tk-attr">data-demo-commit</span> <span class="tk-attr">commandfor</span>=<span class="tk-str">&quot;brand-modal&quot;</span> <span class="tk-attr">command</span>=<span class="tk-str">&quot;--hide&quot;</span>&gt;Use color&lt;/<span class="tk-tag">s-button</span>&gt;
 &lt;/<span class="tk-tag">s-modal</span>&gt;
 
-&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Any vendor&quot;</span> <span class="tk-attr">popup</span>=<span class="tk-str">&quot;listbox&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;vendor-menu&quot;</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Northwind&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Any vendor&quot;</span> <span class="tk-attr">popup</span>=<span class="tk-str">&quot;listbox&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
 &lt;<span class="tk-tag">m-popover</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">inline-size</span>=<span class="tk-str">&quot;anchor&quot;</span> <span class="tk-attr">max-block-size</span>=<span class="tk-str">&quot;300px&quot;</span> <span class="tk-attr">data-autocomplete</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span>&gt;
   &lt;<span class="tk-tag">s-box</span> <span class="tk-attr">padding</span>=<span class="tk-str">&quot;small-200&quot;</span>&gt;
     &lt;<span class="tk-tag">m-search-field</span> <span class="tk-attr">controls</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Search vendors&quot;</span> <span class="tk-attr">label-accessibility-visibility</span>=<span class="tk-str">&quot;exclusive&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Search vendors&quot;</span>&gt;&lt;/<span class="tk-tag">m-search-field</span>&gt;
   &lt;/<span class="tk-tag">s-box</span>&gt;
   &lt;<span class="tk-tag">m-choice-list</span> <span class="tk-attr">variant</span>=<span class="tk-str">&quot;list&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">label-accessibility-visibility</span>=<span class="tk-str">&quot;exclusive&quot;</span>&gt;
-    &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span>&gt;Northwind&lt;/<span class="tk-tag">s-choice</span>&gt;
+    &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span> <span class="tk-attr">selected</span>&gt;Northwind&lt;/<span class="tk-tag">s-choice</span>&gt;
     &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;fieldhouse&quot;</span>&gt;Fieldhouse&lt;/<span class="tk-tag">s-choice</span>&gt;
     &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;harbor&quot;</span>&gt;Harbor &amp;amp; Pine&lt;/<span class="tk-tag">s-choice</span>&gt;
     &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;bluebird&quot;</span>&gt;Bluebird Co.&lt;/<span class="tk-tag">s-choice</span>&gt;
@@ -271,12 +301,14 @@
       &lt;<span class="tk-tag">s-text</span> <span class="tk-attr">color</span>=<span class="tk-str">&quot;subdued&quot;</span>&gt;No vendors match&lt;/<span class="tk-tag">s-text</span>&gt;
     &lt;/<span class="tk-tag">s-box</span>&gt;
   &lt;/<span class="tk-tag">div</span>&gt;
-&lt;/<span class="tk-tag">m-popover</span>&gt;</code></pre></div></div><div role="tabpanel" id="t11-p1" aria-labelledby="t11-1" hidden><div class="code"><pre><code>export function Example() {
+&lt;/<span class="tk-tag">m-popover</span>&gt;
+
+&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Collection&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Choose a collection&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Size&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;m&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Medium&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+&lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Category&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Choose a category&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Choose a category&quot;</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;</code></pre></div></div><div role="tabpanel" id="t11-p1" aria-labelledby="t11-1" hidden><div class="code"><pre><code>export function Example() {
   return (
     &lt;&gt;
-    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Size&quot; value=&quot;m&quot; display-value=&quot;Medium&quot; tone=&quot;magic&quot; suggested&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
-    
-    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;brand-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;purple&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Purple&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;brand-modal&quot;</span>&gt;
+    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} id=&quot;brand-trigger&quot; label=&quot;Brand color&quot; value=&quot;purple&quot; display-value=&quot;Purple&quot; command-for=&quot;brand-modal&quot;&gt;
       &lt;<span class="tk-tag">span</span> <span class="tk-attr">slot</span>=<span class="tk-str">&quot;face&quot;</span> <span class="tk-attr">className</span>=<span class="tk-str">&quot;demo-swatch&quot;</span> <span class="tk-attr">style</span>=<span class="tk-str">&quot;background:#8051FF&quot;</span>&gt;&lt;/<span class="tk-tag">span</span>&gt;
     &lt;/<span class="tk-tag">m-select-trigger</span>&gt;
     &lt;<span class="tk-tag">s-modal</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;brand-modal&quot;</span> <span class="tk-attr">heading</span>=<span class="tk-str">&quot;Brand color&quot;</span>&gt;
@@ -340,13 +372,13 @@
       &lt;<span class="tk-tag">s-button</span> <span class="tk-attr">slot</span>=<span class="tk-str">&quot;primary-action&quot;</span> <span class="tk-attr">variant</span>=<span class="tk-str">&quot;primary&quot;</span> <span class="tk-attr">data-demo-commit</span> <span class="tk-attr">commandfor</span>=<span class="tk-str">&quot;brand-modal&quot;</span> <span class="tk-attr">command</span>=<span class="tk-str">&quot;--hide&quot;</span>&gt;Use color&lt;/<span class="tk-tag">s-button</span>&gt;
     &lt;/<span class="tk-tag">s-modal</span>&gt;
     
-    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Any vendor&quot;</span> <span class="tk-attr">popup</span>=<span class="tk-str">&quot;listbox&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;vendor-menu&quot;</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Northwind&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Any vendor&quot;</span> <span class="tk-attr">popup</span>=<span class="tk-str">&quot;listbox&quot;</span> <span class="tk-attr">command-for</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
     &lt;<span class="tk-tag">m-popover</span> <span class="tk-attr">id</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">inline-size</span>=<span class="tk-str">&quot;anchor&quot;</span> <span class="tk-attr">max-block-size</span>=<span class="tk-str">&quot;300px&quot;</span> <span class="tk-attr">data-autocomplete</span>=<span class="tk-str">&quot;vendor-trigger&quot;</span>&gt;
       &lt;<span class="tk-tag">s-box</span> <span class="tk-attr">padding</span>=<span class="tk-str">&quot;small-200&quot;</span>&gt;
         &lt;<span class="tk-tag">m-search-field</span> <span class="tk-attr">controls</span>=<span class="tk-str">&quot;vendor-menu&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Search vendors&quot;</span> <span class="tk-attr">label-accessibility-visibility</span>=<span class="tk-str">&quot;exclusive&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Search vendors&quot;</span>&gt;&lt;/<span class="tk-tag">m-search-field</span>&gt;
       &lt;/<span class="tk-tag">s-box</span>&gt;
       &lt;<span class="tk-tag">m-choice-list</span> <span class="tk-attr">variant</span>=<span class="tk-str">&quot;list&quot;</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Vendor&quot;</span> <span class="tk-attr">label-accessibility-visibility</span>=<span class="tk-str">&quot;exclusive&quot;</span>&gt;
-        &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span>&gt;Northwind&lt;/<span class="tk-tag">s-choice</span>&gt;
+        &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;northwind&quot;</span> <span class="tk-attr">selected</span>&gt;Northwind&lt;/<span class="tk-tag">s-choice</span>&gt;
         &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;fieldhouse&quot;</span>&gt;Fieldhouse&lt;/<span class="tk-tag">s-choice</span>&gt;
         &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;harbor&quot;</span>&gt;Harbor &amp;amp; Pine&lt;/<span class="tk-tag">s-choice</span>&gt;
         &lt;<span class="tk-tag">s-choice</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;bluebird&quot;</span>&gt;Bluebird Co.&lt;/<span class="tk-tag">s-choice</span>&gt;
@@ -361,6 +393,10 @@
         &lt;/<span class="tk-tag">s-box</span>&gt;
       &lt;/<span class="tk-tag">div</span>&gt;
     &lt;/<span class="tk-tag">m-popover</span>&gt;
+    
+    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Collection&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Choose a collection&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Size&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;m&quot;</span> <span class="tk-attr">display-value</span>=<span class="tk-str">&quot;Medium&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
+    &lt;<span class="tk-tag">m-select-trigger</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Category&quot;</span> <span class="tk-attr">placeholder</span>=<span class="tk-str">&quot;Choose a category&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Choose a category&quot;</span>&gt;&lt;/<span class="tk-tag">m-select-trigger</span>&gt;
     &lt;/&gt;
   );
 }</code></pre></div></div><div role="tabpanel" id="t11-p2" aria-labelledby="t11-2" hidden><div class="code"><pre><code><span class="tk-com">// A select trigger with a searchable list: the query filters the vendors, picking one commits it to the</span>
@@ -483,16 +519,22 @@ for (<span class="tk-kw">const</span> palette of document.querySelectorAll(<span
   <div class="comp-head"><h2>&lt;m-color-field&gt;<a class="anchor" href="#m-color-field" aria-label="Link to m-color-field">#</a></h2><span class="tag tag-polaris">twin of s-color-field</span></div>
   <p>Hex color input with a picker. Molaris adds tones, an indicator, loading, suggestions to accept or dismiss and an optional eyedropper.</p>
   <p class="comp-usage"><b>When to use.</b> For colors AI picks, such as a swatch, or that the merchant picks from the screen.</p>
-  <div class="demo"><div class="demo-stage"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator eyedropper></m-color-field>
+  <div class="demo"><div class="demo-stage"><m-color-field label="Text color" value="#303030"></m-color-field>
+<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator eyedropper></m-color-field>
 <m-color-field label="Accent color" tone="magic" loading></m-color-field>
-<m-color-field label="Button color" value="#C9B48F" tone="magic" suggested eyedropper></m-color-field></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t12-0" aria-controls="t12-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t12-1" aria-controls="t12-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t12-p0" aria-labelledby="t12-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#8051FF&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+<m-color-field label="Button color" value="#C9B48F" tone="magic" suggested eyedropper></m-color-field>
+<m-color-field label="Border color" value="#12" error="Enter a hex color"></m-color-field></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t12-0" aria-controls="t12-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t12-1" aria-controls="t12-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t12-p0" aria-labelledby="t12-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Text color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#303030&quot;</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#8051FF&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
 &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Accent color&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
-&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Button color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#C9B48F&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;</code></pre></div></div><div role="tabpanel" id="t12-p1" aria-labelledby="t12-1" hidden><div class="code"><pre><code>export function Example() {
+&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Button color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#C9B48F&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+&lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Border color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#12&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Enter a hex color&quot;</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;</code></pre></div></div><div role="tabpanel" id="t12-p1" aria-labelledby="t12-1" hidden><div class="code"><pre><code>export function Example() {
   return (
     &lt;&gt;
-    &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Brand color&quot; value=&quot;#8051FF&quot; tone=&quot;magic&quot; indicator eyedropper&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+    &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Text color&quot; value=&quot;#303030&quot;&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+    &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Brand color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#8051FF&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
     &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Accent color&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
     &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Button color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#C9B48F&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span> <span class="tk-attr">eyedropper</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
+    &lt;<span class="tk-tag">m-color-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Border color&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;#12&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Enter a hex color&quot;</span>&gt;&lt;/<span class="tk-tag">m-color-field</span>&gt;
     &lt;/&gt;
   );
 }</code></pre></div></div></div></div>
@@ -509,16 +551,22 @@ for (<span class="tk-kw">const</span> palette of document.querySelectorAll(<span
   <div class="comp-head"><h2>&lt;m-date-field&gt;<a class="anchor" href="#m-date-field" aria-label="Link to m-date-field">#</a></h2><span class="tag tag-polaris">twin of s-date-field</span></div>
   <p>Date input with a calendar. Molaris adds tones, an indicator, loading and suggestions to accept or dismiss.</p>
   <p class="comp-usage"><b>When to use.</b> For dates AI suggests, such as a publish or sale date.</p>
-  <div class="demo"><div class="demo-stage"><m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>
+  <div class="demo"><div class="demo-stage"><m-date-field label="Launch date" value="2025-11-03"></m-date-field>
+<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>
 <m-date-field label="Sale ends" tone="magic" loading></m-date-field>
-<m-date-field label="Restock on" value="2026-01-12" tone="magic" suggested></m-date-field></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t13-0" aria-controls="t13-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t13-1" aria-controls="t13-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t13-p0" aria-labelledby="t13-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Publish on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2025-12-24&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+<m-date-field label="Restock on" value="2026-01-12" tone="magic" suggested></m-date-field>
+<m-date-field label="Ship by" error="Pick a date"></m-date-field></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t13-0" aria-controls="t13-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t13-1" aria-controls="t13-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t13-p0" aria-labelledby="t13-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Launch date&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2025-11-03&quot;</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Publish on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2025-12-24&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
 &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sale ends&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
-&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Restock on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2026-01-12&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;</code></pre></div></div><div role="tabpanel" id="t13-p1" aria-labelledby="t13-1" hidden><div class="code"><pre><code>export function Example() {
+&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Restock on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2026-01-12&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+&lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Ship by&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Pick a date&quot;</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;</code></pre></div></div><div role="tabpanel" id="t13-p1" aria-labelledby="t13-1" hidden><div class="code"><pre><code>export function Example() {
   return (
     &lt;&gt;
-    &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Publish on&quot; value=&quot;2025-12-24&quot; tone=&quot;magic&quot; indicator&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+    &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">onChange</span>=<span class="tk-attr">{(event)</span> =&gt; setValue(event.currentTarget.value)} label=&quot;Launch date&quot; value=&quot;2025-11-03&quot;&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+    &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Publish on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2025-12-24&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
     &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sale ends&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
     &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Restock on&quot;</span> <span class="tk-attr">value</span>=<span class="tk-str">&quot;2026-01-12&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">suggested</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
+    &lt;<span class="tk-tag">m-date-field</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Ship by&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Pick a date&quot;</span>&gt;&lt;/<span class="tk-tag">m-date-field</span>&gt;
     &lt;/&gt;
   );
 }</code></pre></div></div></div></div>
@@ -535,13 +583,19 @@ for (<span class="tk-kw">const</span> palette of document.querySelectorAll(<span
   <div class="comp-head"><h2>&lt;m-checkbox&gt;<a class="anchor" href="#m-checkbox" aria-label="Link to m-checkbox">#</a></h2><span class="tag tag-polaris">twin of s-checkbox</span></div>
   <p>A single on/off choice. Molaris adds tones and loading.</p>
   <p class="comp-usage"><b>When to use.</b> For options AI ticked, or that save as soon as they change.</p>
-  <div class="demo"><div class="demo-stage"><m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>
-<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t14-0" aria-controls="t14-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t14-1" aria-controls="t14-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t14-p0" aria-labelledby="t14-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sync with AI suggestions&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
-&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Track quantity&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;</code></pre></div></div><div role="tabpanel" id="t14-p1" aria-labelledby="t14-1" hidden><div class="code"><pre><code>export function Example() {
+  <div class="demo"><div class="demo-stage"><m-checkbox label="Charge tax on this product" checked></m-checkbox>
+<m-checkbox label="Sync with AI suggestions" tone="magic" checked indicator></m-checkbox>
+<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox>
+<m-checkbox label="I agree to the terms" error="Accept the terms to continue"></m-checkbox></div><div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" id="t14-0" aria-controls="t14-p0" aria-selected="true" tabindex="0">HTML</button><button type="button" role="tab" id="t14-1" aria-controls="t14-p1" aria-selected="false" tabindex="-1">React</button></div><div role="tabpanel" id="t14-p0" aria-labelledby="t14-0"><div class="code"><pre><code>&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Charge tax on this product&quot;</span> <span class="tk-attr">checked</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sync with AI suggestions&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Track quantity&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+&lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;I agree to the terms&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Accept the terms to continue&quot;</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;</code></pre></div></div><div role="tabpanel" id="t14-p1" aria-labelledby="t14-1" hidden><div class="code"><pre><code>export function Example() {
   return (
     &lt;&gt;
-    &lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sync with AI suggestions&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+    &lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Charge tax on this product&quot;</span> <span class="tk-attr">checked</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+    &lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Sync with AI suggestions&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span> <span class="tk-attr">indicator</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
     &lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;Track quantity&quot;</span> <span class="tk-attr">tone</span>=<span class="tk-str">&quot;magic&quot;</span> <span class="tk-attr">checked</span> <span class="tk-attr">loading</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
+    &lt;<span class="tk-tag">m-checkbox</span> <span class="tk-attr">label</span>=<span class="tk-str">&quot;I agree to the terms&quot;</span> <span class="tk-attr">error</span>=<span class="tk-str">&quot;Accept the terms to continue&quot;</span>&gt;&lt;/<span class="tk-tag">m-checkbox</span>&gt;
     &lt;/&gt;
   );
 }</code></pre></div></div></div></div>

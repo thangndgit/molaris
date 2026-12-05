@@ -47,7 +47,7 @@ const SUGGESTION_CSS = css`
     place-items: center;
     inline-size: ${p('space-500', '1.25rem')};
     block-size: ${p('space-500', '1.25rem')};
-    border-radius: ${p('border-radius-100', '.25rem')};
+    border-radius: ${p('border-radius-full', '9999px')};
     cursor: pointer;
     --s-icon-color§: ${p('color-icon', '#4a4a4a')};
   }
@@ -67,12 +67,28 @@ const SUGGESTION_CSS = css`
     outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
     outline-offset: ${p('space-025', '.0625rem')};
   }
-  /* The dashed border of a suggested value. Focus, error and disabled keep their own looks. */
-  :host .m-box.suggested:not(.error, .disabled, :focus-within) {
+  /* The dashed border of a suggested value, drawn on its own layer so it stays while the field has focus:
+     the solid inner border goes and the focus ring (an outline) keeps working around it. Error and disabled
+     keep their own looks. */
+  :host .m-box.suggested.suggested:not(.error, .disabled, .read-only) {
+    position: relative;
     box-shadow: none;
-    outline: ${p('border-width-025', '.0625rem')} dashed
+  }
+  :host .m-box.suggested.suggested:not(.error, .disabled, .read-only)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: ${p('border-width-025', '.0625rem')} dashed
       var(--m-tone-accent, ${p('color-icon-ai', '#8051ff')});
-    outline-offset: calc(${p('border-width-025', '.0625rem')} * -1);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* Touch screens: Polaris marks focus with a 2px inset ring, which the dashed layer replaces, so draw the
+     focus ring as an outline, 2px out so a gap keeps the dashes readable. */
+  :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only) {
+    box-shadow: none;
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: ${p('space-050', '.125rem')};
   }
 `;
 defineSheet('suggestion', () => SUGGESTION_CSS);

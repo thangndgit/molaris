@@ -231,7 +231,7 @@ export const PREVIEW = {
     '<div class="g-pop"><s-button icon="filter">Add filter</s-button><div class="g-pop-card"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive"><s-choice value="s">Status</s-choice><s-choice value="v">Vendor</s-choice><s-choice value="t">Tag</s-choice></m-choice-list></div></div>',
   card: '<m-card heading="Shipping">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>Ships in 2–3 days from Hanoi.</s-paragraph>\n</m-card>',
   'select-trigger':
-    '<div class="demo-col"><m-select-trigger label="Appearance" value="grid" display-value="Grid"></m-select-trigger></div>',
+    '<m-select-trigger label="Appearance" value="grid" display-value="Grid"></m-select-trigger>',
 };
 
 export const CHANGELOG = [

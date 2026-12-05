@@ -25,7 +25,7 @@ export function renderPages(L, C, comps, sources = {}) {
       ['next', 'Next steps'],
     ],
     body: `<header><h1>Getting started</h1><p class="lede">Molaris runs next to Polaris web components. Load Polaris first, then Molaris, then use <code>m-*</code> elements where you need what Polaris doesn't have.</p></header>
-${callout('Molaris fills gaps; it doesn\'t replace Polaris. Use <code>s-*</code> wherever Polaris already does what you need. See <a href="${C.href.concepts}#when">When to use Molaris</a>.')}
+${callout(`Molaris fills gaps; it doesn't replace Polaris. Use <code>s-*</code> wherever Polaris already does what you need. See <a href="${C.href.concepts}#when">When to use Molaris</a>.`)}
 ${h2('install', 'Install')}
 <ol class="steps">
   <li><h3>Load Polaris</h3><p>Molaris uses Polaris for icons, buttons and options, and doesn't bundle it.</p>${code(`<script src="${C.POLARIS}"></script>`, 'html')}</li>
@@ -100,7 +100,7 @@ ${table(
     ],
     [
       '<code>Molaris.registerTone(name, spec)</code>',
-      'Adds or replaces a tone for every Molaris element. See <a href="${C.href.concepts}#tones">Tones</a>.',
+      `Adds or replaces a tone for every Molaris element. See <a href="${C.href.concepts}#tones">Tones</a>.`,
     ],
     ['<code>Molaris.tones</code>', 'The registered tone names.'],
   ],

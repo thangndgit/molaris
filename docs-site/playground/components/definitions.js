@@ -2285,7 +2285,7 @@ export const PRESETS = {
     },
     {
       id: 'magic',
-      label: 'Suggested by AI',
+      label: 'Picked by AI',
       about:
         'Molaris marks a value AI picked with the magic tone and an indicator. Polaris shows it as any other value.',
       values: { value: 'blue', tone: 'magic', indicator: true },
@@ -2297,10 +2297,17 @@ export const PRESETS = {
       values: { tone: 'magic', loading: true, value: 'black' },
     },
     {
-      id: 'groups',
-      label: 'Option groups',
-      about: 'Shared behavior: grouped options and an error render the same.',
-      values: { groups: true, error: 'Pick a color', required: true },
+      id: 'suggested',
+      label: 'AI suggestion',
+      about:
+        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
+      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'Shared behavior: both libraries show the error the same way.',
+      values: { error: 'Pick a color', required: true },
     },
     {
       id: 'swatch',
@@ -2310,11 +2317,10 @@ export const PRESETS = {
       values: { face: true, value: 'blue' },
     },
     {
-      id: 'suggested',
-      label: 'AI suggestion',
-      about:
-        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
-      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
+      id: 'groups',
+      label: 'Option groups',
+      about: 'Shared behavior: grouped options render the same.',
+      values: { groups: true },
     },
   ],
   'select-trigger': [
@@ -2324,6 +2330,33 @@ export const PRESETS = {
       about:
         'Same label, value, details and chevron as s-select. Open each one: Polaris shows the native list, Molaris opens a popover you build.',
       values: { value: 'blue' },
+    },
+    {
+      id: 'magic',
+      label: 'Picked by AI',
+      about:
+        'Molaris marks a value AI picked with the magic tone and an indicator, as on m-select. Polaris shows it as any other value.',
+      values: { value: 'blue', tone: 'magic', indicator: true },
+    },
+    {
+      id: 'loading',
+      label: 'AI is choosing',
+      about:
+        'Molaris locks the trigger while AI works, as on m-select. Polaris has no loading state.',
+      values: { tone: 'magic', loading: true, value: 'black' },
+    },
+    {
+      id: 'suggested',
+      label: 'AI suggestion',
+      about:
+        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
+      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'Shared look: details and error render as on s-select.',
+      values: { error: 'Pick a color' },
     },
     {
       id: 'swatch',
@@ -2338,25 +2371,6 @@ export const PRESETS = {
       about:
         'A select whose choices need room: swatches, an AI suggestion and a live preview repainted by Molaris.registerTone(). "Use color" commits to the trigger; Cancel goes back. Polaris can only show the native list.',
       values: { surface: 'modal', label: 'Brand color' },
-    },
-    {
-      id: 'magic',
-      label: 'Suggested by AI',
-      about: 'The same tones, indicator and loading as m-select.',
-      values: { value: 'black', tone: 'magic', indicator: true },
-    },
-    {
-      id: 'suggested',
-      label: 'AI suggestion',
-      about:
-        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
-      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
-    },
-    {
-      id: 'error',
-      label: 'With an error',
-      about: 'Shared look: details and error render as on s-select.',
-      values: { error: 'Pick a color' },
     },
   ],
   'text-field': fieldPresets('This value is already used', 'Added by Magic fill'),
@@ -2492,15 +2506,8 @@ export const PRESETS = {
       values: { tone: 'magic', loading: true, label: 'Sync with AI suggestions' },
     },
     {
-      id: 'indeterminate',
-      label: 'Some selected',
-      about:
-        'Shared behavior: the indeterminate state shows a dash, as for a partly selected list.',
-      values: { indeterminate: true, label: 'Select all products' },
-    },
-    {
       id: 'error',
-      label: 'Required',
+      label: 'Validation error',
       about: 'Shared behavior: both libraries show the error the same way.',
       values: {
         checked: false,
@@ -2508,6 +2515,13 @@ export const PRESETS = {
         error: 'Accept the terms to continue',
         label: 'I accept the terms',
       },
+    },
+    {
+      id: 'indeterminate',
+      label: 'Some selected',
+      about:
+        'Shared behavior: the indeterminate state shows a dash, as for a partly selected list.',
+      values: { indeterminate: true, label: 'Select all products' },
     },
   ],
   badge: [
@@ -2572,6 +2586,12 @@ export const PRESETS = {
       values: {},
     },
     {
+      id: 'loading',
+      label: 'Applying',
+      about: 'Molaris locks the chip while a filter applies. Polaris chips have no loading state.',
+      values: { tone: 'info', loading: true },
+    },
+    {
       id: 'filter',
       label: 'Filter value',
       about: 'Molaris adds tones: the admin shows applied filter values in info.',
@@ -2584,12 +2604,6 @@ export const PRESETS = {
         'Molaris reveals the remove button on hover, growing the chip so the label never clips.',
       values: { tone: 'info', removeOnHover: true },
     },
-    {
-      id: 'loading',
-      label: 'Applying',
-      about: 'Molaris locks the chip while a filter applies. Polaris chips have no loading state.',
-      values: { tone: 'info', loading: true },
-    },
   ],
   'clickable-chip-group': [
     {
@@ -2600,16 +2614,16 @@ export const PRESETS = {
       values: {},
     },
     {
-      id: 'hover',
-      label: 'Remove on hover',
-      about: 'The value chip reveals its remove button on hover.',
-      values: { removeOnHover: true },
-    },
-    {
       id: 'loading',
       label: 'Applying',
       about: 'The value chip stays locked while the filter applies.',
       values: { loading: true },
+    },
+    {
+      id: 'hover',
+      label: 'Remove on hover',
+      about: 'The value chip reveals its remove button on hover.',
+      values: { removeOnHover: true },
     },
     {
       id: 'spaced',
@@ -2717,6 +2731,18 @@ export const PRESETS = {
       values: {},
     },
     {
+      id: 'error',
+      label: 'Validation error',
+      about:
+        'Shared behavior: a multiple list with no pick shows its error in place of the details, on both sides.',
+      values: {
+        multiple: true,
+        picked: 'None',
+        error: 'Pick at least one tag',
+        details: 'Used to group products',
+      },
+    },
+    {
       id: 'filter',
       label: 'Filter menu',
       about:
@@ -2735,18 +2761,6 @@ export const PRESETS = {
       label: 'Multi-select filter',
       about: 'The filter list with a checkbox per row, as the admin shows for vendors.',
       values: { variant: 'list', multiple: true, picked: 'Apparel, SS24' },
-    },
-    {
-      id: 'error',
-      label: 'Nothing picked',
-      about:
-        'Shared behavior: a multiple list with no pick shows its error in place of the details, on both sides.',
-      values: {
-        multiple: true,
-        picked: 'None',
-        error: 'Pick at least one tag',
-        details: 'Used to group products',
-      },
     },
   ],
 };

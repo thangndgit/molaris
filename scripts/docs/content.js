@@ -249,7 +249,7 @@ export const CHANGELOG = [
       [
         'Changed',
         [
-          'Playground: an "AI suggestion" example on every field, <code>m-select</code> and <code>m-select-trigger</code>.',
+          'Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component\'s own). Every field, <code>m-select</code> and <code>m-select-trigger</code> has an "AI suggestion" example, and <code>m-select-trigger</code> has a loading one.',
           'Docs: suggestion examples on Concepts and every field; Patterns AI form uses <code>suggest()</code>; Patterns nav folds like Components.',
         ],
       ],

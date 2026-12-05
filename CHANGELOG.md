@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Playground: an "AI suggestion" example on every field, `m-select` and `m-select-trigger` (magic tone with `suggested`).
+- Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component's own). Every field, `m-select` and `m-select-trigger` has an "AI suggestion" example, and `m-select-trigger` has a loading one.
 
 ### Fixed
 

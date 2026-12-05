@@ -24,11 +24,18 @@ Anchored top-layer popover with controlled open and s-popover command protocol.
 
 ## Events
 
-- `show`
-- `aftershow`
-- `hide`
-- `afterhide`
-- `toggle`
+- `show`: It is about to open.
+- `aftershow`: It finished opening.
+- `hide`: It is about to close.
+- `afterhide`: It finished hiding, after its exit animation.
+- `toggle`: It opened or closed.
+
+## Methods
+
+- `showOverlay()`: Opens it.
+- `hideOverlay()`: Closes it.
+- `toggleOverlay()`: Opens or closes it.
+- `reposition()`: Positions it again, after its anchor moves.
 
 ## Slots
 

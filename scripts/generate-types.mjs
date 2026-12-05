@@ -223,6 +223,170 @@ const ELEMENTS = [
   },
 ];
 
+// Descriptions the static props / events can't carry. Shared by every element that has the attribute or event.
+const ATTR_DOCS = {
+  suggested: {
+    default: 'false',
+    description:
+      'Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading.',
+  },
+};
+
+const EVENT_DOCS = {
+  suggestionaccept: {
+    type: 'CustomEvent<{ edited: boolean }>',
+    description:
+      'The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change.',
+  },
+  suggestiondismiss: {
+    type: 'CustomEvent',
+    description:
+      'The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler.',
+  },
+  activechange: {
+    type: 'Event',
+    description:
+      'List variant: the active row changed, from the arrow keys or the pointer. Read activeOption.',
+  },
+  input: { description: 'Each change to the value as the user types or picks.' },
+  change: { description: 'The value was committed: on blur after typing, or right after a pick.' },
+  focus: { description: 'The field got focus.' },
+  blur: { description: 'The field lost focus.' },
+  invalid: { description: "The typed value isn't a valid date, or isn't allowed." },
+  viewchange: { description: 'The calendar moved to another month.' },
+  dismiss: {
+    description:
+      'The close button was pressed. Cancelable: preventDefault() keeps the banner open.',
+  },
+  afterhide: { description: 'It finished hiding, after its exit animation.' },
+  pendingcancel: { description: 'A half-typed filter (a key without a value) was dropped.' },
+  clear: {
+    description:
+      'The clear button was pressed. Cancelable: cancel it to keep the query and filters; otherwise every removable chip fires remove.',
+  },
+  remove: { description: 'The remove button was pressed. Drop the chip from your state.' },
+  show: { description: 'It is about to open.' },
+  aftershow: { description: 'It finished opening.' },
+  hide: { description: 'It is about to close.' },
+  toggle: { description: 'It opened or closed.' },
+};
+
+// Events an element dispatches without listing them in static events (which would also add on* properties
+// that shadow the native handlers). Documented only.
+const EXTRA_EVENTS = {
+  'm-checkbox': ['input', 'change'],
+  'm-choice-list': ['input', 'change', 'activechange'],
+};
+
+// Public methods, beyond the attributes. [name, parameters, description, return type?]
+const SUGGEST = [
+  'suggest',
+  [{ name: 'value', type: { text: 'unknown' } }],
+  'Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change.',
+];
+const INPUT_METHODS = [
+  [
+    'focus',
+    [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+    'Focuses the input.',
+  ],
+  ['blur', [], 'Removes focus.'],
+  ['select', [], 'Selects the text in the input.'],
+  SUGGEST,
+];
+const METHOD_DOCS = {
+  'm-text-field': INPUT_METHODS,
+  'm-text-area': INPUT_METHODS,
+  'm-email-field': INPUT_METHODS,
+  'm-url-field': INPUT_METHODS,
+  'm-password-field': INPUT_METHODS,
+  'm-search-field': INPUT_METHODS,
+  'm-money-field': INPUT_METHODS,
+  'm-color-field': INPUT_METHODS,
+  'm-date-field': INPUT_METHODS,
+  'm-number-field': [
+    ...INPUT_METHODS,
+    [
+      'stepBy',
+      [{ name: 'direction', type: { text: 'number' } }],
+      'Steps the value by step up (1) or down (-1), kept within min and max, as the step buttons do. Fires input and change.',
+    ],
+  ],
+  'm-select': [
+    [
+      'focus',
+      [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+      'Focuses the select.',
+    ],
+    ['blur', [], 'Removes focus.'],
+    SUGGEST,
+  ],
+  'm-select-trigger': [
+    [
+      'commit',
+      [
+        { name: 'value', type: { text: 'unknown' } },
+        { name: 'displayValue', optional: true, type: { text: 'string' } },
+      ],
+      'Sets the value the user confirmed (and its text), then fires input and change.',
+    ],
+    [
+      'suggest',
+      [
+        { name: 'value', type: { text: 'unknown' } },
+        { name: 'displayValue', optional: true, type: { text: 'string' } },
+      ],
+      'Shows value (and its text) as a suggestion: remembers the current value and text, sets the new ones and sets suggested. Dismissing puts the remembered ones back. Fires no input or change.',
+    ],
+    [
+      'focus',
+      [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+      'Focuses the trigger.',
+    ],
+    ['blur', [], 'Removes focus.'],
+  ],
+  'm-checkbox': [
+    [
+      'focus',
+      [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+      'Focuses the checkbox.',
+    ],
+    ['blur', [], 'Removes focus.'],
+  ],
+  'm-clickable-chip': [
+    [
+      'focus',
+      [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+      'Focuses the chip.',
+    ],
+    ['blur', [], 'Removes focus.'],
+  ],
+  'm-banner': [
+    ['dismiss', [], 'Closes the banner, as the close button does. Fires dismiss and afterhide.'],
+  ],
+  'm-popover': [
+    ['showOverlay', [], 'Opens it.'],
+    ['hideOverlay', [], 'Closes it.'],
+    ['toggleOverlay', [], 'Opens or closes it.'],
+    ['reposition', [], 'Positions it again, after its anchor moves.'],
+  ],
+  'm-choice-list': [
+    [
+      'move',
+      [{ name: 'delta', type: { text: 'number' } }],
+      'List variant: moves the active row by delta, wrapping and skipping disabled rows. Returns its s-choice.',
+      'Element | null',
+    ],
+    [
+      'pick',
+      [],
+      'List variant: picks the active row, as Enter does. Returns whether one was picked.',
+      'boolean',
+    ],
+    ['clearActive', [], 'List variant: leaves no row active.'],
+  ],
+};
+
 function propType(def) {
   if (typeof def === 'string') return def;
   return def?.type ?? 'string';
@@ -277,6 +441,11 @@ function buildDeclaration(entry, ctor) {
       description: `Sets host CSS custom property ${colorProps[name]}.`,
     })),
   ].map((a) => {
+    const doc = ATTR_DOCS[a.name];
+    if (doc) {
+      if (a.default === undefined && doc.default !== undefined) a.default = doc.default;
+      a.description ??= doc.description;
+    }
     if (a.default === undefined) delete a.default;
     if (entry.tag === 'm-color-field' && a.name === 'eyedropper') {
       a.default = 'false';
@@ -300,6 +469,13 @@ function buildDeclaration(entry, ctor) {
       type: { text: `((event: Event) => void) | null` },
       description: `Handler property for the \`${type}\` event.`,
     })),
+    ...(METHOD_DOCS[entry.tag] ?? []).map(([name, parameters, description, ret]) => ({
+      kind: 'method',
+      name,
+      ...(parameters.length ? { parameters } : {}),
+      ...(ret ? { return: { type: { text: ret } } } : {}),
+      description,
+    })),
   ];
 
   return {
@@ -310,7 +486,11 @@ function buildDeclaration(entry, ctor) {
     customElement: true,
     attributes,
     members,
-    events: events.map((type) => ({ name: type, type: { text: 'Event' } })),
+    events: [...new Set([...events, ...(EXTRA_EVENTS[entry.tag] ?? [])])].map((type) => ({
+      name: type,
+      type: { text: EVENT_DOCS[type]?.type ?? 'Event' },
+      ...(EVENT_DOCS[type] ? { description: EVENT_DOCS[type].description } : {}),
+    })),
     slots: entry.slots ?? [],
     superclass: {
       name: 'MolarisElement',
@@ -413,7 +593,20 @@ function mdForDeclaration(d, behavior = []) {
         `| \`${a.name}\` | \`${a.fieldName}\` | \`${a.type?.text ?? 'string'}\` | ${a.default !== undefined ? `\`${a.default}\`` : '—'} | ${a.description ?? ''} |`,
     )
     .join('\n');
-  const events = (d.events ?? []).map((e) => `- \`${e.name}\``).join('\n') || '_None_';
+  const events =
+    (d.events ?? [])
+      .map((e) => `- \`${e.name}\`${e.description ? `: ${e.description}` : ''}`)
+      .join('\n') || '_None_';
+  const methods =
+    (d.members ?? [])
+      .filter((m) => m.kind === 'method')
+      .map((m) => {
+        const params = (m.parameters ?? [])
+          .map((p) => `${p.name}${p.optional ? '?' : ''}`)
+          .join(', ');
+        return `- \`${m.name}(${params})\`: ${m.description}`;
+      })
+      .join('\n') || '_None_';
   const slots =
     (d.slots ?? []).map((s) => `- \`${s.name || '(default)'}\`: ${s.description}`).join('\n') ||
     '_None_';
@@ -436,6 +629,10 @@ ${rows || '| — | — | — | — | — |'}
 ## Events
 
 ${events}
+
+## Methods
+
+${methods}
 
 ## Slots
 

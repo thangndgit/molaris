@@ -72,6 +72,10 @@ export const ATTRS = {
   'indicator-label': {
     desc: 'What the indicator says to screen readers and in its tooltip, such as "Filled by AI".',
   },
+  suggested: {
+    def: 'false',
+    desc: 'Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires <code>suggestionaccept</code>) and an × dismisses it (fires <code>suggestiondismiss</code>, then puts back the earlier value if you used <code>suggest()</code>). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with <code>tone="magic"</code>.',
+  },
   loading: {
     def: 'false',
     desc: 'Freezes the element while work runs: it dims under a sheen, ignores input and sets <code>aria-busy</code>.',
@@ -421,7 +425,7 @@ export const USAGE = {
 // What screen readers and keyboards get. Kept short; the element does the work.
 export const A11Y = {
   field:
-    "The label is the accessible name; <code>details</code> and <code>error</code> are linked with <code>aria-describedby</code>. The indicator's label is read with the field. While loading, the field is inert and <code>aria-busy</code>.",
+    'The label is the accessible name; <code>details</code> and <code>error</code> are linked with <code>aria-describedby</code>. The indicator\'s label is read with the field. While loading, the field is inert and <code>aria-busy</code>. While <code>suggested</code> is set, the end of the box holds two buttons labeled "Accept suggestion" and "Dismiss suggestion"; after either, focus goes back to the field.',
   'search-field':
     "With <code>controls</code>, the input is a combobox: arrow keys move the active row, Enter picks it, Escape closes. Each chip's remove button is labeled with the chip's text.",
   'choice-list':
@@ -447,11 +451,21 @@ const INPUT_METHODS = [
   ['focus()', 'Focuses the input.'],
   ['blur()', 'Removes focus.'],
   ['select()', 'Selects the text in the input.'],
+  [
+    'suggest(value)',
+    'Shows <code>value</code> as a suggestion: remembers the current value, sets the new one and sets <code>suggested</code>. Dismissing then puts the remembered value back. Fires no <code>input</code> or <code>change</code>.',
+  ],
 ];
 export const METHODS = {
   'text-field': INPUT_METHODS,
   'text-area': INPUT_METHODS,
-  'number-field': INPUT_METHODS,
+  'number-field': [
+    ...INPUT_METHODS,
+    [
+      'stepBy(direction)',
+      'Steps the value by <code>step</code> up (<code>1</code>) or down (<code>-1</code>), kept within <code>min</code> and <code>max</code>, as the step buttons do. Fires <code>input</code> and <code>change</code>.',
+    ],
+  ],
   'money-field': INPUT_METHODS,
   'email-field': INPUT_METHODS,
   'url-field': INPUT_METHODS,
@@ -462,14 +476,37 @@ export const METHODS = {
   select: [
     ['focus()', 'Focuses the select.'],
     ['blur()', 'Removes focus.'],
+    [
+      'suggest(value)',
+      'Picks <code>value</code> as a suggestion: remembers the current choice, picks the new one and sets <code>suggested</code>. Dismissing puts the remembered choice back. Fires no <code>input</code> or <code>change</code>.',
+    ],
   ],
   'select-trigger': [
     [
       'commit(value, displayValue?)',
       'Sets the value the user confirmed (and its text), then fires <code>input</code> and <code>change</code>.',
     ],
+    [
+      'suggest(value, displayValue?)',
+      'Shows <code>value</code> (and its text) as a suggestion: remembers the current value and text, sets the new ones and sets <code>suggested</code>. Dismissing puts the remembered ones back. Fires no <code>input</code> or <code>change</code>.',
+    ],
     ['focus()', 'Focuses the trigger.'],
     ['blur()', 'Removes focus.'],
+  ],
+  'choice-list': [
+    [
+      'move(delta)',
+      'List variant: moves the active row by <code>delta</code> rows, wrapping and skipping disabled ones. Returns its <code>s-choice</code>. For an input that drives the list, as <code>m-search-field</code> does with <code>controls</code>.',
+    ],
+    [
+      'pick()',
+      'List variant: picks the active row, as Enter does. Returns whether a row was picked.',
+    ],
+    ['clearActive()', 'List variant: leaves no row active.'],
+    [
+      'activeOption',
+      'List variant: the <code>s-choice</code> of the active row, or <code>null</code>. Read-only.',
+    ],
   ],
   checkbox: [
     ['focus()', 'Focuses the checkbox.'],
@@ -527,6 +564,17 @@ export const EVENTS = {
   aftershow: 'It finished opening.',
   hide: 'It is about to close.',
   toggle: 'It opened or closed.',
+  suggestionaccept:
+    "The suggestion was taken: the check button was pressed, or the user edited the value. <code>detail.edited</code> is <code>true</code> when it was an edit. The value stays. Save it as the user's own.",
+  suggestiondismiss:
+    'The × button was pressed. Unless you cancel it (<code>preventDefault()</code>), <code>suggested</code> clears and, after <code>suggest()</code>, the earlier value comes back. Without <code>suggest()</code>, restore the value yourself here.',
+  activechange:
+    'List variant: the active row changed, from the arrow keys or the pointer. Read <code>activeOption</code>.',
 };
 // Fields that forward their inner input's events (the manifest leaves them out).
 export const FIELD_EVENTS = ['input', 'change'];
+// Other elements that fire events the manifest leaves out.
+export const EXTRA_EVENTS = {
+  checkbox: ['input', 'change'],
+  'choice-list': ['input', 'change', 'activechange'],
+};

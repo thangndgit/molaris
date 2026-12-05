@@ -20,6 +20,10 @@ Progress bar (determinate or indeterminate).
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 _None_

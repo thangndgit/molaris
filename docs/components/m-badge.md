@@ -18,6 +18,10 @@ Status badge with optional icon and loading.
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: Label text.

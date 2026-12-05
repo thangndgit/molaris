@@ -17,6 +17,10 @@ A card with the look of s-section and the API of the old Polaris Card: a heading
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: The card content.

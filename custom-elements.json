@@ -128,6 +128,11 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `afterhide` event."
+            },
+            {
+              "kind": "method",
+              "name": "dismiss",
+              "description": "Closes the banner, as the close button does. Fires dismiss and afterhide."
             }
           ],
           "events": [
@@ -135,13 +140,15 @@
               "name": "dismiss",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The close button was pressed. Cancelable: preventDefault() keeps the banner open."
             },
             {
               "name": "afterhide",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It finished hiding, after its exit animation."
             }
           ],
           "slots": [
@@ -285,7 +292,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "background",
@@ -431,7 +440,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -507,6 +517,38 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the select."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -514,37 +556,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [
@@ -721,7 +769,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "background",
@@ -907,7 +957,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -983,6 +1034,65 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "commit",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "displayValue",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets the value the user confirmed (and its text), then fires input and change."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "displayValue",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Shows value (and its text) as a suggestion: remembers the current value and text, sets the new ones and sets suggested. Dismissing puts the remembered ones back. Fires no input or change."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the trigger."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
             }
           ],
           "events": [
@@ -990,37 +1100,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [
@@ -1178,7 +1294,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "icon",
@@ -1377,7 +1495,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -1493,6 +1612,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -1500,37 +1656,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [
@@ -1684,7 +1846,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "rows",
@@ -1870,7 +2034,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -1970,6 +2135,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -1977,37 +2179,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -2156,7 +2364,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "max-length",
@@ -2334,7 +2544,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -2426,6 +2637,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -2433,37 +2681,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -2612,7 +2866,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "icon",
@@ -2811,7 +3067,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -2927,6 +3184,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -2934,37 +3228,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -3113,7 +3413,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "max-length",
@@ -3291,7 +3593,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -3383,6 +3686,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -3390,37 +3730,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -3569,7 +3915,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "icon",
@@ -3775,7 +4123,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -3915,6 +4264,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -3922,49 +4308,57 @@
               "name": "pendingcancel",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "A half-typed filter (a key without a value) was dropped."
             },
             {
               "name": "clear",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The clear button was pressed. Cancelable: cancel it to keep the query and filters; otherwise every removable chip fires remove."
             },
             {
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [
@@ -4126,7 +4520,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "min",
@@ -4333,7 +4729,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -4457,6 +4854,56 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
+            },
+            {
+              "kind": "method",
+              "name": "stepBy",
+              "parameters": [
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Steps the value by step up (1) or down (-1), kept within min and max, as the step buttons do. Fires input and change."
             }
           ],
           "events": [
@@ -4464,37 +4911,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -4643,7 +5096,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "min",
@@ -4829,7 +5284,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -4929,6 +5385,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -4936,37 +5429,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -5115,7 +5614,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "alpha",
@@ -5293,7 +5794,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -5386,6 +5888,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -5393,37 +5932,43 @@
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -5572,7 +6117,9 @@
               "type": {
                 "text": "boolean"
               },
-              "fieldName": "suggested"
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "name": "allow",
@@ -5769,7 +6316,8 @@
               "type": {
                 "text": "boolean"
               },
-              "attribute": "suggested"
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading."
             },
             {
               "kind": "field",
@@ -5901,6 +6449,43 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
             }
           ],
           "events": [
@@ -5908,49 +6493,57 @@
               "name": "viewchange",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The calendar moved to another month."
             },
             {
               "name": "invalid",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The typed value isn't a valid date, or isn't allowed."
             },
             {
               "name": "input",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Each change to the value as the user types or picks."
             },
             {
               "name": "change",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
             },
             {
               "name": "focus",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field got focus."
             },
             {
               "name": "blur",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The field lost focus."
             },
             {
               "name": "suggestionaccept",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
             },
             {
               "name": "suggestiondismiss",
               "type": {
-                "text": "Event"
-              }
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
           "slots": [],
@@ -6208,9 +6801,43 @@
                 "text": "boolean"
               },
               "attribute": "loading"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the checkbox."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "Each change to the value as the user types or picks."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",
@@ -7102,6 +7729,25 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `afterhide` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the chip."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
             }
           ],
           "events": [
@@ -7109,13 +7755,15 @@
               "name": "remove",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "The remove button was pressed. Drop the chip from your state."
             },
             {
               "name": "afterhide",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It finished hiding, after its exit animation."
             }
           ],
           "slots": [
@@ -7467,6 +8115,26 @@
                 "text": "((event: Event) => void) | null"
               },
               "description": "Handler property for the `toggle` event."
+            },
+            {
+              "kind": "method",
+              "name": "showOverlay",
+              "description": "Opens it."
+            },
+            {
+              "kind": "method",
+              "name": "hideOverlay",
+              "description": "Closes it."
+            },
+            {
+              "kind": "method",
+              "name": "toggleOverlay",
+              "description": "Opens or closes it."
+            },
+            {
+              "kind": "method",
+              "name": "reposition",
+              "description": "Positions it again, after its anchor moves."
             }
           ],
           "events": [
@@ -7474,31 +8142,36 @@
               "name": "show",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It is about to open."
             },
             {
               "name": "aftershow",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It finished opening."
             },
             {
               "name": "hide",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It is about to close."
             },
             {
               "name": "afterhide",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It finished hiding, after its exit animation."
             },
             {
               "name": "toggle",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "It opened or closed."
             }
           ],
           "slots": [
@@ -7673,9 +8346,64 @@
                 "text": "string"
               },
               "attribute": "enter-hint"
+            },
+            {
+              "kind": "method",
+              "name": "move",
+              "parameters": [
+                {
+                  "name": "delta",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "List variant: moves the active row by delta, wrapping and skipping disabled rows. Returns its s-choice."
+            },
+            {
+              "kind": "method",
+              "name": "pick",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "List variant: picks the active row, as Enter does. Returns whether one was picked."
+            },
+            {
+              "kind": "method",
+              "name": "clearActive",
+              "description": "List variant: leaves no row active."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "Each change to the value as the user types or picks."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value was committed: on blur after typing, or right after a pick."
+            },
+            {
+              "name": "activechange",
+              "type": {
+                "text": "Event"
+              },
+              "description": "List variant: the active row changed, from the arrow keys or the pointer. Read activeOption."
+            }
+          ],
           "slots": [],
           "superclass": {
             "name": "MolarisElement",

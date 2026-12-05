@@ -112,7 +112,15 @@ export function componentData(cem, polarisProps, ABOUT, GROUPS) {
           : a.description || '';
         if (pk && a.name === 'tone' && !PLAIN_TONE.has(key) && !/magic/.test(pprops[pk]))
           note = note || '<code>magic</code> is a Molaris value';
-        return { name: a.name, type: a.type?.text || '', def: a.default, origin, color, note };
+        return {
+          name: a.name,
+          type: a.type?.text || '',
+          def: a.default,
+          origin,
+          color,
+          note,
+          cemDesc: a.description || '',
+        };
       });
       const adds = attrs.filter((a) => a.origin === 'molaris' && !a.color).map((a) => a.name);
       if (

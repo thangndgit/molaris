@@ -10,6 +10,7 @@
 ### Changed
 
 - Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component's own). Every field, `m-select` and `m-select-trigger` has an "AI suggestion" example, and `m-select-trigger` has a loading one.
+- `custom-elements.json` (and the generated `docs/components/*.md`) describes `suggested`, every event (`suggestionaccept` is typed `CustomEvent<{ edited: boolean }>`), the events `m-checkbox` and `m-choice-list` dispatch, and each element's public methods, such as `suggest()`, `commit()`, `stepBy()` and `move()`/`pick()`.
 
 ### Fixed
 

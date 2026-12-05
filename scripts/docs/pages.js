@@ -121,6 +121,7 @@ ${h2('next', 'Next steps')}
       ['when', 'When to use Molaris'],
       ['parity', 'Parity with Polaris'],
       ['fields', 'Field states'],
+      ['suggestions', 'Suggestions'],
       ['line-clamp', 'Line clamp'],
       ['links', 'Links and overlays'],
       ['tones', 'Tones'],
@@ -182,6 +183,32 @@ ${table(
 ${h2('fields', 'Field states')}
 <p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code> and <code>m-checkbox</code> combine independent Molaris states on top of the Polaris ones: a tone, an indicator and loading, and on fields and selects a suggestion to accept or dismiss. Errors show the same way they do in Polaris.</p>
 ${demo('<m-text-field label="Tone and indicator" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-checkbox label="Sync with AI" tone="magic" checked loading></m-checkbox>\n<m-text-field label="Loading" tone="magic" loading></m-text-field>\n<m-text-field label="Suggested" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-text-field label="Error wins" value="Linen" tone="magic" error="Title must be at least 8 characters"></m-text-field>')}
+${h2('suggestions', 'Suggestions')}
+<p>A suggestion is a value the app proposes that the user hasn't taken yet, such as an AI fill. Every text input, <code>m-select</code>, <code>m-select-trigger</code>, <code>m-color-field</code> and <code>m-date-field</code> supports it; <code>m-checkbox</code> doesn't. While <code>suggested</code> is set, the border is dashed and the end of the box holds two buttons, accept and dismiss, in place of units, steppers or the chevron.</p>
+${demo('<m-text-field label="Title" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-select label="Product type" tone="magic" suggested>\n  <s-option value="shirts" selected>Shirts</s-option>\n  <s-option value="outerwear">Outerwear</s-option>\n</m-select>')}
+${table(
+  ['The user', 'What happens', 'Event'],
+  [
+    [
+      'Presses the check',
+      '<code>suggested</code> clears and the value stays. Focus goes back to the field.',
+      '<code>suggestionaccept</code>, <code>detail.edited</code> is <code>false</code>',
+    ],
+    [
+      'Edits the value (types, picks, steps)',
+      'Counts as accepting: <code>suggested</code> clears and the edit stays.',
+      '<code>suggestionaccept</code>, <code>detail.edited</code> is <code>true</code>',
+    ],
+    [
+      'Presses the ×',
+      '<code>suggested</code> clears and, after <code>suggest()</code>, the earlier value comes back. Focus goes back to the field. Cancel the event to keep the suggestion.',
+      '<code>suggestiondismiss</code> (cancelable)',
+    ],
+  ],
+)}
+<p>Start one in either of two ways. Call <code>suggest(value)</code> (on <code>m-select-trigger</code>, <code>suggest(value, displayValue)</code>): the field remembers the current value, so dismissing restores it. Or render the field with <code>suggested</code> when the value already came from your server: the field doesn't know the earlier value, so put it back yourself in <code>suggestiondismiss</code>.</p>
+${code("const title = document.querySelector('#title');\n\n// The AI result arrives: show it as a suggestion.\ntitle.suggest('Linen overshirt, relaxed fit');\n\ntitle.addEventListener('suggestionaccept', (event) => {\n  save(title.value); // event.detail.edited: the user changed it first\n});\n\n// Rendered with suggested instead of suggest(): restore the value yourself.\ntitle.addEventListener('suggestiondismiss', () => {\n  title.value = savedTitle;\n});", 'js')}
+${callout('Neither event fires <code>input</code> or <code>change</code>, the same as setting <code>value</code> from code, so save on <code>suggestionaccept</code>. The buttons hide while the field is disabled, read-only or loading. Pair <code>suggested</code> with <code>tone="magic"</code> so the field reads as AI work.')}
 ${h2('line-clamp', 'Line clamp')}
 <p><code>m-text</code> and <code>m-link</code> add <code>line-clamp</code>, as <code>s-heading</code> and <code>s-paragraph</code> do: a long product name or summary stays on one or two lines with an ellipsis inside a table cell or flex row. Without it, the element wraps in full, like its Polaris twin.</p>
 ${demo(C.EXAMPLES.text)}
@@ -275,7 +302,13 @@ ${table(
     const own = A.OVERRIDES[`${c.tag}:${a.name}`]?.desc;
     const desc = own
       ? own
-      : [m.desc, a.note && !(m.desc || '').includes(a.note) ? a.note : '']
+      : [
+          m.desc,
+          // The docs' own text wins over the manifest's plain one; other notes (such as the magic tone) still add.
+          a.note && !(m.desc || '').includes(a.note) && !(m.desc && a.note === a.cemDesc)
+            ? a.note
+            : '',
+        ]
           .filter(Boolean)
           .join(' ');
     return [
@@ -338,6 +371,7 @@ ${table(
     const events = new Set([
       ...c.events.map((e) => e.name),
       ...(A.FIELD_KEYS.includes(c.key) ? A.FIELD_EVENTS : []),
+      ...(A.EXTRA_EVENTS[c.key] || []),
     ]);
     const handler = HANDLERS.find(([name]) => events.has(name));
     let body = src.replace(/\bclass=/g, 'className=');
@@ -357,6 +391,7 @@ ${table(
       ...new Set([
         ...c.events.map((e) => e.name),
         ...(A.FIELD_KEYS.includes(c.key) ? A.FIELD_EVENTS : []),
+        ...(A.EXTRA_EVENTS[c.key] || []),
       ]),
     ];
     const methods = A.METHODS[c.key] || [];
@@ -387,7 +422,7 @@ ${table(
           ['Event', 'Description'],
           eventNames.map((name) => [
             `<code>${name}</code>`,
-            c.events.find((e) => e.name === name)?.desc || A.EVENTS[name] || '',
+            A.EVENTS[name] || c.events.find((e) => e.name === name)?.desc || '',
           ]),
         )}`
       : ''

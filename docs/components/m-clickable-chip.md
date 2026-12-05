@@ -24,8 +24,13 @@ Clickable chip with optional remove and command targets.
 
 ## Events
 
-- `remove`
-- `afterhide`
+- `remove`: The remove button was pressed. Drop the chip from your state.
+- `afterhide`: It finished hiding, after its exit animation.
+
+## Methods
+
+- `focus(options?)`: Focuses the chip.
+- `blur()`: Removes focus.
 
 ## Slots
 

@@ -23,6 +23,10 @@ Inline text twin; Molaris adds line-clamp.
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: Text content.

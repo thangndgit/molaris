@@ -14,6 +14,10 @@ Layout-free tone provider for descendant Molaris fields.
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: Descendants that may inherit tone.

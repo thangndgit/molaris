@@ -14,8 +14,12 @@ Status banner with optional dismiss and secondary actions.
 
 ## Events
 
-- `dismiss`
-- `afterhide`
+- `dismiss`: The close button was pressed. Cancelable: preventDefault() keeps the banner open.
+- `afterhide`: It finished hiding, after its exit animation.
+
+## Methods
+
+- `dismiss()`: Closes the banner, as the close button does. Fires dismiss and afterhide.
 
 ## Slots
 

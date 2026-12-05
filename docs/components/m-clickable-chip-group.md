@@ -15,6 +15,10 @@ Groups clickable chips; gap=none joins segments.
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: m-clickable-chip children.

@@ -26,7 +26,13 @@ Checkbox with tone and loading.
 
 ## Events
 
-_None_
+- `input`: Each change to the value as the user types or picks.
+- `change`: The value was committed: on blur after typing, or right after a pick.
+
+## Methods
+
+- `focus(options?)`: Focuses the checkbox.
+- `blur()`: Removes focus.
 
 ## Slots
 

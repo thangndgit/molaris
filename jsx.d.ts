@@ -739,6 +739,8 @@ export type MCheckboxJSXProps = MolarisDOMAttributes & {
   defaultIndeterminate?: boolean;
   tone?: string;
   loading?: boolean;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
 };
 
 export type MTextJSXProps = MolarisDOMAttributes & {
@@ -908,6 +910,9 @@ export type MChoiceListJSXProps = MolarisDOMAttributes & {
   error?: string;
   variant?: string;
   enterHint?: string;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+  onactivechange?: (event: Event) => void;
 };
 
 export type MCardJSXProps = MolarisDOMAttributes & {

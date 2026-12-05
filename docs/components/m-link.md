@@ -23,6 +23,10 @@ Link or command button; Molaris adds line-clamp.
 
 _None_
 
+## Methods
+
+_None_
+
 ## Slots
 
 - `(default)`: Link label.

@@ -250,7 +250,8 @@ export const CHANGELOG = [
         'Changed',
         [
           'Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component\'s own). Every field, <code>m-select</code> and <code>m-select-trigger</code> has an "AI suggestion" example, and <code>m-select-trigger</code> has a loading one.',
-          'Docs: suggestion examples on Concepts and every field; Patterns AI form uses <code>suggest()</code>; Patterns nav folds like Components.',
+          "<code>custom-elements.json</code> (and the generated <code>docs/components/*.md</code>) describes <code>suggested</code>, every event (<code>suggestionaccept</code> is typed <code>CustomEvent&lt;{ edited: boolean }&gt;</code>), the events <code>m-checkbox</code> and <code>m-choice-list</code> dispatch, and each element's public methods, such as <code>suggest()</code>, <code>commit()</code>, <code>stepBy()</code> and <code>move()</code>/<code>pick()</code>.",
+          'Docs: suggestion examples on Concepts and every field; Patterns AI form uses <code>suggest()</code>; Patterns nav folds like Components. API docs cover <code>suggested</code>, <code>suggest()</code>, <code>suggestionaccept</code> and <code>suggestiondismiss</code> without duplicating attribute text.',
         ],
       ],
       [

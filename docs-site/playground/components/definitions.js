@@ -2313,8 +2313,8 @@ export const PRESETS = {
       id: 'suggested',
       label: 'AI suggestion',
       about:
-        'Molaris shows a suggested value with accept and dismiss buttons and a dashed border, hiding whatever else sits at the end of the field until it is settled. Polaris has no suggestion state.',
-      values: { tone: 'magic', suggested: true },
+        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
+      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
     },
   ],
   'select-trigger': [
@@ -2349,8 +2349,8 @@ export const PRESETS = {
       id: 'suggested',
       label: 'AI suggestion',
       about:
-        'Molaris shows a suggested value with accept and dismiss buttons and a dashed border, hiding whatever else sits at the end of the field until it is settled. Polaris has no suggestion state.',
-      values: { tone: 'magic', suggested: true },
+        "AI picked Pink. The border turns dashed and accept and dismiss take the chevron's place: accept keeps Pink, dismiss goes back to the color from before. Polaris has no suggestion state.",
+      values: { tone: 'magic', suggested: true, value: 'pink', face: true },
     },
     {
       id: 'error',

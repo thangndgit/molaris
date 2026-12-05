@@ -367,8 +367,14 @@ export function docsSide(current, comps, C) {
       })
       .join(''),
   );
-  // Patterns is one line: the page's own "On this page" column lists the patterns.
-  const patterns = `<a class="side-sec-link" href="${h.patterns}"${current === 'patterns' ? ' aria-current="page" data-current' : ''}><span class="side-sec-title">Patterns</span>${count((C.PATTERNS || []).length)}</a>`;
+  // Patterns folds like Components: its title opens the page, its list jumps to each pattern.
+  const patternList = C.PATTERNS || [];
+  const patterns = section(
+    'patterns',
+    `<a class="side-sec-title" href="${h.patterns}"${current === 'patterns' ? ' aria-current="page"' : ''}>Patterns</a>`,
+    patternList.length,
+    `<div class="side-list">${patternList.map((pt) => `<a class="side-component" href="${h.patterns}#${pt.id}">${esc(pt.name)}</a>`).join('')}</div>`,
+  );
   return `<nav aria-label="Documentation">${guide}${components}${patterns}</nav>`;
 }
 

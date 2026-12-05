@@ -51,6 +51,11 @@ const SUGGESTION_CSS = css`
     cursor: pointer;
     --s-icon-color§: ${p('color-icon', '#4a4a4a')};
   }
+  /* Optical centering: Polaris draws the check half a unit lower than the x in its 16-unit box (center 8.5
+     against 8), so side by side the check looks low. Lift it by that half unit. */
+  .m-suggestion-button:first-child s-icon {
+    translate: 0 calc(${p('space-025', '.0625rem')} / -2);
+  }
   .m-suggestion-button:hover {
     --s-icon-color§: ${p('color-icon-hover', '#303030')};
     background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0, 0, 0, .05)')};

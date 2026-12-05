@@ -294,14 +294,30 @@ const INPUT_FIELD_CSS = css`
   }
 
   /* multiline (m-text-area): grows with its content from "rows" lines; the label never floats */
+  /* s-text-area parity: the box has no block padding; the textarea carries it, so its scrollbar runs the full
+     height. The value area reaches 10px into the end padding and keeps 8px for the text, so the scrollbar sits
+     against the border, not floating inside the padding. Not while something shows at the end of the box. */
   .input-wrapper.multiline {
     align-items: stretch;
-    padding-block: ${p('space-200', '.5rem')};
+    padding-block: 0;
+    --m-textarea-pad-block: ${p('space-200', '.5rem')};
   }
   @media ${DESKTOP_QUERY} {
     .input-wrapper.multiline {
-      padding-block: ${p('space-150', '.375rem')};
+      --m-textarea-pad-block: ${p('space-150', '.375rem')};
     }
+  }
+  .input-wrapper.multiline:not(:has(> .connected-right:not([hidden]))) .prefix-suffix-wrapper {
+    margin-inline-end: calc(${p('space-250', '.625rem')} * -1);
+  }
+  .input-wrapper.multiline:not(:has(> .connected-right:not([hidden]))) textarea {
+    padding-inline-end: ${p('space-200', '.5rem')};
+  }
+  .input-wrapper.multiline .counter-bottom {
+    padding-block-end: var(--m-textarea-pad-block);
+  }
+  .input-wrapper.multiline > .connected-right {
+    padding-block: var(--m-textarea-pad-block);
   }
   textarea {
     all: unset;
@@ -309,6 +325,7 @@ const INPUT_FIELD_CSS = css`
     inline-size: 100%;
     /* s-text-area parity: show rows lines and scroll inside instead of growing with the value */
     block-size: calc(var(--m-rows, 2) * ${p('font-line-height-input-value', '1.25rem')});
+    padding-block: var(--m-textarea-pad-block, 0);
     overflow-x: hidden;
     overflow-y: auto;
     resize: none;

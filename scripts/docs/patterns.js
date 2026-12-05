@@ -188,7 +188,7 @@ const DEMOS = {
       <m-text-area label="Description" rows="3" data-suggestion="A breathable overshirt in washed linen, cut loose to layer over a tee. Chest pocket, horn buttons."></m-text-area>
       <div class="ai-form-row">
         <m-money-field label="Price" placeholder="0.00" data-suggestion="68.00"></m-money-field>
-        <m-text-field label="Weight" suffix="kg" placeholder="0.0" data-suggestion="0.4"></m-text-field>
+        <m-number-field label="Weight" suffix="kg" placeholder="0.0" step="0.1" data-suggestion="0.4"></m-number-field>
       </div>
       <m-text-field label="Product type" placeholder="Shirts" data-suggestion="Shirts"></m-text-field>
     </div>
@@ -248,10 +248,9 @@ const BEHAVIOR = {
     'The table pages five rows at a time. Under 490px wide, s-table shows rows as a list; use Mobile to preview it.',
   ],
   'ai-suggestion-form': [
-    'Suggest puts the fields in their magic loading state and a magic progress bar in the banner, then fills each empty field. Fields the user already filled keep their value.',
-    'A suggested field has a dashed border and two icon buttons at its end, icons at their standard size, and nothing else there, not even a unit: the check keeps the value, the x puts back what was there. Typing in the field keeps the edit.',
-    'The banner counts what is left and offers Accept all and Reject all. It goes away once every suggestion is settled.',
-    "Molaris draws the buttons through each field's accessory slot and its field part for now. Start over above the demo resets it.",
+    'Suggest puts the empty fields in their magic loading state and runs a magic progress bar in the banner, then calls suggest() on each. Fields the user already filled keep their value.',
+    'Each suggested field shows its own accept and dismiss buttons (the suggested attribute) and hides its unit and steppers until settled. Dismiss puts back the value from before. Typing keeps the edit.',
+    'The banner counts what is left from suggestionaccept and suggestiondismiss and offers Accept all and Reject all. It goes away once every suggestion is settled. Start over above the demo resets it.',
   ],
   accordion: [
     'Click or press <kbd>Enter</kbd> or <kbd>Space</kbd> on a heading to open or close it. Find in page opens the section that holds a match.',

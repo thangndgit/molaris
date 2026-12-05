@@ -1956,6 +1956,13 @@ export const fieldPresets = (error, written = 'Written by AI') => [
     values: { tone: 'magic', loading: true },
   },
   {
+    id: 'suggested',
+    label: 'AI suggestion',
+    about:
+      'Molaris shows a suggested value with accept and dismiss buttons and a dashed border, hiding whatever else sits at the end of the field until it is settled. Polaris has no suggestion state.',
+    values: { tone: 'magic', suggested: true },
+  },
+  {
     id: 'error',
     label: 'Validation error',
     about: 'Shared behavior: both libraries show the error the same way.',
@@ -2302,6 +2309,13 @@ export const PRESETS = {
         'Molaris adds a face slot: a swatch or thumbnail before the value, inside the same field. Polaris shows the text only.',
       values: { face: true, value: 'blue' },
     },
+    {
+      id: 'suggested',
+      label: 'AI suggestion',
+      about:
+        'Molaris shows a suggested value with accept and dismiss buttons and a dashed border, hiding whatever else sits at the end of the field until it is settled. Polaris has no suggestion state.',
+      values: { tone: 'magic', suggested: true },
+    },
   ],
   'select-trigger': [
     {
@@ -2330,6 +2344,13 @@ export const PRESETS = {
       label: 'Suggested by AI',
       about: 'The same tones, indicator and loading as m-select.',
       values: { value: 'black', tone: 'magic', indicator: true },
+    },
+    {
+      id: 'suggested',
+      label: 'AI suggestion',
+      about:
+        'Molaris shows a suggested value with accept and dismiss buttons and a dashed border, hiding whatever else sits at the end of the field until it is settled. Polaris has no suggestion state.',
+      values: { tone: 'magic', suggested: true },
     },
     {
       id: 'error',

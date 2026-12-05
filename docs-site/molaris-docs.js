@@ -1053,45 +1053,6 @@
       for (const field of $$('m-color-field[eyedropper]')) field.removeAttribute('eyedropper');
   }
 
-  // Fill with AI (m-tone-context demo): the button clears the form, shows it loading, then fills it back in
-  // with the magic tone and indicators, the way the home page hero does.
-  for (const button of $$('[data-fill-run]')) {
-    const form = button.closest('s-section')?.querySelector('m-tone-context');
-    if (!form) continue;
-    const fields = $$(
-      'm-text-field, m-text-area, m-select, m-money-field, m-number-field, m-checkbox',
-      form,
-    );
-    const typed = fields.filter(
-      (el) => el.localName !== 'm-select' && el.localName !== 'm-checkbox',
-    );
-    const filled = new Map(typed.map((el) => [el, el.getAttribute('value') || '']));
-    let running = false;
-    button.addEventListener('click', () => {
-      if (running) return;
-      running = true;
-      button.setAttribute('loading', '');
-      form.removeAttribute('tone');
-      fields.forEach((el) => el.removeAttribute('indicator'));
-      typed.forEach((el) => el.setAttribute('value', ''));
-      setTimeout(() => {
-        form.setAttribute('tone', 'magic');
-        fields.forEach((el) => el.setAttribute('loading', ''));
-      }, 350);
-      setTimeout(
-        () => {
-          fields.forEach((el) => {
-            el.removeAttribute('loading');
-            el.setAttribute('indicator', '');
-          });
-          typed.forEach((el) => el.setAttribute('value', filled.get(el)));
-          button.removeAttribute('loading');
-          running = false;
-        },
-        calm ? 600 : 1700,
-      );
-    });
-  }
   // A filter menu that adds real filters: picking a key adds its chip to the search field and closes the
   // popover; keys already in the field are disabled until their chip is removed.
   const FILTERS = {

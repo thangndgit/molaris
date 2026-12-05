@@ -243,30 +243,6 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
-/* A suggested value: dashed magic border instead of the solid one. */
-.ai-form [data-suggested]::part(field) {
-  box-shadow: none;
-  outline: 1px dashed var(--p-color-icon-ai, #8051ff);
-  outline-offset: -1px;
-}
-.ai-form [data-suggested]:focus-within::part(field) {
-  outline: none;
-}
-/* Accept and reject: icons at their standard 20px, buttons no bigger than the icon, no gap. */
-.ai-actions {
-  display: inline-flex;
-  align-items: center;
-}
-.ai-actions s-clickable {
-  display: grid;
-  place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 4px;
-}
-.ai-actions s-clickable:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
 /* The progress bar sits under the banner text while suggestions load. */
 .ai-form [data-ai-progress] {
   display: block;

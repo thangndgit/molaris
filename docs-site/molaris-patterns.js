@@ -188,10 +188,9 @@
   // #region ai-suggestion-form
   /**
    * AI suggestion form: a magic banner offers to fill the form. Suggest puts the empty fields in their loading
-   * state, then fills them with suggestions (from data-suggestion here; your API in an app). Each suggested
-   * field gets a dashed border and two small buttons in its accessory slot: accept keeps the value, reject puts
-   * back the old one. Typing keeps the edit. The banner counts what is left and offers Accept all / Reject all.
-   * "demoreset" on the root starts over.
+   * state and runs a progress bar, then calls suggest() on each one (values from data-suggestion here; your API
+   * in an app). Each field shows its own accept and dismiss buttons; the banner counts what is left and offers
+   * Accept all / Reject all. "demoreset" on the root starts over.
    */
   function aiSuggestionForm(root) {
     const banner = root.querySelector('[data-ai-banner]');
@@ -202,15 +201,14 @@
     const progress = root.querySelector('[data-ai-progress]');
     const fields = [...root.querySelectorAll('[data-suggestion]')];
     const LOADING_MS = 1400;
-    const before = new Map(); // field → its value before the suggestion
+    const before = new Map(); // field → its value before the suggestion, for Reject all
     let timer = 0;
     let ticker = 0;
 
-    const pending = () => fields.filter((field) => before.has(field));
+    const pending = () => fields.filter((field) => field.hasAttribute('suggested'));
 
-    // The banner reads its action buttons from its children and ignores hidden ones' hidden, so swap them.
+    // The banner reads its action buttons from its children and ignores their hidden, so swap them.
     function showBanner(state) {
-      const count = pending().length;
       banner.hidden = state === 'done';
       suggest.toggleAttribute('loading', state === 'loading');
       for (const button of [suggest, acceptAll, rejectAll]) button.remove();
@@ -225,6 +223,7 @@
         banner.setAttribute('heading', 'Writing suggestions…');
         text.textContent = 'This takes a few seconds.';
       } else if (state === 'review') {
+        const count = pending().length;
         banner.setAttribute(
           'heading',
           count === 1 ? '1 suggestion to review' : `${count} suggestions to review`,
@@ -233,55 +232,15 @@
       }
     }
 
-    // Two compact icon buttons at the end of the field, through its accessory slot.
-    function actions(field) {
-      const wrap = document.createElement('span');
-      wrap.slot = 'accessory';
-      wrap.className = 'ai-actions';
-      for (const [icon, label, keep] of [
-        ['check', 'Accept suggestion', true],
-        ['x', 'Reject suggestion', false],
-      ]) {
-        const button = document.createElement('s-clickable');
-        button.setAttribute('accessibilitylabel', label);
-        button.setAttribute('borderradius', 'base');
-        button.innerHTML = `<s-icon type="${icon}"></s-icon>`;
-        button.addEventListener('click', (event) => {
-          event.stopPropagation();
-          settle(field, keep);
-        });
-        wrap.append(button);
-      }
-      return wrap;
-    }
-
-    function markSuggested(field, on) {
-      field.toggleAttribute('data-suggested', on);
-      // Nothing else sits at the end of the box while the buttons show, so a suffix such as a unit steps aside.
-      if (on) {
-        if (field.hasAttribute('suffix')) {
-          field.dataset.suffix = field.getAttribute('suffix');
-          field.removeAttribute('suffix');
-        }
-        field.setAttribute('tone', 'magic');
-        field.append(actions(field));
-      } else {
-        if (field.dataset.suffix !== undefined) {
-          field.setAttribute('suffix', field.dataset.suffix);
-          delete field.dataset.suffix;
-        }
-        field.removeAttribute('tone');
-        field.querySelector(':scope > .ai-actions')?.remove();
-      }
-    }
-
-    function settle(field, keep) {
-      if (!before.has(field)) return;
-      if (!keep) field.value = before.get(field);
+    // A field settled (its accept or dismiss button, or the user typed): drop the magic tone, recount.
+    function settled(field) {
       before.delete(field);
-      markSuggested(field, false);
+      field.removeAttribute('tone');
       showBanner(pending().length ? 'review' : 'done');
-      if (!keep) field.focus();
+    }
+    for (const field of fields) {
+      field.addEventListener('suggestionaccept', () => settled(field));
+      field.addEventListener('suggestiondismiss', () => queueMicrotask(() => settled(field)));
     }
 
     suggest.addEventListener('click', () => {
@@ -304,24 +263,32 @@
         for (const field of empty) {
           field.removeAttribute('loading');
           before.set(field, field.value);
-          field.value = field.dataset.suggestion;
-          markSuggested(field, true);
+          field.suggest(field.dataset.suggestion);
         }
         showBanner('review');
       }, LOADING_MS);
     });
-    acceptAll.addEventListener('click', () => pending().forEach((field) => settle(field, true)));
-    rejectAll.addEventListener('click', () => pending().forEach((field) => settle(field, false)));
-    // Typing in a suggested field keeps the edit.
-    for (const field of fields) field.addEventListener('input', () => settle(field, true));
+    // Accept all keeps every value; Reject all puts back what was there. Both settle without events.
+    acceptAll.addEventListener('click', () => {
+      for (const field of pending()) {
+        field.removeAttribute('suggested');
+        settled(field);
+      }
+    });
+    rejectAll.addEventListener('click', () => {
+      for (const field of pending()) {
+        field.value = before.get(field) ?? '';
+        field.removeAttribute('suggested');
+        settled(field);
+      }
+    });
 
     root.addEventListener('demoreset', () => {
       clearTimeout(timer);
       clearInterval(ticker);
       before.clear();
       for (const field of fields) {
-        markSuggested(field, false);
-        field.removeAttribute('loading');
+        for (const name of ['suggested', 'loading', 'tone']) field.removeAttribute(name);
         field.value = '';
       }
       showBanner('idle');

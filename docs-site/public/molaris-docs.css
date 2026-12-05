@@ -2300,6 +2300,7 @@ pre {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  width: min(100%, 520px);
   align-items: center;
 }
 @media (max-width: 640px) {
@@ -3430,6 +3431,7 @@ a:hover .ext {
 .demo-pair.is-popovers {
   align-items: center;
   gap: 24px;
+  width: auto;
 }
 .demo-stack {
   display: grid;

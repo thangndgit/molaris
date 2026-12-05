@@ -92,8 +92,8 @@ export function renderHome(L, C, comps) {
       ${feature(
         'wide',
         'AI tone and indicators',
-        'Mark what AI wrote, on text fields and pickers alike.',
-        '<div class="demo-pair"><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" indicator></m-text-field><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field></div>',
+        'Mark what AI wrote, and let people keep or dismiss what it suggests.',
+        '<div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field></div>',
         pg('text-field', 'magic'),
       )}
       ${feature(

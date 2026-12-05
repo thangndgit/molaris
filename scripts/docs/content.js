@@ -260,7 +260,7 @@ export const CHANGELOG = [
           '<code>m-text-area</code> scrollbar sits against the border like <code>s-text-area</code>.',
           '<code>m-choice-list</code> picks survive when options change (for example filtering with <code>hidden</code>).',
           'Suggestion check icon is optically aligned with the dismiss x.',
-          'Suggested fields keep their dashed border while focused.',
+          'Suggested fields keep their dashed border while focused; the focus outline stays as on any field.',
           'Accept and dismiss suggestion buttons are round.',
         ],
       ],

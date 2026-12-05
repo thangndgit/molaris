@@ -15,7 +15,7 @@
 //   Editing the value (typing, picking, a stepper) takes the suggestion as the user's own: `suggested` clears
 //   and "suggestionaccept" fires with detail.edited true.
 // Neither fires input or change, the same as setting value from code.
-import { p, defineSheet } from './core.js';
+import { p, defineSheet, DESKTOP_QUERY } from './core.js';
 import type { MolarisElement } from './element.js';
 import { css } from './literals.js';
 
@@ -83,12 +83,21 @@ const SUGGESTION_CSS = css`
     border-radius: inherit;
     pointer-events: none;
   }
-  /* Touch screens: Polaris marks focus with a 2px inset ring, which the dashed layer replaces, so draw the
-     focus ring as an outline, 2px out so a gap keeps the dashes readable. */
+  /* Focus looks like any focused field, but the inner border stays dashed: the solid inner border goes and
+     the dashed layer stands in for it. Polaris' own focus outline (the glow outside) is untouched. Touch
+     screens draw focus as a 2px blue inset ring, so the dashes take that width and color there. */
   :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only) {
     box-shadow: none;
-    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
-    outline-offset: ${p('space-050', '.125rem')};
+  }
+  :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only)::before {
+    border-width: ${p('border-width-050', '.125rem')};
+    border-color: ${p('color-border-focus', '#005bd3')};
+  }
+  @media ${DESKTOP_QUERY} {
+    :host .m-box.suggested.suggested:focus-within:not(.error, .disabled, .read-only)::before {
+      border-width: ${p('border-width-025', '.0625rem')};
+      border-color: var(--m-tone-accent, ${p('color-icon-ai', '#8051ff')});
+    }
   }
 `;
 defineSheet('suggestion', () => SUGGESTION_CSS);

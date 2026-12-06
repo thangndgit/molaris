@@ -1243,7 +1243,10 @@ details[open] > summary > .side-chevron {
     gap: 0;
   }
   .side {
+    /* Relative so it clips the hidden labels of links scrolled out of the row; the desktop sticky offset
+       would push it down onto the title. */
     position: relative;
+    top: auto;
     max-height: none;
     padding: 20px 0 0;
     display: flex;

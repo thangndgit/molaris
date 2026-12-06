@@ -1,5 +1,12 @@
 # Migration notes
 
+## Migrating from 1.0.3 to 1.0.4
+
+No API changes. Update the CDN or npm version. Two looks change:
+
+- `m-checkbox` no longer draws a corner badge when `indicator` is set (it was never one of its attributes). Drop `indicator` from checkboxes; mark AI-ticked options with `tone="magic"`.
+- While a field shows suggestion buttons, its suffix (such as a unit) stays visible. If your layout relied on it hiding, nothing else is needed: the other end controls still step aside.
+
 ## Migrating from 1.0.2 to 1.0.3
 
 No breaking changes. Update the CDN or npm version, then remove workarounds you no longer need.
@@ -28,7 +35,7 @@ No breaking changes. Update the CDN or npm version, then remove workarounds you 
 
 Behavior source of truth is `molaris-seed/` (v0.8.0). The TypeScript library mirrors seed unless packaging/tooling requires otherwise.
 
-## Seed sync (`molaris-seed` → library `1.0.3`)
+## Seed sync (`molaris-seed` → library `1.0.4`)
 
 | Change                    | Before (library)                        | After                                                        | Why                      |
 | ------------------------- | --------------------------------------- | ------------------------------------------------------------ | ------------------------ |

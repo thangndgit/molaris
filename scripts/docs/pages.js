@@ -10,8 +10,9 @@ export function renderPages(L, C, comps, sources = {}) {
     `<div class="callout${kind ? ` callout-${kind}` : ''}"><span class="callout-icon">${icon(kind === 'molaris' ? 'sparkle' : 'info', 18)}</span><p>${html}</p></div>`;
   const demo = (src) =>
     `<div class="demo"><div class="demo-stage center">${src}</div>${code(src, 'html')}</div>`;
-  const table = (head, rows) =>
-    `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="desc"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  // prose: every column holds sentences, so the columns share the width evenly and code wraps.
+  const table = (head, rows, { prose = false } = {}) =>
+    `<div class="table-wrap"><table${prose ? ' class="table-prose"' : ''}><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="desc"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
   // ---- getting started ------------------------------------------------------------------------------------------
   const gettingStarted = {
@@ -22,7 +23,6 @@ export function renderPages(L, C, comps, sources = {}) {
       ['theme', 'Shopify theme'],
       ['config', 'Configuration'],
       ['support', 'Browser support'],
-      ['next', 'Next steps'],
     ],
     body: `<header><h1>Getting started</h1><p class="lede">Molaris runs next to Polaris web components. Load Polaris first, then Molaris, then use <code>m-*</code> elements where you need what Polaris doesn't have.</p></header>
 ${callout(`Molaris fills gaps; it doesn't replace Polaris. Use <code>s-*</code> wherever Polaris already does what you need. See <a href="${C.href.concepts}#when">When to use Molaris</a>.`)}
@@ -107,13 +107,259 @@ ${table(
 )}
 ${h2('support', 'Browser support')}
 <p>Current versions of Chrome, Edge, Safari and Firefox. Molaris needs custom elements and Shadow DOM, and uses constructable stylesheets where available, with a style-tag fallback. It's tested mainly in Chromium.</p>
-${h2('next', 'Next steps')}
-<div class="comp-grid">
-  <a class="comp-card" href="${C.href.concepts}"><div class="comp-card-top"><b>Concepts</b></div><p>Parity, tokens, tones and the shared building blocks.</p></a>
-  <a class="comp-card" href="${C.href.components}"><div class="comp-card-top"><b>Components</b></div><p>Every element with its attributes, events and slots.</p></a>
-  <a class="comp-card" href="${C.href.playground}"><div class="comp-card-top"><b>Playground</b></div><p>Compare every prop with Polaris side by side.</p></a>
-</div>`,
+`,
   };
+
+  // ---- use with AI ----------------------------------------------------------------------------------------------
+  // How readers hand Molaris to ChatGPT, Claude or a coding agent: a link, project rules (AGENTS.md), an MCP
+  // server, prompts that work, and the mistakes to catch. The files it names are built by build-llms.mjs.
+  const ai = (() => {
+    const SITE = C.SITE;
+    const rules = L.agentRules({ VERSION: C.VERSION, CDN: C.CDN, POLARIS: C.POLARIS, SITE });
+    const copyButton = (text, label = 'Copy') =>
+      `<button type="button" class="ai-copy" data-copy="${esc(text)}">${label}</button>`;
+    const chat = (prompt) => ({
+      chatgpt: `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+      claude: `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
+    });
+    // A picker: tabs on top, the picked panel below. Every panel is in the HTML, so the Markdown version lists them
+    // all (with the hidden title); molaris-docs.js switches them.
+    const pickTab = (id, i, inner) =>
+      `<button type="button" role="tab" class="ai-tab" id="${id}-tab-${i}" aria-controls="${id}-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${inner}</button>`;
+    const pickPanel = (id, i, cls, inner) =>
+      `<div class="${cls}" role="tabpanel" id="${id}-${i}" aria-labelledby="${id}-tab-${i}"${i === 0 ? '' : ' hidden'}>${inner}</div>`;
+    // Quick start: three ways to choose from, each for a kind of tool.
+    const WAYS = [
+      {
+        icon: 'chat',
+        title: 'Paste a link',
+        tab: 'Paste a link',
+        meta: 'Any chat · 10 sec',
+        text: 'For a question in ChatGPT, Claude or any chat: paste the link with your question. The file holds every docs page; the <a href="#docs">other files</a> are smaller.',
+        value: `${SITE}llms-full.txt`,
+        copy: `${SITE}llms-full.txt`,
+        label: 'Copy link',
+      },
+      {
+        icon: 'file',
+        title: 'Add project rules',
+        tab: 'Add rules',
+        meta: 'Coding agents · 1 min',
+        text: 'For a coding agent in your repo: save <a href="#rules">the rules</a> as <code>AGENTS.md</code> at the root of the project. The agent reads them in every conversation.',
+        value: 'AGENTS.md · 10 rules',
+        copy: rules,
+        label: 'Copy rules',
+      },
+      {
+        icon: 'plug',
+        title: 'Connect an MCP server',
+        tab: 'Connect MCP',
+        meta: 'MCP clients · 2 min',
+        text: 'For agents that look things up while they code: add the URL to your tool as an <a href="#mcp">MCP server</a>.',
+        value: C.MCP_URL,
+        copy: C.MCP_URL,
+        label: 'Copy URL',
+      },
+    ];
+    const WAY_ICONS = {
+      chat: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3A2.5 2.5 0 0 1 4 10.5z"/>',
+      file: '<path d="M6 2.75h5.5L15 6.25v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12.5a1 1 0 0 1 1-1z"/><path d="M11 2.75v4h4M7.75 10.25h4.5M7.75 13.25h4.5"/>',
+      plug: '<path d="M7.5 2.75v3.5M12.5 2.75v3.5M5.5 6.25h9v3a4.5 4.5 0 0 1-9 0zM10 13.75v3.5"/>',
+    };
+    const wayIcon = (name) =>
+      `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WAY_ICONS[name]}</svg>`;
+    const wayTab = (w, i) =>
+      pickTab(
+        'ai-way',
+        i,
+        `<span class="ai-opt-icon">${wayIcon(w.icon)}</span><span class="ai-opt-text"><b>${w.tab}</b><span class="ai-opt-meta">${w.meta}</span></span>`,
+      );
+    const wayPanel = (w, i) =>
+      pickPanel(
+        'ai-way',
+        i,
+        'ai-opt-panel',
+        `<h3 class="ai-vh">${w.title}</h3><p>${w.text}</p><div class="ai-bar"><code>${esc(w.value)}</code>${copyButton(w.copy, w.label)}</div>`,
+      );
+    const PROMPTS = [
+      {
+        title: 'A form AI fills in',
+        text: 'Fields load while AI works, then each value waits for the user to accept or dismiss it.',
+        pattern: 'ai-suggestion-form',
+        prompt: `Use Molaris (docs: ${SITE}llms.txt). Build a product form with title, description and vendor fields. When the user clicks "Generate", set every field to loading, then fill each one with a suggestion (tone="magic", suggested) that the user can accept or dismiss. Follow the "AI suggestion form" pattern in the docs.`,
+      },
+      {
+        title: 'Search with filter chips',
+        text: 'An Index-style search field with applied filters as chips and a filter menu.',
+        pattern: 'index-table',
+        prompt: `Use Molaris (docs: ${SITE}llms.txt). Build a product list search: an m-search-field with the applied filters as removable chips in its chips slot, and a filter menu (m-choice-list variant="list") in an m-popover. Use Polaris s-* elements for everything else. Follow the "Index table" pattern in the docs.`,
+      },
+      {
+        title: 'Mark what AI changed',
+        text: 'Switch the fields AI fills in an existing form to their Molaris twins, and nothing else.',
+        pattern: null,
+        prompt: `Use Molaris (docs: ${SITE}llms.txt). In this file, find the Polaris fields (s-text-field, s-text-area, s-select…) whose values AI fills in, and switch only those to their m-* twins with tone="magic" and indicator. Keep every other attribute, slot and event handler exactly as it is, and leave the other s-* elements alone.`,
+      },
+      {
+        title: 'A date range picker',
+        text: 'Presets, start and end fields, times and a two-month calendar in a popover.',
+        pattern: 'date-range-picker',
+        prompt: `Use Molaris (docs: ${SITE}llms.txt). Build a date range picker: a button that opens a popover with presets (Today, Last 7 days, Last 30 days), start and end date fields and a two-month calendar, with Apply and Cancel. Follow the "Date range picker" pattern in the docs.`,
+      },
+    ];
+    // Prompts: pick one on the left; the right shows it as a message ready to send, with its actions underneath.
+    const promptTab = (p, i) => pickTab('ai-prompt', i, `<b>${p.title}</b><span>${p.text}</span>`);
+    const promptPanel = (p, i) => {
+      const links = chat(p.prompt);
+      const pattern = p.pattern
+        ? `<a class="ai-msg-pattern" href="${C.href.patterns}#${p.pattern}">See the pattern ${icon('arrow', 14)}</a>`
+        : '';
+      return pickPanel(
+        'ai-prompt',
+        i,
+        'ai-prompt-panel',
+        `<h3 class="ai-vh">${p.title}</h3><div class="ai-msg"><p class="ai-msg-text">${esc(p.prompt)}</p><div class="ai-msg-bar">${copyButton(p.prompt, 'Copy prompt')}<span class="ai-msg-open">Open in <a class="ai-chat" href="${links.chatgpt}" target="_blank" rel="noopener">ChatGPT</a><a class="ai-chat" href="${links.claude}" target="_blank" rel="noopener">Claude</a></span></div></div>${pattern}`,
+      );
+    };
+    const FIXES = [
+      [
+        'Loads Molaris without Polaris, or before it. Icons and buttons are missing.',
+        `Load <code>polaris-2.js</code> first. Molaris uses Polaris parts and doesn't bundle them.`,
+      ],
+      [
+        'Invents attributes, such as <code>ai</code> or <code>variant="magic"</code>.',
+        `Check the element in <code>custom-elements.json</code> or its <code>api/&lt;tag&gt;.md</code>. Magic is a tone: <code>tone="magic"</code>.`,
+      ],
+      [
+        'Switches every <code>s-*</code> to <code>m-*</code>.',
+        'Keep Polaris wherever it does the job, and use the twin only for what Molaris adds.',
+      ],
+      [
+        'Waits for <code>change</code> after the user accepts a suggestion.',
+        'Listen for <code>suggestionaccept</code> and <code>suggestiondismiss</code>; they fire instead of <code>input</code> and <code>change</code>.',
+      ],
+      [
+        'Leaves <code>loading</code> on when a request fails.',
+        'Remove it in a <code>finally</code> block, so the field works again.',
+      ],
+      [
+        'Measures an element right after the page loads.',
+        'Await <code>Molaris.ready</code>, which resolves once the Polaris parts are there.',
+      ],
+    ];
+    const cursorJson = `{\n  "mcpServers": {\n    "molaris": {\n      "url": "${C.MCP_URL}"\n    }\n  }\n}`;
+    const vscodeJson = `{\n  "servers": {\n    "molaris": {\n      "type": "http",\n      "url": "${C.MCP_URL}"\n    }\n  }\n}`;
+    const claudeCmd = `claude mcp add --transport http molaris ${C.MCP_URL}`;
+    return {
+      toc: [
+        ['quick', 'Quick start'],
+        ['docs', 'Give your AI the docs'],
+        ['rules', 'Project rules'],
+        ['mcp', 'MCP server'],
+        ['prompts', 'Prompts that work'],
+        ['mistakes', 'Mistakes to catch'],
+        ['review', 'Review what it wrote'],
+      ],
+      body: `<header><h1>Use with AI</h1><p class="lede">ChatGPT, Claude and coding agents know Polaris, but not Molaris. Give them the docs, a few rules and the right prompts, and they write Molaris code that works the first time.</p></header>
+<div class="ai-run" aria-label="An agent working with Molaris">
+  <div class="ai-run-head"><span class="ai-run-dot"></span>Agent</div>
+  <ol>
+    <li><span class="ai-run-k">You</span><span>Build a product form AI can fill. Use Molaris.</span></li>
+    <li><span class="ai-run-k">Read</span><span><code>llms.txt</code>: the rules and every page</span></li>
+    <li><span class="ai-run-k">Read</span><span><code>api/m-text-field.md</code>: <code>tone</code>, <code>suggested</code> and the suggestion events</span></li>
+    <li><span class="ai-run-k">Write</span><span><code>ProductForm.jsx</code> with <code>&lt;m-text-field tone="magic" suggested&gt;</code></span></li>
+  </ol>
+</div>
+${h2('quick', 'Quick start')}
+<p>Three ways, from one question to every conversation. Pick the one that fits your tool; you can use them together.</p>
+<div class="ai-opts" data-ai-pick>
+  <div class="ai-opt-list" role="tablist" aria-label="Ways to use Molaris with AI">${WAYS.map(wayTab).join('')}</div>
+  ${WAYS.map(wayPanel).join('\n  ')}
+</div>
+${h2('docs', 'Give your AI the docs')}
+<p>The docs site publishes plain-text versions of everything for AI. Paste a link into the chat, or download the file when the chat can't open links.</p>
+${table(
+  ['File', "What's in it", 'Use it when'],
+  [
+    [
+      `<a href="${SITE}llms.txt"><code>llms.txt</code></a>`,
+      'A summary, the rules for writing Molaris code and a link to every page.',
+      'The AI can follow links, like a coding agent.',
+    ],
+    [
+      `<a href="${SITE}llms-full.txt"><code>llms-full.txt</code></a>`,
+      'Every docs page in one Markdown file.',
+      'You want one paste with everything.',
+    ],
+    [
+      '<code>&lt;page&gt;.md</code>',
+      'Any page as Markdown: add <code>.md</code> to its address on the docs site, or use <b>Copy as Markdown</b> at the top of the page.',
+      'The question is about one page.',
+    ],
+    [
+      `<a href="${SITE}api/"><code>api/&lt;tag&gt;.md</code></a>`,
+      'One element: attributes with values and defaults, events, methods and slots.',
+      'The AI needs the exact API of an element.',
+    ],
+    [
+      `<a href="${SITE}custom-elements.json"><code>custom-elements.json</code></a>`,
+      'The Custom Elements Manifest: the same API, as JSON.',
+      'A tool reads it, such as an editor or a linter.',
+    ],
+    [
+      '<code>@matitmui/molaris/jsx</code>',
+      'TypeScript types for every element in JSX.',
+      'You write React: the editor and the agent see wrong attributes.',
+    ],
+  ],
+)}
+${callout(`Every docs page has <b>Copy as Markdown</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> under its title, to ask about that page.`)}
+${h2('rules', 'Project rules')}
+<p>A short file in your repo that coding agents read before they write code: how to load Molaris, when to use it instead of Polaris, and how suggestions work. Save it as <code>AGENTS.md</code> at the root of your project, or add it to the one you have.</p>
+<div class="ai-file">
+  <div class="ai-file-head"><span>AGENTS.md</span><span class="ai-file-actions">${copyButton(rules, 'Copy')}<a href="${SITE}AGENTS.md" download>Download</a></span></div>
+  <pre><code>${esc(rules)}</code></pre>
+</div>
+<p>Most coding agents read <code>AGENTS.md</code>. Some read their own file; put the same text there:</p>
+${table(
+  ['Tool', 'File'],
+  [
+    ['Agents that read AGENTS.md', '<code>AGENTS.md</code> at the root of the repo'],
+    ['Claude Code', '<code>CLAUDE.md</code>'],
+    ['GitHub Copilot', '<code>.github/copilot-instructions.md</code>'],
+    ['Any other tool', 'Its rules or custom instructions'],
+  ],
+)}
+${callout(`Keep it short. The agent reads it in every conversation; the details stay in the docs it links to.`)}
+${h2('mcp', 'MCP server')}
+<p>An MCP server lets an agent search the Molaris docs on its own while it works, instead of you pasting them. <a href="https://gitmcp.io/">GitMCP</a> serves this repo's <code>llms.txt</code>, docs and README as one, for free. Add it to your tool:</p>
+${tabs([
+  ['Cursor', cursorJson, 'js'],
+  ['VS Code', vscodeJson, 'js'],
+  ['Claude Code', claudeCmd, 'text'],
+])}
+<p>Cursor: <code>.cursor/mcp.json</code> in the project, or <code>~/.cursor/mcp.json</code> for every project. VS Code: <code>.vscode/mcp.json</code> in the project. Claude Code: run the command in a terminal, outside a session. Other tools take the same URL as a remote (HTTP) MCP server.</p>
+${callout(`GitMCP is an open-source service run by its own team, not by Molaris. It reads the public repo, so it shows the docs of the latest commit.`)}
+${h2('prompts', 'Prompts that work')}
+<p>Each prompt names the docs and a pattern, so the AI starts from working code. Copy one, or open it in a chat and change the details.</p>
+<div class="ai-prompts" data-ai-pick>
+  <div class="ai-prompt-list" role="tablist" aria-label="Prompts" aria-orientation="vertical">${PROMPTS.map(promptTab).join('')}</div>
+  ${PROMPTS.map(promptPanel).join('\n  ')}
+</div>
+${h2('mistakes', 'Mistakes to catch')}
+<p>What AI gets wrong with Molaris most often, and the fix to ask for:</p>
+${table(['The AI…', 'Ask it to…'], FIXES, { prose: true })}
+${h2('review', 'Review what it wrote')}
+<ul class="ai-checks">
+  <li>${icon('check', 16)}<span>Every <code>m-*</code> attribute exists in the element's API. In React, the JSX types underline the ones that don't.</span></li>
+  <li>${icon('check', 16)}<span><code>s-*</code> is used wherever Polaris does the job.</span></li>
+  <li>${icon('check', 16)}<span><code>tone="magic"</code> marks only values AI wrote.</span></li>
+  <li>${icon('check', 16)}<span>Suggestions handle both accept and dismiss, and <code>loading</code> always goes away.</span></li>
+  <li>${icon('check', 16)}<span>It looks right next to the Polaris twin: try the props in the <a href="${C.href.playground}">Playground</a>.</span></li>
+</ul>
+`,
+    };
+  })();
 
   // ---- concepts -------------------------------------------------------------------------------------------------
   const concepts = {
@@ -181,8 +427,8 @@ ${table(
 )}
 <p>Parity is checked two ways: a CI script compares shared props with Polaris's own, and the <a href="${C.href.playground}">playground</a> renders both libraries side by side.</p>
 ${h2('fields', 'Field states')}
-<p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code> and <code>m-checkbox</code> combine independent Molaris states on top of the Polaris ones: a tone, an indicator and loading, and on fields and selects a suggestion to accept or dismiss. Errors show the same way they do in Polaris.</p>
-${demo('<m-text-field label="Tone and indicator" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-checkbox label="Sync with AI" tone="magic" checked loading></m-checkbox>\n<m-text-field label="Loading" tone="magic" loading></m-text-field>\n<m-text-field label="Suggested" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-text-field label="Error wins" value="Linen" tone="magic" error="Title must be at least 8 characters"></m-text-field>')}
+<p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code> and <code>m-checkbox</code> combine independent Molaris states on top of the Polaris ones: a tone, an indicator and loading, and on fields and selects a suggestion to accept or dismiss. <code>m-checkbox</code> takes a tone and loading, without an indicator. Errors show the same way they do in Polaris.</p>
+${demo('<m-text-field label="Plain" value="Linen overshirt"></m-text-field>\n<m-text-field label="Tone and indicator" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-text-field label="Loading" tone="magic" loading></m-text-field>\n<m-text-field label="Suggested" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-text-field label="Error wins" value="Linen" tone="magic" error="Title must be at least 8 characters"></m-text-field>')}
 ${h2('suggestions', 'Suggestions')}
 <p>A suggestion is a value the app proposes that the user hasn't taken yet, such as an AI fill. Every text input, <code>m-select</code>, <code>m-select-trigger</code>, <code>m-color-field</code> and <code>m-date-field</code> supports it; <code>m-checkbox</code> doesn't. While <code>suggested</code> is set, the border is dashed and the end of the box holds two buttons, accept and dismiss, in place of units, steppers or the chevron.</p>
 ${demo('<m-text-field label="Title" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-select label="Product type" tone="magic" suggested>\n  <s-option value="shirts" selected>Shirts</s-option>\n  <s-option value="outerwear">Outerwear</s-option>\n</m-select>')}
@@ -218,7 +464,7 @@ ${h2('links', 'Links and overlays')}
 ${demo('<m-card>\n  <s-box inlineSize="260px">\n    <m-link href="#links" interest-for="size-tip" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n  </s-box>\n</m-card>\n<m-popover id="size-tip" placement="top-start">\n  <s-box padding="base" maxInlineSize="260px">\n    <s-paragraph>Runs slightly large; size down for a closer fit.</s-paragraph>\n  </s-box>\n</m-popover>')}
 ${h2('tones', 'Tones')}
 <p>Built-in tones are <code>info</code>, <code>success</code>, <code>warning</code>, <code>critical</code> and <code>magic</code>. Magic marks what AI wrote or suggested, across every kind of element:</p>
-${demo('<m-banner tone="magic" heading="4 fields were filled by AI">Review them before you save.</m-banner>\n<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value accessibility-label="AI progress"></m-progress>\n<m-text-field label="Handle" value="linen-overshirt"></m-text-field>\n<m-text-field label="Title" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-select label="Color" tone="magic" indicator>\n  <s-option value="sand" selected>Sand</s-option>\n  <s-option value="olive">Olive</s-option>\n</m-select>\n<m-text-field label="SEO title" value="Linen overshirt | Harbor & Pine" tone="magic" suggested></m-text-field>\n<m-checkbox label="Continue selling when out of stock" tone="magic" checked indicator></m-checkbox>\n<s-stack direction="inline" gap="small-200" alignItems="center">\n  <m-badge tone="magic" icon="magic">AI</m-badge>\n  <m-clickable-chip tone="magic">Suggested tag</m-clickable-chip>\n  <m-clickable-chip tone="magic" loading>Writing alt text</m-clickable-chip>\n</s-stack>')}
+${demo('<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value accessibility-label="AI progress"></m-progress>\n<m-banner tone="magic" heading="4 fields were filled by AI">Review them before you save.</m-banner>\n<m-text-field label="Title" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-text-field label="Meta description" tone="magic" loading></m-text-field>\n<m-text-field label="SEO title" value="Linen overshirt | Harbor & Pine" tone="magic" suggested></m-text-field>\n<m-checkbox label="Continue selling when out of stock" tone="magic" checked></m-checkbox>\n<s-stack direction="inline" gap="small-200" alignItems="center">\n  <m-badge tone="magic" icon="magic">AI</m-badge>\n  <m-clickable-chip tone="magic">Suggested tag</m-clickable-chip>\n  <m-clickable-chip tone="magic" loading>Writing alt text</m-clickable-chip>\n</s-stack>')}
 <p>Register your own tone once and every element can use it:</p>
 ${code("Molaris.registerTone('brand', {\n  surface: '#f3e8ff',\n  accent: '#7c3aed',\n  badge: 'magic', // the indicator icon\n});", 'js')}
 ${code('<m-text-field label="Title" tone="brand" indicator></m-text-field>', 'html')}
@@ -493,5 +739,5 @@ ${C.CHANGELOG.map(
 ).join('\n')}`,
   };
 
-  return { gettingStarted, concepts, components, componentGroups, changelog };
+  return { gettingStarted, ai, concepts, components, componentGroups, changelog };
 }

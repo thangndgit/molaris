@@ -9,7 +9,7 @@ In the layout / playground block, load Polaris first, then Molaris:
 ```html
 <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.3/dist/molaris.js"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.4/dist/molaris.js"
   crossorigin="anonymous"
 ></script>
 ```
@@ -29,11 +29,11 @@ If the theme already uses an import map, point a single specifier at the package
 
 ```html
 <script type="importmap">
-{
-  "imports": {
-    "@matitmui/molaris": "https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.3/dist/esm/index.js"
+  {
+    "imports": {
+      "@matitmui/molaris": "https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.4/dist/esm/index.js"
+    }
   }
-}
 </script>
 <script type="module">
   import '@matitmui/molaris';

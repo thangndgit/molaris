@@ -8,10 +8,10 @@ A card with the look of s-section and the API of the old Polaris Card: a heading
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `heading` | `heading` | `string` | — |  |
-| `padding` | `padding` | `string` | `base` |  |
-| `background` | `background` | `string` | `base` |  |
-| `accessibility-label` | `accessibilityLabel` | `string` | — |  |
+| `heading` | `heading` | `string` | — | The heading, inside the card at the top of it, with the actions at the end of the same row. |
+| `padding` | `padding` | `string` | `base` | `base` pads 12px on mobile and 16px on desktop. `none` lets content such as a table reach the edges; the header and footer keep their padding. Accepts: `base`, `none`. |
+| `background` | `background` | `string` | `base` | `subdued` uses the secondary surface, for less important content. Accepts: `base`, `subdued`. |
+| `accessibility-label` | `accessibilityLabel` | `string` | — | Names the region for screen readers instead of the heading. |
 
 ## Events
 

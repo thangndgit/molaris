@@ -85,6 +85,99 @@
   for (const button of $$('[data-copy]'))
     button.addEventListener('click', () => copyText(button.dataset.copy, button));
 
+  // ---- page as Markdown ---------------------------------------------------------------------------------
+  // Docs pages name their Markdown twin in <head> (written by the repo's build-llms.mjs). The page header gets
+  // a button that copies it, for pasting into an AI chat or agent, and a link to open it.
+  const mdLink = $('link[rel="alternate"][type="text/markdown"]');
+  const articleHead = $('.article > header');
+  if (mdLink && articleHead && !$('.page-md', articleHead)) {
+    const bar = Object.assign(document.createElement('div'), { className: 'page-md' });
+    const copyButton = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: 'page-md-copy',
+      textContent: 'Copy as Markdown',
+    });
+    const view = Object.assign(document.createElement('a'), {
+      className: 'page-md-view',
+      href: mdLink.href,
+      target: '_blank',
+      rel: 'noopener',
+      textContent: 'View as Markdown',
+    });
+    // Open the page in a chat, with a first message that points at its Markdown and the site's llms.txt.
+    const llms = $('link[rel="describedby"]');
+    const ask = `Read ${mdLink.href}${llms ? ` (Molaris docs index: ${llms.href})` : ''} and help me with it.`;
+    const chats = [
+      ['Open in ChatGPT', `https://chatgpt.com/?q=${encodeURIComponent(ask)}`],
+      ['Open in Claude', `https://claude.ai/new?q=${encodeURIComponent(ask)}`],
+    ].map(([text, href]) =>
+      Object.assign(document.createElement('a'), {
+        className: 'page-md-view',
+        href,
+        target: '_blank',
+        rel: 'noopener',
+        textContent: text,
+      }),
+    );
+    bar.append(copyButton, view, ...chats);
+    articleHead.append(bar);
+    let markdown = null;
+    const load = () =>
+      (markdown ??= fetch(mdLink.href).then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.text();
+      }));
+    copyButton.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+    const say = (text) => {
+      copyButton.textContent = text;
+      copyButton.dataset.done = '';
+      setTimeout(() => {
+        copyButton.textContent = 'Copy as Markdown';
+        delete copyButton.dataset.done;
+      }, 1600);
+    };
+    copyButton.addEventListener('click', async () => {
+      try {
+        // A ClipboardItem that takes the pending text keeps Safari's user-gesture rule happy.
+        if (window.ClipboardItem && navigator.clipboard?.write) {
+          const blob = load().then((text) => new Blob([text], { type: 'text/plain' }));
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+        } else {
+          await navigator.clipboard.writeText(await load());
+        }
+        say('Copied');
+      } catch {
+        markdown = null;
+        say("Couldn't copy");
+      }
+    });
+  }
+
+  // ---- prompt picker (Use with AI) ---------------------------------------------------------------------------
+  // A vertical tab list: click or the arrow keys pick a prompt; every panel stays in the HTML for the Markdown.
+  $$('[data-ai-pick]').forEach((root) => {
+    const tabs = $$('[role="tab"]', root);
+    const select = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        select(tabs[(index + step + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+
   // ---- tabs ---------------------------------------------------------------------------------------------
   for (const tabs of $$('.tabs')) {
     const buttons = $$('.tablist button', tabs);
@@ -339,6 +432,26 @@
     updateNavigation();
   }
 
+  // ---- faster page changes ------------------------------------------------------------------------------
+  // Browsers with speculation rules prerender from the rules in <head>. The others get a prefetch of a docs
+  // page as soon as the pointer rests on its link or a finger touches it, so the click finds it cached.
+  const canSpeculate = HTMLScriptElement.supports?.('speculationrules');
+  if (!canSpeculate) {
+    const fetched = new Set([location.pathname]);
+    const warm = (event) => {
+      const link = event.target.closest?.('a[href]');
+      if (!link || link.target === '_blank' || link.origin !== location.origin) return;
+      if (fetched.has(link.pathname)) return;
+      fetched.add(link.pathname);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = link.pathname + link.search;
+      document.head.append(hint);
+    };
+    document.addEventListener('pointerover', warm, { passive: true });
+    document.addEventListener('touchstart', warm, { passive: true });
+  }
+
   // ---- motion -------------------------------------------------------------------------------------------
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
@@ -372,8 +485,11 @@
     heading.classList.add('is-split');
   };
   if (!calm) {
+    // A prerendered home page (hovered link) is already drawn when it opens: its headline shows as it is and
+    // comes in with the page transition, rather than animating a second time.
     const headline = $('.hero h1');
-    if (headline) splitWords(headline);
+    if (headline && document.prerendering) headline.classList.add('is-split');
+    else if (headline) splitWords(headline);
     for (const heading of $$('[data-reveal] h2')) splitWords(heading);
   }
 
@@ -670,7 +786,7 @@
     let timer = 0;
     let visible = false;
     const run = () => {
-      clearTimeout(timer);
+      timer = 0;
       if (!visible || document.hidden || fill.hidden) return;
       const [wait, label, apply] = steps[step];
       apply();
@@ -678,14 +794,24 @@
       step = (step + 1) % steps.length;
       timer = setTimeout(run, wait);
     };
+    // Visibility, tab and compare-toggle changes only start or stop the loop. Several of them fire on load,
+    // so a loop that's already running keeps its step instead of jumping ahead (it used to play twice).
+    const sync = () => {
+      const active = visible && !document.hidden && !fill.hidden;
+      if (active && !timer) run();
+      else if (!active && timer) {
+        clearTimeout(timer);
+        timer = 0;
+      }
+    };
     if (title && color && material && description) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        run();
+        sync();
       }).observe(fill.parentElement);
-      document.addEventListener('visibilitychange', run);
+      document.addEventListener('visibilitychange', sync);
       // The compare toggle shows or hides this card.
-      new MutationObserver(run).observe(fill, { attributes: true, attributeFilter: ['hidden'] });
+      new MutationObserver(sync).observe(fill, { attributes: true, attributeFilter: ['hidden'] });
     }
   }
 
@@ -1207,4 +1333,41 @@
       }, 1600),
     );
   }
+})();
+
+// Phones stack table rows (molaris-docs.css): each cell gets its column name as a label.
+(() => {
+  const label = () => {
+    for (const table of document.querySelectorAll('.table-wrap table')) {
+      const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      for (const row of table.querySelectorAll('tbody tr')) {
+        [...row.children].forEach((cell, i) => {
+          if (heads[i]) cell.dataset.label = heads[i];
+        });
+      }
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label);
+  else label();
+})();
+
+// Phones show the side nav as one row of every component in the section (molaris-docs.css), so every group opens
+// there; browsers without ::details-content would otherwise leave a closed group's links out of the row.
+(() => {
+  const phone = window.matchMedia('(max-width: 860px)');
+  const open = () => {
+    if (!phone.matches) return;
+    for (const group of document.querySelectorAll('.side-group')) group.open = true;
+    // Scroll the row (not the page) so the current component's chip shows.
+    const current = document.querySelector('.side a.side-component[aria-current]');
+    const row = current?.closest('.side');
+    if (current && row) {
+      const chip = current.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      row.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2;
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
+  else open();
+  phone.addEventListener('change', open);
 })();

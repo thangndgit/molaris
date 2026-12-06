@@ -395,7 +395,9 @@ class MPopover extends MolarisElement {
     activator.addEventListener(
       'focusin',
       (e) => {
-        // A press focuses too; only keyboard focus opens it.
+        // A press focuses too; only keyboard focus opens it. A tap can still match :focus-visible on an
+        // element with tabindex; the click below toggles it then, so focus must not open it first.
+        if (this.#lastPointer === 'touch') return;
         const target = e.composedPath()[0];
         if (target instanceof Element && target.matches(':focus-visible'))
           this.#interestEnter(true);

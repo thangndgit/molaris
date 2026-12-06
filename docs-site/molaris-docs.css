@@ -1179,6 +1179,26 @@ details[open] > summary > .side-chevron {
     border: 1px solid var(--line);
     border-radius: 7px;
   }
+  /* Every group shows its links in the row, open or not, and nothing in the row shrinks: a closed group would
+     measure as empty and let its links run over the next group's. */
+  .side nav > *,
+  .side-sec-body > *,
+  .side-list > * {
+    flex: none;
+  }
+  .side-group {
+    display: flex;
+  }
+  .side-group::details-content {
+    display: contents;
+    content-visibility: visible;
+  }
+  /* The current component's chip looks like the header's current link: a gray fill, no side bar. */
+  .side a.side-component[aria-current] {
+    padding: 5px 10px;
+    border: 1px solid var(--surface-2);
+    background: var(--surface-2);
+  }
 }
 .toc {
   position: sticky;
@@ -1223,7 +1243,7 @@ details[open] > summary > .side-chevron {
     gap: 0;
   }
   .side {
-    position: static;
+    position: relative;
     max-height: none;
     padding: 20px 0 0;
     display: flex;
@@ -1251,6 +1271,493 @@ details[open] > summary > .side-chevron {
   padding-bottom: 24px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--line);
+}
+/* ---- Use with AI page ------------------------------------------------------------------------------------ */
+/* The agent run: what an agent does with the docs, as a small terminal-like card. */
+.ai-run {
+  margin: 28px 0 8px;
+  border: 1px solid var(--code-bg);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.ai-run-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #2a2a2a;
+  color: #9a9a95;
+  font: 500 12px var(--mono);
+}
+.ai-run-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8a8aff;
+  box-shadow: 0 0 0 3px rgba(138, 138, 255, 0.18);
+}
+.article .ai-run ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  font: 13px/1.5 var(--mono);
+}
+.article .ai-run li {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #c9c9c4;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+}
+.ai-run-k {
+  color: #8a8aff;
+}
+.ai-run li:first-child .ai-run-k {
+  color: #9a9a95;
+}
+.ai-run li:last-child .ai-run-k {
+  color: #6fd39a;
+}
+.article .ai-run code {
+  white-space: normal;
+  padding: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+}
+/* Shared by the pickers: a title only screen readers and the Markdown version see. */
+.ai-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ai-tab {
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+
+/* Quick start: three ways in a segmented control, the picked one explained below with its value to copy. */
+.ai-opts {
+  container-type: inline-size;
+  margin: 20px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.ai-opt-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 8px 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ai-opt-list .ai-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.ai-opt-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ai-opt-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.ai-opt-text b,
+.ai-opt-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-opt-text b {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ai-opt-meta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.ai-opt-list .ai-tab:hover b {
+  color: var(--ink);
+}
+.ai-opt-list .ai-tab[aria-selected='true'] {
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgb(0 0 0 / 0.06);
+}
+.ai-opt-list .ai-tab[aria-selected='true'] b {
+  color: var(--ink);
+}
+.ai-opt-list .ai-tab[aria-selected='true'] .ai-opt-icon {
+  background: var(--ink);
+  color: #fff;
+}
+/* Narrow box: the labels keep one line; the time goes first, then the icons. */
+@container (max-width: 600px) {
+  .ai-opt-meta {
+    display: none;
+  }
+}
+@container (max-width: 440px) {
+  .ai-opt-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-opt-meta {
+    display: block;
+  }
+}
+.ai-opt-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.ai-opt-panel[hidden] {
+  display: none;
+}
+.article .ai-opt-panel p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.ai-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.article .ai-bar code {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ai-bar .ai-copy {
+  flex: none;
+}
+.ai-copy {
+  flex: none;
+}
+.ai-copy {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 550 12px var(--font);
+  cursor: pointer;
+}
+.ai-copy:hover,
+.ai-copy[data-done] {
+  border-color: var(--ink-3);
+}
+/* AGENTS.md shown as a file */
+.ai-file {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ai-file-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font: 550 12.5px var(--mono);
+}
+.ai-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font);
+}
+.ai-file-actions a {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.ai-file pre {
+  max-height: 360px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink-2);
+  font: 12.5px/1.65 var(--mono);
+  white-space: pre-wrap;
+}
+.ai-file pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+/* Prompts: pick one on the left; the right shows it as a message ready to send, on a soft backdrop. */
+.ai-prompts {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  margin: 20px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.ai-prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-right: 1px solid var(--line);
+}
+.ai-prompt-list .ai-tab {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 8px;
+}
+.ai-prompt-list .ai-tab::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.ai-prompt-list b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ai-prompt-list span {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.ai-prompt-list .ai-tab:hover {
+  background: var(--surface);
+}
+.ai-prompt-list .ai-tab[aria-selected='true'] {
+  background: var(--surface);
+}
+.ai-prompt-list .ai-tab[aria-selected='true']::before {
+  background: var(--ink);
+}
+.ai-prompt-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(0 0 0 / 0.025), transparent 60%), var(--surface);
+}
+.ai-prompt-panel[hidden] {
+  display: none;
+}
+.ai-msg {
+  align-self: stretch;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+.article .ai-msg-text {
+  margin: 0;
+  padding: 16px 18px 12px;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.ai-msg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 18px;
+  border-top: 1px solid var(--line);
+}
+.ai-msg-open {
+  order: -1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.ai-msg-open a {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ai-msg-open a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.ai-msg-bar .ai-copy {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.ai-msg-bar .ai-copy:hover {
+  background: #303030;
+}
+.ai-msg-pattern {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.ai-msg-pattern:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Review checklist */
+.article .ai-checks {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.article .ai-checks li {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  color: var(--ink-2);
+}
+.ai-checks svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .ai-prompts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-prompt-list {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .ai-prompt-list .ai-tab {
+    flex: none;
+    padding: 8px 12px;
+  }
+  .ai-prompt-list .ai-tab::before {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 2px;
+    width: auto;
+    height: 2px;
+  }
+  .ai-prompt-list span {
+    display: none;
+  }
+  .ai-prompt-panel {
+    padding: 16px;
+  }
+}
+
+/* Copy as Markdown / View as Markdown, for AI chats and agents */
+.page-md {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.page-md-copy {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg, #fff);
+  color: var(--ink-2, inherit);
+  font: 550 12.5px var(--font);
+  cursor: pointer;
+}
+.page-md-copy:hover,
+.page-md-copy[data-done] {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+.page-md-view {
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-md-view:hover {
+  color: var(--ink);
 }
 .article h1 {
   font-size: clamp(2.2rem, 3.8vw, 2.9rem);
@@ -1407,6 +1914,19 @@ td code {
 td.desc {
   color: var(--ink-2);
   min-width: 14rem;
+}
+/* A table of sentences: the columns share the width and code wraps with the text. */
+table.table-prose {
+  table-layout: fixed;
+}
+.table-prose td,
+.table-prose td:first-child,
+.table-prose td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table-prose td.desc {
+  min-width: 0;
 }
 
 .demo {
@@ -1868,6 +2388,11 @@ details.more summary {
 
 /* ---- Hero words, magnetic buttons ---- */
 @media (prefers-reduced-motion: no-preference) {
+  /* With scripts the headline waits, hidden, for its words to be split, so it animates once (the words), not
+     twice (the whole line, then the words). If the script never splits it, it still rises in after 1.2s. */
+  html.js .hero h1:not(.is-split) {
+    animation: rise 0.6s var(--ease) 1.2s both;
+  }
   .hero h1.is-split {
     animation: none;
   }
@@ -2149,6 +2674,43 @@ pre {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+/* ---- page transitions --------------------------------------------------------------------------------
+   Moving between docs pages cross-fades in the browser (cross-document view transitions, no script): the
+   old page fades out and lifts a little, the new one rises in, the header stays put. Browsers without
+   them just change pages; reduced motion turns them off. */
+@view-transition {
+  navigation: auto;
+}
+.hd {
+  view-transition-name: site-header;
+}
+::view-transition-group(root) {
+  animation-duration: 0.36s;
+}
+::view-transition-old(root) {
+  animation: page-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }
 
@@ -3450,4 +4012,125 @@ a:hover .ext {
 .g-filter {
   position: relative;
   z-index: 3;
+}
+
+/* Phones: every bento demo fills its card like the wide ones, so no card looks padded and its component small. */
+@media (max-width: 640px) {
+  .bento .feature-demo > :not(m-popover),
+  .bento .feature-demo > m-card,
+  .demo-pair.is-popovers {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Phones: tables stack, one block per row, each cell under its column name, so no column is squeezed. */
+@media (max-width: 640px) {
+  .table-wrap {
+    overflow: visible;
+  }
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+    width: auto;
+  }
+  .table-wrap thead {
+    display: none;
+  }
+  .table-wrap tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .table-wrap tr:last-child {
+    border-bottom: 0;
+  }
+  .table-wrap td,
+  .table-wrap td.desc {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .table-wrap td + td {
+    margin-top: 8px;
+  }
+  .table-wrap td:first-child {
+    font-weight: 600;
+  }
+  /* Stacked, every cell wraps: a long first cell (nowrap in the table layout) would push the page sideways. */
+  .table-wrap td,
+  .table-wrap td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-wrap td + td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .table-wrap td code {
+    white-space: normal;
+  }
+}
+
+/* Previous and next pages at the end of every docs page, so a reader on a phone never scrolls back up. */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.page-nav a,
+.article .page-nav a {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.page-nav-next {
+  align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+.page-nav-prev {
+  align-items: flex-start;
+}
+.page-nav-kicker {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.page-nav-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.page-nav-arrow {
+  display: inline-flex;
+  flex: none;
+  transition: transform 0.15s;
+}
+.page-nav-prev .page-nav-arrow svg {
+  transform: scaleX(-1);
+}
+.page-nav a:hover .page-nav-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-nav-next:hover .page-nav-arrow {
+  transform: translateX(3px);
+}
+.page-nav-prev:hover .page-nav-arrow {
+  transform: translateX(-3px);
 }

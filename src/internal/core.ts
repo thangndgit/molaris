@@ -135,7 +135,6 @@ export function toneVars(t: ToneSpec): Record<string, string> {
   const fill = t.fill ?? surface;
   const border = t.border ?? mix(accent, 75, text);
   const onAccent = t.onAccent ?? '#fff';
-  const isSparkle = t.badge === 'sparkle';
   return {
     '--m-tone-surface': surface,
     '--m-tone-fill': fill,
@@ -148,10 +147,10 @@ export function toneVars(t: ToneSpec): Record<string, string> {
     '--m-tone-border': border,
     '--m-tone-field-bg': `color-mix(in srgb, var(--m-tone-surface) 55%, #fff)`,
     '--m-tone-field-bg-hover': 'var(--m-tone-surface)',
-    '--m-tone-badge-bg': isSparkle ? 'var(--m-tone-fill)' : 'var(--m-tone-accent)',
+    '--m-tone-badge-bg': 'var(--m-tone-accent)',
     '--m-tone-badge-fg': 'var(--m-tone-accent)',
     '--m-tone-badge-glyph': 'var(--m-tone-on-accent)',
-    '--m-tone-badge-ring': isSparkle ? mix(border, 45, 'transparent') : 'transparent',
+    '--m-tone-badge-ring': 'transparent',
   };
 }
 
@@ -230,10 +229,9 @@ export const BUILTIN_TONES: Record<string, ToneSpec> = {
 for (const [name, t] of Object.entries(BUILTIN_TONES)) tones.set(name, t);
 defineSheet('tones', tonesCss);
 
-const SPARKLE_BIG_INNER =
-  'M12.004 14.777a5.34 5.34 0 0 1 2.542-2.647 5.305 5.305 0 0 1-2.628-2.548 5.262 5.262 0 0 1-2.488 2.508 5.329 5.329 0 0 1 2.574 2.687Z';
+// The magic badge's sparkle, drawn as an outline like the other tones' marks (12 × 12, placed at 4,4).
 const SPARKLE =
-  '<path d="M5.702 4.253a.625.625 0 0 1 1.096 0l.196.358c.207.378.517.688.895.895l.358.196a.625.625 0 0 1 0 1.097l-.358.196a2.25 2.25 0 0 0-.895.894l-.196.359a.625.625 0 0 1-1.096 0l-.196-.359a2.25 2.25 0 0 0-.895-.894l-.358-.196a.625.625 0 0 1 0-1.097l.358-.196a2.25 2.25 0 0 0 .895-.895l.196-.358Z"/><path fill-rule="evenodd" d="M12.948 7.89c-.18-1.167-1.852-1.19-2.064-.029l-.03.164a3.756 3.756 0 0 1-3.088 3.031c-1.15.189-1.173 1.833-.03 2.054l.105.02a3.824 3.824 0 0 1 3.029 3.029l.032.165c.233 1.208 1.963 1.208 2.196 0l.025-.129a3.836 3.836 0 0 1 3.077-3.045c1.184-.216 1.12-1.928-.071-2.107a3.789 3.789 0 0 1-3.18-3.154Zm-.944 6.887a5.34 5.34 0 0 1 2.542-2.647 5.305 5.305 0 0 1-2.628-2.548 5.262 5.262 0 0 1-2.488 2.508 5.329 5.329 0 0 1 2.574 2.687Z"/>';
+  'M2.011 5.701c.226-.04.474-.105.686-.177.212-.073.443-.173.639-.276.195-.103.406-.236.583-.366s.364-.292.519-.447c.154-.155.316-.342.446-.519s.262-.388.365-.583c.103-.196.203-.427.276-.639.072-.212.137-.46.177-.686.013-.074.012-.072.043-.124.028-.046.017-.034.059-.067.041-.032.033-.028.087-.046s.054-.018.113-.018.059-.001.112.016.043.012.083.043.028.017.055.062c.031.05.029.047.042.121a4.6 4.6 0 0 0 .831 1.917 4.7 4.7 0 0 0 .979.964c.179.13.392.261.59.363s.43.2.645.272c.213.071.463.133.69.171a.26.26 0 0 1 .132.045c.048.028.038.019.073.064.033.043.031.037.05.094s.019.06.02.122a.25.25 0 0 1-.017.118c-.017.056-.013.047-.044.088-.033.043-.019.031-.065.058-.052.031-.05.03-.127.043-.23.038-.481.101-.697.173a5 5 0 0 0-.65.275 5 5 0 0 0-.594.367c-.179.131-.37.294-.528.451a5 5 0 0 0-.454.525 5 5 0 0 0-.371.591 5 5 0 0 0-.279.649 5 5 0 0 0-.176.696c-.013.076-.012.072-.043.123-.026.044-.013.03-.054.061-.04.03-.03.025-.084.042s-.054.017-.114.016-.062-.001-.117-.02-.05-.016-.092-.049c-.044-.034-.035-.024-.063-.072-.032-.053-.032-.053-.045-.129a5 5 0 0 0-.174-.688 5 5 0 0 0-.273-.642 5 5 0 0 0-.364-.586 4.6 4.6 0 0 0-1.548-1.342 4.6 4.6 0 0 0-1.329-.457c-.074-.013-.071-.012-.122-.043-.045-.027-.032-.015-.064-.056-.031-.04-.026-.031-.043-.085-.017-.053-.017-.053-.017-.112s0-.059.018-.113.013-.046.045-.086c.032-.042.02-.031.066-.059.052-.031.05-.03.124-.043';
 const mark = (d: string) =>
   `<path d="${d}" fill="none" stroke="var(--m-tone-badge-glyph)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 const dot = (cy: number) => `<circle cx="10" cy="${cy}" r="1.4" fill="var(--m-tone-badge-glyph)"/>`;
@@ -241,7 +239,7 @@ const svg = (inner: string) => `<svg viewBox="0 0 20 20" aria-hidden="true">${in
 
 const BADGES: Record<string, string> = {
   sparkle: svg(
-    `<path d="${SPARKLE_BIG_INNER}" fill="color-mix(in srgb, currentColor 45%, transparent)"/><g fill="currentColor">${SPARKLE}</g>`,
+    `<path transform="translate(4 4)" d="${SPARKLE}" fill="none" stroke="var(--m-tone-badge-glyph)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   ),
   info: svg(`${mark('M10 9v5')}${dot(5.8)}`),
   check: svg(mark('m6 10.4 2.7 2.7L14 7.6')),

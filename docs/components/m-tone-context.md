@@ -8,7 +8,7 @@ Layout-free tone provider for descendant Molaris fields.
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `tone` | `tone` | `string` | — |  |
+| `tone` | `tone` | `string` | `auto` | The tone every Molaris element inside takes, unless it sets its own. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`. |
 
 ## Events
 

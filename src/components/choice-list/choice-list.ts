@@ -252,6 +252,23 @@ const LIST_CSS = css`
   .active .hint.on {
     visibility: visible;
   }
+  /* Touch screens have no arrow keys and no hover: no key hint and no active fill, which a tap leaves on the row it
+   started from. Only the picked row's fill and the pressed fill show. */
+  @media (hover: none) {
+    .hint.on {
+      display: none;
+    }
+    .row.active {
+      background-color: transparent;
+    }
+    .row.active.selected:not(.multiple) {
+      background-color: ${p('color-bg-surface-selected', '#f1f1f1')};
+    }
+    .row:active,
+    .row.active:active {
+      background-color: ${p('color-bg-fill-transparent-active', 'rgba(0,0,0,.08)')};
+    }
+  }
 `;
 defineSheet('choice-list', () => LIST_CSS);
 
@@ -317,7 +334,10 @@ class MChoiceList extends MolarisElement {
     this.addEventListener('keydown', (event) => this.#onKey(event));
     rows.addEventListener('click', (event) => {
       const index = this.#rowIndex(event);
-      if (index >= 0) this.#pickIndex(index);
+      if (index < 0) return;
+      // A tap fires no pointermove, so the active row follows the pick.
+      this.#setActive(index);
+      this.#pickIndex(index);
     });
     rows.addEventListener('pointermove', (event) => {
       const index = this.#rowIndex(event);

@@ -114,7 +114,7 @@ export function renderHome(L, C, comps) {
         'wide',
         'Popovers, extended',
         'Open on hover, or hang from another element.',
-        '<div class="demo-pair is-popovers"><div class="demo-hover"><span class="demo-thumb" tabindex="0" role="img" aria-label="Linen overshirt, sand"><m-popover trigger="hover" placement="bottom-start"><div class="demo-hover-card"><span class="demo-thumb is-lg" aria-hidden="true"></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Sand · 3 sizes · 12 in stock</s-text><s-badge tone="success">Active</s-badge></span></div></m-popover></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Hover the photo</s-text></span></div><div class="demo-stack"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div></div>',
+        '<div class="demo-pair is-popovers"><div class="demo-hover"><span class="demo-thumb" tabindex="0" role="img" aria-label="Linen overshirt, sand"><m-popover trigger="hover" placement="bottom-start"><div class="demo-hover-card"><span class="demo-thumb is-lg" aria-hidden="true"></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Sand · 3 sizes · 12 in stock</s-text><s-badge tone="success">Active</s-badge></span></div></m-popover></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Hover or tap the photo</s-text></span></div><div class="demo-stack"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div></div>',
         pg('popover', 'hover-card'),
       )}
       ${feature(
@@ -182,7 +182,7 @@ export function renderHome(L, C, comps) {
       </div>
       <div class="stats-band" data-reveal data-count-up>
         <div class="stat"><b>${comps.length}</b><span>components</span></div>
-        <div class="stat"><b>~31 KB</b><span>gzip, CDN build</span></div>
+        <div class="stat"><b>~41 KB</b><span>gzip, CDN build</span></div>
         <div class="stat"><b>0</b><span>npm dependencies. Polaris loads from Shopify's CDN</span></div>
         <div class="stat"><b>Typed</b><span>TypeScript, JSX types and a custom elements manifest</span></div>
       </div>

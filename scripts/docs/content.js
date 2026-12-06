@@ -1,6 +1,10 @@
 // Content for the Molaris docs site. VERSION and CDN install URL are set in build-docs-site.mjs.
 export const REPO = 'https://github.com/thangndgit/molaris';
 export const POLARIS = 'https://cdn.shopify.com/shopifycloud/polaris-2.js';
+// The GitHub Pages docs site: where llms.txt, the Markdown pages and AGENTS.md live (scripts/build-llms.mjs).
+export const SITE = 'https://thangndgit.github.io/molaris/';
+// A free MCP server over this repo's docs, run by GitMCP (gitmcp.io), not by Molaris.
+export const MCP_URL = 'https://gitmcp.io/thangndgit/molaris';
 
 export const ABOUT = {
   banner: 'Prominent messages about a task or the page. Molaris adds the magic tone for AI work.',
@@ -159,7 +163,7 @@ export const EXAMPLES = {
   'date-field':
     '<m-date-field label="Launch date" value="2025-11-03"></m-date-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-date-field label="Sale ends" tone="magic" loading></m-date-field>\n<m-date-field label="Restock on" value="2026-01-12" tone="magic" suggested></m-date-field>\n<m-date-field label="Ship by" error="Pick a date"></m-date-field>',
   checkbox:
-    '<m-checkbox label="Charge tax on this product" checked></m-checkbox>\n<m-checkbox label="Sync with AI suggestions" tone="magic" checked indicator></m-checkbox>\n<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox>\n<m-checkbox label="I agree to the terms" error="Accept the terms to continue"></m-checkbox>',
+    '<m-checkbox label="Charge tax on this product" checked></m-checkbox>\n<m-checkbox label="Sync with AI suggestions" tone="magic" checked></m-checkbox>\n<m-checkbox label="Track quantity" tone="magic" checked loading></m-checkbox>\n<m-checkbox label="I agree to the terms" error="Accept the terms to continue"></m-checkbox>',
   text: '<m-card>\n  <s-stack gap="base">\n    <s-box inlineSize="260px">\n      <m-text line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-text>\n    </s-box>\n    <s-box inlineSize="260px">\n      <m-text color="subdued" line-clamp="2">Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked.</m-text>\n    </s-box>\n  </s-stack>\n</m-card>',
   link: '<m-card>\n  <s-box inlineSize="260px">\n    <m-link href="#overshirt" line-clamp="1">Relaxed linen overshirt with corozo buttons and a boxy fit</m-link>\n  </s-box>\n</m-card>',
   card: '<m-card heading="Variants">\n  <s-button slot="actions" variant="tertiary">Edit</s-button>\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>\n  <s-button slot="footer">Discard</s-button>\n  <s-button slot="footer" variant="primary">Save</s-button>\n</m-card>',
@@ -180,7 +184,7 @@ export const EXAMPLES = {
   progress:
     '<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value\n  accessibility-label="Magic fill progress"></m-progress>',
   'tone-context':
-    '<m-card heading="Product details">\n  <s-stack gap="base">\n    <m-tone-context tone="magic">\n      <s-stack gap="base">\n        <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n        <s-query-container>\n          <s-grid gridTemplateColumns="@container (inline-size > 420px) 1fr 1fr, 1fr" gap="base">\n            <m-select label="Color" indicator>\n              <s-option value="sand" selected>Sand</s-option>\n              <s-option value="olive">Olive</s-option>\n            </m-select>\n            <m-text-field label="Material" value="100% linen" indicator></m-text-field>\n            <m-money-field label="Price" value="49.00" indicator></m-money-field>\n            <m-number-field label="Weight (g)" value="320" indicator></m-number-field>\n          </s-grid>\n        </s-query-container>\n        <m-text-area label="Description" rows="3" indicator\n          value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>\n        <m-checkbox label="Continue selling when out of stock" indicator checked></m-checkbox>\n      </s-stack>\n    </m-tone-context>\n  </s-stack>\n</m-card>',
+    '<m-card heading="Product details">\n  <s-stack gap="base">\n    <m-tone-context tone="magic">\n      <s-stack gap="base">\n        <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n        <s-query-container>\n          <s-grid gridTemplateColumns="@container (inline-size > 420px) 1fr 1fr, 1fr" gap="base">\n            <m-select label="Color" indicator>\n              <s-option value="sand" selected>Sand</s-option>\n              <s-option value="olive">Olive</s-option>\n            </m-select>\n            <m-text-field label="Material" value="100% linen" indicator></m-text-field>\n            <m-money-field label="Price" value="49.00" indicator></m-money-field>\n            <m-number-field label="Weight (g)" value="320" indicator></m-number-field>\n          </s-grid>\n        </s-query-container>\n        <m-text-area label="Description" rows="3" indicator\n          value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>\n        <m-checkbox label="Continue selling when out of stock" checked></m-checkbox>\n      </s-stack>\n    </m-tone-context>\n  </s-stack>\n</m-card>',
 };
 
 const filterChip = (k, v) =>
@@ -236,35 +240,54 @@ export const PREVIEW = {
 
 export const CHANGELOG = [
   {
-    version: '1.0.3',
+    version: '1.0.4',
     sections: [
-      [
-        'Added',
-        [
-          'Suggestions on every field (<code>m-select</code> and <code>m-select-trigger</code> included): a <code>suggested</code> attribute shows accept and dismiss icon buttons and dashes the border. <code>suggest(value)</code> remembers the current value; accept fires <code>suggestionaccept</code>, dismiss fires cancelable <code>suggestiondismiss</code>. Neither fires <code>input</code> or <code>change</code>. While suggested, trailing controls hide. Pair with <code>tone="magic"</code>.',
-          '<code>m-select-trigger</code> with <code>popup="listbox"</code> commits a single-pick choice list in its surface on its own.',
-          'Docs: Patterns page (autocomplete, date range, index table, accordion, AI suggestion form) and Components split into one page per group.',
-        ],
-      ],
       [
         'Changed',
         [
-          'Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component\'s own). Every field, <code>m-select</code> and <code>m-select-trigger</code> has an "AI suggestion" example, and <code>m-select-trigger</code> has a loading one.',
-          "<code>custom-elements.json</code> (and the generated <code>docs/components/*.md</code>) describes <code>suggested</code>, every event (<code>suggestionaccept</code> is typed <code>CustomEvent&lt;{ edited: boolean }&gt;</code>), the events <code>m-checkbox</code> and <code>m-choice-list</code> dispatch, and each element's public methods, such as <code>suggest()</code>, <code>commit()</code>, <code>stepBy()</code> and <code>move()</code>/<code>pick()</code>.",
-          'Docs: suggestion examples on Concepts and every field; Patterns AI form uses <code>suggest()</code>; Patterns nav folds like Components. API docs cover <code>suggested</code>, <code>suggest()</code>, <code>suggestionaccept</code> and <code>suggestiondismiss</code> without duplicating attribute text.',
+          'The magic indicator is an outlined sparkle on the tone color. Corner badges are 20px on touch screens and 16px with a fine pointer.',
+          "Suggestion buttons on touch screens are built like the number field's +/- buttons; with a fine pointer they stay round icon buttons. A unit suffix stays next to a suggested value.",
+          '<code>m-text-area</code> floats its label on touch screens, as <code>m-text-field</code> does, with the same top space.',
+          '<code>m-checkbox</code> draws no corner badge, even with <code>indicator</code> set.',
+          'Playground: <code>m-color-field</code> has an example with the eyedropper.',
+          'The Custom Elements Manifest, the JSX types and the API pages describe every attribute with its accepted values and default, from the same text as the docs.',
+          'Docs: links to the previous and next page at the end of every page, tables that stack on phones, and smoother, faster page changes (pages cross-fade, and a link is prerendered as soon as you hover or press it). For AI: a Use with AI page (project rules to save as AGENTS.md, MCP setup, prompts and mistakes to catch), a Markdown version of every page with Copy as Markdown and Open in ChatGPT or Claude at the top, and llms.txt, llms-full.txt, AGENTS.md, a sitemap and the Custom Elements Manifest on the site.',
         ],
       ],
       [
         'Fixed',
         [
-          '<code>m-text-area</code> keeps the height of <code>rows</code> and scrolls longer text, like <code>s-text-area</code>.',
-          '<code>m-text-area</code> scrollbar sits against the border like <code>s-text-area</code>.',
-          '<code>m-choice-list</code> picks survive when options change (for example filtering with <code>hidden</code>).',
-          'Suggestion check icon is optically aligned with the dismiss x.',
-          'Fields keep their focus look while hovered, and look focused only while their own input has focus (not while accept/dismiss or other trailing buttons do).',
+          '<code>m-choice-list</code> on touch screens: no Enter hint, and only the picked row looks selected after a tap.',
+          '<code>m-popover trigger="hover"</code> opens on a tap even when its activator takes focus.',
+        ],
+      ],
+    ],
+  },
+  {
+    version: '1.0.3',
+    sections: [
+      [
+        'Added',
+        [
+          'Suggestions on every field (<code>m-select</code> and <code>m-select-trigger</code> included): a <code>suggested</code> attribute shows round accept and dismiss icon buttons and dashes the border, also while focused. <code>suggest(value)</code> remembers the current value; accept fires <code>suggestionaccept</code>, dismiss fires cancelable <code>suggestiondismiss</code> and puts the old value back. Neither fires <code>input</code> or <code>change</code>. While suggested, everything else at the end of the box hides. Pair with <code>tone="magic"</code>.',
+          '<code>m-select-trigger</code> with <code>popup="listbox"</code> commits a single-pick choice list in its surface on its own.',
+          'Docs: a Patterns page (autocomplete, date range, index table, accordion, AI suggestion form) and Components split into one page per group.',
+        ],
+      ],
+      [
+        'Changed',
+        [
           'Toned fields focus like plain ones; only the tone wash stays.',
-          'Suggested fields keep their dashed border while focused; on focus the dashes take the inner border color and width.',
-          'Accept and dismiss suggestion buttons are round.',
+          '<code>m-text-area</code> keeps the height of <code>rows</code> and scrolls longer text inside, with its scrollbar against the border, like <code>s-text-area</code>.',
+          'Playground: examples follow one order (Polaris parity, AI-filled, loading, AI suggestion, validation error, then the component\'s own). Every field, <code>m-select</code> and <code>m-select-trigger</code> has an "AI suggestion" example, and <code>m-select-trigger</code> has a loading one.',
+          "<code>custom-elements.json</code> (and the generated <code>docs/components/*.md</code>) describes <code>suggested</code>, every event (<code>suggestionaccept</code> is typed <code>CustomEvent&lt;{ edited: boolean }&gt;</code>), the events <code>m-checkbox</code> and <code>m-choice-list</code> dispatch, and each element's public methods, such as <code>suggest()</code>, <code>commit()</code>, <code>stepBy()</code> and <code>move()</code>/<code>pick()</code>.",
+        ],
+      ],
+      [
+        'Fixed',
+        [
+          '<code>m-choice-list</code> picks survive when options change (for example filtering with <code>hidden</code>).',
+          'Fields keep their focus look while hovered, and look focused only while their own input has focus, not while a button inside does.',
         ],
       ],
     ],
@@ -278,13 +301,13 @@ export const CHANGELOG = [
           '<code>m-select-trigger</code>: a field that looks like <code>m-select</code> but opens a surface you build (<code>s-modal</code>, <code>m-popover</code>) with <code>command-for</code>. It never opens a native list. It holds no options: it shows <code>display-value</code>, with an optional <code>face</code> slot for a swatch or thumbnail before it. It takes <code>popup</code> for <code>aria-haspopup</code>, an <code>expanded</code> state that follows the surface, and <code>commit()</code> to fire <code>change</code> when the user confirms. Molaris only.',
           '<code>m-popover</code> opens on hover and keyboard focus with <code>trigger="hover"</code>, after <code>show-delay</code> (120 ms) and until <code>hide-delay</code> (160 ms) after the pointer leaves both the activator and the content. Escape closes it, a tap toggles it on touch screens, and a mouse click changes nothing. <code>m-link</code> and <code>m-text</code> with <code>interest-for</code> on an <code>m-popover</code> use the same delays.',
           '<code>m-select</code> takes a <code>face</code> slot: a small visual before the value, such as a color swatch or a thumbnail, inside the same field. The value text still shows. <code>m-select-trigger</code> has the same slot.',
-          '<code>m-banner</code> inside <code>m-popover</code> or <code>s-popover</code> tightens its padding to 12px again, so it fits the small surface.',
-          "Every field's <code>autocomplete</code> defaults to <code>off</code>, so browser suggestions never cover the admin's menus. Set it to opt back in.",
         ],
       ],
       [
         'Changed',
         [
+          "Every field's <code>autocomplete</code> defaults to <code>off</code>, so browser suggestions never cover the admin's menus. Set it to opt back in.",
+          '<code>m-banner</code> inside <code>m-popover</code> or <code>s-popover</code> tightens its padding to 12px again, so it fits the small surface. 1.0.1 had dropped this.',
           '<code>m-choice-list variant="list"</code> is laid out like <code>s-menu</code>: a small inset from its container, rows close together with rounded corners, a light fill on the hovered row and on the picked row. A list in a popover needs no extra padding box.',
           'Playground: no more Properties and Preview tabs. Every property shows at once, in stacked sections from top to bottom.',
         ],
@@ -292,11 +315,9 @@ export const CHANGELOG = [
       [
         'Fixed',
         [
+          '<code>m-popover</code>: a press that started before it opened no longer dismisses it on release.',
+          '<code>m-banner</code> icons no longer go blank or flash a dot: like <code>s-banner</code>, it shows the outline icons in the admin theme and the filled ones in admin-next, and follows theme switches.',
           'Icons inside Molaris elements take Polaris colors and sizes again: the build had escaped the token placeholder, so <code>--s-icon-*</code> properties stayed unresolved.',
-          '<code>m-banner</code> icons no longer go blank: like <code>s-banner</code>, it shows the outline icons in the admin theme and the filled ones only in admin-next, where Polaris can load them.',
-          '<code>m-banner</code> icons show right away and from the right set: in admin-next it renders <code>s-internal-icon</code> with the filled type, as <code>s-banner</code> does. A 4-second check that misfired and switched every banner to the outline set is gone.',
-          "<code>m-search-field</code> with <code>controls</code> turns off the browser's saved-entry suggestions, which covered its list. Set <code>autocomplete</code> to keep them.",
-          '<code>m-popover trigger="hover"</code>: a click on the activator never closes a popover the pointer opened.',
           '<code>m-progress</code> and <code>m-badge</code> show <code>tone="caution"</code> in the caution color again instead of the default.',
           '<code>line-clamp</code> on <code>m-text</code> and <code>m-link</code> wraps inside <code>white-space: nowrap</code> parents and shrinks in flex rows.',
         ],

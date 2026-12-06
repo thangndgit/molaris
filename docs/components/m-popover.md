@@ -8,19 +8,19 @@ Anchored top-layer popover with controlled open and s-popover command protocol.
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `open` | `open` | `boolean` | — |  |
-| `anchor` | `anchor` | `string` | — |  |
-| `placement` | `placement` | `string` | `bottom-start` |  |
-| `dismiss` | `dismiss` | `string` | `auto` |  |
-| `inline-size` | `inlineSize` | `string` | `auto` |  |
-| `min-inline-size` | `minInlineSize` | `string` | — |  |
-| `max-inline-size` | `maxInlineSize` | `string` | — |  |
-| `block-size` | `blockSize` | `string` | — |  |
-| `min-block-size` | `minBlockSize` | `string` | — |  |
-| `max-block-size` | `maxBlockSize` | `string` | — |  |
-| `trigger` | `trigger` | `string` | `click` |  |
-| `show-delay` | `showDelay` | `number` | `120` |  |
-| `hide-delay` | `hideDelay` | `number` | `160` |  |
+| `open` | `open` | `boolean` | `false` | Whether it is open. It is the source of truth: commands, light dismissal and methods all set it. |
+| `anchor` | `anchor` | `string` | — | Positions the popover against this element instead of the one that opened it. Accepts: An element ID. |
+| `placement` | `placement` | `string` | `bottom-start` | Where it opens. It flips when there is no room. Accepts: `bottom-start`, `bottom`, `bottom-end`, `top-start`, `top`, `top-end`. |
+| `dismiss` | `dismiss` | `string` | `auto` | `auto` closes on Escape or a press outside; `none` closes only by command. Accepts: `auto`, `none`. |
+| `inline-size` | `inlineSize` | `string` | `auto` | The width. `anchor` matches the anchor's width. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`, or `anchor`. |
+| `min-inline-size` | `minInlineSize` | `string` | — | The narrowest it gets. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`. |
+| `max-inline-size` | `maxInlineSize` | `string` | — | The widest it gets. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`. |
+| `block-size` | `blockSize` | `string` | `auto` | The height. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`. |
+| `min-block-size` | `minBlockSize` | `string` | — | The shortest it gets. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`. |
+| `max-block-size` | `maxBlockSize` | `string` | — | The tallest it gets before it scrolls. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`. |
+| `trigger` | `trigger` | `string` | `click` | `hover` also opens it while the pointer rests on the activator (the `anchor` element, else the parent) or keyboard focus is inside it. Accepts: `click`, `hover`. |
+| `show-delay` | `showDelay` | `number` | `120` | Milliseconds the pointer rests before it opens on hover. |
+| `hide-delay` | `hideDelay` | `number` | `160` | Milliseconds after the pointer leaves both the activator and the popover before it closes, so the pointer can cross the gap. |
 
 ## Events
 

@@ -65,6 +65,7 @@ const DEMOS = {
           <s-option value="year-to-date">Year to date</s-option>
           <s-option value="custom">Custom</s-option>
         </s-select>
+        <div class="drp-grid">
         <div class="drp-fields">
           <s-text-field label="Start date" labelaccessibilityvisibility="exclusive" autocomplete="off" data-drp-date></s-text-field>
           <s-icon type="arrow-right" tone="neutral"></s-icon>
@@ -72,14 +73,15 @@ const DEMOS = {
           <s-press-button icon="clock" accessibilitylabel="Set times" data-drp-time-toggle></s-press-button>
         </div>
         <div class="drp-fields" data-drp-times hidden>
-          <s-text-field id="drp-start-time" label="Start time" labelaccessibilityvisibility="exclusive" icon="clock" autocomplete="off" data-drp-time></s-text-field>
+          <m-select-trigger id="drp-start-time" label="Start time" label-accessibility-visibility="exclusive" icon="clock" commandfor="drp-start-time-menu" popup="listbox" data-drp-time></m-select-trigger>
           <s-icon type="arrow-right" tone="neutral"></s-icon>
-          <s-text-field id="drp-end-time" label="End time" labelaccessibilityvisibility="exclusive" icon="clock" autocomplete="off" data-drp-time></s-text-field>
+          <m-select-trigger id="drp-end-time" label="End time" label-accessibility-visibility="exclusive" icon="clock" commandfor="drp-end-time-menu" popup="listbox" data-drp-time></m-select-trigger>
         </div>
-        <m-popover anchor="drp-start-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
+        </div>
+        <m-popover id="drp-start-time-menu" anchor="drp-start-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
           <m-choice-list variant="list" label="Start time" label-accessibility-visibility="exclusive"></m-choice-list>
         </m-popover>
-        <m-popover anchor="drp-end-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
+        <m-popover id="drp-end-time-menu" anchor="drp-end-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
           <m-choice-list variant="list" label="End time" label-accessibility-visibility="exclusive"></m-choice-list>
         </m-popover>
         <s-date-picker type="range" visiblemonths="2"></s-date-picker>
@@ -235,7 +237,7 @@ const BEHAVIOR = {
     'Presets fill both dates and move the calendar to them. Picking days or typing dates switches the preset to Custom.',
     'One click on the calendar picks a single day: the end date matches the start until a second click sets it.',
     "Dates and times use the calendar's locale. Typed dates follow its order, such as <code>12/1/2026</code> or <code>1/12/2026</code>; an unreadable date shows an error.",
-    'The clock button shows start and end times. Each opens a list of half hours scrolled to its time, and takes typed times such as <code>5:15 PM</code>.',
+    'The clock button shows start and end times. Each is an <code>m-select-trigger</code> that opens a list of half hours scrolled to its time, so there is nothing to type.',
     'Apply is on whenever the range is valid. Cancel, <kbd>Esc</kbd> or a click outside drop the draft.',
     'Under 640px the presets become a select and the calendar shows one month.',
   ],

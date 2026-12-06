@@ -20,20 +20,21 @@ import type { MolarisElement } from './element.js';
 import { css } from './literals.js';
 
 const SUGGESTION_CSS = css`
-  /* Standard 20px icons in 20px buttons with no gap: the icons' own inner space keeps them apart. The group
-     reaches 4px into the box's end padding, as an accessory does, so the x sits as far from the edge as the
-     value does from the start. */
+  /* Touch screens: the buttons are built like m-number-field's +/- buttons there, 40px squares on a gray fill,
+     4px apart, reaching 4px into the box's end padding. With a fine pointer (desktop): standard 20px icons in
+     round 20px buttons with no gap, the icons' own inner space keeping them apart, as an accessory sits. */
   .m-suggestion {
     position: relative;
     z-index: 1;
     display: inline-flex;
     flex: none;
     align-items: center;
+    gap: ${p('space-100', '.25rem')};
     margin-inline-end: calc(${p('space-100', '.25rem')} * -1);
   }
-  /* One group at the end of the box: everything else there steps aside while it shows. */
-  .m-box:has(.m-suggestion:not([hidden]))
-    :is(.suffix-wrapper, .trailing, .accessory, .counter, .counter-bottom),
+  /* One group at the end of the box: the controls there (steppers, chevron, eyedropper, reveal, clear, accessory,
+     counter) step aside while it shows. A suffix such as a unit stays next to the value. */
+  .m-box:has(.m-suggestion:not([hidden])) :is(.trailing, .accessory, .counter, .counter-bottom),
   .m-suggestion:not([hidden]) ~ .select-arrow {
     display: none !important;
   }
@@ -43,25 +44,45 @@ const SUGGESTION_CSS = css`
   .m-suggestion-button {
     all: unset;
     box-sizing: border-box;
-    display: grid;
-    place-items: center;
-    inline-size: ${p('space-500', '1.25rem')};
-    block-size: ${p('space-500', '1.25rem')};
-    border-radius: ${p('border-radius-full', '9999px')};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: ${p('width-1000', '2.5rem')};
+    block-size: ${p('height-1000', '2.5rem')};
+    border-radius: ${p('border-radius-control-inner', '.25rem')};
+    background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
+    overflow: hidden;
     cursor: pointer;
     --s-icon-color§: ${p('color-icon', '#4a4a4a')};
+  }
+  .m-suggestion-button:hover {
+    background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')};
+  }
+  .m-suggestion-button:active {
+    background-color: ${p('color-bg-fill-tertiary-active', '#ccc')};
   }
   /* Optical centering: Polaris draws the check half a unit lower than the x in its 16-unit box (center 8.5
      against 8), so side by side the check looks low. Lift it by that half unit. */
   .m-suggestion-button:first-child s-icon {
     translate: 0 calc(${p('space-025', '.0625rem')} / -2);
   }
-  .m-suggestion-button:hover {
-    --s-icon-color§: ${p('color-icon-hover', '#303030')};
-    background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0, 0, 0, .05)')};
-  }
-  .m-suggestion-button:active {
-    background-color: ${p('color-bg-fill-transparent-active', 'rgba(0, 0, 0, .08)')};
+  @media ${DESKTOP_QUERY} {
+    .m-suggestion {
+      gap: 0;
+    }
+    .m-suggestion-button {
+      inline-size: ${p('space-500', '1.25rem')};
+      block-size: ${p('space-500', '1.25rem')};
+      border-radius: ${p('border-radius-full', '9999px')};
+      background-color: transparent;
+    }
+    .m-suggestion-button:hover {
+      --s-icon-color§: ${p('color-icon-hover', '#303030')};
+      background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0, 0, 0, .05)')};
+    }
+    .m-suggestion-button:active {
+      background-color: ${p('color-bg-fill-transparent-active', 'rgba(0, 0, 0, .08)')};
+    }
   }
   .m-suggestion-button:focus-visible {
     outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};

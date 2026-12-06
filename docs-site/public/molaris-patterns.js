@@ -415,21 +415,6 @@
       const [h, m] = value.split(':').map(Number);
       return timeFormat.format(new Date(2026, 0, 1, h, m));
     };
-    function parseTime(text) {
-      const match = String(text)
-        .trim()
-        .toLowerCase()
-        .match(/^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(a|p|sa|ch)?/);
-      if (!match) return null;
-      let hours = Number(match[1]);
-      const minutes = Number(match[2] ?? 0);
-      const half = match[3];
-      if (half === 'p' || half === 'ch') hours = (hours % 12) + 12;
-      if ((half === 'a' || half === 'sa') && hours === 12) hours = 0;
-      if (hours > 23 || minutes > 59) return null;
-      return pad(hours) + ':' + pad(minutes);
-    }
-
     let committed = null;
     let draft = null;
     let picking = false; // true after the first calendar click, until the second
@@ -471,8 +456,10 @@
       endField.value = longDate.format(draft.end);
       startField.error = '';
       endField.error = '';
-      timeFields[0].value = showTime(draft.from);
-      timeFields[1].value = showTime(draft.to);
+      timeFields[0].value = draft.from;
+      timeFields[0].setAttribute('display-value', showTime(draft.from));
+      timeFields[1].value = draft.to;
+      timeFields[1].setAttribute('display-value', showTime(draft.to));
       // While the second click is pending the calendar keeps an open range, so that click sets the end.
       picker.value = iso(draft.start) + '--' + (picking ? '' : iso(draft.end));
       choose(presetList, draft.preset);
@@ -521,7 +508,8 @@
       });
     }
 
-    // Time fields: focus or click opens a list of half hours, scrolled to the current time; typing works too.
+    // Time fields: m-select-trigger pickers (no caret, nothing to type). Each opens its list of half hours,
+    // scrolled to the current time; with popup="listbox" the trigger marks its value, commits a pick and closes.
     const timeFields = [...root.querySelectorAll('[data-drp-time]')];
     const timeMenus = [...root.querySelectorAll('[data-drp-time-menu]')];
     timeFields.forEach((field, index) => {
@@ -535,39 +523,15 @@
         option.textContent = showTime(value);
         list.append(option);
       }
-      const nearest = (value) => {
-        const [h, m] = value.split(':').map(Number);
-        const slot = Math.min(47, Math.round((h * 60 + m) / 30));
-        return pad(Math.floor(slot / 2)) + ':' + (slot % 2 ? '30' : '00');
-      };
-      const open = () => {
-        if (menu.open) return;
-        choose(list, nearest(draft[key]));
-        menu.open = true;
+      menu.addEventListener('show', () =>
         requestAnimationFrame(() =>
           list.shadowRoot
             ?.querySelector('[aria-selected="true"]')
             ?.scrollIntoView({ block: 'center' }),
-        );
-      };
-      field.addEventListener('focus', open);
-      field.addEventListener('click', open);
-      field.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowDown') open();
-      });
-      list.addEventListener('change', () => {
-        draft = { ...draft, [key]: list.values[0] };
-        menu.open = false;
-        render();
-      });
+        ),
+      );
       field.addEventListener('change', () => {
-        const value = parseTime(field.value);
-        if (!value) {
-          field.error = 'Enter a valid time';
-          return;
-        }
-        field.error = '';
-        draft = { ...draft, [key]: value };
+        draft = { ...draft, [key]: field.value };
         render();
       });
     });

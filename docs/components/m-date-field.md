@@ -8,28 +8,28 @@ Date field with calendar picker.
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `label` | `label` | `string` | — |  |
-| `label-accessibility-visibility` | `labelAccessibilityVisibility` | `string` | — |  |
-| `name` | `name` | `string` | — |  |
-| `value` | `value` | `string` | — |  |
-| `default-value` | `defaultValue` | `string` | — |  |
-| `placeholder` | `placeholder` | `string` | — |  |
-| `disabled` | `disabled` | `boolean` | — |  |
-| `read-only` | `readOnly` | `boolean` | — |  |
-| `required` | `required` | `boolean` | — |  |
-| `details` | `details` | `string` | — |  |
-| `error` | `error` | `string` | — |  |
-| `autocomplete` | `autocomplete` | `string` | — |  |
-| `tone` | `tone` | `string` | — |  |
-| `indicator` | `indicator` | `boolean` | — |  |
-| `indicator-label` | `indicatorLabel` | `string` | — |  |
-| `loading` | `loading` | `boolean` | — |  |
-| `suggested` | `suggested` | `boolean` | `false` | Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: accept (keeps the value, fires suggestionaccept) and dismiss (fires suggestiondismiss, then puts back the earlier value after suggest()). Editing the value also accepts it. Both clear the attribute. Hidden while disabled, read-only or loading. |
-| `allow` | `allow` | `string` | — |  |
-| `disallow` | `disallow` | `string` | — |  |
-| `allow-days` | `allowDays` | `string` | — |  |
-| `disallow-days` | `disallowDays` | `string` | — |  |
-| `default-view` | `defaultView` | `string` | — |  |
+| `label` | `label` | `string` | — | The visible label. Also the accessible name, so set it even when you hide it. |
+| `label-accessibility-visibility` | `labelAccessibilityVisibility` | `string` | `visible` | `exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`. |
+| `name` | `name` | `string` | — | The name the value is submitted under in a form. |
+| `value` | `value` | `string` | — | A date: `YYYY-MM-DD`. That is what forms submit; the field shows it as a long date in the user's language ("December 24, 2025") until it is edited. |
+| `default-value` | `defaultValue` | `string` | — | The starting value, restored when the form resets. |
+| `placeholder` | `placeholder` | `string` | — | Hint text while empty. Don't use it instead of a label. |
+| `disabled` | `disabled` | `boolean` | `false` | Not editable, not focusable and not submitted. |
+| `read-only` | `readOnly` | `boolean` | `false` | Not editable, but focusable and submitted. |
+| `required` | `required` | `boolean` | `false` | The form doesn't submit while it is empty. |
+| `details` | `details` | `string` | — | Help text below the field, linked with `aria-describedby`. |
+| `error` | `error` | `string` | — | An error message below the field. It also marks the field invalid and replaces `details`. |
+| `autocomplete` | `autocomplete` | `string` | — | Browser autofill, as on a native input. Off by default on every field, so suggestions never cover the admin's own menus. Accepts: `on`, `off` or an autofill token (`email`, `name`…). |
+| `tone` | `tone` | `string` | `auto` | Washes the field in a tone. Use `magic` for values AI filled in. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`. |
+| `indicator` | `indicator` | `boolean` | `false` | A small badge in the corner that marks the value as changed or AI-filled. Shows only with a tone. |
+| `indicator-label` | `indicatorLabel` | `string` | — | What the indicator says to screen readers and in its tooltip, such as "Filled by AI". |
+| `loading` | `loading` | `boolean` | `false` | Freezes the element while work runs: it dims under a sheen, ignores input and sets `aria-busy`. |
+| `suggested` | `suggested` | `boolean` | `false` | Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone="magic"`. |
+| `allow` | `allow` | `string` | — | Only these dates can be picked. Accepts: Dates or ranges: `2026-12-01`, `2026-12-01--2026-12-24`, comma separated. |
+| `disallow` | `disallow` | `string` | — | These dates can't be picked. Accepts: Dates or ranges, as `allow`. |
+| `allow-days` | `allowDays` | `string` | — | Only these weekdays can be picked. Accepts: Weekdays: `mon` … `sun`, comma separated. |
+| `disallow-days` | `disallowDays` | `string` | — | These weekdays can't be picked. Accepts: Weekdays, as `allow-days`. |
+| `default-view` | `defaultView` | `string` | — | The month the calendar opens on when there is no value. Accepts: A month: `2026-12`. |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
 | `border-color` | `borderColor` | `string` | — | Sets host CSS custom property --m-tone-border. |
 | `indicator-color` | `indicatorColor` | `string` | — | Sets host CSS custom property --m-tone-badge-fg. |

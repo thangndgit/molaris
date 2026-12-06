@@ -1,6 +1,6 @@
 // molaris-field: what m-select and m-text-field share (details/error line, tone highlight, corner badge,
 // loading sheen). Elements create a FieldController and adopt the "field" sheet.
-import { p, defineSheet, badgeFor } from './core.js';
+import { DESKTOP_QUERY, p, defineSheet, badgeFor } from './core.js';
 import type { ReactiveController } from './context.js';
 import type { MolarisElement } from './element.js';
 import { LOADING_CSS, setLoading } from './loading.js';
@@ -78,15 +78,16 @@ const FIELD_CSS = css`
   }
 
   /* corner badge */
+  /* Touch screens draw fields taller, so the corner badge grows with them (20px, 16px with a fine pointer). */
   .m-badge {
     position: absolute;
-    inset-block-start: -0.375rem;
-    inset-inline-end: -0.375rem;
+    inset-block-start: -0.4375rem;
+    inset-inline-end: -0.4375rem;
     z-index: 1;
     display: grid;
     place-items: center;
-    inline-size: 1rem;
-    block-size: 1rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
     border-radius: 50%;
     color: var(--m-tone-badge-fg);
     background: var(--m-tone-badge-bg);
@@ -98,6 +99,14 @@ const FIELD_CSS = css`
     display: block;
     inline-size: 100%;
     block-size: 100%;
+  }
+  @media ${DESKTOP_QUERY} {
+    .m-badge {
+      inset-block-start: -0.375rem;
+      inset-inline-end: -0.375rem;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
   }
 
   /* required: " *" after the label, as s-* fields render it */
@@ -142,7 +151,8 @@ class FieldController implements ReactiveController {
     const box = host.$('.m-box') as HTMLElement | null;
     const badge = host.$('.m-badge') as HTMLElement | null;
     if (details) this.#renderDetails(details, { error, text: host.str('details'), disabled });
-    if (box && badge) this.#renderTone(box, badge, { disabled, error });
+    // m-checkbox has no badge: it takes a tone and loading, never an indicator.
+    if (box) this.#renderTone(box, badge, { disabled, error });
     this.suggestion.render(host.$('.m-suggestion') as HTMLElement | null, box);
   }
 
@@ -167,7 +177,7 @@ class FieldController implements ReactiveController {
 
   #renderTone(
     box: HTMLElement,
-    badge: HTMLElement,
+    badge: HTMLElement | null,
     { disabled, error }: { disabled: boolean; error: string },
   ): void {
     const host = this.host;
@@ -176,6 +186,7 @@ class FieldController implements ReactiveController {
     box.classList.toggle('toned', tone !== 'auto');
     // Loading freezes the field (see molaris-loading): no hover state, caret or Tab stop until it ends.
     setLoading(box, loading);
+    if (!badge) return;
     const show = tone !== 'auto' && host.flag('indicator') && !disabled && !error;
     badge.hidden = !show;
     badge.innerHTML = show ? badgeFor(tone) : '';

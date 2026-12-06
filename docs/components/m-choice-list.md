@@ -8,15 +8,15 @@ Choice list twin; variant=list is the Index filter menu.
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `label` | `label` | `string` | — |  |
-| `label-accessibility-visibility` | `labelAccessibilityVisibility` | `string` | `visible` |  |
-| `multiple` | `multiple` | `boolean` | — |  |
-| `disabled` | `disabled` | `boolean` | — |  |
-| `name` | `name` | `string` | — |  |
-| `details` | `details` | `string` | — |  |
-| `error` | `error` | `string` | — |  |
-| `variant` | `variant` | `string` | `auto` |  |
-| `enter-hint` | `enterHint` | `string` | — |  |
+| `label` | `label` | `string` | — | The group label (a legend). |
+| `label-accessibility-visibility` | `labelAccessibilityVisibility` | `string` | `visible` | `exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`. |
+| `multiple` | `multiple` | `boolean` | `false` | Checkboxes instead of radio buttons, so several values can be picked. |
+| `disabled` | `disabled` | `boolean` | `false` | Not editable, not focusable and not submitted. |
+| `name` | `name` | `string` | — | The name the value is submitted under in a form. |
+| `details` | `details` | `string` | — | Help text below the field, linked with `aria-describedby`. |
+| `error` | `error` | `string` | — | An error message below the field. It also marks the field invalid and replaces `details`. |
+| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list: rows you move through with the arrow keys and pick with Enter. Accepts: `auto`, `list`. |
+| `enter-hint` | `enterHint` | `string` | — | The key hint shown on the active row in the list variant. |
 
 ## Events
 

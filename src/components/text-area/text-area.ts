@@ -1,11 +1,10 @@
 // molaris-text-area: <m-text-area>, the s-text-area twin. Shows `rows` lines and scrolls inside like
-// s-text-area, keeps its label at rest on touch screens and shows the max-length counter under the text.
+// s-text-area, floats its label on touch screens as m-text-field does, and shows the max-length counter under the text.
 import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, type ControlElement, lengthProps } from '../../internal/input.js';
 
 class MTextArea extends MolarisInputField {
   static control = 'textarea' as const;
-  static floatingLabel = false;
   static counter = 'bottom' as const;
   static props: Record<string, PropDef> = {
     ...MolarisInputField.props,

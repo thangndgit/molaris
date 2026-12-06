@@ -8,7 +8,31 @@
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ATTRS, OVERRIDES } from './docs/attributes.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// The docs site's attribute text (scripts/docs/attributes.js) is the one source: the manifest, jsx.d.ts and
+// docs/components/*.md take each attribute's description, accepted values and default from it, in the same
+// way the site's tables do (an element's own entry wins over the shared one). Values there are HTML.
+const htmlToMd = (html) =>
+  String(html)
+    .replace(/<code>(.*?)<\/code>/g, '`$1`')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+function siteAttrDoc(tag, name) {
+  const shared = ATTRS[name] || {};
+  const own = OVERRIDES[`${tag}:${name}`] || {};
+  const doc = { ...shared, ...own };
+  return {
+    description: doc.desc ? htmlToMd(doc.desc) : undefined,
+    values: doc.values ? htmlToMd(doc.values) : undefined,
+    default: doc.def,
+  };
+}
 
 /** @type {{ tag: string, path: string, className: string, summary: string, slots?: { name: string, description: string }[], behavior?: string[] }[]} */
 const ELEMENTS = [
@@ -441,6 +465,14 @@ function buildDeclaration(entry, ctor) {
       description: `Sets host CSS custom property ${colorProps[name]}.`,
     })),
   ].map((a) => {
+    // Color props keep their "Sets host CSS custom property" text: the docs site recognizes them by it.
+    const site = /^Sets host CSS custom property/.test(a.description || '')
+      ? {}
+      : siteAttrDoc(entry.tag, a.name);
+    if (site.description) a.description = site.description;
+    if (site.values)
+      a.description = [a.description, `Accepts: ${site.values}.`].filter(Boolean).join(' ');
+    if (a.default === undefined && site.default !== undefined) a.default = String(site.default);
     const doc = ATTR_DOCS[a.name];
     if (doc) {
       if (a.default === undefined && doc.default !== undefined) a.default = doc.default;
@@ -590,7 +622,7 @@ function mdForDeclaration(d, behavior = []) {
   const rows = (d.attributes ?? [])
     .map(
       (a) =>
-        `| \`${a.name}\` | \`${a.fieldName}\` | \`${a.type?.text ?? 'string'}\` | ${a.default !== undefined ? `\`${a.default}\`` : '—'} | ${a.description ?? ''} |`,
+        `| \`${a.name}\` | \`${a.fieldName}\` | \`${a.type?.text ?? 'string'}\` | ${a.default !== undefined ? `\`${a.default}\`` : '—'} | ${(a.description ?? '').replace(/\|/g, '\\|')} |`,
     )
     .join('\n');
   const events =

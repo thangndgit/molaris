@@ -86,16 +86,22 @@
   inline-size: min(560px, calc(100vw - 220px));
 }
 .date-range-picker.is-compact .drp-main {
-  inline-size: min(320px, calc(100vw - 32px));
+  /* One month, as wide as the screen allows (to 440px), so the date and time fields show their whole value. */
+  inline-size: min(440px, calc(100vw - 32px));
 }
-.drp-fields {
+/* Dates and times share one grid, so the time fields line up with the date fields above them whatever size
+   the clock button takes (it's larger on touch screens). The times row leaves the clock column empty. */
+.drp-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
 }
-.drp-fields[data-drp-times] {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 32px;
+.drp-fields {
+  display: contents;
+}
+.drp-fields[data-drp-times] > :first-child {
+  grid-column: 1;
 }
 .drp-fields[hidden] {
   display: none;

@@ -20,193 +20,270 @@ import { FieldController, renderLabel } from '../../internal/field.js';
 import { css, html } from '../../internal/literals.js';
 
 const CHECKBOX_CSS = css`
-:host { display: block; }
-.checkbox-field { display: flex; flex-direction: column; color: ${p('color-text', '#303030')}; }
-.choice {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-start;
-  gap: ${p('space-200', '.5rem')};
-  max-inline-size: fit-content;
-  padding-block: ${p('space-300', '.75rem')};
-  border-radius: ${p('border-radius-100', '.25rem')};
-  font-size: ${p('font-size-body-medium', '.8125rem')};
-  line-height: ${p('font-line-height-body-medium', '1.25rem')};
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media ${DESKTOP_QUERY} { .choice { padding-block: ${p('space-100', '.25rem')}; } }
-.choice.has-details { padding-block-end: ${p('space-100', '.25rem')}; }
-.choice.disabled { cursor: default; color: ${p('color-text-disabled', '#b5b5b5')}; }
+  :host {
+    display: block;
+  }
+  .checkbox-field {
+    display: flex;
+    flex-direction: column;
+    color: ${p('color-text', '#303030')};
+  }
+  .choice {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: ${p('space-200', '.5rem')};
+    max-inline-size: fit-content;
+    padding-block: ${p('space-300', '.75rem')};
+    border-radius: ${p('border-radius-100', '.25rem')};
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media ${DESKTOP_QUERY} {
+    .choice {
+      padding-block: ${p('space-100', '.25rem')};
+    }
+  }
+  .choice.has-details {
+    padding-block-end: ${p('space-100', '.25rem')};
+  }
+  .choice.disabled {
+    cursor: default;
+    color: ${p('color-text-disabled', '#b5b5b5')};
+  }
 
-.control {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: none;
-  min-block-size: ${p('font-line-height-body-medium', '1.25rem')};
-}
-/* The native input stays the real control (focus, keyboard, forms, assistive tech); the box draws it. */
-input {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-.box {
-  --c-border: ${p('color-input-border', '#8a8a8a')};
-  --c-bg: ${p('color-bg-surface', '#ffffff')};
-  --c-icon: ${p('color-choice-icon', '#ffffff')};
-  --c-bw: ${p('border-width-0165', '.04125rem')};
-  --s-icon-color§: var(--c-icon);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: ${p('space-500', '1.25rem')};
-  block-size: ${p('space-500', '1.25rem')};
-  background-color: var(--c-bg);
-  box-shadow: inset 0 0 0 var(--c-bw) var(--c-border);
-  border-radius: ${p('border-radius-checkbox', '.25rem')};
-  pointer-events: none;
-  transition:
-    background-color ${p('motion-duration-100', '100ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')},
-    box-shadow ${p('motion-duration-100', '100ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
-}
-@media ${DESKTOP_QUERY} {
-  .box { inline-size: ${p('space-choice-size', '1rem')}; block-size: ${p('space-choice-size', '1rem')}; }
-}
-@media (prefers-reduced-motion: reduce) { .box { transition: none; } }
+  .control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-block-size: ${p('font-line-height-body-medium', '1.25rem')};
+  }
+  /* The native input stays the real control (focus, keyboard, forms, assistive tech); the box draws it. */
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .box {
+    --c-border: ${p('color-input-border', '#8a8a8a')};
+    --c-bg: ${p('color-bg-surface', '#ffffff')};
+    --c-icon: ${p('color-choice-icon', '#ffffff')};
+    --c-bw: ${p('border-width-0165', '.04125rem')};
+    --s-icon-color§: var(--c-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: ${p('space-500', '1.25rem')};
+    block-size: ${p('space-500', '1.25rem')};
+    background-color: var(--c-bg);
+    box-shadow: inset 0 0 0 var(--c-bw) var(--c-border);
+    border-radius: ${p('border-radius-checkbox', '.25rem')};
+    pointer-events: none;
+    transition:
+      background-color ${p('motion-duration-100', '100ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')},
+      box-shadow ${p('motion-duration-100', '100ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .box {
+      inline-size: ${p('space-choice-size', '1rem')};
+      block-size: ${p('space-choice-size', '1rem')};
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .box {
+      transition: none;
+    }
+  }
 
-/* states, in Polaris' order: rest, hover, active, checked, error, disabled */
-.choice:not(.disabled, .error):hover input:not(:checked, :indeterminate) + .box,
-input:not(:checked, :indeterminate, :disabled):focus-visible + .box {
-  --c-border: ${p('color-input-border-hover', '#616161')};
-  --c-bg: ${p('color-input-bg-surface-hover', '#fafafa')};
-}
-input:not(:checked, :indeterminate, :disabled):active + .box {
-  --c-border: ${p('color-choice-bg-checked', '#303030')};
-  --c-bw: ${p('border-width-050', '.125rem')};
-}
-input:is(:checked, :indeterminate):not(:disabled) + .box {
-  --c-border: ${p('color-choice-bg-checked', '#303030')};
-  --c-bg: ${p('color-choice-bg-checked', '#303030')};
-  border-radius: ${p('border-radius-checkbox-checked', '.25rem')};
-}
-.choice:not(.disabled, .error):hover input:is(:checked, :indeterminate) + .box {
-  --c-border: ${p('color-choice-bg-checked-hover', '#1a1a1a')};
-  --c-bg: ${p('color-choice-bg-checked-hover', '#1a1a1a')};
-}
+  /* states, in Polaris' order: rest, hover, active, checked, error, disabled */
+  .choice:not(.disabled, .error):hover input:not(:checked, :indeterminate) + .box,
+  input:not(:checked, :indeterminate, :disabled):focus-visible + .box {
+    --c-border: ${p('color-input-border-hover', '#616161')};
+    --c-bg: ${p('color-input-bg-surface-hover', '#fafafa')};
+  }
+  input:not(:checked, :indeterminate, :disabled):active + .box {
+    --c-border: ${p('color-choice-bg-checked', '#303030')};
+    --c-bw: ${p('border-width-050', '.125rem')};
+  }
+  input:is(:checked, :indeterminate):not(:disabled) + .box {
+    --c-border: ${p('color-choice-bg-checked', '#303030')};
+    --c-bg: ${p('color-choice-bg-checked', '#303030')};
+    border-radius: ${p('border-radius-checkbox-checked', '.25rem')};
+  }
+  .choice:not(.disabled, .error):hover input:is(:checked, :indeterminate) + .box {
+    --c-border: ${p('color-choice-bg-checked-hover', '#1a1a1a')};
+    --c-bg: ${p('color-choice-bg-checked-hover', '#1a1a1a')};
+  }
 
-/* Molaris tone: the empty box takes the tone's wash and border, the checked fill its accent. */
-.choice.toned:not(.error, .disabled) input:not(:checked, :indeterminate) + .box {
-  --c-border: var(--m-tone-border);
-  --c-bg: var(--m-tone-field-bg);
-}
-.choice.toned:not(.error, .disabled, .loading):hover input:not(:checked, :indeterminate) + .box {
-  --c-bg: var(--m-tone-field-bg-hover);
-}
-.choice.toned:not(.error, .disabled) input:not(:checked, :indeterminate):active + .box {
-  --c-border: var(--m-tone-accent);
-}
-.choice.toned:not(.error, .disabled) input:is(:checked, :indeterminate) + .box {
-  --c-border: var(--m-tone-accent);
-  --c-bg: var(--m-tone-accent);
-  --c-icon: var(--m-tone-on-accent);
-}
-.choice.toned:not(.error, .disabled, .loading):hover input:is(:checked, :indeterminate) + .box {
-  --c-border: color-mix(in srgb, var(--m-tone-accent) 85%, #000);
-  --c-bg: color-mix(in srgb, var(--m-tone-accent) 85%, #000);
-}
+  /* Molaris tone: the empty box takes the tone's wash and border, the checked fill its accent. */
+  .choice.toned:not(.error, .disabled) input:not(:checked, :indeterminate) + .box {
+    --c-border: var(--m-tone-border);
+    --c-bg: var(--m-tone-field-bg);
+  }
+  .choice.toned:not(.error, .disabled, .loading):hover input:not(:checked, :indeterminate) + .box {
+    --c-bg: var(--m-tone-field-bg-hover);
+  }
+  .choice.toned:not(.error, .disabled) input:not(:checked, :indeterminate):active + .box {
+    --c-border: var(--m-tone-accent);
+  }
+  .choice.toned:not(.error, .disabled) input:is(:checked, :indeterminate) + .box {
+    --c-border: var(--m-tone-accent);
+    --c-bg: var(--m-tone-accent);
+    --c-icon: var(--m-tone-on-accent);
+  }
+  .choice.toned:not(.error, .disabled, .loading):hover input:is(:checked, :indeterminate) + .box {
+    --c-border: color-mix(in srgb, var(--m-tone-accent) 85%, #000);
+    --c-bg: color-mix(in srgb, var(--m-tone-accent) 85%, #000);
+  }
 
-.error input:not(:checked, :indeterminate) + .box {
-  --c-border: ${p('color-border-critical-secondary', '#8e0b21')};
-  --c-bg: ${p('color-input-bg-surface-error', '#fee8eb')};
-}
-.error:hover input:not(:checked, :indeterminate) + .box {
-  --c-bg: ${p('color-bg-surface-critical-hover', '#fee1e6')};
-}
-.error input:is(:checked, :indeterminate) + .box {
-  --c-border: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
-  --c-bg: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
-  --c-icon: ${p('color-choice-icon-critical', '#fffafb')};
-}
-input:disabled + .box {
-  --c-border: transparent;
-  --c-bg: ${p('color-choice-bg-surface-disabled', 'rgba(0,0,0,.08)')};
-  --c-icon: ${p('color-choice-icon-disabled', '#ffffff')};
-  transition: none;
-}
+  .error input:not(:checked, :indeterminate) + .box {
+    --c-border: ${p('color-border-critical-secondary', '#8e0b21')};
+    --c-bg: ${p('color-input-bg-surface-error', '#fee8eb')};
+  }
+  .error:hover input:not(:checked, :indeterminate) + .box {
+    --c-bg: ${p('color-bg-surface-critical-hover', '#fee1e6')};
+  }
+  .error input:is(:checked, :indeterminate) + .box {
+    --c-border: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
+    --c-bg: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
+    --c-icon: ${p('color-choice-icon-critical', '#fffafb')};
+  }
+  input:disabled + .box {
+    --c-border: transparent;
+    --c-bg: ${p('color-choice-bg-surface-disabled', 'rgba(0,0,0,.08)')};
+    --c-icon: ${p('color-choice-icon-disabled', '#ffffff')};
+    transition: none;
+  }
 
-input:focus-visible + .box {
-  outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
-  outline-offset: ${p('space-050', '.125rem')};
-}
-input:is(:checked, :indeterminate):focus-visible + .box { outline-offset: ${p('space-025', '.0625rem')}; }
+  input:focus-visible + .box {
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: ${p('space-050', '.125rem')};
+  }
+  input:is(:checked, :indeterminate):focus-visible + .box {
+    outline-offset: ${p('space-025', '.0625rem')};
+  }
 
-/* the check draws itself in when it turns on */
-.check { display: block; inline-size: 100%; block-size: 100%; }
-.check path {
-  fill: none;
-  stroke: var(--c-icon);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 12;
-  stroke-dashoffset: 12;
-}
-input:checked:not(:indeterminate) + .box .check path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset ${p('motion-duration-150', '150ms')} linear;
-}
-.minus { display: none; }
-input:indeterminate + .box .check { display: none; }
-input:indeterminate + .box .minus { display: inline-flex; }
-@media (prefers-reduced-motion: reduce) { input:checked + .box .check path { transition: none; } }
-@media (forced-colors: active) {
-  .box { border: ${p('border-width-050', '.125rem')} solid transparent; }
-  .check path { stroke: CanvasText; }
-}
+  /* the check draws itself in when it turns on */
+  .check {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .check path {
+    fill: none;
+    stroke: var(--c-icon);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 12;
+    stroke-dashoffset: 12;
+  }
+  input:checked:not(:indeterminate) + .box .check path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset ${p('motion-duration-150', '150ms')} linear;
+  }
+  .minus {
+    display: none;
+  }
+  input:indeterminate + .box .check {
+    display: none;
+  }
+  input:indeterminate + .box .minus {
+    display: inline-flex;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    input:checked + .box .check path {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .box {
+      border: ${p('border-width-050', '.125rem')} solid transparent;
+    }
+    .check path {
+      stroke: CanvasText;
+    }
+  }
 
-.label-text { overflow-wrap: anywhere; }
-/* details and error line up with the label, not the box */
-.field-details { padding-inline-start: calc(${p('space-500', '1.25rem')} + ${p('space-200', '.5rem')}); }
-@media ${DESKTOP_QUERY} {
-  .field-details { padding-inline-start: calc(${p('space-choice-size', '1rem')} + ${p('space-200', '.5rem')}); }
-}
-/* The row is the field's m-box so the shared field code can lock it while loading. The tone shows on the box,
+  .label-text {
+    overflow-wrap: anywhere;
+  }
+  /* details and error line up with the label, not the box */
+  .field-details {
+    padding-inline-start: calc(${p('space-500', '1.25rem')} + ${p('space-200', '.5rem')});
+  }
+  @media ${DESKTOP_QUERY} {
+    .field-details {
+      padding-inline-start: calc(${p('space-choice-size', '1rem')} + ${p('space-200', '.5rem')});
+    }
+  }
+  /* The row is the field's m-box so the shared field code can lock it while loading. The tone shows on the box,
    never as a field wash or border around the row (the shared field sheet paints those on text fields). */
-.choice.m-box.toned { background-color: transparent !important; box-shadow: none !important; }
+  .choice.m-box.toned {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
 
-/* Loading: no sheen over the row (it reads as a broken highlight on a small control). The box turns into a small
+  /* Loading: no sheen over the row (it reads as a broken highlight on a small control). The box turns into a small
    spinner, in the tone's accent when toned, and the label goes secondary. The row stays inert (aria-busy). */
-.choice.m-box.loading::after { content: none; }
-.choice.m-box.loading > .label-text { opacity: 1; color: ${p('color-text-secondary', 'rgba(97,97,97,1)')}; }
-.choice.m-box.loading > .control { opacity: 1; }
-.choice.loading .box,
-.choice.loading input:is(:checked, :indeterminate) + .box {
-  position: relative;
-  background-color: transparent;
-  box-shadow: none;
-}
-.choice.loading .box > * { visibility: hidden; }
-.choice.loading .box::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  border: 2px solid ${p('color-border', 'rgba(227,227,227,1)')};
-  border-block-start-color: ${p('color-icon', 'rgba(74,74,74,1)')};
-  animation: m-checkbox-spin .7s linear infinite;
-}
-.choice.loading.toned .box::before { border-block-start-color: var(--m-tone-accent); }
-@keyframes m-checkbox-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) {
-  .choice.loading .box::before { animation: m-checkbox-pulse 1.4s ease-in-out infinite alternate; }
-}
-@keyframes m-checkbox-pulse { from { opacity: .35; } to { opacity: 1; } }
+  .choice.m-box.loading::after {
+    content: none;
+  }
+  .choice.m-box.loading > .label-text {
+    opacity: 1;
+    color: ${p('color-text-secondary', 'rgba(97,97,97,1)')};
+  }
+  .choice.m-box.loading > .control {
+    opacity: 1;
+  }
+  .choice.loading .box,
+  .choice.loading input:is(:checked, :indeterminate) + .box {
+    position: relative;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .choice.loading .box > * {
+    visibility: hidden;
+  }
+  .choice.loading .box::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    border: 2px solid ${p('color-border', 'rgba(227,227,227,1)')};
+    border-block-start-color: ${p('color-icon', 'rgba(74,74,74,1)')};
+    animation: m-checkbox-spin 0.7s linear infinite;
+  }
+  .choice.loading.toned .box::before {
+    border-block-start-color: var(--m-tone-accent);
+  }
+  @keyframes m-checkbox-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .choice.loading .box::before {
+      animation: m-checkbox-pulse 1.4s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes m-checkbox-pulse {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 `;
 defineSheet('checkbox', () => CHECKBOX_CSS);
 
@@ -214,18 +291,18 @@ defineSheet('checkbox', () => CHECKBOX_CSS);
 const CHECK_SVG =
   '<svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8.25 6.75 10.5 11.5 5.5"/></svg>';
 
-const template = html`
-  <div class="checkbox-field">
-    <label class="choice m-box" part="choice">
-      <span class="control">
-        <input id="control" type="checkbox" aria-describedby="details">
-        <span class="box" part="box">${CHECK_SVG}<s-icon class="minus" type="minus" size="small"></s-icon></span>
-      </span>
-      <span class="label-text" part="label"></span>
-      <span class="m-badge" hidden></span>
-    </label>
-    <div class="field-details" id="details" part="details" hidden></div>
-  </div>`;
+const template = html` <div class="checkbox-field">
+  <label class="choice m-box" part="choice">
+    <span class="control">
+      <input id="control" type="checkbox" aria-describedby="details" />
+      <span class="box" part="box"
+        >${CHECK_SVG}<s-icon class="minus" type="minus" size="small"></s-icon
+      ></span>
+    </span>
+    <span class="label-text" part="label"></span>
+  </label>
+  <div class="field-details" id="details" part="details" hidden></div>
+</div>`;
 
 class MCheckbox extends MolarisElement {
   static formAssociated = true;

@@ -57,6 +57,7 @@ const polarisProps = JSON.parse(
 const href = {
   home: './',
   gettingStarted: 'getting-started.html',
+  ai: 'ai.html',
   concepts: 'concepts.html',
   components: 'components.html',
   patterns: 'patterns.html',
@@ -113,6 +114,17 @@ const searchIndex = [
     kind: 'Getting started',
     href: `${href.gettingStarted}#${id}`,
   })),
+  {
+    title: 'Use with AI',
+    kind: 'Guide',
+    href: href.ai,
+    text: 'ai llm chatgpt claude cursor copilot agent agents.md mcp llms.txt prompt markdown',
+  },
+  ...P.ai.toc.map(([id, t]) => ({
+    title: t,
+    kind: 'Use with AI',
+    href: `${href.ai}#${id}`,
+  })),
   { title: 'Concepts', kind: 'Guide', href: href.concepts },
   ...P.concepts.toc.map(([id, t]) => ({
     title: t,
@@ -150,6 +162,8 @@ function docsPage(current, p) {
     side: L.docsSide(current, comps, C),
     body: p.body,
     toc: p.toc,
+    next: L.nextPage(current, C),
+    prev: L.prevPage(current, C),
   });
 }
 
@@ -252,6 +266,16 @@ const pages = {
     'getting-started',
     docsPage('getting-started', P.gettingStarted),
   ),
+  'ai.html': page(
+    {
+      title: 'Use with AI · Molaris',
+      description:
+        'Give ChatGPT, Claude or your coding agent the Molaris docs: llms.txt, Markdown pages, AGENTS.md rules, an MCP server and prompts that work.',
+      live: false,
+    },
+    'ai',
+    docsPage('ai', P.ai),
+  ),
   'concepts.html': page(
     {
       title: 'Concepts · Molaris',
@@ -305,8 +329,26 @@ for (const [slug, group] of Object.entries(P.componentGroups || {})) {
   );
 }
 
+// For crawlers and AI agents: the page's address, its Markdown twin and the site's llms.txt (build-llms.mjs
+// writes both after vite build).
+const SITE = pkg.homepage.replace(/\/?$/, '/');
+const agentLinks = (name) =>
+  [
+    `<link rel="canonical" href="${SITE}${name === 'index.html' ? '' : name}">`,
+    name === 'index.html'
+      ? ''
+      : `<link rel="alternate" type="text/markdown" href="${SITE}${name.replace(/\.html$/, '.md')}">`,
+    `<link rel="describedby" type="text/plain" href="${SITE}llms.txt">`,
+  ]
+    .filter(Boolean)
+    .map((tag) => `  ${tag}\n`)
+    .join('');
+
 for (const [name, html] of Object.entries(pages)) {
-  writeFileSync(resolve(outDir, name), html);
+  writeFileSync(
+    resolve(outDir, name),
+    html.replace('</head>', () => `${agentLinks(name)}</head>`),
+  );
 }
 
 writePlaygroundAssets();

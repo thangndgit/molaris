@@ -1,6 +1,6 @@
 {
   "name": "@matitmui/molaris",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Companion m-* web components for Shopify Polaris \u2014 magic tone, indicators, loading, popovers, and Index-style search filters.",
   "license": "MIT",
   "author": "matitmui",
@@ -35,7 +35,7 @@
   "scripts": {
     "build": "npm run build:lib && npm run build:docs",
     "build:lib": "vite build && vite build --config vite.esm.config.ts && tsc -p tsconfig.build.json && npm run generate:types",
-    "build:docs": "node scripts/build-docs-site.mjs && vite build --config vite.docs.config.ts && node scripts/build-docs-site.mjs --copy-static && node scripts/copy-api-docs.mjs",
+    "build:docs": "node scripts/build-docs-site.mjs && vite build --config vite.docs.config.ts && node scripts/build-docs-site.mjs --copy-static && node scripts/copy-api-docs.mjs && node scripts/build-llms.mjs",
     "generate:types": "node scripts/generate-types.mjs",
     "dev": "node scripts/build-docs-site.mjs && vite --config vite.docs.config.ts",
     "test": "vitest run",

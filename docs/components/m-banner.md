@@ -8,9 +8,9 @@ Status banner with optional dismiss and secondary actions.
 
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
-| `tone` | `tone` | `string` | — |  |
-| `heading` | `heading` | `string` | — |  |
-| `dismissible` | `dismissible` | `boolean` | — |  |
+| `tone` | `tone` | `string` | `auto` | The color and icon. `critical` also makes it an alert. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a registered tone. |
+| `heading` | `heading` | `string` | — | The bold first line. |
+| `dismissible` | `dismissible` | `boolean` | `false` | Adds a close button. Closing fires `dismiss`, which you can cancel. |
 
 ## Events
 

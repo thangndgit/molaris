@@ -2413,6 +2413,13 @@ export const PRESETS = {
         'Shared behavior: alpha adds a transparency slider to the picker and keeps 8-digit hex values. Molaris shows the checkerboard under a see-through swatch.',
       values: { alpha: true, value: '#8051FFB3' },
     },
+    {
+      id: 'eyedropper',
+      label: 'With eyedropper',
+      about:
+        'Molaris only: eyedropper adds a button that picks a color from anywhere on the screen. It needs the EyeDropper API (Chrome and Edge on desktop) and stays hidden elsewhere. Polaris color fields have no eyedropper.',
+      values: { eyedropper: true },
+    },
   ],
   'date-field': [
     ...fieldPresets('Enter a date', 'Scheduled by AI'),

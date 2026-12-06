@@ -9,7 +9,7 @@
 |                |                                                                        |
 | -------------- | ---------------------------------------------------------------------- |
 | **Package**    | [`@matitmui/molaris`](https://www.npmjs.com/package/@matitmui/molaris) |
-| **Version**    | `1.0.3`                                                                |
+| **Version**    | `1.0.4`                                                                |
 | **License**    | MIT                                                                    |
 | **Peer**       | Shopify `polaris-2.js` on the page (not bundled)                       |
 | **Playground** | **[Live demo →](https://thangndgit.github.io/molaris/)**               |
@@ -57,7 +57,7 @@ Load Polaris first, then Molaris:
 ```html
 <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
 <script
-  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.3/dist/molaris.js"
+  src="https://cdn.jsdelivr.net/npm/@matitmui/molaris@1.0.4/dist/molaris.js"
   crossorigin="anonymous"
 ></script>
 

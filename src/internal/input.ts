@@ -368,6 +368,16 @@ const INPUT_FIELD_CSS = css`
   .multiline .prefix-suffix-wrapper {
     align-items: flex-start;
   }
+  /* Touch screens put the label inside the box. The box has no block padding (the textarea carries it), so the
+     label brings its own top space, as far from the edge as m-text-field's, and the text starts right under it.
+     Empty, without a placeholder and unfocused, the label drops as far as m-text-field's (s-text-area shares
+     s-text-field's translateY(66%)). */
+  .input-wrapper.multiline .label.inside:not([hidden]) {
+    margin-block-start: ${p('space-300', '.75rem')};
+  }
+  .input-wrapper.multiline .content:has(> .label.inside:not([hidden])) textarea {
+    padding-block: 0 ${p('space-300', '.75rem')};
+  }
   .counter-bottom {
     align-self: flex-end;
     color: ${p('color-text-secondary', '#616161')};

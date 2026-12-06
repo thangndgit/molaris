@@ -37,7 +37,8 @@ export function hlJs(src) {
   }
   return out + esc(src.slice(last));
 }
-export const hl = (src, lang) => (lang === 'html' || lang === 'jsx' ? hlHtml(src) : hlJs(src));
+export const hl = (src, lang) =>
+  lang === 'text' ? esc(src) : lang === 'html' || lang === 'jsx' ? hlHtml(src) : hlJs(src);
 
 /** A dark code block, with an optional file / language label. */
 export const code = (src, lang = 'html', label = '') =>
@@ -109,7 +110,7 @@ export function componentData(cem, polarisProps, ABOUT, GROUPS) {
         let origin = pk ? 'shared' : 'molaris';
         let note = color
           ? a.description.replace('Sets host CSS custom property', 'Sets').replace(/\.$/, '')
-          : a.description || '';
+          : (a.description || '').replace(/\s*Accepts: [^]*$/, '');
         if (pk && a.name === 'tone' && !PLAIN_TONE.has(key) && !/magic/.test(pprops[pk]))
           note = note || '<code>magic</code> is a Molaris value';
         return {
@@ -154,6 +155,30 @@ export function componentData(cem, polarisProps, ABOUT, GROUPS) {
   return list.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
 
+// ---- AGENTS.md ---------------------------------------------------------------------------------------------------
+// The project rules readers drop into their repo for coding agents. One text for the Use with AI page and the
+// AGENTS.md file the docs site publishes (build-llms.mjs). Short on purpose: agents read it in every
+// conversation, and it links to the docs for the details.
+export function agentRules({ VERSION, CDN, POLARIS, SITE }) {
+  return `# Molaris
+
+This project uses Molaris (@matitmui/molaris ${VERSION}): m-* web components that run next to Shopify Polaris web components (s-*).
+Docs for agents: ${SITE}llms.txt. All docs in one file: ${SITE}llms-full.txt. API: ${SITE}custom-elements.json
+
+## Rules
+- Load Polaris before Molaris: \`<script src="${POLARIS}"></script>\`, then \`<script src="${CDN}" crossorigin="anonymous"></script>\`, or \`import '@matitmui/molaris';\` once in the app entry.
+- Use the Polaris s-* element when it does what you need. Switch to its m-* twin only for what Molaris adds: tone="magic", indicator, loading, suggested, filter chips in m-search-field, m-popover, m-select-trigger.
+- An m-* element takes the same attributes, slots and events as its s-* twin. Never invent attributes: check ${SITE}api/<tag>.md or custom-elements.json.
+- Values AI wrote: set tone="magic" and add indicator. When the user should accept or dismiss a value, set suggested, or call el.suggest(value) to keep the old value for dismiss.
+- Handle suggestionaccept and suggestiondismiss. They don't fire input or change. Editing a suggested value accepts it.
+- loading makes an element inert while work runs. Remove it when the work ends, also when it fails.
+- React: use the elements in JSX with no wrappers, read values from event.currentTarget.value, and add "types": ["@matitmui/molaris/jsx"] to tsconfig.json.
+- Await Molaris.ready before measuring elements.
+- Don't subclass, restyle or patch Polaris or Molaris internals. Use attributes and slots.
+- Pin the Molaris version in production URLs.
+`;
+}
+
 // ---- page shell -----------------------------------------------------------------------------------------------
 function mainNav(C) {
   const h = C.href;
@@ -182,6 +207,8 @@ export function head({ title, description, live }, C, assets) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta name="theme-color" content="#ffffff">
+  <!-- Faster page changes: links the reader is about to open (hover ~200ms or press) are prerendered. -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [download], [href^='#']"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -246,6 +273,7 @@ export function footer(searchIndex, C, assets) {
       </div>
       <div><h4>Docs</h4><ul>
         <li><a href="${h.gettingStarted}">Getting started</a></li>
+        <li><a href="${h.ai}">Use with AI</a></li>
         <li><a href="${h.concepts}">Concepts</a></li>
         <li><a href="${h.components}">Components</a></li>
         <li><a href="${h.patterns}">Patterns</a></li>
@@ -285,10 +313,71 @@ export const h3 = (id, text) =>
   `<h3 id="${id}">${text}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h3>`;
 
 /** Docs layout: sidebar, article, and an optional table of contents. */
-export function docs({ side, body, toc }) {
+// Reading order: Getting started, Concepts, Components, each component group, Patterns, then the Playground.
+function readingOrder(C) {
+  const groups = C.GROUPS.map(([name, keys]) => {
+    const tags = keys.map((key) => `m-${key}`);
+    const list =
+      tags.length > 2
+        ? `${tags.slice(0, 2).join(', ')} and ${tags.length - 2} more`
+        : tags.join(' and ');
+    return [`group:${groupSlug(name)}`, name, C.href.group(groupSlug(name)), list];
+  });
+  const order = [
+    [
+      'getting-started',
+      'Getting started',
+      C.href.gettingStarted,
+      'Install Molaris and use your first element.',
+    ],
+    ['ai', 'Use with AI', C.href.ai, 'Give ChatGPT, Claude or your coding agent the Molaris docs.'],
+    [
+      'concepts',
+      'Concepts',
+      C.href.concepts,
+      'Parity, field states, suggestions, tones and tokens.',
+    ],
+    [
+      'components',
+      'Components',
+      C.href.components,
+      'Every element with live examples and its API.',
+    ],
+    ...groups,
+    ['patterns', 'Patterns', C.href.patterns, 'Whole screens built from Molaris and Polaris.'],
+    [
+      'playground',
+      'Playground',
+      C.href.playground,
+      'Compare every prop with Polaris, side by side.',
+    ],
+  ];
+  return order;
+}
+
+// The page `step` places from `current` in reading order; null past either end or outside the order.
+function pageAt(current, C, step) {
+  const order = readingOrder(C);
+  const at = order.findIndex(([id]) => id === current);
+  const page = at < 0 ? null : order[at + step];
+  return page ? { title: page[1], href: page[2], text: page[3] } : null;
+}
+export const nextPage = (current, C) => pageAt(current, C, 1);
+export const prevPage = (current, C) => pageAt(current, C, -1);
+
+export function docs({ side, body, toc, next, prev }) {
+  const link = (page, kind, kicker) =>
+    page
+      ? `<a class="page-nav-${kind}" href="${page.href}"><span class="page-nav-kicker">${kicker}</span><span class="page-nav-title">${kind === 'prev' ? `<span class="page-nav-arrow">${icon('arrow', 18)}</span>` : ''}${page.title}${kind === 'next' ? `<span class="page-nav-arrow">${icon('arrow', 18)}</span>` : ''}</span></a>`
+      : '';
+  const nextLink =
+    next || prev
+      ? `
+<nav class="page-nav" aria-label="Previous and next pages">${link(prev, 'prev', 'Previous')}${link(next, 'next', 'Next')}</nav>`
+      : '';
   return `<div class="wrap docs${toc ? '' : ' docs-nosub'}">
   <aside class="side" aria-label="Docs">${side}</aside>
-  <article class="article">${body}</article>${
+  <article class="article">${body}${nextLink}</article>${
     toc
       ? `
   <nav class="toc" aria-label="On this page"><h4>On this page</h4>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>`
@@ -346,7 +435,7 @@ export function docsSide(current, comps, C) {
   const count = (n) => `<span class="side-count">${n}</span>`;
   // Sections fold: the one holding the current page opens, the others show one line. molaris-docs.js remembers
   // what the reader opens or closes, and opens the group of the component in view.
-  const guidePages = ['getting-started', 'concepts', 'changelog', 'playground'];
+  const guidePages = ['getting-started', 'ai', 'concepts', 'changelog', 'playground'];
   const sectionFor = guidePages.includes(current)
     ? 'guide'
     : String(current).startsWith('group:')
@@ -359,8 +448,8 @@ export function docsSide(current, comps, C) {
   const guide = section(
     'guide',
     '<span class="side-sec-title">Guide</span>',
-    4,
-    `${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}`,
+    5,
+    `${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.ai, 'Use with AI', 'ai')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}`,
   );
   const components = section(
     'components',

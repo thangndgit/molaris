@@ -1,4 +1,5 @@
-import { describe, expect, it, beforeAll } from 'vitest';
+import { describe, expect, it, beforeAll, beforeEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { define } from '../../index.js';
 
 type PopoverEl = HTMLElement & {
@@ -61,8 +62,19 @@ describe('m-popover trigger="hover"', () => {
       ? new PointerEvent(type, { pointerType })
       : Object.assign(new Event(type), { pointerType });
 
+  // Closing checks :hover, which follows the real pointer, not synthetic events: park it in a corner,
+  // away from the thumb.
+  beforeEach(async () => {
+    const corner = document.createElement('div');
+    corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 8px; height: 8px;';
+    document.body.append(corner);
+    await userEvent.hover(corner);
+    corner.remove();
+  });
+
   function setup(extra = '') {
     const thumb = document.createElement('div');
+    thumb.style.cssText = 'position: fixed; left: 0; top: 0;';
     thumb.innerHTML = `<span>Thumb</span><m-popover trigger="hover" show-delay="20" hide-delay="20" ${extra}>Card</m-popover>`;
     document.body.append(thumb);
     return { thumb, el: thumb.querySelector('m-popover') as PopoverEl };

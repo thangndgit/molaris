@@ -35,7 +35,7 @@ No breaking changes. Update the CDN or npm version, then remove workarounds you 
 
 Behavior source of truth is `molaris-seed/` (v0.8.0). The TypeScript library mirrors seed unless packaging/tooling requires otherwise.
 
-## Seed sync (`molaris-seed` → library `1.0.4`)
+## Seed sync (`molaris-seed` → library `1.0.5`)
 
 | Change                    | Before (library)                        | After                                                        | Why                      |
 | ------------------------- | --------------------------------------- | ------------------------------------------------------------ | ------------------------ |

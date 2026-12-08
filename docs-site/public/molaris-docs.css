@@ -50,7 +50,8 @@ body:where(.docs-page) {
 :where(.docs-page, .hd, .sd) a {
   color: inherit;
 }
-:where(.docs-page, .hd, .sd) :focus-visible {
+/* m-tab draws its own rounded ring; m-choice-list rings its active row. */
+:where(.docs-page, .hd, .sd) :focus-visible:not(m-tab, m-choice-list) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
@@ -382,19 +383,41 @@ body:where(.docs-page) {
 .code-head ~ .copy {
   top: 5px;
 }
-.tk-tag {
+/* Code is highlighted in the browser (molaris-docs.js). Until then it is blurred, so plain code never flashes;
+   if the script never runs, it shows plainly after 1.2s. */
+pre code[data-lang] {
+  transition:
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+pre code[data-lang]:not([data-hl]) {
+  filter: blur(4px);
+  opacity: 0.5;
+  animation: code-unblur 0s 1.2s forwards;
+}
+@keyframes code-unblur {
+  to {
+    filter: none;
+    opacity: 1;
+  }
+}
+/* Highlighted tokens: t tag, a attribute, s string, c comment, k keyword. */
+pre i {
+  font-style: normal;
+}
+pre i.t {
   color: #f08d6c;
 }
-.tk-attr {
+pre i.a {
   color: #c9b6ff;
 }
-.tk-str {
+pre i.s {
   color: #a6d98a;
 }
-.tk-com {
+pre i.c {
   color: #7b7b76;
 }
-.tk-kw {
+pre i.k {
   color: #78b7ff;
 }
 .install {
@@ -715,24 +738,6 @@ body:where(.docs-page) {
     gap: 28px;
   }
 }
-.demo-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.demo-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.demo-clamp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  inline-size: 220px;
-}
 
 .comp-grid {
   display: grid;
@@ -898,20 +903,6 @@ body:where(.docs-page) {
   color: var(--ink-3);
   font-size: 13px;
   line-height: 1.45;
-}
-.g-pop {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-}
-.g-pop-card {
-  width: 190px;
-  padding: 0;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow:
-    0 4px 16px -4px rgba(0, 0, 0, 0.16),
-    0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 @media (max-width: 560px) {
   .gallery {
@@ -2011,9 +2002,9 @@ table.table-prose {
   width: 100%;
   max-width: 560px;
 }
-/* A form or a group of controls in a card, like the admin. s-section may not have a box of its own, so the
-   stage's single full-width column carries the width. */
-.demo-stage.demo-stage:has(> :is(s-section, m-card)) {
+/* A form or a group of controls in a card, like the admin, also a stack of cards. s-section may not have a box
+   of its own, so the stage's single full-width column carries the width. */
+.demo-stage.demo-stage:has(> :is(s-section, m-card), > s-stack > :is(s-section, m-card)) {
   justify-items: stretch;
   grid-template-columns: minmax(0, 560px);
 }
@@ -2861,18 +2852,6 @@ pre {
 .bento .feature.is-half .feature-demo > :not(m-popover) {
   max-width: none;
 }
-.demo-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  width: min(100%, 520px);
-  align-items: center;
-}
-@media (max-width: 640px) {
-  .demo-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Built on Polaris: editorial, the title stays while the rows scroll; then a band of huge numbers. */
 .editorial {
@@ -3190,21 +3169,6 @@ pre {
 }
 .bento.is-3row {
   grid-auto-rows: minmax(clamp(200px, 24vh, 260px), auto);
-}
-.demo-lines {
-  display: grid;
-  gap: 10px;
-  inline-size: 100%;
-}
-.demo-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-}
-.demo-line > m-link {
-  flex: 1 1 0;
-  min-inline-size: 0;
 }
 .bento .feature-demo > m-card {
   max-width: 260px;
@@ -3558,47 +3522,6 @@ pre {
 }
 
 /* Home: hover card tile. A thumbnail opens a small product card on hover or focus. */
-.demo-hover {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.demo-hover-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  text-align: start;
-}
-.demo-thumb {
-  flex: none;
-  display: block;
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: 10px;
-  background: linear-gradient(150deg, #e9dcc4, #c9b48f);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
-}
-.demo-thumb:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.demo-thumb.is-lg {
-  inline-size: 64px;
-  block-size: 64px;
-  border-radius: 8px;
-}
-.demo-hover-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  min-inline-size: 240px;
-}
-.demo-hover-card s-badge {
-  justify-self: start;
-  margin-top: 4px;
-}
 
 /* ==== Stacked sections (home) ===========================================================================
    Each section sticks under the header and holds for --dwell of scrolling, then the next slides over it like a
@@ -3924,88 +3847,20 @@ a:hover .ext {
   }
 }
 
-/* Home: the select trigger's swatch, and the popovers tile that holds two demos side by side. */
+/* A color dot. Polaris has no swatch element and s-box takes no custom color, so this one stays CSS. */
 .demo-swatch {
   display: block;
   inline-size: 1rem;
   block-size: 1rem;
   border-radius: 50%;
+  background: var(--color);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
-/* Home: the brand color modal. Tiles are plain buttons, so hover and the pick share one look: an ink ring. */
-.demo-palette {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.demo-palette-tile {
-  all: unset;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 10px;
-  min-inline-size: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #e3e3e3;
-  text-align: start;
-  cursor: pointer;
-  transition: box-shadow 0.15s ease;
-}
-.demo-palette-tile:hover,
-.demo-palette-tile[data-selected] {
-  box-shadow: inset 0 0 0 2px #303030;
-}
-.demo-palette-tile:focus-visible {
-  outline: 2px solid #005bd3;
-  outline-offset: 2px;
-}
-.demo-palette-tile s-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.demo-palette-dot {
-  grid-row: span 2;
-  display: block;
+.demo-swatch.is-large {
   inline-size: 28px;
   block-size: 28px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-}
-.demo-brand-preview {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #f7f7f7;
-}
-@media (max-width: 520px) {
-  .demo-palette {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .demo-palette-tile {
-    transition: none;
-  }
 }
 
-.demo-pair.is-popovers {
-  align-items: center;
-  gap: 24px;
-  width: auto;
-}
-.demo-stack {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
-.demo-hover-card .demo-thumb {
-  cursor: auto;
-}
 /* room for the outline past the last glyph (the period), given back with a negative margin so spacing stays */
 .flip-word {
   padding-inline: 0.02em 0.12em;
@@ -4020,8 +3875,7 @@ a:hover .ext {
 /* Phones: every bento demo fills its card like the wide ones, so no card looks padded and its component small. */
 @media (max-width: 640px) {
   .bento .feature-demo > :not(m-popover),
-  .bento .feature-demo > m-card,
-  .demo-pair.is-popovers {
+  .bento .feature-demo > m-card {
     width: 100%;
     max-width: none;
   }

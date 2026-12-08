@@ -4,6 +4,49 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  // ---- code highlighting --------------------------------------------------------------------------------
+  // Templates carry plain code with its language in data-lang; it's colored here, before anything else, so a
+  // page is highlighted by the time it shows (prerendered pages run this too). Tokens are <i> elements with
+  // one-letter classes: t tag, a attribute, s string, c comment, k keyword. The CSS blurs code until data-hl
+  // is set, and shows it plainly after a moment if this never runs.
+  const escapeCode = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function highlightMarkup(src) {
+    let out = '';
+    let last = 0;
+    for (const m of src.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g)) {
+      out += escapeCode(src.slice(last, m.index));
+      const attrs = m[3].replace(
+        /([^\s=]+)(?:(=)("[^"]*"|\{[^}]*\}))?/g,
+        (all, name, eq, val) =>
+          `<i class="a">${escapeCode(name)}</i>${eq ? '=' : ''}${val ? `<i class="s">${escapeCode(val)}</i>` : ''}`,
+      );
+      out += `&lt;${m[1]}<i class="t">${m[2]}</i>${attrs}${m[4]}&gt;`;
+      last = m.index + m[0].length;
+    }
+    return out + escapeCode(src.slice(last));
+  }
+  function highlightScript(src) {
+    const re =
+      /(\/\/[^\n]*|#[^\n!]*$)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|\b(import|from|const|let|await|export|new|return|function|npm|install)\b/gm;
+    let out = '';
+    let last = 0;
+    for (const m of src.matchAll(re)) {
+      out += escapeCode(src.slice(last, m.index));
+      out += `<i class="${m[1] ? 'c' : m[2] ? 's' : 'k'}">${escapeCode(m[0])}</i>`;
+      last = m.index + m[0].length;
+    }
+    return out + escapeCode(src.slice(last));
+  }
+  for (const block of $$('code[data-lang]:not([data-hl])')) {
+    const lang = block.dataset.lang;
+    if (lang !== 'text') {
+      const src = block.textContent;
+      block.innerHTML =
+        lang === 'html' || lang === 'jsx' ? highlightMarkup(src) : highlightScript(src);
+    }
+    block.dataset.hl = '';
+  }
+
   // ---- component gallery: group filters --------------------------------------------------------------------
   // Wired first and delegated from the document, so nothing set up later (marquee, stacked sections, demos)
   // can keep these buttons from working.
@@ -90,8 +133,11 @@
   // a button that copies it, for pasting into an AI chat or agent, and a link to open it.
   const mdLink = $('link[rel="alternate"][type="text/markdown"]');
   const articleHead = $('.article > header');
-  if (mdLink && articleHead && !$('.page-md', articleHead)) {
-    const bar = Object.assign(document.createElement('div'), { className: 'page-md' });
+  // The build writes the bar into the page, so it takes its place before the first paint and nothing moves;
+  // it is only made here for a page built without it.
+  let bar = articleHead && $('.page-md', articleHead);
+  if (mdLink && articleHead && !bar) {
+    bar = Object.assign(document.createElement('div'), { className: 'page-md' });
     const copyButton = Object.assign(document.createElement('button'), {
       type: 'button',
       className: 'page-md-copy',
@@ -121,6 +167,9 @@
     );
     bar.append(copyButton, view, ...chats);
     articleHead.append(bar);
+  }
+  const copyButton = mdLink && bar ? $('.page-md-copy', bar) : null;
+  if (copyButton) {
     let markdown = null;
     const load = () =>
       (markdown ??= fetch(mdLink.href).then((response) => {
@@ -357,19 +406,43 @@
   if (sections.length) {
     let queued = false;
     let previousSide = null;
+    // A section picked in the navigation stays active until the reader scrolls on their own, even when
+    // it is too short to reach the reading line.
+    let pinned = null;
+    for (const a of localLinks)
+      a.addEventListener('click', () => {
+        pinned = decodeURIComponent(a.hash.slice(1));
+      });
+    const unpin = () => {
+      pinned = null;
+    };
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown'])
+      addEventListener(
+        type,
+        (event) => {
+          if (type === 'pointerdown' && event.target.closest?.('.toc a, .side a')) return;
+          unpin();
+        },
+        { passive: true },
+      );
     const updateNavigation = () => {
       queued = false;
-      const edge = ($('.hd')?.getBoundingClientRect().bottom || 60) + 32;
+      // The reading line sits about a third down the visible area: a section counts as read once its
+      // heading passes it, not only when it reaches the header. In the last half screen of scrolling the
+      // line slides to the bottom, so short sections at the end still take their turn.
+      const top = $('.hd')?.getBoundingClientRect().bottom || 60;
+      const left = document.documentElement.scrollHeight - (scrollY + innerHeight);
+      const end = Math.min(1, Math.max(0, 1 - left / (innerHeight * 0.5)));
+      const line = top + (innerHeight - top) * (0.35 + 0.6 * end);
       const activeFor = (links) => {
         const targets = sections.filter((section) =>
           links.some((a) => decodeURIComponent(a.hash.slice(1)) === section.id),
         );
+        if (pinned && targets.some((target) => target.id === pinned)) return pinned;
         let active = targets[0];
         for (const target of targets) {
-          if (target.getBoundingClientRect().top <= edge) active = target;
+          if (target.getBoundingClientRect().top <= line) active = target;
         }
-        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
-          active = targets.at(-1);
         return active?.id;
       };
       for (const selector of ['.side', '.toc']) {
@@ -947,7 +1020,9 @@
     let pending = null; // { key, op, token: index of the token it fills, or null }
     let editing = null; // { index, part } while the token menu is open
     const list = (role, label, items, selected, multiple = false, hint = true) =>
-      '<m-choice-list variant="list" data-role="' +
+      '<m-choice-list variant="list" name="' +
+      role +
+      '" data-role="' +
       role +
       '"' +
       (multiple ? ' multiple' : '') +
@@ -958,13 +1033,13 @@
       items
         .map(
           ([value, text]) =>
-            '<s-choice value="' +
+            '<m-choice value="' +
             escHtml(value) +
             '"' +
             (selected.includes(value) ? ' selected' : '') +
             '>' +
             escHtml(text) +
-            '</s-choice>',
+            '</m-choice>',
         )
         .join('') +
       '</m-choice-list>';
@@ -1191,7 +1266,7 @@
     const popover = list.closest('m-popover');
     if (!field) continue;
     const sync = () => {
-      for (const choice of $$('s-choice', list))
+      for (const choice of $$('m-choice', list))
         choice.toggleAttribute(
           'disabled',
           !!field.querySelector(`[data-key="${choice.getAttribute('value')}"]`),
@@ -1201,7 +1276,7 @@
       const key = list.values?.[0];
       if (!key || !FILTERS[key]) return;
       list.values = [];
-      for (const choice of $$('s-choice[selected]', list)) choice.removeAttribute('selected');
+      for (const choice of $$('m-choice[selected]', list)) choice.removeAttribute('selected');
       if (!field.querySelector(`[data-key="${key}"]`)) {
         const [label, value] = FILTERS[key];
         field.insertAdjacentHTML(
@@ -1225,7 +1300,7 @@
     const list = popover.querySelector('m-choice-list');
     const empty = popover.querySelector('[data-empty]');
     if (!trigger || !search || !list) return;
-    const choices = [...list.querySelectorAll('s-choice')];
+    const choices = [...list.querySelectorAll('m-choice')];
     const filter = () => {
       const query = (search.value || '').trim().toLowerCase();
       let shown = 0;
@@ -1249,8 +1324,7 @@
       const value = list.values?.[0];
       const choice = choices.find((c) => c.getAttribute('value') === value);
       if (!choice) return;
-      // m-choice-list 1.0.2 re-reads selected attributes when its options change (the filter toggles hidden),
-      // so mark the pick there too or it shows as unpicked next time.
+      // Mark the pick on the options too, so the markup always says which vendor is picked.
       for (const c of choices) c.toggleAttribute('selected', c === choice);
       const name = choice.textContent.trim();
       if (typeof trigger.commit === 'function') trigger.commit(value, name);
@@ -1286,18 +1360,22 @@
   for (const palette of document.querySelectorAll('[data-demo-palette]')) {
     const modal = palette.closest('s-modal');
     const trigger = document.getElementById(palette.dataset.demoPalette);
-    const tiles = [...palette.querySelectorAll('button[data-color]')];
+    const tiles = [...palette.querySelectorAll('s-clickable[data-color]')];
     if (!modal || !trigger || !tiles.length) continue;
     let committed = tiles.find((t) => t.hasAttribute('data-selected')) || tiles[0];
     let picked = committed;
     const paint = (tile) => {
       picked = tile;
-      for (const t of tiles) t.toggleAttribute('data-selected', t === tile);
+      // The pick gets the strong 2px border; s-clickable has no selected state of its own.
+      for (const t of tiles) {
+        t.toggleAttribute('data-selected', t === tile);
+        t.setAttribute('border', t === tile ? 'large-100 strong' : 'base');
+      }
       withMolaris((M) => M.registerTone('brand', brandTone(tile.dataset.color)));
     };
     paint(committed);
     palette.addEventListener('click', (event) => {
-      const tile = event.target.closest?.('button[data-color]');
+      const tile = event.target.closest?.('s-clickable[data-color]');
       if (tile) paint(tile);
     });
     // Captured on the modal: the button's own --hide command runs before a listener on the button, and the
@@ -1314,7 +1392,7 @@
           trigger.setAttribute('display-value', name);
         }
         const swatch = trigger.querySelector('[slot="face"]');
-        if (swatch) swatch.style.background = color;
+        if (swatch) swatch.style.setProperty('--color', color);
       },
       true,
     );
@@ -1370,4 +1448,44 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
   else open();
   phone.addEventListener('change', open);
+  // Playground on phones: the bar wraps to two rows; its first row (logo) and the line above the tools row scroll away; the tools row and the
+  // component nav stick. --mpg-top-skip is how far the bar sticks above the top (the logo row), --mpg-top-h
+  // where the nav sticks under the tools row.
+  const stickBar = () => {
+    const bar = document.querySelector('body.docs-playground .mpg-top');
+    if (!bar) return false;
+    const set = () => {
+      // Up to and including the tools row's top border, so no strip of the bar shows above it.
+      const tools = bar.querySelector('.mpg-top-tools');
+      const line = tools ? parseFloat(getComputedStyle(tools).borderTopWidth) || 0 : 0;
+      const skip = tools
+        ? Math.max(0, tools.getBoundingClientRect().top - bar.getBoundingClientRect().top + line)
+        : 0;
+      document.body.style.setProperty('--mpg-top-skip', `${skip}px`);
+      document.body.style.setProperty('--mpg-top-h', `${bar.offsetHeight - skip}px`);
+    };
+    new ResizeObserver(set).observe(bar);
+    set();
+    return true;
+  };
+  if (document.body?.classList.contains('docs-playground') && !stickBar())
+    customElements.whenDefined('molaris-playground').then(() => requestAnimationFrame(stickBar));
 })();
+
+// Demos with several m-tabs and no panels (the m-tabs example shows every look): picking a tab in one row
+// picks the same tab in the others, so the looks can be compared on the same content.
+document.addEventListener('change', (event) => {
+  const tabs = event.target;
+  if (
+    !(tabs instanceof HTMLElement) ||
+    tabs.localName !== 'm-tabs' ||
+    tabs.querySelector('m-tab-panel')
+  )
+    return;
+  const stage = tabs.closest('.demo-stage');
+  if (!stage) return;
+  const value = event.detail?.value ?? tabs.getAttribute('value');
+  for (const other of stage.querySelectorAll('m-tabs'))
+    if (other !== tabs && !other.querySelector('m-tab-panel') && value)
+      other.setAttribute('value', value);
+});

@@ -28,9 +28,9 @@ import { html } from '../../internal/literals.js';
 defineSheet(
   'date-field',
   () => html`
-.date-panel { padding-block: ${p('space-250', '.625rem')}; max-inline-size: 276px; }
-@media (min-width: 48rem), (pointer: fine) { .date-panel { max-inline-size: 248px; } }
-`,
+    .date-panel { padding-block: ${p('space-250', '.625rem')}; max-inline-size: 276px; } @media
+    (min-width: 48rem), (pointer: fine) { .date-panel { max-inline-size: 248px; } }
+  `,
 );
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -41,7 +41,8 @@ type Part = keyof typeof PARTS;
 const partAt = (caret: number): Part => (caret <= 4 ? 'year' : caret <= 7 ? 'month' : 'day');
 
 const pad = (n: number, size = 2): string => String(n).padStart(size, '0');
-const iso = (d: Date): string => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const iso = (d: Date): string =>
+  `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toDate = (value: string): Date => {
   const [y = 0, m = 1, d = 1] = value.split('-').map(Number);
   return new Date(y, m - 1, d);
@@ -73,16 +74,26 @@ function normalize(text: string): string {
 
 const WEEKDAYS: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 const daySet = (list: string): Set<number> =>
-  new Set(list.split(',').map((d) => WEEKDAYS[d.trim().toLowerCase()]).filter((d) => d !== undefined));
+  new Set(
+    list
+      .split(',')
+      .map((d) => WEEKDAYS[d.trim().toLowerCase()])
+      .filter((d) => d !== undefined),
+  );
 /** "2026-12-01", "2026-12-01--2026-12-24", "--2026-12-24", "2026-12-01--" as [start, end] (inclusive, null = open). */
 const ranges = (list: string): Array<[string | null, string | null]> =>
-  list.split(',').map((r) => r.trim()).filter(Boolean).map((r) => {
-    if (!r.includes('--')) return [r, r];
-    const [a = '', b = ''] = r.split('--');
-    return [a || null, b || null];
-  });
+  list
+    .split(',')
+    .map((r) => r.trim())
+    .filter(Boolean)
+    .map((r) => {
+      if (!r.includes('--')) return [r, r];
+      const [a = '', b = ''] = r.split('--');
+      return [a || null, b || null];
+    });
 const inRange = (value: string, [a, b]: [string | null, string | null]): boolean =>
-  (a === null || value >= a.padEnd(10, a.length === 7 ? '-01' : '')) && (b === null || value <= (b.length === 7 ? `${b}-31` : b));
+  (a === null || value >= a.padEnd(10, a.length === 7 ? '-01' : '')) &&
+  (b === null || value <= (b.length === 7 ? `${b}-31` : b));
 
 /** A real calendar date in YYYY-MM-DD form. */
 export function isDate(value: string): boolean {
@@ -137,7 +148,8 @@ class MDateField extends MolarisInputField {
           return;
         }
         // However it closed (Enter, a pick, Escape, a press outside, leaving): check, then show the long date.
-        if (this.#checkOnClose && this.value && !isDate(this.value)) this.dispatchEvent(new Event('invalid'));
+        if (this.#checkOnClose && this.value && !isDate(this.value))
+          this.dispatchEvent(new Event('invalid'));
         this.#checkOnClose = true;
         this.requestRender();
       },

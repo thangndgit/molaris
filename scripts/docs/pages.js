@@ -43,14 +43,21 @@ ${h2('install', 'Install')}
   <li><h3>Use an element</h3><p>Without Molaris attributes it renders exactly like its Polaris twin.</p>${demo('<m-text-field label="Product title" value="Linen overshirt" tone="magic" indicator></m-text-field>')}</li>
 </ol>
 ${h2('use', 'Use the elements')}
-<p>Every <code>m-*</code> element takes the same props, slots and events as its <code>s-*</code> twin. Molaris additions are attributes you add when you need them:</p>
+<p>Every Molaris twin takes the same props, slots and events as its <code>s-*</code> element. Molaris additions are attributes you add when you need them:</p>
 ${table(
   ['Attribute', 'On', 'What it does'],
   [
     [
       '<code>tone="magic"</code>',
-      'Fields, banner, badge, chip, progress',
+      'Fields, checkbox, choice, banner, badge, chip, progress',
       'The AI tone, for values or messages AI wrote.',
+    ],
+    [
+      '<code>suggested</code>',
+      'Fields, selects',
+      'Marks a value the user has not taken yet, such as an AI fill, with buttons to accept or dismiss it. See <a href="' +
+        C.href.concepts +
+        '#suggestions">Suggestions</a>.',
     ],
     [
       '<code>indicator</code>',
@@ -59,7 +66,7 @@ ${table(
     ],
     [
       '<code>loading</code>',
-      'Fields, badge, chip',
+      'Fields, checkbox, choice, badge, chip',
       'Makes the element inert and dimmed, with a sheen, while work happens.',
     ],
     [
@@ -374,6 +381,8 @@ ${h2('review', 'Review what it wrote')}
       ['tokens', 'Tokens'],
       ['filters', 'Index search filters'],
       ['popovers', 'Popovers'],
+      ['cards', 'Cards'],
+      ['touch', 'Touch and keyboard'],
       ['scrollbars', 'Scrollbars'],
     ],
     body: `<header><h1>Concepts</h1><p class="lede">How Molaris stays faithful to Polaris, and the shared pieces every <code>m-*</code> element is built from. For the internals, read <a href="${C.REPO}/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p></header>
@@ -399,10 +408,18 @@ ${table(
       '<code>m-search-field</code>',
     ],
     ['A popover anchored to another element than the one that opens it', '<code>m-popover</code>'],
+    [
+      'A card with footer buttons, a subdued background, an image or illustration, or a close button',
+      '<code>m-card</code>',
+    ],
+    ['Sections that open and close, such as an FAQ', '<code>m-collapsible</code>'],
+    ['Tabs that switch views or the sections of a card', '<code>m-tabs</code>'],
+    ['A list the user puts in order, such as table columns', '<code>m-sortable-list</code>'],
+    ['A radio button on its own, such as a choice on a tile', '<code>m-choice</code>'],
   ],
 )}
 <p>Most of an app stays <code>s-*</code>, with <code>m-*</code> only where it needs one of these additions. An <code>m-*</code> element without Molaris attributes is a copy of its Polaris twin, so use the <code>s-*</code> element there instead.</p>
-${callout('Molaris only builds a twin when it adds something. Components without one, such as <code>s-button</code>, <code>s-option</code> and <code>s-choice</code>, already work well, so use them directly. Molaris uses them too.')}
+${callout('Molaris only builds a twin when it adds something. Components without one, such as <code>s-button</code>, <code>s-option</code> and <code>s-icon</code>, already work well, so use them directly. Molaris uses them too.')}
 ${h2('parity', 'Parity with Polaris')}
 <p>Every prop an element shares with its <code>s-*</code> twin behaves the same and looks the same. Everything else is a Molaris addition, and it's always opt-in.</p>
 ${table(
@@ -426,8 +443,9 @@ ${table(
   ],
 )}
 <p>Parity is checked two ways: a CI script compares shared props with Polaris's own, and the <a href="${C.href.playground}">playground</a> renders both libraries side by side.</p>
+<p>Some elements have no twin: <code>m-card</code>, <code>m-collapsible</code>, <code>m-tabs</code>, <code>m-sortable-list</code>, <code>m-choice</code>, <code>m-select-trigger</code>, <code>m-clickable-chip-group</code> and <code>m-tone-context</code>. They carry the <span class="tag tag-molaris">Molaris only</span> label. Every prop on them is an addition, built from Polaris tokens and, where they can, from <code>s-*</code> elements inside, so they sit next to Polaris without a seam. The playground shows the closest Polaris build beside them.</p>
 ${h2('fields', 'Field states')}
-<p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code> and <code>m-checkbox</code> combine independent Molaris states on top of the Polaris ones: a tone, an indicator and loading, and on fields and selects a suggestion to accept or dismiss. <code>m-checkbox</code> takes a tone and loading, without an indicator. Errors show the same way they do in Polaris.</p>
+<p>Text inputs, selects, <code>m-color-field</code>, <code>m-date-field</code>, <code>m-checkbox</code> and <code>m-choice</code> combine independent Molaris states on top of the Polaris ones: a tone, an indicator and loading, and on fields and selects a suggestion to accept or dismiss. <code>m-checkbox</code> and <code>m-choice</code> take a tone and loading, without an indicator. Errors show the same way they do in Polaris.</p>
 ${demo('<m-text-field label="Plain" value="Linen overshirt"></m-text-field>\n<m-text-field label="Tone and indicator" value="Linen overshirt" tone="magic" indicator></m-text-field>\n<m-color-field label="Brand color" value="#8051FF" tone="magic" indicator></m-color-field>\n<m-date-field label="Publish on" value="2025-12-24" tone="magic" indicator></m-date-field>\n<m-text-field label="Loading" tone="magic" loading></m-text-field>\n<m-text-field label="Suggested" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field>\n<m-text-field label="Error wins" value="Linen" tone="magic" error="Title must be at least 8 characters"></m-text-field>')}
 ${h2('suggestions', 'Suggestions')}
 <p>A suggestion is a value the app proposes that the user hasn't taken yet, such as an AI fill. Every text input, <code>m-select</code>, <code>m-select-trigger</code>, <code>m-color-field</code> and <code>m-date-field</code> supports it; <code>m-checkbox</code> doesn't. While <code>suggested</code> is set, the border is dashed and the end of the box holds two buttons, accept and dismiss, in place of units, steppers or the chevron.</p>
@@ -508,9 +526,57 @@ ${callout('Clearing fires a cancelable <code>clear</code> event. Unless you canc
 ${h2('popovers', 'Popovers')}
 <p><code>m-popover</code> opens from any element with <code>commandfor</code>, like <code>s-popover</code>. It renders in the top layer, so it escapes clipping containers. Molaris adds <code>placement</code> and <code>anchor</code>, which positions it against a different element than the one that opened it, such as the whole search field rather than a chip.</p>
 ${demo(C.EXAMPLES['popover'])}
+${h2('cards', 'Cards')}
+<p>Polaris web components have <code>s-section</code>: a white box with padding, and nothing more. Admin pages need more from a card, and <code>m-card</code> brings back what the old Polaris <code>Card</code> did. It looks and pads exactly like <code>s-section</code> (12px on phones, 16px on desktop), so the two sit side by side. 1.0.5 completes it with images and illustrations, a close button, and cards that stretch to the same height side by side:</p>
+${table(
+  ['You want', 'Write'],
+  [
+    [
+      'A heading with an Edit button',
+      '<code>heading="…"</code> and a button in <code>slot="actions"</code>',
+    ],
+    ['Save and Cancel at the bottom', 'Buttons in <code>slot="footer"</code>'],
+    ['A grey, less important card', '<code>background="subdued"</code>'],
+    [
+      'An image or illustration (old MediaCard, CalloutCard)',
+      'An image in <code>slot="media"</code>, placed with <code>media-placement</code>',
+    ],
+    ['A close button', '<code>dismissible</code>; cancel <code>dismiss</code> to keep it open'],
+    ['Tables, tabs or rows edge to edge', '<code>padding="none"</code>'],
+  ],
+)}
+<p>With <code>padding="none"</code> the card stops padding its content, and <code>m-tabs</code> and <code>m-collapsible</code> pad their own rows instead. Their text lines up with the heading, while the tab line, the dividers and the hover run to the card's edges:</p>
+${demo('<m-card heading="Swatches" padding="none">\n  <s-button slot="actions" variant="tertiary">Preview</s-button>\n  <m-tabs variant="underline" value="sync" accessibility-label="Swatch settings">\n    <m-tab value="sync">Sync options</m-tab>\n    <m-tab value="setup">Setup guide</m-tab>\n    <m-tab-panel value="sync"><s-paragraph>Imports options and option values from your products.</s-paragraph></m-tab-panel>\n    <m-tab-panel value="setup"><s-paragraph>Three steps to show your options on the storefront.</s-paragraph></m-tab-panel>\n  </m-tabs>\n  <s-divider></s-divider>\n  <m-collapsible heading="Advanced">\n    <s-paragraph>Settings most stores never change.</s-paragraph>\n  </m-collapsible>\n</m-card>')}
+${h2('touch', 'Touch and keyboard')}
+<p>Molaris follows the Polaris switch between touch and desktop. On a touch screen, sortable items and tabs grow to 44px, and hover styles only apply to a pointer that can hover, so a tap never leaves a row highlighted. On desktop, or with a mouse on any screen, they are as compact as Polaris.</p>
+${table(
+  ['Element', 'Keys', 'Pattern'],
+  [
+    [
+      '<code>m-collapsible</code>',
+      '<kbd>Enter</kbd> <kbd>Space</kbd> open and close',
+      'WAI-ARIA accordion: a button in a heading, with <code>aria-expanded</code>',
+    ],
+    [
+      '<code>m-tabs</code>',
+      '<kbd>Left</kbd> <kbd>Right</kbd> <kbd>Home</kbd> <kbd>End</kbd> move and select',
+      'WAI-ARIA tabs: one tab stop, disabled tabs skipped, More as a menu button',
+    ],
+    [
+      '<code>m-sortable-list</code>',
+      '<kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> on a handle move the item',
+      'A list whose handles are buttons; a live region reads each new position',
+    ],
+    [
+      '<code>m-choice-list variant="list"</code>',
+      '<kbd>Tab</kbd> reaches the picked row (every row when <code>multiple</code>), <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Space</kbd> <kbd>Enter</kbd> pick',
+      'A listbox whose rows take focus, like the radios of the default variant; also driven from <code>m-search-field</code> as a combobox',
+    ],
+  ],
+)}
 ${h2('scrollbars', 'Scrollbars')}
 <p>Molaris reproduces Polaris's scrollbars with native scrollbars styled in CSS: a thin rounded thumb in a transparent track, colored by the <code>color-scrollbar-thumb-*</code> tokens and darker on hover. Scroll the description, then open the vendor list:</p>
-${demo('<m-text-area label="Description" rows="3" value="Relaxed linen overshirt with a boxy fit and corozo buttons. Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked. Linen breathes and softens with every wash, so it keeps cool on warm days. Size down for a closer fit; the model wears a medium and is 183 cm tall."></m-text-area>\n<s-button icon="caret-down" commandfor="vendor-list">Vendor</s-button>\n<m-popover id="vendor-list" max-block-size="200px">\n  <m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive">\n    <s-choice value="northwind">Northwind</s-choice>\n    <s-choice value="fieldhouse">Fieldhouse</s-choice>\n    <s-choice value="harbor">Harbor &amp; Pine</s-choice>\n    <s-choice value="bluebird">Bluebird Co.</s-choice>\n    <s-choice value="lumen">Lumen Goods</s-choice>\n    <s-choice value="acme">Acme Outfitters</s-choice>\n    <s-choice value="oak">Oak &amp; Thread</s-choice>\n    <s-choice value="tidal">Tidal Supply</s-choice>\n  </m-choice-list>\n</m-popover>')}
+${demo('<m-text-area label="Description" rows="3" value="Relaxed linen overshirt with a boxy fit and corozo buttons. Washed for a soft hand feel, with two chest pockets and a curved hem that sits well untucked. Linen breathes and softens with every wash, so it keeps cool on warm days. Size down for a closer fit; the model wears a medium and is 183 cm tall."></m-text-area>\n<s-button icon="caret-down" commandfor="vendor-list">Vendor</s-button>\n<m-popover id="vendor-list" max-block-size="200px">\n  <m-choice-list variant="list" name="vendor" label="Vendor" label-accessibility-visibility="exclusive">\n    <m-choice value="northwind">Northwind</m-choice>\n    <m-choice value="fieldhouse">Fieldhouse</m-choice>\n    <m-choice value="harbor">Harbor &amp; Pine</m-choice>\n    <m-choice value="bluebird">Bluebird Co.</m-choice>\n    <m-choice value="lumen">Lumen Goods</m-choice>\n    <m-choice value="acme">Acme Outfitters</m-choice>\n    <m-choice value="oak">Oak &amp; Thread</m-choice>\n    <m-choice value="tidal">Tidal Supply</m-choice>\n  </m-choice-list>\n</m-popover>')}
 <p>It's used in <code>m-popover</code> and <code>m-text-area</code>, and you can use it in your own elements:</p>
 ${code("import { defineSheet, scrollbarCss } from '@matitmui/molaris';\n\ndefineSheet('my-panel', () => `\n  .panel { overflow: auto; }\n  ${scrollbarCss('.panel')}\n`);", 'js')}
 ${table(
@@ -668,7 +734,10 @@ ${table(
           ['Event', 'Description'],
           eventNames.map((name) => [
             `<code>${name}</code>`,
-            A.EVENTS[name] || c.events.find((e) => e.name === name)?.desc || '',
+            A.EVENTS[`m-${c.key}:${name}`] ||
+              A.EVENTS[name] ||
+              c.events.find((e) => e.name === name)?.desc ||
+              '',
           ]),
         )}`
       : ''
@@ -728,13 +797,16 @@ ${inGroup(group).map(compSection).join('\n')}`,
   );
 
   // ---- changelog ------------------------------------------------------------------------------------------------
+  // Entries are HTML (older ones use <code>) or Markdown-style `code` spans (as in CHANGELOG.md): a backtick span
+  // becomes escaped <code>, so `<details name>` shows as text instead of opening a real <details>.
+  const changeItem = (x) => x.replace(/`([^`]+)`/g, (_, code) => `<code>${esc(code)}</code>`);
   const changelog = {
     toc: null,
     body: `<header><h1>Changelog</h1><p class="lede">What changed in each version. Molaris follows semantic versioning; releases are published to <a href="https://www.npmjs.com/package/@matitmui/molaris">npm</a>.</p></header>
 ${C.CHANGELOG.map(
   (r, i) => `<section class="release" id="v${r.version.replace(/\./g, '-')}">
   <div class="release-meta"><h2>${r.version}</h2>${i === 0 ? '<span class="tag tag-molaris">Latest</span>' : ''}${r.note ? `<span>${r.note}</span>` : ''}</div>
-  <div>${r.sections.map(([title, items]) => `<h3>${title}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>
+  <div>${r.sections.map(([title, items]) => `<h3>${title}</h3><ul>${items.map((x) => `<li>${changeItem(x)}</li>`).join('')}</ul>`).join('')}</div>
 </section>`,
 ).join('\n')}`,
   };

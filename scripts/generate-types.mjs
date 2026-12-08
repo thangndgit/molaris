@@ -165,6 +165,25 @@ const ELEMENTS = [
     summary: 'Checkbox with tone and loading.',
   },
   {
+    tag: 'm-choice',
+    path: 'components/choice/choice.js',
+    className: 'MChoice',
+    summary:
+      'A radio that works on its own, without a list around it, and the item of m-choice-list. Choices with the same name group together wherever they sit. Molaris only.',
+    slots: [
+      { name: '', description: 'The label, like s-choice. Use it or the label attribute.' },
+      { name: 'details', description: 'Help text under the label.' },
+      {
+        name: 'selected-content',
+        description: 'Shown under the label only while the choice is checked.',
+      },
+    ],
+    behavior: [
+      'Choices with the same name (and form) are one group: only one is checked, a checked one cannot be unchecked by a click, the arrow keys move and select (skipping disabled and loading ones) and the group has one tab stop.',
+      'required on any choice makes the group invalid until one is checked.',
+    ],
+  },
+  {
     tag: 'm-text',
     path: 'components/text/text.js',
     className: 'MText',
@@ -226,15 +245,24 @@ const ELEMENTS = [
     path: 'components/choice-list/choice-list.js',
     className: 'MChoiceList',
     summary: 'Choice list twin; variant=list is the Index filter menu.',
+    behavior: [
+      'Takes s-choice or m-choice children; checked counts as selected. Give it a name: like s-choice-list, its radios form one group (one tab stop) only when the list has a name.',
+      'variant=list: rows take focus. A single list is one tab stop (the picked row, else the first) and a multiple list stops on every row; the arrow keys, Home and End move between rows, and Space or Enter picks. A list an m-search-field drives (controls) stays out of the tab order and follows the field with move() and pick().',
+    ],
   },
   {
     tag: 'm-card',
     path: 'components/card/card.js',
     className: 'MCard',
     summary:
-      'A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.',
+      'A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons, a subdued background, a close button and a media slot (the old MediaCard and CalloutCard layouts).',
     slots: [
       { name: '', description: 'The card content.' },
+      {
+        name: 'media',
+        description:
+          'An image (s-image, img) or video, placed by media-placement. Images anywhere else in the card are content.',
+      },
       {
         name: 'actions',
         description: 'Buttons or a menu at the end of the header, such as an Edit button.',
@@ -242,6 +270,98 @@ const ELEMENTS = [
       {
         name: 'footer',
         description: 'Buttons at the end, under the content, such as Cancel and Save.',
+      },
+    ],
+  },
+  {
+    tag: 'm-collapsible',
+    path: 'components/collapsible/collapsible.js',
+    className: 'MCollapsible',
+    summary:
+      'A heading row that shows and hides the content under it. Collapsibles with the same name open one at a time. Molaris only.',
+    slots: [
+      { name: '', description: 'The content, shown when open.' },
+      {
+        name: 'heading',
+        description:
+          'Rich heading content instead of the heading attribute, such as an s-icon and text in a span: its children sit in a row, 8px apart, in the heading font. It is the button, so keep links out of it.',
+      },
+      {
+        name: 'end',
+        description:
+          'Beside the heading, before the chevron and outside the button: a badge, a short summary or a link. Links and buttons here work as themselves; a click anywhere else on the row toggles. It stays beside the heading while it fits and wraps under it, lined up with the heading text, when it does not.',
+      },
+    ],
+    behavior: [
+      'Like <details name>: opening one closes the others with the same name, and one inserted open while another of its group is open closes itself.',
+      'A button inside a heading (heading-level, default 3) with aria-expanded and aria-controls. The height animates without measuring and closed content is hidden from screen readers and the tab order.',
+    ],
+  },
+  {
+    tag: 'm-tabs',
+    path: 'components/tabs/tabs.js',
+    className: 'MTabs',
+    summary:
+      'A row of tabs that switches between views or sections, in four looks: pill (default), outline, segmented or underline, with optional panels and a More menu for tabs that do not fit. Molaris only.',
+    slots: [
+      { name: '', description: 'The m-tab-panel elements, one per tab, shown under the row.' },
+      { name: 'tab', description: 'Filled by the m-tab children; no need to set it.' },
+    ],
+    behavior: [
+      'Without panels the tabs only switch views: listen to change. With m-tab-panel children, the selected tab shows its panel and the others are hidden, not removed, so fields keep their values.',
+      'Tabs that do not fit go into a More menu, measured when the row is resized; the selected tab always stays in the row. Inside m-card padding="none" the row lines up with the card and the panels take its padding.',
+      'WAI-ARIA tabs: a tablist with aria-selected tabs that control their panels and one tab stop. ArrowLeft and ArrowRight (mirrored right to left), Home and End move and select, skipping disabled tabs.',
+    ],
+  },
+  {
+    tag: 'm-tab',
+    path: 'components/tabs/tabs.js',
+    className: 'MTab',
+    summary:
+      'One tab of an m-tabs: its label, an icon before it and a badge after it. Molaris only.',
+    slots: [
+      { name: '', description: 'The label.' },
+      { name: 'start', description: 'Before the label: an s-icon.' },
+      {
+        name: 'end',
+        description: 'After the label: an s-badge or m-badge count, read with the tab name.',
+      },
+    ],
+  },
+  {
+    tag: 'm-tab-panel',
+    path: 'components/tabs/tabs.js',
+    className: 'MTabPanel',
+    summary:
+      'The content of one tab, shown while the tab with the same value is selected. Molaris only.',
+    slots: [{ name: '', description: 'The content.' }],
+  },
+  {
+    tag: 'm-sortable-list',
+    path: 'components/sortable-list/sortable-list.js',
+    className: 'MSortableList',
+    summary:
+      'A list the user reorders by dragging a handle, with a mouse, a pen or a finger, or with the arrow keys. Molaris only.',
+    slots: [{ name: '', description: 'The m-sortable-item elements.' }],
+    behavior: [
+      'Drag a handle (pointer events, so touch works) or focus it and press ArrowUp, ArrowDown, Home or End. The other rows slide out of the way; the order changes once, on release, and change fires. Escape cancels a drag.',
+      'Dragging near the top or bottom edge of a scrolling container scrolls it. Hidden items are skipped.',
+      'Locked items are walls: they cannot move and nothing moves past them. A disabled list draws every row disabled and takes the handles out of the tab order.',
+      'A live region announces each new position.',
+    ],
+  },
+  {
+    tag: 'm-sortable-item',
+    path: 'components/sortable-list/sortable-list.js',
+    className: 'MSortableItem',
+    summary:
+      'One row of an m-sortable-list: a drag handle, its label and an optional end slot. Molaris only.',
+    slots: [
+      { name: '', description: 'The label.' },
+      {
+        name: 'end',
+        description:
+          'An icon or icon button at the end of the row, at least as wide as an icon button so icons and buttons line up.',
       },
     ],
   },
@@ -283,6 +403,10 @@ const EVENT_DOCS = {
       'The close button was pressed. Cancelable: preventDefault() keeps the banner open.',
   },
   afterhide: { description: 'It finished hiding, after its exit animation.' },
+  'm-card:dismiss': {
+    description: 'The close button was pressed. Cancelable: preventDefault() keeps the card.',
+  },
+  'm-card:afterhide': { description: 'The card was hidden, after dismiss.' },
   pendingcancel: { description: 'A half-typed filter (a key without a value) was dropped.' },
   clear: {
     description:
@@ -293,13 +417,28 @@ const EVENT_DOCS = {
   aftershow: { description: 'It finished opening.' },
   hide: { description: 'It is about to close.' },
   toggle: { description: 'It opened or closed.' },
+  // An element's own entry, `tag:event`, wins over the shared one.
+  'm-choice:change': { description: 'The user checked this choice.' },
+  'm-choice:input': { description: 'The user checked this choice.' },
+  'm-tabs:change': {
+    type: 'CustomEvent<{ value: string; previous: string }>',
+    description:
+      'The user picked a tab, by click, keys or the More menu. select() and setting value do not fire it.',
+  },
+  'm-sortable-list:change': {
+    type: 'CustomEvent',
+    description:
+      'The user moved an item, by drag or keys. detail: { item, from, to, values }. move() does not fire it.',
+  },
 };
 
 // Events an element dispatches without listing them in static events (which would also add on* properties
 // that shadow the native handlers). Documented only.
 const EXTRA_EVENTS = {
   'm-checkbox': ['input', 'change'],
+  'm-choice': ['input', 'change'],
   'm-choice-list': ['input', 'change', 'activechange'],
+  'm-tabs': ['change'],
 };
 
 // Public methods, beyond the attributes. [name, parameters, description, return type?]
@@ -385,8 +524,52 @@ const METHOD_DOCS = {
     ],
     ['blur', [], 'Removes focus.'],
   ],
+  'm-choice': [
+    [
+      'focus',
+      [{ name: 'options', optional: true, type: { text: 'FocusOptions' } }],
+      'Focuses the choice.',
+    ],
+    ['blur', [], 'Removes focus.'],
+    [
+      'group',
+      [],
+      'The choices grouped with this one, itself included, in document order.',
+      'MChoice[]',
+    ],
+  ],
+  'm-collapsible': [
+    ['show', [], 'Opens the content and closes the others with the same name.'],
+    ['hide', [], 'Closes the content.'],
+    [
+      'toggle',
+      [{ name: 'force', optional: true, type: { text: 'boolean' } }],
+      'Opens or closes the content; with force, sets it. Fires toggle when the state changes.',
+    ],
+  ],
+  'm-tabs': [
+    [
+      'select',
+      [{ name: 'value', type: { text: 'string' } }],
+      'Selects the tab with this value, as setting value does. It does not fire change.',
+    ],
+  ],
+  'm-sortable-list': [
+    [
+      'move',
+      [
+        { name: 'item', type: { text: 'MSortableItem' } },
+        { name: 'index', type: { text: 'number' } },
+      ],
+      'Moves an item to an index, kept between the locked items around it, and returns where it landed. It does not fire change.',
+      'number',
+    ],
+  ],
   'm-banner': [
     ['dismiss', [], 'Closes the banner, as the close button does. Fires dismiss and afterhide.'],
+  ],
+  'm-card': [
+    ['dismiss', [], 'Closes the card, as the close button does. Fires dismiss and afterhide.'],
   ],
   'm-popover': [
     ['showOverlay', [], 'Opens it.'],
@@ -520,8 +703,10 @@ function buildDeclaration(entry, ctor) {
     members,
     events: [...new Set([...events, ...(EXTRA_EVENTS[entry.tag] ?? [])])].map((type) => ({
       name: type,
-      type: { text: EVENT_DOCS[type]?.type ?? 'Event' },
-      ...(EVENT_DOCS[type] ? { description: EVENT_DOCS[type].description } : {}),
+      type: { text: (EVENT_DOCS[`${entry.tag}:${type}`] ?? EVENT_DOCS[type])?.type ?? 'Event' },
+      ...((EVENT_DOCS[`${entry.tag}:${type}`] ?? EVENT_DOCS[type])
+        ? { description: (EVENT_DOCS[`${entry.tag}:${type}`] ?? EVENT_DOCS[type]).description }
+        : {}),
     })),
     slots: entry.slots ?? [],
     superclass: {

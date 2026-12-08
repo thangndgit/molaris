@@ -20,7 +20,20 @@ for (const rel of targets) {
   const integrity = `sha384-${hash}`;
   const cdn = `https://cdn.jsdelivr.net/npm/@matitmui/molaris@${pkg.version}/${rel}`;
   const major = `https://cdn.jsdelivr.net/npm/@matitmui/molaris@${pkg.version.split('.')[0]}/${rel}`;
-  lines.push(`## \`${rel}\``, '', '```html', `<script`, `  src="${cdn}"`, `  integrity="${integrity}"`, `  crossorigin="anonymous"`, `></script>`, '```', '', `Major alias (after stable \`1.x\` publishes): \`${major}\``, '');
+  lines.push(
+    `## \`${rel}\``,
+    '',
+    '```html',
+    `<script`,
+    `  src="${cdn}"`,
+    `  integrity="${integrity}"`,
+    `  crossorigin="anonymous"`,
+    `></script>`,
+    '```',
+    '',
+    `Major alias (after stable \`1.x\` publishes): \`${major}\``,
+    '',
+  );
   console.log(`${rel}: ${integrity}`);
 }
 writeFileSync(resolve(root, 'docs/SRI.md'), `${lines.join('\n')}\n`);

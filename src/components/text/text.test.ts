@@ -28,9 +28,15 @@ describe('m-text', () => {
   });
 
   it('maps tone, color, size and weight to classes like s-text', async () => {
-    const el = await mount('m-text', { tone: 'critical', color: 'subdued', 'font-size': 'small', 'font-weight': 'semibold' }, 'Out of stock');
+    const el = await mount(
+      'm-text',
+      { tone: 'critical', color: 'subdued', 'font-size': 'small', 'font-weight': 'semibold' },
+      'Out of stock',
+    );
     const cls = el.shadowRoot!.querySelector('.text')!.classList;
-    expect([...cls]).toEqual(expect.arrayContaining(['tone-critical', 'color-subdued', 'size-small', 'weight-semibold']));
+    expect([...cls]).toEqual(
+      expect.arrayContaining(['tone-critical', 'color-subdued', 'size-small', 'weight-semibold']),
+    );
     el.remove();
   });
 
@@ -72,7 +78,9 @@ describe('m-text', () => {
     const tip = document.createElement('div');
     tip.id = 'tip-1';
     const commands: string[] = [];
-    tip.addEventListener('command', (e) => commands.push((e as Event & { command: string }).command));
+    tip.addEventListener('command', (e) =>
+      commands.push((e as Event & { command: string }).command),
+    );
     document.body.append(tip);
     const el = await mount('m-text', { 'interest-for': 'tip-1' }, 'Hover me');
     expect((el.shadowRoot!.querySelector('.text') as HTMLElement).tabIndex).toBe(0);

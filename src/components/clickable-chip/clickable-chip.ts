@@ -22,150 +22,258 @@ import { css, html } from '../../internal/literals.js';
 export type SegmentPosition = 'only' | 'first' | 'middle' | 'last' | null;
 
 const CHIP_CSS = css`
-:host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
-:host([hidden]) { display: none !important; }
-a { text-decoration: none; color: inherit; }
-.clickable-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: ${p('space-100', '.25rem')};
-  padding-inline: ${p('space-200', '.5rem')};
-  padding-block: ${p('space-050', '.125rem')};
-  block-size: ${p('height-600', '1.5rem')};
-  box-sizing: border-box;
-  border-radius: ${p('border-radius-tag', '.5rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  font-size: ${p('font-size-body-small', '.75rem')};
-  line-height: ${p('font-line-height-body-small', '1rem')};
-  letter-spacing: ${p('font-letter-spacing-body-small', '0')};
-  max-inline-size: fit-content;
-  overflow: hidden;
-  cursor: pointer;
-  background-color: var(--s-chip-bg);
-}
-@media ${DESKTOP_QUERY} { .clickable-chip { gap: ${p('space-050', '.125rem')}; block-size: ${p('height-500', '1.25rem')}; } }
-.clickable-chip:hover, .clickable-chip:has(.content-button:focus) { background-color: var(--s-chip-bg-hover); }
-.clickable-chip:has(.content-button:active) { background-color: var(--s-chip-bg-active); }
-/* While a popover hangs from the chip (its menu is open), it stays pressed. */
-.clickable-chip.expanded, .clickable-chip.expanded:hover { background-color: var(--s-chip-bg-active); }
-.clickable-chip:has(.content-button:focus-visible) {
-  background-color: var(--s-chip-bg-hover);
-  outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
-  outline-offset: ${p('space-025', '.0625rem')};
-}
-.clickable-chip:has(.remove-button:hover) { background-color: var(--s-chip-bg); }
-.clickable-chip.has-remove-button { padding-inline-end: ${p('space-100', '.25rem')}; }
-@media ${DESKTOP_QUERY} { .clickable-chip.has-remove-button { padding-inline-end: ${p('space-050', '.125rem')}; } }
-.clickable-chip.has-graphic { padding-inline-start: ${p('space-150', '.375rem')}; }
-@media ${DESKTOP_QUERY} { .clickable-chip.has-graphic { padding-inline-start: ${p('space-100', '.25rem')}; } }
-.clickable-chip.icon-only { gap: 0; justify-content: center; padding-inline: 0; min-inline-size: ${p('height-600', '1.5rem')}; }
-@media ${DESKTOP_QUERY} { .clickable-chip.icon-only { min-inline-size: ${p('height-500', '1.25rem')}; } }
-.clickable-chip.disabled {
-  --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
-  cursor: default;
-  color: ${p('color-text-disabled', '#b5b5b5')};
-  font-weight: ${p('font-weight-regular', '450')};
-  box-shadow: none;
-}
-.clickable-chip.disabled, .clickable-chip.disabled:hover, .clickable-chip.disabled:active { background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')}; }
-.content { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: inherit; }
-.graphic { display: inline-flex; align-items: center; }
-.graphic[hidden], .remove-button[hidden] { display: none; }
-.content-button {
-  all: unset;
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: inherit;
-  min-inline-size: 0;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-}
-.disabled .content-button { cursor: default; }
-.icon-only .content-button { gap: 0; justify-content: center; }
-.remove-button {
-  all: unset;
-  --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
-  display: inline-flex;
-  align-items: center;
-  border-radius: ${p('border-radius-tag-inner', '.375rem')};
-  cursor: pointer;
-}
-.remove-button:hover, .remove-button:active { --s-icon-color§: ${p('color-icon-hover', '#303030')}; }
-.remove-button:focus-visible {
-  --s-icon-color§: ${p('color-icon-hover', '#303030')};
-  z-index: 1;
-  outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
-  outline-offset: calc(${p('space-025', '.0625rem')} * -1);
-}
-.remove-button:disabled { --s-icon-color§: ${p('color-icon-disabled', '#ccc')}; cursor: default; }
+  :host {
+    display: inline-flex;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+  :host([hidden]) {
+    display: none !important;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .clickable-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: ${p('space-100', '.25rem')};
+    padding-inline: ${p('space-200', '.5rem')};
+    padding-block: ${p('space-050', '.125rem')};
+    block-size: ${p('height-600', '1.5rem')};
+    box-sizing: border-box;
+    border-radius: ${p('border-radius-tag', '.5rem')};
+    corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    font-size: ${p('font-size-body-small', '.75rem')};
+    line-height: ${p('font-line-height-body-small', '1rem')};
+    letter-spacing: ${p('font-letter-spacing-body-small', '0')};
+    max-inline-size: fit-content;
+    overflow: hidden;
+    cursor: pointer;
+    background-color: var(--s-chip-bg);
+  }
+  @media ${DESKTOP_QUERY} {
+    .clickable-chip {
+      gap: ${p('space-050', '.125rem')};
+      block-size: ${p('height-500', '1.25rem')};
+    }
+  }
+  .clickable-chip:hover,
+  .clickable-chip:has(.content-button:focus) {
+    background-color: var(--s-chip-bg-hover);
+  }
+  .clickable-chip:has(.content-button:active) {
+    background-color: var(--s-chip-bg-active);
+  }
+  /* While a popover hangs from the chip (its menu is open), it stays pressed. */
+  .clickable-chip.expanded,
+  .clickable-chip.expanded:hover {
+    background-color: var(--s-chip-bg-active);
+  }
+  .clickable-chip:has(.content-button:focus-visible) {
+    background-color: var(--s-chip-bg-hover);
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: ${p('space-025', '.0625rem')};
+  }
+  .clickable-chip:has(.remove-button:hover) {
+    background-color: var(--s-chip-bg);
+  }
+  .clickable-chip.has-remove-button {
+    padding-inline-end: ${p('space-100', '.25rem')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .clickable-chip.has-remove-button {
+      padding-inline-end: ${p('space-050', '.125rem')};
+    }
+  }
+  .clickable-chip.has-graphic {
+    padding-inline-start: ${p('space-150', '.375rem')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .clickable-chip.has-graphic {
+      padding-inline-start: ${p('space-100', '.25rem')};
+    }
+  }
+  .clickable-chip.icon-only {
+    gap: 0;
+    justify-content: center;
+    padding-inline: 0;
+    min-inline-size: ${p('height-600', '1.5rem')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .clickable-chip.icon-only {
+      min-inline-size: ${p('height-500', '1.25rem')};
+    }
+  }
+  .clickable-chip.disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    cursor: default;
+    color: ${p('color-text-disabled', '#b5b5b5')};
+    font-weight: ${p('font-weight-regular', '450')};
+    box-shadow: none;
+  }
+  .clickable-chip.disabled,
+  .clickable-chip.disabled:hover,
+  .clickable-chip.disabled:active {
+    background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')};
+  }
+  .content {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    color: inherit;
+  }
+  .graphic {
+    display: inline-flex;
+    align-items: center;
+  }
+  .graphic[hidden],
+  .remove-button[hidden] {
+    display: none;
+  }
+  .content-button {
+    all: unset;
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    min-inline-size: 0;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+  }
+  .disabled .content-button {
+    cursor: default;
+  }
+  .icon-only .content-button {
+    gap: 0;
+    justify-content: center;
+  }
+  .remove-button {
+    all: unset;
+    --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
+    display: inline-flex;
+    align-items: center;
+    border-radius: ${p('border-radius-tag-inner', '.375rem')};
+    cursor: pointer;
+  }
+  .remove-button:hover,
+  .remove-button:active {
+    --s-icon-color§: ${p('color-icon-hover', '#303030')};
+  }
+  .remove-button:focus-visible {
+    --s-icon-color§: ${p('color-icon-hover', '#303030')};
+    z-index: 1;
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: calc(${p('space-025', '.0625rem')} * -1);
+  }
+  .remove-button:disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    cursor: default;
+  }
 
-/* colors (admin-next: strong paints like base) */
-.color-base, .color-strong {
-  --s-icon-color§: ${p('color-text-secondary', '#616161')};
-  --s-chip-bg: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
-  --s-chip-bg-hover: ${p('color-bg-fill-transparent-secondary-hover', 'rgba(0,0,0,.08)')};
-  --s-chip-bg-active: ${p('color-bg-fill-transparent-secondary-active', 'rgba(0,0,0,.11)')};
-  color: ${p('color-text-secondary', '#616161')};
-  font-weight: ${p('font-weight-medium', '550')};
-}
-.color-subdued {
-  --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
-  --s-chip-bg: ${p('color-bg-surface', '#fff')};
-  --s-chip-bg-hover: ${p('color-bg-fill-hover', '#fafafa')};
-  --s-chip-bg-active: ${p('color-bg-fill-active', '#f7f7f7')};
-  color: ${p('color-text-secondary', '#616161')};
-  font-weight: ${p('font-weight-regular', '450')};
-  box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', '#e3e3e3')};
-}
-/* Molaris tone: the tone's fills and text (e.g. the selected value of a filter token) */
-.clickable-chip.tinted:not(.disabled) {
-  --s-icon-color§: var(--m-tone-text-secondary, var(--m-tone-text));
-  --s-chip-bg: var(--m-tone-fill);
-  --s-chip-bg-hover: var(--m-tone-fill-hover);
-  --s-chip-bg-active: var(--m-tone-fill-active);
-  color: var(--m-tone-text);
-  box-shadow: none;
-}
-.tinted .remove-button:not(:disabled) { --s-icon-color§: var(--m-tone-text-secondary, var(--m-tone-text)); }
-.tinted .remove-button:not(:disabled):hover { --s-icon-color§: var(--m-tone-text); }
+  /* colors (admin-next: strong paints like base) */
+  .color-base,
+  .color-strong {
+    --s-icon-color§: ${p('color-text-secondary', '#616161')};
+    --s-chip-bg: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
+    --s-chip-bg-hover: ${p('color-bg-fill-transparent-secondary-hover', 'rgba(0,0,0,.08)')};
+    --s-chip-bg-active: ${p('color-bg-fill-transparent-secondary-active', 'rgba(0,0,0,.11)')};
+    color: ${p('color-text-secondary', '#616161')};
+    font-weight: ${p('font-weight-medium', '550')};
+  }
+  .color-subdued {
+    --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
+    --s-chip-bg: ${p('color-bg-surface', '#fff')};
+    --s-chip-bg-hover: ${p('color-bg-fill-hover', '#fafafa')};
+    --s-chip-bg-active: ${p('color-bg-fill-active', '#f7f7f7')};
+    color: ${p('color-text-secondary', '#616161')};
+    font-weight: ${p('font-weight-regular', '450')};
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', '#e3e3e3')};
+  }
+  /* Molaris tone: the tone's fills and text (e.g. the selected value of a filter token) */
+  .clickable-chip.tinted:not(.disabled) {
+    --s-icon-color§: var(--m-tone-text-secondary, var(--m-tone-text));
+    --s-chip-bg: var(--m-tone-fill);
+    --s-chip-bg-hover: var(--m-tone-fill-hover);
+    --s-chip-bg-active: var(--m-tone-fill-active);
+    color: var(--m-tone-text);
+    box-shadow: none;
+  }
+  .tinted .remove-button:not(:disabled) {
+    --s-icon-color§: var(--m-tone-text-secondary, var(--m-tone-text));
+  }
+  .tinted .remove-button:not(:disabled):hover {
+    --s-icon-color§: var(--m-tone-text);
+  }
 
-/* remove-on-hover (with removable), on fine pointers: the chip looks like a plain chip until it is hovered or
+  /* remove-on-hover (with removable), on fine pointers: the chip looks like a plain chip until it is hovered or
    its remove button is keyboard-focused; then it grows to show the remove button, without covering the label.
    The button is an ordinary part of the chip there: same icon color, and the chip keeps its hover fill. */
-@media (pointer: fine) {
-  .remove-on-hover.has-remove-button {
-    padding-inline-end: ${p('space-200', '.5rem')};
-    transition: padding-inline-end ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')};
+  @media (pointer: fine) {
+    .remove-on-hover.has-remove-button {
+      padding-inline-end: ${p('space-200', '.5rem')};
+      transition: padding-inline-end ${p('motion-duration-150', '150ms')}
+        ${p('motion-ease', 'ease')};
+    }
+    .remove-on-hover .remove-button {
+      display: inline-grid;
+      grid-template-columns: 0fr;
+      margin-inline-start: calc(${p('space-050', '.125rem')} * -1);
+      opacity: 0;
+      transition:
+        grid-template-columns ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')},
+        margin-inline-start ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')},
+        opacity ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')};
+    }
+    .remove-on-hover .remove-button > s-icon {
+      min-inline-size: 0;
+      overflow: hidden;
+    }
+    .remove-on-hover:not(.disabled):is(
+        :hover,
+        :has(.remove-button:focus-visible)
+      ).has-remove-button {
+      padding-inline-end: ${p('space-050', '.125rem')};
+    }
+    .remove-on-hover:not(.disabled):is(:hover, :has(.remove-button:focus-visible)) .remove-button {
+      grid-template-columns: 1fr;
+      margin-inline-start: 0;
+      opacity: 1;
+    }
+    .clickable-chip.remove-on-hover .remove-button:not(:disabled),
+    .clickable-chip.remove-on-hover .remove-button:not(:disabled):hover {
+      --s-icon-color§: inherit;
+    }
+    .clickable-chip.remove-on-hover:not(.disabled):has(.remove-button:hover) {
+      background-color: var(--s-chip-bg-hover);
+    }
+    /* Disabled (by its attribute or its owner): a plain chip that doesn't react to hover; no reveal, no resize. */
+    .remove-on-hover.disabled .remove-button {
+      display: none;
+    }
+    .remove-on-hover.disabled.has-remove-button {
+      transition: none;
+    }
   }
-  .remove-on-hover .remove-button {
-    display: inline-grid;
-    grid-template-columns: 0fr;
-    margin-inline-start: calc(${p('space-050', '.125rem')} * -1);
-    opacity: 0;
-    transition:
-      grid-template-columns ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')},
-      margin-inline-start ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')},
-      opacity ${p('motion-duration-150', '150ms')} ${p('motion-ease', 'ease')};
+  @media (pointer: fine) and (prefers-reduced-motion: reduce) {
+    .remove-on-hover.has-remove-button,
+    .remove-on-hover .remove-button {
+      transition: none;
+    }
   }
-  .remove-on-hover .remove-button > s-icon { min-inline-size: 0; overflow: hidden; }
-  .remove-on-hover:not(.disabled):is(:hover, :has(.remove-button:focus-visible)).has-remove-button { padding-inline-end: ${p('space-050', '.125rem')}; }
-  .remove-on-hover:not(.disabled):is(:hover, :has(.remove-button:focus-visible)) .remove-button { grid-template-columns: 1fr; margin-inline-start: 0; opacity: 1; }
-  .clickable-chip.remove-on-hover .remove-button:not(:disabled),
-  .clickable-chip.remove-on-hover .remove-button:not(:disabled):hover { --s-icon-color§: inherit; }
-  .clickable-chip.remove-on-hover:not(.disabled):has(.remove-button:hover) { background-color: var(--s-chip-bg-hover); }
-  /* Disabled (by its attribute or its owner): a plain chip that doesn't react to hover; no reveal, no resize. */
-  .remove-on-hover.disabled .remove-button { display: none; }
-  .remove-on-hover.disabled.has-remove-button { transition: none; }
-}
-@media (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .remove-on-hover.has-remove-button, .remove-on-hover .remove-button { transition: none; }
-}
 
-/* segments of <m-clickable-chip-group gap="none">: outer corners stay round, joined corners tighten */
-.segment-first, .segment-middle { border-start-end-radius: ${p('border-radius-050', '.125rem')}; border-end-end-radius: ${p('border-radius-050', '.125rem')}; }
-.segment-last, .segment-middle { border-start-start-radius: ${p('border-radius-050', '.125rem')}; border-end-start-radius: ${p('border-radius-050', '.125rem')}; }
+  /* segments of <m-clickable-chip-group gap="none">: outer corners stay round, joined corners tighten */
+  .segment-first,
+  .segment-middle {
+    border-start-end-radius: ${p('border-radius-050', '.125rem')};
+    border-end-end-radius: ${p('border-radius-050', '.125rem')};
+  }
+  .segment-last,
+  .segment-middle {
+    border-start-start-radius: ${p('border-radius-050', '.125rem')};
+    border-end-start-radius: ${p('border-radius-050', '.125rem')};
+  }
 `;
 defineSheet('clickable-chip', () => CHIP_CSS);
 
@@ -188,12 +296,13 @@ class MClickableChip extends MolarisElement {
   static delegatesFocus = true;
   static events = ['remove', 'afterhide'];
   static sheets = ['tones', 'loading', 'clickable-chip'];
-  static template = html`
-    <div class="clickable-chip m-box" part="chip" role="group">
-      <span class="graphic" hidden><span class="icon"></span><slot name="graphic"></slot></span>
-      <span class="content"><slot></slot></span>
-      <button class="remove-button" type="button" hidden><s-icon type="x" size="small"></s-icon></button>
-    </div>`;
+  static template = html` <div class="clickable-chip m-box" part="chip" role="group">
+    <span class="graphic" hidden><span class="icon"></span><slot name="graphic"></slot></span>
+    <span class="content"><slot></slot></span>
+    <button class="remove-button" type="button" hidden>
+      <s-icon type="x" size="small"></s-icon>
+    </button>
+  </div>`;
 
   declare color: string;
 

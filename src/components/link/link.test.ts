@@ -45,7 +45,9 @@ describe('m-link', () => {
     const modal = document.createElement('div');
     modal.id = 'modal-1';
     const commands: string[] = [];
-    modal.addEventListener('command', (e) => commands.push((e as Event & { command: string }).command));
+    modal.addEventListener('command', (e) =>
+      commands.push((e as Event & { command: string }).command),
+    );
     document.body.append(modal);
     const el = await mount('m-link', { 'command-for': 'modal-1', command: '--show' }, 'Open');
     el.click();
@@ -79,7 +81,11 @@ describe('m-link', () => {
   });
 
   it('takes the critical tone and an accessibility label', async () => {
-    const el = await mount('m-link', { href: '#', tone: 'critical', 'accessibility-label': 'Delete product' }, 'Delete');
+    const el = await mount(
+      'm-link',
+      { href: '#', tone: 'critical', 'accessibility-label': 'Delete product' },
+      'Delete',
+    );
     const control = el.shadowRoot!.querySelector('.link')!;
     expect(control.classList.contains('tone-critical')).toBe(true);
     expect(control.getAttribute('aria-label')).toBe('Delete product');

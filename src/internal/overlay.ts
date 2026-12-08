@@ -19,29 +19,43 @@ const ANCHOR_GAP = 4;
 defineSheet(
   'overlay',
   () => css`
-.m-panel {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  border: 0;
-  padding: 0;
-  inline-size: max-content;
-  block-size: auto;
-  max-block-size: none;
-  overflow: visible;
-  color: ${p('color-text', '#303030')};
-  background-color: ${p('color-bg-surface', '#ffffff')};
-  box-shadow: ${p('shadow-popover', '0 .5rem 1.5rem -.5rem rgba(0,0,0,.28), 0 0 0 .0625rem rgba(0,0,0,.06)')};
-  border-radius: ${p('border-radius-popover', '.75rem')};
-  corner-shape: ${p('border-radius-corner-shape', 'normal')};
-  z-index: ${p('z-index-12', '520')};
-  outline: 0;
-}
-.m-panel:not(.is-open) { display: none; }
-.m-panel.is-open { animation: m-panel-in ${p('motion-duration-100', '100ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')}; }
-@keyframes m-panel-in { from { opacity: 0; transform: translateY(-.25rem); } }
-@media (prefers-reduced-motion: reduce) { .m-panel.is-open { animation: none; } }
-`,
+    .m-panel {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      inline-size: max-content;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      color: ${p('color-text', '#303030')};
+      background-color: ${p('color-bg-surface', '#ffffff')};
+      box-shadow: ${p('shadow-popover', '0 .5rem 1.5rem -.5rem rgba(0,0,0,.28), 0 0 0 .0625rem rgba(0,0,0,.06)')};
+      border-radius: ${p('border-radius-popover', '.75rem')};
+      corner-shape: ${p('border-radius-corner-shape', 'normal')};
+      z-index: ${p('z-index-12', '520')};
+      outline: 0;
+    }
+    .m-panel:not(.is-open) {
+      display: none;
+    }
+    .m-panel.is-open {
+      animation: m-panel-in ${p('motion-duration-100', '100ms')}
+        ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
+    }
+    @keyframes m-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m-panel.is-open {
+        animation: none;
+      }
+    }
+  `,
 );
 
 const SUPPORTS_POPOVER =

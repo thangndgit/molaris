@@ -47,6 +47,7 @@ import { MMoneyField } from './components/money-field/money-field.js';
 import { MColorField } from './components/color-field/color-field.js';
 import { MDateField } from './components/date-field/date-field.js';
 import { MCheckbox } from './components/checkbox/checkbox.js';
+import { MChoice } from './components/choice/choice.js';
 import { MText } from './components/text/text.js';
 import { MLink } from './components/link/link.js';
 import { MBadge } from './components/badge/badge.js';
@@ -55,6 +56,9 @@ import { MClickableChip } from './components/clickable-chip/clickable-chip.js';
 import { MClickableChipGroup } from './components/clickable-chip-group/clickable-chip-group.js';
 import { MPopover } from './components/popover/popover.js';
 import { MCard } from './components/card/card.js';
+import { MCollapsible } from './components/collapsible/collapsible.js';
+import { MTabs, MTab, MTabPanel } from './components/tabs/tabs.js';
+import { MSortableList, MSortableItem } from './components/sortable-list/sortable-list.js';
 
 export type MolarisGlobal = {
   readonly version: string;
@@ -96,6 +100,7 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   'color-field': MColorField,
   'date-field': MDateField,
   checkbox: MCheckbox,
+  choice: MChoice,
   text: MText,
   link: MLink,
   badge: MBadge,
@@ -106,6 +111,14 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   popover: MPopover,
   'choice-list': MChoiceList,
   card: MCard,
+  collapsible: MCollapsible,
+  // items before their list, as with chips
+  'sortable-item': MSortableItem,
+  'sortable-list': MSortableList,
+  // tabs and panels before their tabs element, as with chips
+  tab: MTab,
+  'tab-panel': MTabPanel,
+  tabs: MTabs,
 };
 for (const cls of Object.values(ELEMENTS)) cls.installProperties();
 
@@ -173,6 +186,7 @@ export {
   MColorField,
   MDateField,
   MCheckbox,
+  MChoice,
   MText,
   MLink,
   MBadge,
@@ -181,6 +195,12 @@ export {
   MClickableChipGroup,
   MPopover,
   MCard,
+  MCollapsible,
+  MTabs,
+  MTab,
+  MTabPanel,
+  MSortableList,
+  MSortableItem,
   define,
   registerTone,
   ready,

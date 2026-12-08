@@ -20,12 +20,32 @@ import { parseNumber, propSpec, toCamel, type PropDef } from './props.js';
 defineSheet(
   'base',
   () => css`
-:host { display: block; }
-:host([hidden]) { display: none; }
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-.sr { position: absolute !important; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-`,
+    :host {
+      display: block;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .sr {
+      position: absolute !important;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  `,
 );
 
 let desktopQuery: MediaQueryList | null = null;
@@ -130,7 +150,8 @@ export class MolarisElement extends BaseElement {
         },
         set(this: MolarisElement, v: unknown) {
           if (type === 'boolean') this.toggleAttribute(attr, Boolean(v) && v !== 'false');
-          else if (v === undefined || v === null || v === false || v === '') this.removeAttribute(attr);
+          else if (v === undefined || v === null || v === false || v === '')
+            this.removeAttribute(attr);
           else this.setAttribute(attr, String(v));
         },
       });

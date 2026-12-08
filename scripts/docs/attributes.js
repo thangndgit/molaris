@@ -160,7 +160,7 @@ export const ATTRS = {
   variant: {
     values: '<code>auto</code>, <code>list</code>',
     def: 'auto',
-    desc: '<code>list</code> is the admin filter list: rows you move through with the arrow keys and pick with Enter.',
+    desc: '<code>list</code> is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order.',
   },
   'enter-hint': { desc: 'The key hint shown on the active row in the list variant.' },
 
@@ -355,6 +355,25 @@ export const OVERRIDES = {
     desc: 'The box becomes a small spinner while work runs, and the row ignores presses (<code>aria-busy</code>).',
   },
   'm-checkbox:value': { def: 'on', desc: 'The value submitted while checked.' },
+  'm-choice:tone': {
+    desc: 'Colors the circle when checked, and on hover. Use <code>magic</code> for an option AI picked.',
+  },
+  'm-choice:loading': {
+    desc: 'The circle becomes a small spinner while work runs, and the row ignores presses (<code>aria-busy</code>). The arrow keys skip it.',
+  },
+  'm-choice:value': { def: 'on', desc: 'The value submitted while checked.' },
+  'm-choice:name': {
+    desc: 'Groups choices: the same name in the same document or shadow root, and the same form, is one group. Without it a choice stands alone.',
+  },
+  'm-choice:checked': {
+    desc: 'Checked at first. Checking a choice, by click, keys or the property, unchecks the others in its group.',
+  },
+  'm-choice:required': {
+    desc: 'On any choice of a group: the group is invalid (<code>valueMissing</code>) until one is checked.',
+  },
+  'm-choice:error': {
+    desc: 'An error under the choice, and a red circle. For a group, set it on the last choice.',
+  },
   'm-search-field:icon': {
     desc: 'Replaces the search icon. <code>s-search-field</code> has no icon prop.',
   },
@@ -383,6 +402,65 @@ export const OVERRIDES = {
   'm-card:accessibility-label': {
     desc: 'Names the region for screen readers instead of the heading.',
   },
+  'm-card:media-placement': {
+    values: '<code>start</code>, <code>top</code>, <code>end</code>',
+    def: 'start',
+    desc: 'Where the <code>media</code> slot goes. <code>start</code>: edge to edge beside the content, 40% of the card, as the old MediaCard; when the card itself is narrower than 490px (the Polaris sm breakpoint) it goes on top. <code>top</code>: edge to edge above the content, at 16:9. <code>end</code>: inside the padding after the content, 100px wide, as the old CalloutCard illustration. Change the size with <code>--m-card-media-inline-size</code>, <code>--m-card-media-block-size</code> (the least height for <code>start</code>) and <code>--m-card-media-aspect-ratio</code> (for <code>top</code>). An <code>s-image</code> in a filled box (<code>start</code>, <code>top</code>) is cropped to cover it unless it sets <code>objectFit</code>.',
+  },
+  'm-card:dismissible': {
+    def: 'false',
+    desc: 'Adds a close button on the top end corner, placed as on <code>m-banner</code>: a small raised chip that shows on hover or focus, and always on touch screens. Closing fires <code>dismiss</code>, which you can cancel; otherwise the card hides and fires <code>afterhide</code>.',
+  },
+  'm-sortable-list:label': {
+    desc: 'Names the list for screen readers, such as "Columns".',
+  },
+  'm-sortable-list:disabled': {
+    desc: 'Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not.',
+  },
+  'm-sortable-item:value': {
+    desc: "Identifies the item in the list's <code>values</code> and in the <code>change</code> event.",
+  },
+  'm-sortable-item:locked': {
+    desc: "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it.",
+  },
+  'm-collapsible:heading': {
+    desc: 'The text of the row. For richer content, put it in the <code>heading</code> slot.',
+  },
+  'm-collapsible:open': {
+    desc: 'Shows the content. It reflects, so read or set it like <code>&lt;details open&gt;</code>.',
+  },
+  'm-collapsible:name': {
+    desc: 'Collapsibles with the same name, in the same document or shadow root, open one at a time.',
+  },
+  'm-collapsible:heading-level': {
+    values: '<code>1</code> to <code>6</code>',
+    def: '3',
+    desc: 'The heading level screen readers announce for the row.',
+  },
+  'm-collapsible:disabled': {
+    desc: "The row can't be opened or closed.",
+  },
+  'm-tabs:value': {
+    desc: 'The value of the selected tab. It reflects when the user picks a tab, and setting it selects that tab without firing <code>change</code>. With no value, the first enabled tab is selected. A tab with no value is known by its position, from <code>0</code>.',
+  },
+  'm-tabs:variant': {
+    values:
+      '<code>pill</code>, <code>outline</code>, <code>segmented</code>, <code>underline</code>',
+    def: 'pill',
+    desc: '<code>pill</code> fills the selected tab, as the views above admin tables. <code>underline</code> draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. <code>segmented</code> sets the tabs in a rounded track and raises the selected one, for a few short views. <code>outline</code> borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons.',
+  },
+  'm-tabs:accessibility-label': {
+    desc: 'Names the row of tabs for screen readers, such as "Customer views".',
+  },
+  'm-tab:value': {
+    desc: 'Matches the <code>m-tab-panel</code> with the same value, and becomes the value of <code>m-tabs</code> when the tab is selected.',
+  },
+  'm-tab:disabled': {
+    desc: 'The tab can not be selected and the arrow keys skip it. In the More menu it shows greyed out.',
+  },
+  'm-tab-panel:value': {
+    desc: 'Shows while the tab with the same value is selected. Without one, panels match tabs by position.',
+  },
 };
 
 // One line on when to reach for the element, shown under its description.
@@ -402,6 +480,8 @@ export const USAGE = {
     'For colors AI picks, such as a swatch, or that the merchant picks from the screen.',
   'date-field': 'For dates AI suggests, such as a publish or sale date.',
   checkbox: 'For options AI ticked, or that save as soon as they change.',
+  choice:
+    "When the options of one choice sit apart, each with its own preview or content, such as a setup guide, so <code>s-choice-list</code> can't hold them. For a single on/off option, use <code>m-checkbox</code>.",
   'tone-context':
     'When a whole group of fields was filled the same way: set the tone once on the wrapper.',
   'search-field': 'For Index-page search with filter chips, as in the admin product list.',
@@ -419,7 +499,17 @@ export const USAGE = {
     'When a choice needs more than a native list, such as swatches, layouts with previews or a filter, but should still look like a select in the form.',
   text: 'When a long name has to stay on one line, such as in a table cell.',
   link: 'When a long link text has to stay on one line, such as a product name in a table.',
-  card: 'When a section needs a footer with buttons, an Edit action in its header, or a subdued background. It lines up with <code>s-section</code>, so the two can sit side by side. It is always a full card, also nested or in the aside; for flat sub-sections, or the aside look with dividers, use <code>s-section</code>.',
+  'sortable-list':
+    "When the order is the user's to set, such as table columns, steps or menu items. For a short list in a popover or a card.",
+  'sortable-item':
+    "Always inside <code>m-sortable-list</code>, one per row. Put an <code>s-clickable</code> with an <code>s-icon</code> in the <code>end</code> slot, or an <code>s-icon</code> in an <code>s-box</code> with the same padding, so every row's end is the same width.",
+  collapsible:
+    'For FAQs and long settings: questions or sections that open to show their content, with a status or summary beside the heading in the end slot. Polaris has no disclosure element.',
+  tabs: 'To switch between views of one page, such as saved filters above a table, or between sections of a settings card. Without panels the tabs only switch: listen to <code>change</code> and render the view. With <code>m-tab-panel</code> children the content needs no script, and hidden panels keep their fields. To pick one value or filter for the same content, use a segmented <code>s-button-group</code>; to go to other pages, use links.',
+  tab: 'Always a direct child of <code>m-tabs</code>. Put an <code>s-icon</code> in the <code>start</code> slot or an <code>s-badge</code> count in the <code>end</code> slot.',
+  'tab-panel':
+    'A direct child of <code>m-tabs</code>, one per tab, matched by <code>value</code>. Leave panels out when the app renders the view itself, such as a table that loads its rows.',
+  card: 'When a section needs a footer with buttons, an Edit action in its header, or a subdued background. It lines up with <code>s-section</code>, so the two can sit side by side. It is always a full card, also nested or in the aside; for flat sub-sections, or the aside look with dividers, use <code>s-section</code>. With the <code>media</code> slot it is also the old MediaCard (an image beside or above the content) and CalloutCard (an illustration at the end); add <code>dismissible</code> for a close button.',
 };
 
 // What screen readers and keyboards get. Kept short; the element does the work.
@@ -429,7 +519,7 @@ export const A11Y = {
   'search-field':
     "With <code>controls</code>, the input is a combobox: arrow keys move the active row, Enter picks it, Escape closes. Each chip's remove button is labeled with the chip's text.",
   'choice-list':
-    'The list variant keeps focus in the input or the list and moves the active row with <code>aria-activedescendant</code>.',
+    'Give it a <code>name</code>: as with <code>s-choice-list</code>, its radios are one group with one tab stop only when the list has one. In the list variant the rows are options that take focus: a single list is one tab stop, a multiple list stops on every row. Driven from <code>m-search-field</code>, focus stays in the input and the active row follows <code>aria-activedescendant</code>.',
   banner:
     'A <code>critical</code> banner is an alert; the others are status messages. The close button is labeled "Dismiss".',
   popover:
@@ -439,11 +529,23 @@ export const A11Y = {
   progress:
     'A progressbar with its value; set <code>accessibility-label</code> when there is no visible label.',
   badge: 'Read as text. A loading badge is <code>aria-busy</code>.',
+  choice:
+    'A radio (<code>role="radio"</code>) with <code>aria-posinset</code> and <code>aria-setsize</code> for its group. Only one choice of a group is in the tab order: the checked one, else the first. The arrow keys move and select, wrapping and skipping disabled ones; Space selects. A checked choice can\'t be unchecked by the user.',
   checkbox:
     'A native checkbox inside: Space toggles it. While loading, the row is inert and <code>aria-busy</code>.',
   text: 'The clamp hides text visually only; screen readers read all of it.',
   link: 'The clamp hides text visually only; screen readers read all of it. Without <code>href</code> it is a button.',
-  card: 'A <code>section</code> named by its heading: level 2 at the top, level 3 nested. <code>accessibility-label</code> names it instead.',
+  'sortable-list':
+    'A list, named by <code>label</code>. After a move, a live region says the item\'s new position among the items shown, such as "Status, position 2 of 7".',
+  'sortable-item':
+    'A list item. The handle is a button named "Move <em>label</em>", described by the keys it takes: <kbd>↑</kbd> <kbd>↓</kbd> move the item one place, <kbd>Home</kbd> <kbd>End</kbd> to the ends of its run, and <kbd>Escape</kbd> cancels a drag. A locked handle is out of the tab order.',
+  collapsible:
+    'The row is a button inside a heading, with <code>aria-expanded</code> and <code>aria-controls</code>, as in the WAI-ARIA accordion pattern. Closed content is hidden from screen readers and the tab order.',
+  tabs: 'The WAI-ARIA tabs pattern: the row is a <code>tablist</code> named by <code>accessibility-label</code>, and each tab has <code>aria-selected</code> and <code>aria-controls</code> pointing at its panel. The row is one tab stop: <kbd>←</kbd> <kbd>→</kbd> move and select (mirrored right to left), <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last tab, and disabled tabs are skipped. More is a menu button: <kbd>↑</kbd> <kbd>↓</kbd> move through its items and <kbd>Esc</kbd> closes it.',
+  tab: 'A <code>tab</code>, focusable only while selected. Its name is its text, badge included, so a count is read as part of it.',
+  'tab-panel':
+    'A <code>tabpanel</code> labelled by its tab, in the tab order, so keyboard and screen reader users reach its content right after the row.',
+  card: 'A <code>section</code> named by its heading: level 2 at the top, level 3 nested. <code>accessibility-label</code> names it instead. The close button is labeled "Dismiss". Give an image in the <code>media</code> slot an empty <code>alt</code> when it only decorates.',
 };
 
 // Public methods, beyond the attributes.
@@ -508,6 +610,12 @@ export const METHODS = {
       'List variant: the <code>s-choice</code> of the active row, or <code>null</code>. Read-only.',
     ],
   ],
+  choice: [
+    ['group()', 'The choices it is grouped with, itself included, in document order.'],
+    ['selected', 'Alias of <code>checked</code>, for code written for <code>s-choice</code>.'],
+    ['focus()', 'Focuses the choice.'],
+    ['blur()', 'Removes focus.'],
+  ],
   checkbox: [
     ['focus()', 'Focuses the checkbox.'],
     ['blur()', 'Removes focus.'],
@@ -520,6 +628,33 @@ export const METHODS = {
     [
       'dismiss()',
       'Closes the banner, as the close button does. Fires <code>dismiss</code> and <code>afterhide</code>.',
+    ],
+  ],
+  card: [
+    [
+      'dismiss()',
+      'Closes the card, as the close button does. Fires <code>dismiss</code> and <code>afterhide</code>.',
+    ],
+  ],
+  'sortable-list': [
+    [
+      'move(item, index)',
+      "Moves an item to an index, kept between the locked items around it, and returns where it landed. It doesn't fire <code>change</code>.",
+    ],
+    ['values', "The items' values in order. Set it to reorder the items."],
+  ],
+  collapsible: [
+    ['show()', 'Opens it, and closes the others with the same name.'],
+    ['hide()', 'Closes it.'],
+    [
+      'toggle(force?)',
+      'Opens or closes it; with <code>force</code>, sets it. Fires <code>toggle</code> when the state changes.',
+    ],
+  ],
+  tabs: [
+    [
+      'select(value)',
+      'Selects the tab with this value, as setting <code>value</code> does. It does not fire <code>change</code>.',
     ],
   ],
   popover: [
@@ -564,6 +699,13 @@ export const EVENTS = {
   aftershow: 'It finished opening.',
   hide: 'It is about to close.',
   toggle: 'It opened or closed.',
+  'm-card:dismiss':
+    'The close button was pressed. Cancel it (<code>preventDefault()</code>) to keep the card.',
+  'm-card:afterhide': 'The card was hidden, after <code>dismiss</code>.',
+  'm-tabs:change':
+    'The user picked a tab, by click, keys or the More menu. <code>detail.value</code> is the new value and <code>detail.previous</code> the old one.',
+  'm-sortable-list:change':
+    'The user moved an item, by dragging or with the keys. <code>detail</code> has the <code>item</code>, its <code>from</code> and <code>to</code> index and the new <code>values</code>.',
   suggestionaccept:
     "The suggestion was taken: the check button was pressed, or the user edited the value. <code>detail.edited</code> is <code>true</code> when it was an edit. The value stays. Save it as the user's own.",
   suggestiondismiss:
@@ -576,5 +718,6 @@ export const FIELD_EVENTS = ['input', 'change'];
 // Other elements that fire events the manifest leaves out.
 export const EXTRA_EVENTS = {
   checkbox: ['input', 'change'],
+  choice: ['input', 'change'],
   'choice-list': ['input', 'change', 'activechange'],
 };

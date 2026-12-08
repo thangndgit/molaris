@@ -34,7 +34,9 @@ describe('m-date-field', () => {
   it('leads with the calendar icon and the Polaris placeholder', async () => {
     const el = await mount('m-date-field', { label: 'Publish on' });
     const input = el.shadowRoot!.querySelector('input')!;
-    expect(el.shadowRoot!.querySelector('.prefix-icon s-icon')?.getAttribute('type')).toBe('calendar');
+    expect(el.shadowRoot!.querySelector('.prefix-icon s-icon')?.getAttribute('type')).toBe(
+      'calendar',
+    );
     expect(input.placeholder).toBe('YYYY-MM-DD');
     expect(input.autocomplete).toBe('off');
     expect(input.getAttribute('role')).toBe('combobox');
@@ -76,15 +78,23 @@ describe('m-date-field', () => {
   });
 
   it('reads as a long date while closed and as YYYY-MM-DD while editing; the value stays YYYY-MM-DD', async () => {
-    const el = await mount('m-date-field', { label: 'Publish on', value: '2025-12-24', lang: 'en-US' });
+    const el = await mount('m-date-field', {
+      label: 'Publish on',
+      value: '2025-12-24',
+      lang: 'en-US',
+    });
     const input = el.shadowRoot!.querySelector('input')!;
     expect(input.value).toBe('December 24, 2025');
     expect(el.value).toBe('2025-12-24');
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }),
+    );
     await el.updateComplete;
     expect(input.value).toBe('2025-12-24');
     expect([input.selectionStart, input.selectionEnd]).toEqual([8, 10]);
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
     await el.updateComplete;
     expect(input.value).toBe('December 24, 2025');
     el.remove();
@@ -94,7 +104,9 @@ describe('m-date-field', () => {
     const el = await mount('m-date-field', { label: 'Date', value: '2025-12-24', lang: 'en-US' });
     const input = el.shadowRoot!.querySelector('input')!;
     const key = (k: string, init: KeyboardEventInit = {}) =>
-      input.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
+      );
     key(' ');
     await el.updateComplete;
     key('ArrowLeft');
@@ -110,11 +122,19 @@ describe('m-date-field', () => {
   });
 
   it('skips days that are not allowed when stepping', async () => {
-    const el = await mount('m-date-field', { label: 'Date', value: '2026-12-04', 'allow-days': 'mon,tue,wed,thu,fri' });
+    const el = await mount('m-date-field', {
+      label: 'Date',
+      value: '2026-12-04',
+      'allow-days': 'mon,tue,wed,thu,fri',
+    });
     const input = el.shadowRoot!.querySelector('input')!;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }),
+    );
     await el.updateComplete;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }),
+    );
     expect(el.value).toBe('2026-12-07'); // Friday → Monday
     el.remove();
   });
@@ -127,10 +147,14 @@ describe('m-date-field', () => {
     form.append(el);
     await el.updateComplete;
     const input = el.shadowRoot!.querySelector('input')!;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }),
+    );
     input.value = '20251224';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
     expect(el.value).toBe('2025-12-24');
     if ('attachInternals' in HTMLElement.prototype) {
       expect(new FormData(form).get('publish')).toBe('2025-12-24');

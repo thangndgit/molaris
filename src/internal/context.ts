@@ -50,9 +50,7 @@ export class ContextProvider {
     this.host = host;
     this.context = context;
     this.value = initialValue;
-    host.addEventListener('context-request', (event) =>
-      this.#answer(event as ContextRequestEvent),
-    );
+    host.addEventListener('context-request', (event) => this.#answer(event as ContextRequestEvent));
   }
 
   setValue(value: unknown): void {

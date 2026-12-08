@@ -4,8 +4,8 @@ import { LOADING_CSS, setLoading } from './loading.js';
 describe('loading', () => {
   it('dims content but excludes select overlay and badge from the dim selector', () => {
     expect(LOADING_CSS).toContain('.m-box.loading > :not(select, .m-badge)');
-    expect(LOADING_CSS).toContain('opacity: .45');
-    expect(LOADING_CSS).toContain('.m-box.loading > .m-badge { z-index: 2; }');
+    expect(LOADING_CSS).toMatch(/opacity:\s*0?\.45/);
+    expect(LOADING_CSS).toMatch(/\.m-box\.loading\s*>\s*\.m-badge\s*\{[^}]*z-index:\s*2/);
     expect(LOADING_CSS).toContain('animation: m-sheen 1.2s linear infinite');
     expect(LOADING_CSS).toContain('animation: m-pulse 1.6s ease-in-out infinite');
   });

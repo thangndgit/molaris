@@ -15,6 +15,7 @@ import { css, html } from '../../internal/literals.js';
 //
 //   label, label-accessibility-visibility, multiple, disabled, name, details, error; values (array);
 //   events input and change; form-associated (submits each picked value under name). Children are s-choice
+//   or m-choice (its checked counts as selected, its label attribute as the label), in any mix:
 //   elements (value, selected, disabled, accessibility-label, slot="details"), read like m-select reads s-option.
 //
 // variant="auto" (default) renders s-choice-list itself with those choices, so it looks and behaves exactly
@@ -50,9 +51,11 @@ function revealRow(row: HTMLElement): void {
 }
 
 const LIST_CSS = css`
+  /* The rows take focus, never the list, so the list draws no ring even when a page gives it a tabindex. !important,
+   because a page's own :focus-visible outline would beat :host. */
   :host {
     display: block;
-    outline: 0;
+    outline: none !important;
   }
   /* variant="list" is laid out like s-menu: the list keeps a 4px inset from its container (a popover edge), rows
    sit 2px apart with 8px corners, so the hover and selected fills never touch the edge. */
@@ -63,11 +66,15 @@ const LIST_CSS = css`
     display: none !important;
   }
   .list-label {
-    padding: ${p('space-100', '.25rem')} ${p('space-200', '.5rem')};
-    color: ${p('color-text-secondary', '#616161')};
-    font-size: ${p('font-size-body-small', '.75rem')};
-    line-height: ${p('font-line-height-body-small', '1rem')};
-    font-weight: ${p('font-weight-medium', '550')};
+    /* As s-choice-list's own label, so both variants label the same way. */
+    /* Out of the list's 4px inset, so it lines up where s-choice-list's label does. */
+    margin: calc(-1 * ${p('space-100', '.25rem')}) calc(-1 * ${p('space-100', '.25rem')})
+      ${p('space-100', '.25rem')};
+    padding: 0;
+    color: ${p('color-text', 'rgba(48,48,48,1)')};
+    font-size: ${p('font-size-input-label', '.8125rem')};
+    line-height: ${p('font-line-height-input-label', '1.25rem')};
+    font-weight: ${p('font-weight-input-label', '450')};
   }
   .list-label[hidden],
   .rows[hidden],
@@ -138,6 +145,15 @@ const LIST_CSS = css`
   .row.active.selected:not(.multiple),
   .row.active:active {
     background-color: ${p('color-bg-fill-transparent-active', 'rgba(0,0,0,.08)')};
+  }
+  /* Rows take focus, as the radios and checkboxes of s-choice-list do; the keyboard ring sits inside the focused
+   row, as on s-menu items. */
+  .row:focus {
+    outline: none;
+  }
+  .row:focus-visible {
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+    outline-offset: calc(-1 * ${p('border-width-050', '.125rem')});
   }
   /* A row with a description: the check lines up with the first line, the description wraps under the label. */
   .row.has-details {
@@ -273,6 +289,9 @@ const LIST_CSS = css`
 defineSheet('choice-list', () => LIST_CSS);
 
 let uid = 0;
+const CHOICES = ':scope > :is(s-choice, m-choice)';
+const isPicked = (choice: Element): boolean =>
+  choice.hasAttribute('selected') || choice.hasAttribute('checked');
 const choiceValue = (choice: Element): string =>
   choice.getAttribute('value') ?? (choice.textContent ?? '').trim();
 /** The choice's own text, without its slot="details" children. */
@@ -280,17 +299,36 @@ const choiceText = (choice: Element): string =>
   Array.from(choice.childNodes)
     .filter(
       (n) =>
-        !(n.nodeType === Node.ELEMENT_NODE && (n as Element).getAttribute('slot') === 'details'),
+        !(
+          n.nodeType === Node.ELEMENT_NODE &&
+          ['details', 'selected-content'].includes((n as Element).getAttribute('slot') ?? '')
+        ),
     )
     .map((n) => n.textContent ?? '')
     .join('')
-    .trim();
+    .trim() ||
+  (choice.getAttribute('label') ?? '');
 const choiceDetails = (choice: Element): string =>
   Array.from(choice.children)
     .filter((n) => n.getAttribute('slot') === 'details')
     .map((n) => n.textContent ?? '')
     .join(' ')
     .trim();
+
+/** A clone for Polaris' s-choice-list: s-choice as is, m-choice as an s-choice with its value, label and details. */
+const asPolarisChoice = (choice: Element): Node => {
+  if (choice.localName === 's-choice') return choice.cloneNode(true);
+  const clone = document.createElement('s-choice');
+  clone.setAttribute('value', choiceValue(choice));
+  for (const name of ['disabled', 'accessibility-label'])
+    if (choice.hasAttribute(name)) clone.setAttribute(name, choice.getAttribute(name) ?? '');
+  clone.append(choiceText(choice));
+  for (const details of Array.from(choice.children).filter(
+    (n) => n.getAttribute('slot') === 'details',
+  ))
+    clone.append(details.cloneNode(true));
+  return clone;
+};
 
 class MChoiceList extends MolarisElement {
   static formAssociated = true;
@@ -326,7 +364,6 @@ class MChoiceList extends MolarisElement {
   #observer: MutationObserver | undefined;
   #mirror: (HTMLElement & { values?: unknown }) | null = null;
   #activeIndex = -1;
-  #ownTabIndex = false;
 
   constructor() {
     super();
@@ -344,13 +381,26 @@ class MChoiceList extends MolarisElement {
       if (index >= 0) this.#setActive(index);
     });
     rows.addEventListener('pointerleave', () => {
-      if (!this.str('enter-hint')) this.clearActive();
+      const focused = this.#focusedRow();
+      if (focused) this.#setActive(Number(focused.dataset.index));
+      else if (!this.str('enter-hint')) this.clearActive();
     });
-    // A press on a row keeps focus on the field driving the list; with no such field, the list takes focus
-    // so the arrow keys and Enter work from there.
+    // A press on a row keeps focus on the field driving the list. With no such field the row takes focus, as a
+    // radio does; a disabled row takes none.
     rows.addEventListener('mousedown', (event) => {
-      event.preventDefault();
-      if (!this.#driver()) this.focus({ preventScroll: true });
+      if (this.#driver() || this.#rowIndex(event) < 0) event.preventDefault();
+    });
+    // The focused row is the active row, and in a single list it becomes the tab stop.
+    rows.addEventListener('focusin', (event) => {
+      const index = this.#rowIndex(event);
+      if (index >= 0) this.#setActive(index);
+      this.#syncTabStops();
+    });
+    rows.addEventListener('focusout', (event) => {
+      const to = event.relatedTarget;
+      if (to instanceof Node && rows.contains(to)) return;
+      if (!this.str('enter-hint')) this.clearActive();
+      this.#syncTabStops();
     });
   }
 
@@ -370,7 +420,7 @@ class MChoiceList extends MolarisElement {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['value', 'selected', 'disabled', 'hidden', 'slot'],
+      attributeFilter: ['value', 'selected', 'checked', 'disabled', 'hidden', 'slot', 'label'],
     });
   }
 
@@ -438,9 +488,7 @@ class MChoiceList extends MolarisElement {
   // ---- choices -------------------------------------------------------------------------------------------
 
   #choices(): HTMLElement[] {
-    return Array.from(this.querySelectorAll<HTMLElement>(':scope > s-choice')).filter(
-      (c) => !c.hidden,
-    );
+    return Array.from(this.querySelectorAll<HTMLElement>(CHOICES)).filter((c) => !c.hidden);
   }
 
   #isDisabled(choice: Element): boolean {
@@ -449,13 +497,11 @@ class MChoiceList extends MolarisElement {
 
   /** Every s-choice child, hidden ones included: hiding an option filters it, it never unpicks it. */
   #allChoices(): HTMLElement[] {
-    return Array.from(this.querySelectorAll<HTMLElement>(':scope > s-choice'));
+    return Array.from(this.querySelectorAll<HTMLElement>(CHOICES));
   }
 
   #readValues(): void {
-    const values = this.#allChoices()
-      .filter((c) => c.hasAttribute('selected'))
-      .map(choiceValue);
+    const values = this.#allChoices().filter(isPicked).map(choiceValue);
     this.#values = this.flag('multiple') ? values : values.slice(0, 1);
   }
 
@@ -467,16 +513,17 @@ class MChoiceList extends MolarisElement {
 
   #applySelection(records: MutationRecord[]): void {
     const isChoice = (node: Node): node is HTMLElement =>
-      node instanceof HTMLElement && node.localName === 's-choice' && node.parentElement === this;
+      node instanceof HTMLElement &&
+      (node.localName === 's-choice' || node.localName === 'm-choice') &&
+      node.parentElement === this;
     for (const record of records) {
       if (record.type === 'attributes' && isChoice(record.target)) {
         if (record.attributeName === 'value') return this.#readValues();
-        if (record.attributeName === 'selected')
-          this.#setPicked(choiceValue(record.target), record.target.hasAttribute('selected'));
+        if (record.attributeName === 'selected' || record.attributeName === 'checked')
+          this.#setPicked(choiceValue(record.target), isPicked(record.target));
       } else if (record.type === 'childList' && record.target === this) {
         for (const node of record.addedNodes)
-          if (isChoice(node) && node.hasAttribute('selected'))
-            this.#setPicked(choiceValue(node), true);
+          if (isChoice(node) && isPicked(node)) this.#setPicked(choiceValue(node), true);
       }
     }
   }
@@ -531,19 +578,69 @@ class MChoiceList extends MolarisElement {
     return this.id === id || this.closest(`#${CSS.escape(id)}`) ? active : null;
   }
 
+  #focusedRow(): HTMLElement | null {
+    const active = this.shadowRoot?.activeElement;
+    return active instanceof HTMLElement && active.classList.contains('row') ? active : null;
+  }
+
+  /** Whether a field (m-search-field) names this list, or a popover around it, in `controls`. */
+  #isDriven(): boolean {
+    if (this.id && document.querySelector(`[controls="${CSS.escape(this.id)}"]`)) return true;
+    for (let el = this.parentElement; el; el = el.parentElement) {
+      if (el.id && document.querySelector(`[controls="${CSS.escape(el.id)}"]`)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Tab stops, as the admin's radio groups and checkbox lists have them: a single list is one stop (the focused
+   * row, else the picked one, else the first enabled one) and the arrow keys move inside it; a multiple list
+   * stops on every row, as checkboxes do. Disabled rows take no focus. A list a field drives stays out of the tab
+   * order: focus stays in the field, which moves the active row with move() and pick().
+   */
+  #syncTabStops(): void {
+    const rows = Array.from(qs(this, '.rows').children) as HTMLElement[];
+    const enabled = rows.filter((row) => !row.classList.contains('disabled'));
+    const driven = this.#isDriven();
+    const multiple = this.flag('multiple');
+    const stop =
+      this.#focusedRow() ?? enabled.find((row) => row.classList.contains('selected')) ?? enabled[0];
+    for (const row of rows) {
+      if (row.classList.contains('disabled')) row.removeAttribute('tabindex');
+      else row.tabIndex = !driven && (multiple || row === stop) ? 0 : -1;
+    }
+  }
+
+  /** variant="list" focuses its tab stop, as focusing into a radio group lands on the checked radio. */
+  override focus(options?: FocusOptions): void {
+    if (this.variant !== 'list') return super.focus(options);
+    const rows = Array.from(qs(this, '.rows').children) as HTMLElement[];
+    const row =
+      rows.find((r) => r.tabIndex === 0) ?? rows.find((r) => !r.classList.contains('disabled'));
+    row?.focus(options);
+  }
+
+  /** Keys on a focused row: arrows (wrapping) and Home/End move focus, Space and Enter pick, Tab leaves. */
   #onKey(event: KeyboardEvent): void {
-    if (this.variant !== 'list' || event.target !== this) return;
-    const keys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+    if (this.variant !== 'list') return;
+    const focused = this.#focusedRow();
+    if (!focused) return;
+    const keys: Record<string, number> = {
+      ArrowDown: 1,
+      ArrowRight: 1,
+      ArrowUp: -1,
+      ArrowLeft: -1,
+    };
     const step = keys[event.key];
-    if (step !== undefined) {
+    if (step !== undefined || event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
-      this.move(step);
-    } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
-      this.#activeIndex = -1;
-      this.move(event.key === 'Home' ? 1 : -1);
+      if (step === undefined) this.#activeIndex = -1;
+      this.move(step ?? (event.key === 'Home' ? 1 : -1));
+      const row = qs(this, '.rows').children[this.#activeIndex];
+      if (row instanceof HTMLElement) row.focus({ preventScroll: true });
     } else if (event.key === 'Enter' || event.key === ' ') {
-      if (this.pick()) event.preventDefault();
+      event.preventDefault();
+      this.#pickIndex(Number(focused.dataset.index));
     }
   }
 
@@ -571,7 +668,7 @@ class MChoiceList extends MolarisElement {
     }
     mirror.toggleAttribute('multiple', this.flag('multiple'));
     mirror.toggleAttribute('disabled', this.flag('disabled'));
-    if (this.#mirrorDirty) mirror.replaceChildren(...this.#choices().map((c) => c.cloneNode(true)));
+    if (this.#mirrorDirty) mirror.replaceChildren(...this.#choices().map(asPolarisChoice));
     for (const clone of Array.from(mirror.children))
       clone.toggleAttribute('selected', this.#values.includes(choiceValue(clone)));
     if ('values' in mirror) mirror.values = [...this.#values];
@@ -640,6 +737,7 @@ class MChoiceList extends MolarisElement {
     rows.setAttribute('aria-label', this.str('label'));
     // With a key hint the first row starts active, so Enter picks it (no page scroll on connect).
     if (hint && this.#activeIndex < 0) this.move(1, { reveal: false });
+    this.#syncTabStops();
   }
 
   #syncForm(): void {
@@ -685,17 +783,9 @@ class MChoiceList extends MolarisElement {
     label.hidden =
       !list || !this.str('label') || this.str('label-accessibility-visibility') === 'exclusive';
     if (list) {
-      if (!this.hasAttribute('tabindex')) {
-        this.tabIndex = 0;
-        this.#ownTabIndex = true;
-      }
       this.#renderRows();
       this.#renderMessages();
     } else {
-      if (this.#ownTabIndex) {
-        this.removeAttribute('tabindex');
-        this.#ownTabIndex = false;
-      }
       this.#renderMirror();
     }
     this.#syncForm();

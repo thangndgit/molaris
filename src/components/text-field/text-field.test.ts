@@ -19,7 +19,9 @@ describe('m-text-field', () => {
     document.body.append(el);
     await el.updateComplete;
 
-    const label = el.shadowRoot?.querySelector('label.outside .label-content, label .label-content');
+    const label = el.shadowRoot?.querySelector(
+      'label.outside .label-content, label .label-content',
+    );
     expect(label?.textContent).toContain(' *');
     expect(el.shadowRoot?.querySelector('.m-box')?.classList.contains('toned')).toBe(true);
     expect((el.shadowRoot?.querySelector('.m-badge') as HTMLElement | null)?.hidden).toBe(false);

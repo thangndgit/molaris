@@ -12,10 +12,7 @@ const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 const pkgName = pkg.name;
 
-const PIN_RE = new RegExp(
-  `${pkgName.replace('/', '\\/')}@\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?`,
-  'g',
-);
+const PIN_RE = new RegExp(`${pkgName.replace('/', '\\/')}@\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?`, 'g');
 const PIN_REPLACEMENT = `${pkgName}@${version}`;
 
 /** README version table cell + optional note after the closing backtick. */
@@ -54,10 +51,7 @@ for (const rel of FILES) {
   }
 
   if (rel === 'docs/MIGRATION.md') {
-    text = text.replace(
-      /(## Seed sync \(`molaris-seed` → library `)[^`]+(`\))/,
-      `$1${version}$2`,
-    );
+    text = text.replace(/(## Seed sync \(`molaris-seed` → library `)[^`]+(`\))/, `$1${version}$2`);
   }
 
   if (text !== before) {

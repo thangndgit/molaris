@@ -1,10 +1,10 @@
 {
   "molaris.js": {
-    "bytes": 167949,
-    "gzip": 42881
+    "bytes": 208934,
+    "gzip": 52212
   },
   "esm/index.js": {
-    "bytes": 4315,
-    "gzip": 1358
+    "bytes": 4971,
+    "gzip": 1524
   }
 }

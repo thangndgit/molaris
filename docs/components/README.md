@@ -17,6 +17,7 @@ Generated from `custom-elements.json`.
 - [`<m-color-field>`](./m-color-field.md) — Color field with picker and optional eyedropper.
 - [`<m-date-field>`](./m-date-field.md) — Date field with calendar picker.
 - [`<m-checkbox>`](./m-checkbox.md) — Checkbox with tone and loading.
+- [`<m-choice>`](./m-choice.md) — A radio that works on its own, without a list around it, and the item of m-choice-list. Choices with the same name group together wherever they sit. Molaris only.
 - [`<m-text>`](./m-text.md) — Inline text twin; Molaris adds line-clamp.
 - [`<m-link>`](./m-link.md) — Link or command button; Molaris adds line-clamp.
 - [`<m-badge>`](./m-badge.md) — Status badge with optional icon and loading.
@@ -25,4 +26,10 @@ Generated from `custom-elements.json`.
 - [`<m-clickable-chip-group>`](./m-clickable-chip-group.md) — Groups clickable chips; gap=none joins segments.
 - [`<m-popover>`](./m-popover.md) — Anchored top-layer popover with controlled open and s-popover command protocol.
 - [`<m-choice-list>`](./m-choice-list.md) — Choice list twin; variant=list is the Index filter menu.
-- [`<m-card>`](./m-card.md) — A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.
+- [`<m-card>`](./m-card.md) — A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons, a subdued background, a close button and a media slot (the old MediaCard and CalloutCard layouts).
+- [`<m-collapsible>`](./m-collapsible.md) — A heading row that shows and hides the content under it. Collapsibles with the same name open one at a time. Molaris only.
+- [`<m-tabs>`](./m-tabs.md) — A row of tabs that switches between views or sections, in four looks: pill (default), outline, segmented or underline, with optional panels and a More menu for tabs that do not fit. Molaris only.
+- [`<m-tab>`](./m-tab.md) — One tab of an m-tabs: its label, an icon before it and a badge after it. Molaris only.
+- [`<m-tab-panel>`](./m-tab-panel.md) — The content of one tab, shown while the tab with the same value is selected. Molaris only.
+- [`<m-sortable-list>`](./m-sortable-list.md) — A list the user reorders by dragging a handle, with a mouse, a pen or a finger, or with the arrow keys. Molaris only.
+- [`<m-sortable-item>`](./m-sortable-item.md) — One row of an m-sortable-list: a drag handle, its label and an optional end slot. Molaris only.

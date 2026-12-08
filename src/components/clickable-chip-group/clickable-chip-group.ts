@@ -17,10 +17,25 @@ import { MClickableChip, type SegmentPosition } from '../clickable-chip/clickabl
 import { css, html } from '../../internal/literals.js';
 
 const GROUP_CSS = css`
-:host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
-:host([hidden]) { display: none !important; }
-.group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: ${p('space-200', '.5rem')}; min-inline-size: 0; }
-.gap-none { flex-wrap: nowrap; gap: ${p('space-025', '.0625rem')}; }
+  :host {
+    display: inline-flex;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+  :host([hidden]) {
+    display: none !important;
+  }
+  .group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ${p('space-200', '.5rem')};
+    min-inline-size: 0;
+  }
+  .gap-none {
+    flex-wrap: nowrap;
+    gap: ${p('space-025', '.0625rem')};
+  }
 `;
 defineSheet('clickable-chip-group', () => GROUP_CSS);
 

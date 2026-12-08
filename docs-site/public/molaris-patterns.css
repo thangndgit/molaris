@@ -30,14 +30,7 @@
   justify-content: center;
   grid-template-columns: minmax(0, 375px);
 }
-.demo-stage:has(> .ai-form) {
-  grid-template-columns: minmax(0, 560px);
-}
-.accordion-demo {
-  display: grid;
-  gap: 12px;
-  max-width: 560px;
-}
+
 .comp kbd {
   padding: 2px 5px;
   border: 1px solid var(--line-strong, #d3d3ce);
@@ -47,267 +40,29 @@
   font: 500 12px/1 var(--mono, monospace);
 }
 
-/* #region autocomplete */
-.autocomplete {
-  display: grid;
-  gap: 8px;
-  max-width: 380px;
+/* #region setup-guide */
+/* Polaris has no selected state for a box, s-box takes only token backgrounds (its host is display: contents,
+   so CSS can't paint it) and s-clickable's hover (#f7f7f7) barely shows on a white card. So each tile and step
+   is a div that draws its filled and hover states here. */
+[data-pattern='setup-guide'] [data-path],
+[data-pattern='setup-guide'] [data-step] {
+  border-radius: 12px;
+  transition: background-color 0.15s ease;
 }
-.autocomplete-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.autocomplete-chips[hidden],
-.autocomplete-empty[hidden] {
-  display: none;
-}
-.autocomplete-empty {
-  padding: 12px;
-  text-align: center;
-}
-/* #endregion */
-
-/* #region date-range-picker */
-.drp-panel {
-  display: grid;
-  grid-template-columns: 180px auto;
-}
-.drp-presets {
-  padding: 6px;
-  border-inline-end: 1px solid #ebebeb;
-  max-block-size: 420px;
-  overflow: auto;
-}
-.drp-main {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  inline-size: min(560px, calc(100vw - 220px));
-}
-.date-range-picker.is-compact .drp-main {
-  /* One month, as wide as the screen allows (to 440px), so the date and time fields show their whole value. */
-  inline-size: min(440px, calc(100vw - 32px));
-}
-/* Dates and times share one grid, so the time fields line up with the date fields above them whatever size
-   the clock button takes (it's larger on touch screens). The times row leaves the clock column empty. */
-.drp-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-.drp-fields {
-  display: contents;
-}
-.drp-fields[data-drp-times] > :first-child {
-  grid-column: 1;
-}
-.drp-fields[hidden] {
-  display: none;
-}
-.drp-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid #ebebeb;
-}
-.drp-preset-select {
-  display: none;
-}
-/* Small screens: presets become a select above the fields; one month. */
-.date-range-picker.is-compact .drp-panel,
-.drp-popover.is-compact .drp-panel {
-  grid-template-columns: minmax(0, 1fr);
-}
-.date-range-picker.is-compact .drp-presets {
-  display: none;
-}
-.date-range-picker.is-compact .drp-preset-select {
-  display: block;
-}
-/* #endregion */
-
-/* #region index-table */
-.index-table [slot='filters'] {
-  container-type: inline-size;
-}
-.it-toolbar,
-.it-bulkbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.it-toolbar[hidden],
-.it-bulkbar[hidden],
-.it-empty[hidden] {
-  display: none;
-}
-.it-toolbar > s-button {
-  flex: none;
-}
-.it-toolbar m-search-field {
-  flex: 1;
-  min-inline-size: 0;
-}
-.it-bulkbar .it-bulk-wide {
-  margin-inline-start: auto;
-}
-.it-bulk-narrow {
-  display: none;
-}
-@container (max-width: 520px) {
-  .it-bulkbar .it-bulk-wide {
-    display: none;
-  }
-  .it-bulk-narrow {
-    display: block;
-    margin-inline-start: auto;
-  }
-}
-.it-product {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.it-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-/* The paging row under the table: previous, the range, next, 10px apart, as the admin's product list. */
-.it-pagination {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-top: 1px solid #ebebeb;
-}
-.it-empty {
-  padding: 32px 16px;
-  text-align: center;
-}
-.it-settings {
-  display: grid;
-  gap: 16px;
-  padding: 12px;
-  inline-size: 240px;
-}
-.it-settings .it-columns {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.it-settings .it-column + .it-column {
-  margin: 0;
-}
-.it-column {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 28px;
-  align-items: center;
-  gap: 6px;
-  min-block-size: 32px;
-  padding: 0 2px;
-  border-radius: 8px;
-}
-.it-column[draggable='true'] {
-  cursor: grab;
-}
-.it-column:hover {
-  background: #f1f1f1;
-}
-.it-handle {
-  display: inline-flex;
-  border-radius: 6px;
-}
-.it-handle[aria-disabled='true'] {
-  opacity: 0.4;
-}
-.it-handle:focus-visible {
-  outline: 2px solid #005bd3;
-  outline-offset: 1px;
-}
-.it-lock {
-  display: inline-flex;
-  justify-content: center;
-}
-/* #endregion */
-
-/* #region ai-suggestion-form */
-.ai-form {
-  width: 100%;
-  max-width: 560px;
-}
-.ai-form-fields {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
-.ai-form-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-}
-/* The progress bar sits under the banner text while suggestions load. */
-.ai-form [data-ai-progress] {
-  display: block;
-  margin-top: 8px;
-}
-/* #endregion */
-
-/* #region accordion */
-.accordion details + details {
-  border-top: 1px solid #ebebeb;
-}
-.accordion summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+[data-pattern='setup-guide'] [data-path] {
   cursor: pointer;
-  list-style: none;
-  border-radius: 8px;
 }
-.accordion summary::-webkit-details-marker {
-  display: none;
+[data-pattern='setup-guide'] [data-path]:hover,
+[data-pattern='setup-guide'] [data-step]:not([data-open]):hover {
+  background-color: #f3f3f3;
 }
-.accordion summary:hover {
-  background: #f7f7f7;
-}
-.accordion summary:focus-visible {
-  outline: 2px solid #005bd3;
-  outline-offset: -2px;
-}
-.accordion summary s-icon {
-  transition: transform 0.2s ease;
-}
-.accordion details[open] summary s-icon {
-  transform: rotate(180deg);
-}
-.accordion-body {
-  padding: 0 16px 16px;
-}
-/* Smooth open and close where the browser supports animating to auto height. */
-@supports (interpolate-size: allow-keywords) {
-  .accordion {
-    interpolate-size: allow-keywords;
-  }
-  .accordion details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.2s ease,
-      content-visibility 0.2s allow-discrete;
-  }
-  .accordion details[open]::details-content {
-    block-size: auto;
-  }
+[data-pattern='setup-guide'] [data-path][data-selected],
+[data-pattern='setup-guide'] [data-step][data-open] {
+  background-color: #ebebeb;
 }
 @media (prefers-reduced-motion: reduce) {
-  .accordion summary s-icon,
-  .accordion details::details-content {
+  [data-pattern='setup-guide'] [data-path],
+  [data-pattern='setup-guide'] [data-step] {
     transition: none;
   }
 }

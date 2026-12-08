@@ -29,7 +29,7 @@
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .trim();
-    const options = () => [...list.querySelectorAll(':scope > s-choice:not([data-add])')];
+    const options = () => [...list.querySelectorAll(':scope > m-choice:not([data-add])')];
     const labelOf = (value) =>
       options()
         .find((option) => option.getAttribute('value') === value)
@@ -42,7 +42,7 @@
     // "Add …" is a normal option that only shows when the query matches nothing exactly.
     let addOption = null;
     if (creatable) {
-      addOption = document.createElement('s-choice');
+      addOption = document.createElement('m-choice');
       addOption.dataset.add = '';
       addOption.setAttribute('value', '__add');
       addOption.hidden = true;
@@ -72,9 +72,10 @@
         if (offer) shown++;
       }
       list.hidden = shown === 0;
+      // s-box ignores hidden; its display prop shows and hides it.
       if (empty) {
-        empty.hidden = shown > 0;
-        empty.querySelector('[data-query]').textContent = query.trim();
+        empty.setAttribute('display', shown > 0 ? 'none' : 'auto');
+        empty.querySelector('[data-empty-text]').textContent = `No tags match "${query.trim()}"`;
       }
       await settled();
       // Typing makes the first match active, so Enter picks it.
@@ -86,18 +87,17 @@
       if (!chips) return;
       chips.replaceChildren(
         ...selected.map((value) => {
-          const chip = document.createElement('s-clickable-chip');
+          const chip = document.createElement('m-clickable-chip');
           chip.setAttribute('removable', '');
           chip.dataset.value = value;
           chip.textContent = labelOf(value);
           return chip;
         }),
       );
-      chips.hidden = selected.length === 0;
+      chips.setAttribute('display', selected.length ? 'auto' : 'none');
     }
 
-    // Keep each option's selected attribute in step with the picks: m-choice-list 1.0.2 re-reads those
-    // attributes whenever its options change (filtering toggles hidden), and would drop the picks otherwise.
+    // Keep each option's selected attribute in step with the picks, so the markup always says what is picked.
     function syncSelected() {
       for (const option of options())
         option.toggleAttribute('selected', selected.includes(option.getAttribute('value')));
@@ -123,7 +123,7 @@
         const name = field.value.trim();
         const value = fold(name).replace(/[^a-z0-9]+/g, '-');
         if (!options().some((option) => option.getAttribute('value') === value)) {
-          const option = document.createElement('s-choice');
+          const option = document.createElement('m-choice');
           option.setAttribute('value', value);
           option.textContent = name;
           list.append(option);
@@ -297,17 +297,143 @@
   }
   // #endregion
 
+  // #region setup-guide
+  /**
+   * Setup guide: an m-card with a progress line, two paths and a list of steps per path, all m-* and s-*.
+   * The paths are m-choice elements in separate s-box tiles, grouped by their shared name; a click on a tile
+   * checks its choice. Marking a step done opens the next open step. The chevron folds the guide to its
+   * title and progress; the menu resets or dismisses it. s-* elements ignore hidden, so the display prop
+   * shows and hides parts.
+   */
+  function setupGuide(root) {
+    const show = (el, on) => el.setAttribute('display', on ? 'auto' : 'none');
+    const card = root.querySelector('[data-sg-card]');
+    const choices = [...root.querySelectorAll('[data-path] m-choice')];
+    const paths = [...root.querySelectorAll('[data-path]')];
+    const lists = [...root.querySelectorAll('[data-steps]')];
+    const folds = [...root.querySelectorAll('[data-sg-fold]')];
+    const count = root.querySelector('[data-sg-count]');
+    const progress = root.querySelector('[data-sg-progress]');
+    const collapse = root.querySelector('[data-sg-collapse]');
+    const dismissed = root.querySelector('[data-sg-dismissed]');
+    const initialDone = lists.map((list) => [...list.querySelectorAll('[data-done]')]);
+    let folded = false;
+
+    const current = () => choices.find((choice) => choice.checked)?.value || paths[0].dataset.path;
+    const activeList = () => lists.find((list) => list.dataset.steps === current());
+    const stepsOf = (list) => [...list.querySelectorAll('[data-step]')];
+    const isOpen = (step) => step.hasAttribute('data-open');
+
+    // Opens one step of a list and closes the others; null closes them all.
+    function open(step, list) {
+      for (const item of stepsOf(list)) {
+        const on = item === step;
+        item.toggleAttribute('data-open', on);
+        show(item.querySelector('[data-sg-detail]'), on);
+        show(item.querySelector('[data-title-closed]'), !on);
+        show(item.querySelector('[data-title-open]'), on);
+        // Closed rows are 4px + the 28px mark + 4px. Open, the box gets 10px around the mark icon on
+        // every side: 6px + the button's 4px at the top and the side, 10px under the actions.
+        item
+          .querySelector('[data-sg-step-box]')
+          .setAttribute('paddingBlock', on ? 'small-300 small-100' : 'small-400');
+      }
+    }
+    const openNext = (list) =>
+      open(stepsOf(list).find((item) => !item.hasAttribute('data-done')) ?? null, list);
+
+    function render() {
+      const list = activeList();
+      for (const other of lists) show(other, !folded && other === list);
+      for (const path of paths)
+        path.toggleAttribute('data-selected', path.dataset.path === current());
+      const steps = stepsOf(list);
+      const done = steps.filter((item) => item.hasAttribute('data-done')).length;
+      count.textContent = `${done} / ${steps.length} completed`;
+      progress.max = steps.length;
+      progress.value = done;
+      for (const item of lists.flatMap(stepsOf)) {
+        const isDone = item.hasAttribute('data-done');
+        const title = item.querySelector('[data-title-closed]').textContent.trim();
+        // A tertiary s-button: its hover darkens whatever is under it, so it shows on the gray open step too
+        // (s-clickable hovers to #f7f7f7, a white circle there).
+        const mark = item.querySelector('[data-sg-mark]');
+        mark.setAttribute('icon', isDone ? 'check-circle-filled' : 'circle-dashed');
+        mark.setAttribute(
+          'accessibilityLabel',
+          `Mark "${title}" as ${isDone ? 'not done' : 'done'}`,
+        );
+      }
+    }
+
+    function reset() {
+      lists.forEach((list, index) => {
+        for (const item of stepsOf(list)) {
+          item.toggleAttribute('data-done', initialDone[index].includes(item));
+        }
+        openNext(list);
+      });
+      render();
+    }
+
+    for (const choice of choices) choice.addEventListener('change', render);
+    // The whole tile picks its choice.
+    for (const path of paths) {
+      path.addEventListener('click', (event) => {
+        if (!event.target.closest('m-choice')) path.querySelector('m-choice').click();
+      });
+    }
+    for (const list of lists) {
+      list.addEventListener('click', (event) => {
+        const step = event.target.closest('[data-step]');
+        if (!step) return;
+        if (event.target.closest('[data-sg-mark]')) {
+          step.toggleAttribute('data-done');
+          if (step.hasAttribute('data-done')) openNext(list);
+          render();
+        } else if (event.target.closest('[data-sg-title]')) {
+          open(isOpen(step) ? null : step, list);
+        }
+      });
+    }
+    // Folded, the guide keeps its title and progress line.
+    collapse.addEventListener('click', () => {
+      folded = !folded;
+      for (const part of folds) if (!part.dataset.steps) show(part, !folded);
+      render();
+      collapse.icon = folded ? 'chevron-down' : 'chevron-up';
+      collapse.accessibilityLabel = `${folded ? 'Expand' : 'Collapse'} setup guide`;
+    });
+    root.querySelector('[data-sg-reset]').addEventListener('click', reset);
+    root.querySelector('[data-sg-dismiss]').addEventListener('click', () => {
+      card.hidden = true;
+      show(dismissed, true);
+    });
+    root.querySelector('[data-sg-restore]').addEventListener('click', () => {
+      card.hidden = false;
+      show(dismissed, false);
+    });
+    reset();
+  }
+
   // #region accordion
   /**
-   * Accordion: native <details>/<summary>, styled with Polaris tokens. Browsers give keyboard support and
-   * find-in-page for free. A shared `name` keeps one section open at a time; the switch removes it.
+   * Accordion (an FAQ): one m-collapsible per question, split by s-divider. Collapsibles with the same name open
+   * one at a time, so the switch only adds or removes the name; back to one, the first open answer stays.
    */
   function accordion(root) {
-    const sections = [...root.querySelectorAll('details')];
-    const group = sections[0]?.getAttribute('name') || 'accordion';
+    const items = [...root.querySelectorAll('m-collapsible')];
     const allowMany = root.querySelector('s-switch[data-allow-many]');
     allowMany?.addEventListener('change', () => {
-      for (const section of sections) section.name = allowMany.checked ? '' : group;
+      if (allowMany.checked) {
+        for (const item of items) item.removeAttribute('name');
+        return;
+      }
+      const first = items.find((item) => item.hasAttribute('open'));
+      for (const item of items) {
+        if (item !== first) item.removeAttribute('open');
+        item.setAttribute('name', 'faq');
+      }
     });
   }
   // #endregion
@@ -318,16 +444,16 @@
    * optional times and an s-date-picker (type="range", two months). Apply is on whenever the range is valid;
    * Cancel, Escape or a click outside drop the draft. One click on the calendar is a one-day range until a
    * second click sets the end. Dates and times use the calendar's own locale. On small screens the presets
-   * become an s-select and the calendar shows one month; data-compact on the root forces that layout.
+   * become an m-select and the calendar shows one month; data-compact on the root forces that layout.
    */
   function dateRangePicker(root) {
     const button = root.querySelector('[data-drp-button]');
     const popover = root.querySelector('m-popover[data-drp-panel]');
-    const presetList = root.querySelector('.drp-presets m-choice-list');
-    const presetSelect = root.querySelector('s-select');
+    const presetList = root.querySelector('[data-drp-presets] m-choice-list');
+    const presetSelect = root.querySelector('m-select');
     const [startField, endField] = root.querySelectorAll('[data-drp-date]');
     const timeToggle = root.querySelector('[data-drp-time-toggle]');
-    const times = root.querySelector('[data-drp-times]');
+    const times = [...root.querySelectorAll('[data-drp-times]')];
     const picker = root.querySelector('s-date-picker');
     const apply = root.querySelector('[data-drp-apply]');
     const cancel = root.querySelector('[data-drp-cancel]');
@@ -432,9 +558,18 @@
 
     const compact = () =>
       root.hasAttribute('data-compact') || matchMedia('(max-width: 640px)').matches;
+    // Small screens: the presets become a select above the fields, and the calendar shows one month. The
+    // layout is s-grid and s-box props, so it switches with attributes rather than CSS.
     function layout() {
       const small = compact();
-      root.classList.toggle('is-compact', small);
+      root
+        .querySelector('[data-drp-layout]')
+        .setAttribute('gridTemplateColumns', small ? 'minmax(0, 1fr)' : '180px auto');
+      root.querySelector('[data-drp-presets]').setAttribute('display', small ? 'none' : 'auto');
+      root
+        .querySelector('[data-drp-preset-select]')
+        .setAttribute('display', small ? 'auto' : 'none');
+      root.querySelector('[data-drp-main]').setAttribute('inlineSize', small ? '440px' : '560px');
       picker.visibleMonths = small ? '1' : '2';
     }
     // Show the end month, and the month before it when two months fit.
@@ -444,9 +579,9 @@
       picker.view = `${first.getFullYear()}-${pad(first.getMonth() + 1)}`;
     }
 
-    // m-choice-list 1.0.2 re-reads selected attributes when it re-renders, so set them with the value.
+    // Set the pick on the list and on its options, so the markup says what is picked.
     const choose = (list, value) => {
-      for (const option of list.querySelectorAll('s-choice'))
+      for (const option of list.querySelectorAll('m-choice'))
         option.toggleAttribute('selected', option.getAttribute('value') === value);
       list.values = [value];
     };
@@ -518,7 +653,7 @@
       const key = index === 0 ? 'from' : 'to';
       for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
         const value = pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
-        const option = document.createElement('s-choice');
+        const option = document.createElement('m-choice');
         option.setAttribute('value', value);
         option.textContent = showTime(value);
         list.append(option);
@@ -537,7 +672,8 @@
     });
 
     timeToggle?.addEventListener('click', () => {
-      times.hidden = !times.hidden;
+      const show = times[0].getAttribute('display') === 'none';
+      for (const cell of times) cell.setAttribute('display', show ? 'auto' : 'none');
     });
 
     apply.addEventListener('click', () => {
@@ -683,7 +819,7 @@
         /[&<>"]/g,
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
       );
-    // Build markup in a template first: Polaris parents such as s-table and s-choice-list read their
+    // Build markup in a template first: Polaris parents such as s-table read their
     // children when they connect, so the children must already be upgraded.
     const fragment = (html) => {
       const template = document.createElement('template');
@@ -719,11 +855,11 @@
 
     const CELLS = {
       product: (p) =>
-        `<span class="it-product"><s-checkbox data-select="${p.id}" accessibilitylabel="Select ${esc(p.title)}"${state.selected.has(p.id) ? ' checked' : ''}></s-checkbox><s-thumbnail src="${thumb(p.color)}" alt="" size="small"></s-thumbnail><s-link href="#">${esc(p.title)}</s-link></span>`,
+        `<s-grid gridTemplateColumns="auto auto max-content" justifyContent="start" gap="small-200" alignItems="center"><m-checkbox data-select="${p.id}" accessibilitylabel="Select ${esc(p.title)}"${state.selected.has(p.id) ? ' checked' : ''}></m-checkbox><s-thumbnail src="${thumb(p.color)}" alt="" size="small"></s-thumbnail><m-link href="#">${esc(p.title)}</m-link></s-grid>`,
       status: (p) =>
-        `<s-badge${STATUS[p.status][1] ? ` tone="${STATUS[p.status][1]}"` : ''}>${STATUS[p.status][0]}</s-badge>`,
+        `<m-badge${STATUS[p.status][1] ? ` tone="${STATUS[p.status][1]}"` : ''}>${STATUS[p.status][0]}</m-badge>`,
       inventory: (p) =>
-        p.inventory ? `${p.inventory} in stock` : '<s-text tone="critical">Out of stock</s-text>',
+        p.inventory ? `${p.inventory} in stock` : '<m-text tone="critical">Out of stock</m-text>',
       category: (p) => esc(p.category),
       vendor: (p) => esc(p.vendor),
       created: (p) => relative(p.created),
@@ -741,17 +877,17 @@
       const head = `<s-table-header-row>${shown
         .map((c) =>
           c.key === 'product'
-            ? `<s-table-header listslot="primary"><span class="it-product"><s-checkbox data-select-page accessibilitylabel="Select all on this page"${page.length && onPage === page.length ? ' checked' : ''}${onPage && onPage < page.length ? ' indeterminate' : ''}></s-checkbox>${c.label}</span></s-table-header>`
+            ? `<s-table-header listslot="primary"><s-grid gridTemplateColumns="auto max-content" justifyContent="start" gap="small-200" alignItems="center"><m-checkbox data-select-page accessibilitylabel="Select all on this page"${page.length && onPage === page.length ? ' checked' : ''}${onPage && onPage < page.length ? ' indeterminate' : ''}></m-checkbox>${c.label}</s-grid></s-table-header>`
             : `<s-table-header>${c.label}</s-table-header>`,
         )
         .join(
           '',
-        )}<s-table-header listslot="secondary"><span class="sr-only">Actions</span></s-table-header></s-table-header-row>`;
+        )}<s-table-header listslot="secondary"><m-text accessibility-visibility="exclusive">Actions</m-text></s-table-header></s-table-header-row>`;
 
       const body = `<s-table-body>${page
         .map(
           (p) =>
-            `<s-table-row>${shown.map((c) => `<s-table-cell>${CELLS[c.key](p)}</s-table-cell>`).join('')}<s-table-cell><span class="it-actions"><s-button-group gap="none" accessibilitylabel="Actions for ${esc(p.title)}"><s-button slot="secondary-actions">Edit</s-button><s-button slot="secondary-actions" icon="menu-horizontal" accessibilitylabel="More actions for ${esc(p.title)}" commandfor="it-menu-${p.id}"></s-button></s-button-group><s-menu id="it-menu-${p.id}" accessibilitylabel="Actions for ${esc(p.title)}"><s-button data-row-action="duplicate" data-id="${p.id}">Duplicate</s-button><s-button data-row-action="archive" data-id="${p.id}">Archive</s-button><s-button data-row-action="delete" data-id="${p.id}" tone="critical">Delete</s-button></s-menu></span></s-table-cell></s-table-row>`,
+            `<s-table-row>${shown.map((c) => `<s-table-cell>${CELLS[c.key](p)}</s-table-cell>`).join('')}<s-table-cell><s-stack direction="inline" justifyContent="end"><s-button-group gap="none" accessibilitylabel="Actions for ${esc(p.title)}"><s-button slot="secondary-actions">Edit</s-button><s-button slot="secondary-actions" icon="menu-horizontal" accessibilitylabel="More actions for ${esc(p.title)}" commandfor="it-menu-${p.id}"></s-button></s-button-group><s-menu id="it-menu-${p.id}" accessibilitylabel="Actions for ${esc(p.title)}"><s-button data-row-action="duplicate" data-id="${p.id}">Duplicate</s-button><s-button data-row-action="archive" data-id="${p.id}">Archive</s-button><s-button data-row-action="delete" data-id="${p.id}" tone="critical">Delete</s-button></s-menu></s-stack></s-table-cell></s-table-row>`,
         )
         .join('')}</s-table-body>`;
 
@@ -762,33 +898,36 @@
       table.append(fragment(head + body));
       // Paging row: s-table's own paging has no place for the range, so the card has a row of its own.
       const first = all.length ? state.page * PAGE_SIZE + 1 : 0;
-      pageLabel.textContent = `${first} - ${state.page * PAGE_SIZE + page.length}`;
+      pageLabel.textContent = `${first} - ${state.page * PAGE_SIZE + page.length} of ${all.length}`;
       pagePrevious.disabled = state.page === 0;
       pageNext.disabled = state.page >= pages - 1;
-      if (!page.length) $('[data-empty-note]').hidden = false;
-      else $('[data-empty-note]').hidden = true;
+      // s-box ignores hidden; its display prop shows and hides it.
+      $('[data-empty-note]').setAttribute('display', page.length ? 'none' : 'auto');
       renderBulk();
     }
 
     function renderBulk() {
       const count = state.selected.size;
-      toolbar.hidden = count > 0;
-      bulkbar.hidden = count === 0;
+      toolbar.setAttribute('display', count > 0 ? 'none' : 'auto');
+      bulkbar.setAttribute('display', count === 0 ? 'none' : 'auto');
       $('[data-selected-count]').textContent = `${count} selected`;
       $('[data-select-all-count]').textContent = `Select all ${rows().length}`;
     }
 
+    // The column list is an m-sortable-list: it handles dragging and the arrow keys, and keeps Product (locked)
+    // first. Each row ends in a show/hide s-clickable, or the lock icon in an s-box with the same padding, so both
+    // are 32px wide and the icons line up.
     function renderColumns() {
       columnList.replaceChildren(
         fragment(
           state.columns
             .map(
               (c, i) =>
-                `<li class="it-column${c.hidden ? ' is-hidden' : ''}" draggable="${!c.locked}" data-index="${i}"><span class="it-handle" tabindex="${c.locked ? -1 : 0}" role="button" aria-label="Move ${c.label}. Alt plus arrow keys"${c.locked ? ' aria-disabled="true"' : ''}><s-icon type="drag-handle"></s-icon></span><s-text${c.hidden ? ' color="subdued"' : ''}>${c.label}</s-text>${
+                `<m-sortable-item value="${c.key}"${c.locked ? ' locked' : ''}><m-text${c.hidden ? ' color="subdued"' : ''}>${c.label}</m-text>${
                   c.locked
-                    ? '<span class="it-lock"><s-icon type="lock" tone="neutral"></s-icon></span>'
-                    : `<s-button variant="tertiary" icon="${c.hidden ? 'hide' : 'view'}" accessibilitylabel="${c.hidden ? 'Show' : 'Hide'} ${c.label}" data-toggle-column="${i}"></s-button>`
-                }</li>`,
+                    ? '<s-box slot="end" padding="small-300"><s-icon type="lock"></s-icon></s-box>'
+                    : `<s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="${c.hidden ? 'Show' : 'Hide'} ${c.label}" data-toggle-column="${i}"><s-icon type="${c.hidden ? 'hide' : 'view'}"></s-icon></s-clickable>`
+                }</m-sortable-item>`,
             )
             .join(''),
         ),
@@ -797,15 +936,15 @@
 
     function renderSortLabels() {
       const [asc, desc] = ORDER_LABELS[state.sort[0]];
-      const [a, d] = sortDir.querySelectorAll('s-choice');
+      const [a, d] = sortDir.querySelectorAll('m-choice');
       a.textContent = asc;
       d.textContent = desc;
     }
 
-    // View button: the list keeps its selected attributes in step, as m-choice-list 1.0.2 re-reads them.
+    // View button: the list keeps its selected attributes in step with the view.
     viewList.addEventListener('change', () => {
       state.view = viewList.values[0] || 'all';
-      for (const choice of viewList.querySelectorAll('s-choice'))
+      for (const choice of viewList.querySelectorAll('m-choice'))
         choice.toggleAttribute('selected', choice.getAttribute('value') === state.view);
       viewButton.textContent = viewList.querySelector(`[value="${state.view}"]`).textContent;
       viewList.closest('m-popover').open = false;
@@ -851,34 +990,11 @@
       renderColumns();
       renderTable();
     });
-    const moveColumn = (from, to) => {
-      if (to < 1 || to >= state.columns.length || from < 1) return false;
-      const [column] = state.columns.splice(from, 1);
-      state.columns.splice(to, 0, column);
-      renderColumns();
+    // A move reorders state.columns to the list's new order; the list has already moved the row.
+    columnList.addEventListener('change', () => {
+      const order = columnList.values;
+      state.columns.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
       renderTable();
-      return true;
-    };
-    let dragFrom = -1;
-    columnList.addEventListener('dragstart', (event) => {
-      dragFrom = Number(event.target.closest('[data-index]')?.dataset.index ?? -1);
-      event.dataTransfer.effectAllowed = 'move';
-    });
-    columnList.addEventListener('dragover', (event) => event.preventDefault());
-    columnList.addEventListener('drop', (event) => {
-      event.preventDefault();
-      const to = Number(event.target.closest('[data-index]')?.dataset.index ?? -1);
-      if (dragFrom >= 0 && to >= 0) moveColumn(dragFrom, to);
-      dragFrom = -1;
-    });
-    columnList.addEventListener('keydown', (event) => {
-      const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-      const handle = event.target.closest('.it-handle');
-      if (!step || !event.altKey || !handle) return;
-      event.preventDefault();
-      const from = Number(handle.closest('[data-index]').dataset.index);
-      if (moveColumn(from, from + step))
-        columnList.querySelector(`[data-index="${from + step}"] .it-handle`)?.focus();
     });
 
     // Selection and bulk actions
@@ -886,7 +1002,7 @@
     table.addEventListener(
       'change',
       (event) => {
-        const box = event.target.closest?.('s-checkbox');
+        const box = event.target.closest?.('m-checkbox');
         if (!box) return;
         if (box.hasAttribute('data-select-page')) {
           const page = rows().slice(state.page * PAGE_SIZE, (state.page + 1) * PAGE_SIZE);
@@ -983,6 +1099,7 @@
     'date-range-picker': dateRangePicker,
     'index-table': indexTable,
     'ai-suggestion-form': aiSuggestionForm,
+    'setup-guide': setupGuide,
     accordion,
   };
   for (const root of document.querySelectorAll('[data-pattern]')) {

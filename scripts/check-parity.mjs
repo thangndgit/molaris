@@ -97,6 +97,24 @@ const MOLARIS_ONLY = {
 
 const twinOf = (tag) => `s-${tag.slice(2)}`;
 
+/**
+ * Molaris-only elements: no s-* twin to compare against. m-choice is a standalone radio with the m-checkbox
+ * API (and an item of m-choice-list), not s-choice, which only works inside s-choice-list.
+ */
+const NO_TWIN = new Set([
+  'm-tone-context',
+  'm-clickable-chip-group',
+  'm-card',
+  'm-select-trigger',
+  'm-choice',
+  'm-collapsible',
+  'm-tabs',
+  'm-tab',
+  'm-tab-panel',
+  'm-sortable-list',
+  'm-sortable-item',
+]);
+
 /** Names that count as shared even when polaris-props.json omits or renames them. */
 const SHARED_ALIASES = new Map([
   // Polaris fields expose the form value via defaultValue + attribute "value".
@@ -141,15 +159,11 @@ for (const mod of cem.modules ?? []) {
     if (!tag?.startsWith('m-')) continue;
     const twin = twinOf(tag);
     const twinProps = polaris[twin];
+    if (NO_TWIN.has(tag)) {
+      checked.push(`${tag} (no s-* twin; skipped)`);
+      continue;
+    }
     if (!twinProps) {
-      // No Polaris twin (tone-context, chip-group, card: s-section is a sibling, not a twin) — skip shared checks.
-      if (
-        !polaris[twin] &&
-        ['m-tone-context', 'm-clickable-chip-group', 'm-card', 'm-select-trigger'].includes(tag)
-      ) {
-        checked.push(`${tag} (no s-* twin; skipped)`);
-        continue;
-      }
       errors.push(`${tag}: no polaris-props entry for ${twin}`);
       continue;
     }

@@ -10,6 +10,15 @@ import {
 } from '../shared.js';
 import { toneContext, toneContextPresets } from './tone-context.js';
 
+const CARD_PHOTO =
+  'https://burst.shopifycdn.com/photos/business-woman-smiling-in-office.jpg?width=800';
+const CARD_ART =
+  'https://cdn.shopify.com/s/assets/admin/checkout/settings-customizecart-705f57c725ac05be5a34ec20c05b94298cb8afd10aac7bd9c7ad02030f48cfa0.svg';
+const CARD_TEXT = {
+  start: ['Learn how to add products, set up payments and take your first order.', 'Learn more'],
+  end: ["Upload your store's logo, change colors and fonts, and more.", 'Customize checkout'],
+};
+
 // Select trigger, "palette" surface: a brand color modal. A swatch previews its color live through
 // Molaris.registerTone('brand'), which repaints the brand-toned badge, progress bar and chips; "Use color" commits
 // it to the trigger, and closing the modal any other way goes back to the committed color.
@@ -398,7 +407,7 @@ export const COMPONENTS = {
         ([val, text]) =>
           `\n    <s-choice value="${val}"${val === v.value ? ' selected' : ''}>${esc(text)}</s-choice>`,
       ).join('');
-      const surface = `<m-popover id="${id}" inline-size="anchor">\n  <m-choice-list variant="list" label="${esc(v.label || 'Color')}" label-accessibility-visibility="exclusive" data-pick>${choices}\n  </m-choice-list>\n</m-popover>`;
+      const surface = `<m-popover id="${id}" inline-size="anchor">\n  <m-choice-list variant="list" name="color" label="${esc(v.label || 'Color')}" label-accessibility-visibility="exclusive" data-pick>${choices}\n  </m-choice-list>\n</m-popover>`;
       return `<m-select-trigger${shared}${extras}>${face}${face ? '\n' : ''}</m-select-trigger>\n${surface}`;
     },
     // Preview only: picking a choice commits it to the trigger and closes the surface, as an app would.
@@ -414,12 +423,13 @@ export const COMPONENTS = {
           const value =
             list.values?.[0] ??
             list.value ??
-            list.querySelector('s-choice[selected]')?.getAttribute('value') ??
+            list.querySelector(':is(s-choice, m-choice)[selected]')?.getAttribute('value') ??
             '';
           if (!value) return;
           const text =
-            list.querySelector(`s-choice[value="${CSS.escape(value)}"]`)?.textContent?.trim() ||
-            value;
+            list
+              .querySelector(`:is(s-choice, m-choice)[value="${CSS.escape(value)}"]`)
+              ?.textContent?.trim() || value;
           trigger.commit?.(value, text);
           // The swatch follows the picked color.
           const swatch = trigger.querySelector('[data-swatch]');
@@ -1182,7 +1192,9 @@ Object.assign(COMPONENTS, {
       const menu = (id, items, current) =>
         '\n<s-popover id="' +
         id +
-        '">\n  <s-box padding="small"><s-choice-list label="' +
+        '">\n  <s-box padding="small"><s-choice-list name="' +
+        id +
+        '" label="' +
         id +
         '" labelAccessibilityVisibility="exclusive" data-filter="' +
         id +
@@ -1248,7 +1260,9 @@ Object.assign(COMPONENTS, {
           const list = event.target.closest?.('[data-filter]');
           if (!list) return;
           const picked = Array.isArray(list.values) ? list.values[0] : list.value;
-          const text = list.querySelector('s-choice[value="' + picked + '"]')?.textContent ?? '';
+          const text =
+            list.querySelector(':is(s-choice, m-choice)[value="' + picked + '"]')?.textContent ??
+            '';
           const part = list.dataset.filter.endsWith('-by') ? 'by' : 'value';
           const chip = stage.querySelector('[data-part="' + part + '"]');
           if (chip && text) chip.textContent = text;
@@ -1397,7 +1411,7 @@ Object.assign(COMPONENTS, {
       const choices = custom
         ? // A product preview card: what an index table shows when the pointer rests on a row's thumbnail.
           `<div class="demo-hover-card"><span class="demo-thumb is-lg" aria-hidden="true"></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Sand · 3 sizes · 12 in stock</s-text><s-badge tone="success">Active</s-badge></span></div>`
-        : `<s-box padding="small"><s-choice-list label="Status" labelAccessibilityVisibility="exclusive" data-menu>${items
+        : `<s-box padding="small"><s-choice-list name="status" label="Status" labelAccessibilityVisibility="exclusive" data-menu>${items
             .map(
               ([value, text, selected]) =>
                 `<s-choice value="${value}"${selected ? ' selected' : ''}>${text}</s-choice>`,
@@ -1595,7 +1609,7 @@ Object.assign(COMPONENTS, {
       let editing = null; // { index, part } while the token menu is open
 
       const list = (role, label, items, selected, { multiple = false, hint = true } = {}) =>
-        `<m-choice-list variant="list" data-role="${role}"${attr('multiple', multiple)}${attr('enter-hint', hint ? 'Enter' : '')} label="${esc(label)}" labelAccessibilityVisibility="exclusive">${items.map(([value, text]) => `<s-choice value="${esc(value)}"${attr('selected', selected.includes(value))}>${esc(text)}</s-choice>`).join('')}</m-choice-list>`;
+        `<m-choice-list variant="list" name="${role}" data-role="${role}"${attr('multiple', multiple)}${attr('enter-hint', hint ? 'Enter' : '')} label="${esc(label)}" labelAccessibilityVisibility="exclusive">${items.map(([value, text]) => `<s-choice value="${esc(value)}"${attr('selected', selected.includes(value))}>${esc(text)}</s-choice>`).join('')}</m-choice-list>`;
       const keysList = () =>
         list(
           'keys',
@@ -1858,14 +1872,16 @@ Object.assign(COMPONENTS, {
       const picked =
         v.picked === 'None' ? [] : v.picked.split(', ').slice(0, v.multiple ? undefined : 1);
       const choices = [['Apparel'], ['Summer'], ['SS24'], ['Clearance', true]]
-        .map(
-          ([c, disabled]) =>
-            `\n  <s-choice value="${esc(c)}"${attr('selected', picked.includes(c))}${attr('disabled', disabled)}>${esc(c)}</s-choice>`,
+        .map(([c, disabled]) =>
+          side === 'm'
+            ? `\n  <m-choice value="${esc(c)}"${attr('checked', picked.includes(c))}${attr('disabled', disabled)}>${esc(c)}</m-choice>`
+            : `\n  <s-choice value="${esc(c)}"${attr('selected', picked.includes(c))}${attr('disabled', disabled)}>${esc(c)}</s-choice>`,
         )
         .join('');
       return (
         '<' +
         tag +
+        ' name="tags"' +
         attr('label', v.label) +
         attr(
           'label-accessibility-visibility',
@@ -2049,9 +2065,33 @@ Object.assign(COMPONENTS, {
         value: 'base',
         mOnly: true,
       },
+      {
+        key: 'media',
+        label: 'Media',
+        type: 'select',
+        options: ['none', 'start', 'top', 'end'],
+        value: 'none',
+        mOnly: true,
+        note: 'the media slot; s-section has none',
+      },
+      { key: 'dismissible', label: 'Dismissible', type: 'bool', value: false, mOnly: true },
     ],
     markup(side, v) {
       const tag = side === 's' ? 's-section' : 'm-card';
+      const media = side === 'm' && v.media !== 'none' ? v.media : '';
+      const image = media
+        ? `\n  <s-image slot="media" src="${media === 'end' ? CARD_ART : CARD_PHOTO}" alt=""></s-image>`
+        : '';
+      const [text, button] = CARD_TEXT[media === 'end' ? 'end' : 'start'];
+      // No name: both previews share the document, and a shared name would close one side's row from the other.
+      const rows =
+        '\n  <m-collapsible heading="How long does shipping take?" open>\n    <s-paragraph>Orders leave our warehouse within 1 to 2 business days.</s-paragraph>\n  </m-collapsible>\n  <s-divider></s-divider>\n  <m-collapsible heading="Can I return an item?">\n    <s-paragraph>Yes, within 30 days of delivery.</s-paragraph>\n  </m-collapsible>\n  <s-divider></s-divider>\n  <m-collapsible heading="Do you ship internationally?">\n    <s-paragraph>Yes, to over 40 countries. Rates show at checkout.</s-paragraph>\n  </m-collapsible>';
+      // Edge to edge is for content that pads itself, such as rows: they reach the edges, their dividers too.
+      const body = media
+        ? `\n  <s-stack gap="base">\n    <s-paragraph>${text}</s-paragraph>\n    <s-stack direction="inline"><s-button>${button}</s-button></s-stack>\n  </s-stack>`
+        : v.padding === 'none'
+          ? rows
+          : '\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>';
       const actionSlot = side === 's' ? 'secondary-actions' : 'actions';
       const action = v.actions
         ? `\n  <s-button slot="${actionSlot}" variant="tertiary">Edit</s-button>`
@@ -2073,8 +2113,15 @@ Object.assign(COMPONENTS, {
         attr('heading', v.heading) +
         attr('padding', v.padding === 'base' ? '' : v.padding) +
         (side === 'm' ? attr('background', v.background === 'base' ? '' : v.background) : '') +
+        // Written out: attr() camel-cases names, and m-card's attributes are kebab-case.
+        (media ? ` media-placement="${media}"` : '') +
+        (side === 'm' && v.dismissible ? ' dismissible' : '') +
         attr('accessibilityLabel', v.a11yLabel);
-      return `<${tag}${attrs}>${action}\n  <s-paragraph>3 sizes, 2 colors, 6 variants.</s-paragraph>${nested}${footer}\n</${tag}>`;
+      // A card's content has no gap of its own (as in s-section): a stack spaces the text and the inner card.
+      const content = nested
+        ? `\n  <s-stack gap="base">${(body + nested).replace(/\n/g, '\n  ')}\n  </s-stack>`
+        : body;
+      return `<${tag}${attrs}>${image}${action}${content}${footer}\n</${tag}>`;
     },
   },
 });
@@ -2192,6 +2239,439 @@ Object.assign(COMPONENTS, {
 
 COMPONENTS['tone-context'] = toneContext;
 
+// ---- choice, collapsible, sortable list (1.0.5) -----------------------------------------------------------
+// m-choice is a standalone radio: the Molaris side puts each choice in its own box and they still group by name;
+// Polaris needs them inside one s-choice-list. m-collapsible and m-sortable-list have no s- twin, so the Polaris
+// side shows the closest build by hand, without the behaviour.
+Object.assign(COMPONENTS, {
+  choice: {
+    label: 'Choice item',
+    tagFor: (side) => (side === 'm' ? '<m-choice>' : '<s-choice> in <s-choice-list>'),
+    controls: [
+      { key: 'first', label: 'First label', type: 'text', value: 'Product page swatches' },
+      { key: 'second', label: 'Second label', type: 'text', value: 'Product card swatches' },
+      {
+        key: 'checked',
+        label: 'Checked',
+        type: 'select',
+        options: ['first', 'second', 'none'],
+        value: 'first',
+      },
+      { key: 'details', label: 'Details', type: 'text', value: 'Next to the variant picker' },
+      {
+        key: 'selectedContent',
+        label: 'Selected content',
+        type: 'text',
+        value: '',
+        mOnly: true,
+        note: 'shows under the checked choice',
+      },
+      { key: 'error', label: 'Error', type: 'text', value: '' },
+      { key: 'disabled', label: 'Disable second', type: 'bool', value: false },
+      {
+        key: 'required',
+        label: 'Required',
+        type: 'bool',
+        value: false,
+        note: 'form validation only; no visual change',
+      },
+      {
+        key: 'tone',
+        label: 'Tone',
+        type: 'select',
+        options: FIELD_TONES,
+        value: 'auto',
+        mOnly: true,
+      },
+      { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+    ],
+    markup(side, v) {
+      if (side === 's') {
+        const choice = (value, label, on, disabled) =>
+          `  <s-choice value="${value}"${on ? ' selected' : ''}${disabled ? ' disabled' : ''}>${esc(label)}${
+            value === 'first' && v.details
+              ? `\n    <s-text slot="details">${esc(v.details)}</s-text>\n  `
+              : ''
+          }</s-choice>`;
+        return `<s-choice-list name="swatches" label="Where swatches show" labelAccessibilityVisibility="exclusive"${attr('error', v.error)}>\n${choice('first', v.first, v.checked === 'first', false)}\n${choice('second', v.second, v.checked === 'second', v.disabled)}\n</s-choice-list>`;
+      }
+      const extra = attr('tone', v.tone === 'auto' ? '' : v.tone) + attr('loading', v.loading);
+      const choice = (value, label, on, disabled, last) =>
+        `<s-box padding="base" border="base" borderRadius="base">\n  <m-choice name="placement" value="${value}"${on ? ' checked' : ''}${disabled ? ' disabled' : ''}${v.required ? ' required' : ''}${last ? attr('error', v.error) : ''}${extra}>\n    ${esc(label)}${
+          value === 'first' && v.details
+            ? `\n    <span slot="details">${esc(v.details)}</span>`
+            : ''
+        }${v.selectedContent ? `\n    <span slot="selected-content">${esc(v.selectedContent)}</span>` : ''}\n  </m-choice>\n</s-box>`;
+      return (
+        choice('first', v.first, v.checked === 'first', false, false) +
+        '\n' +
+        choice('second', v.second, v.checked === 'second', v.disabled, true)
+      );
+    },
+  },
+  collapsible: {
+    label: 'Collapsible',
+    tagFor: (side) =>
+      side === 'm' ? '<m-collapsible>' : 'no s- twin (closest: s-clickable + s-box, wired by hand)',
+    controls: [
+      {
+        key: 'content',
+        label: 'Content',
+        type: 'select',
+        options: ['FAQ', 'App status'],
+        value: 'FAQ',
+      },
+      {
+        key: 'heading',
+        label: 'First heading',
+        type: 'text',
+        value: 'How long does shipping take?',
+        when: (v) => v.content !== 'App status',
+      },
+      { key: 'open', label: 'First open', type: 'bool', value: true },
+      {
+        key: 'count',
+        label: 'Items',
+        type: 'select',
+        options: ['1', '3'],
+        value: '3',
+        when: (v) => v.content !== 'App status',
+      },
+      {
+        key: 'group',
+        label: 'One open at a time',
+        type: 'bool',
+        value: true,
+        mOnly: true,
+        note: 'same name on each',
+      },
+      { key: 'disabled', label: 'Disable last', type: 'bool', value: false, mOnly: true },
+      {
+        key: 'end',
+        label: 'End slot (first item)',
+        type: 'select',
+        options: ['none', 'badge', 'link'],
+        value: 'none',
+        mOnly: true,
+        when: (v) => v.content !== 'App status',
+        note: 'outside the button',
+      },
+    ],
+    markup(side, v) {
+      if (v.content === 'App status' && side === 's') {
+        // s-grid columns: icon, heading, summary, chevron, as m-collapsible lays them out.
+        const row = (icon, title, end, open) =>
+          '  <s-clickable padding="small base">\n    <s-grid gridTemplateColumns="auto 1fr auto auto" gap="small-200" alignItems="center"><s-icon type="' +
+          icon +
+          '"></s-icon><s-heading>' +
+          title +
+          '</s-heading>' +
+          end +
+          '<s-icon type="' +
+          (open ? 'chevron-up' : 'chevron-down') +
+          '"></s-icon></s-grid>\n  </s-clickable>\n';
+        return (
+          '<s-section padding="none">\n' +
+          row('apps', 'App embed status', '<s-badge tone="success">Active</s-badge>', v.open) +
+          (v.open
+            ? '  <s-box padding="none base base"><s-paragraph>Swatches are live. The app embed is running on your theme.</s-paragraph></s-box>\n'
+            : '') +
+          '  <s-divider></s-divider>\n' +
+          row(
+            'layout-block',
+            'Active app blocks',
+            '<s-text color="subdued">You have <s-link href="#">1 active block</s-link> on your store</s-text>',
+            false,
+          ) +
+          '</s-section>'
+        );
+      }
+      if (v.content === 'App status') {
+        const name = v.group ? ' name="app"' : '';
+        return (
+          '<m-card padding="none">\n  <m-collapsible' +
+          name +
+          (v.open ? ' open' : '') +
+          '>\n    <span slot="heading"><s-icon type="apps"></s-icon>App embed status</span>\n    <s-badge slot="end" tone="success">Active</s-badge>\n    <s-stack gap="small-200" alignItems="start">\n      <s-paragraph>Swatches are live. The app embed is running on your theme.</s-paragraph>\n      <s-button icon="edit">Configure</s-button>\n    </s-stack>\n  </m-collapsible>\n  <s-divider></s-divider>\n  <m-collapsible' +
+          name +
+          (v.disabled ? ' disabled' : '') +
+          '>\n    <span slot="heading"><s-icon type="layout-block"></s-icon>Active app blocks</span>\n    <s-text slot="end" color="subdued">You have <s-link href="#">1 active block</s-link> on your store</s-text>\n    <s-paragraph>Add the block to your product template so options load faster.</s-paragraph>\n  </m-collapsible>\n</m-card>'
+        );
+      }
+      const faq = [
+        [v.heading, 'Orders leave our warehouse within 1 to 2 business days.'],
+        ['Can I return an item?', 'Yes, within 30 days of delivery.'],
+        ['Do you ship internationally?', 'We ship to most countries.'],
+      ].slice(0, Number(v.count));
+      if (side === 's')
+        return (
+          '<s-section padding="none">\n' +
+          faq
+            .map(([title, answer], i) => {
+              const open = i === 0 && v.open;
+              return (
+                (i ? '  <s-divider></s-divider>\n' : '') +
+                '  <s-clickable padding="small base">\n    <s-stack direction="inline" justifyContent="space-between" alignItems="center"><s-heading>' +
+                esc(title) +
+                '</s-heading><s-icon type="' +
+                (open ? 'chevron-up' : 'chevron-down') +
+                '"></s-icon></s-stack>\n  </s-clickable>' +
+                (open
+                  ? '\n  <s-box padding="none base base"><s-paragraph>' +
+                    esc(answer) +
+                    '</s-paragraph></s-box>'
+                  : '') +
+                '\n'
+              );
+            })
+            .join('') +
+          '</s-section>'
+        );
+      return (
+        '<m-card padding="none">\n' +
+        faq
+          .map(
+            ([title, answer], i) =>
+              (i ? '  <s-divider></s-divider>\n' : '') +
+              '  <m-collapsible' +
+              attr('heading', title) +
+              (v.group ? ' name="faq"' : '') +
+              (i === 0 && v.open ? ' open' : '') +
+              (v.disabled && i === faq.length - 1 && i > 0 ? ' disabled' : '') +
+              '>\n' +
+              (i === 0 && v.end === 'badge'
+                ? '    <s-badge slot="end" tone="success">Active</s-badge>\n'
+                : i === 0 && v.end === 'link'
+                  ? '    <s-text slot="end" color="subdued">You have <s-link href="#">1 active block</s-link></s-text>\n'
+                  : '') +
+              '    <s-paragraph>' +
+              esc(answer) +
+              '</s-paragraph>\n  </m-collapsible>\n',
+          )
+          .join('') +
+        '</m-card>'
+      );
+    },
+  },
+  tabs: {
+    label: 'Tabs',
+    tagFor: (side) =>
+      side === 'm'
+        ? '<m-tabs>'
+        : 'no s- twin (closest: a segmented s-button-group, which picks a value instead of switching content)',
+    controls: [
+      {
+        key: 'content',
+        label: 'Content',
+        type: 'select',
+        options: ['Views', 'Settings'],
+        value: 'Views',
+      },
+      {
+        key: 'variant',
+        label: 'Variant',
+        type: 'select',
+        options: ['pill', 'outline', 'segmented', 'underline'],
+        value: 'pill',
+        mOnly: true,
+      },
+      { key: 'count', label: 'Tabs', type: 'select', options: ['3', '4', '6'], value: '4' },
+      {
+        key: 'panels',
+        label: 'Panels',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'an m-tab-panel per tab',
+      },
+      {
+        key: 'card',
+        label: 'In a card',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'm-card padding="none"',
+      },
+      {
+        key: 'badges',
+        label: 'Badge counts',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'm-badge in the end slot',
+      },
+      {
+        key: 'badgeTone',
+        label: 'Badge tone',
+        type: 'select',
+        options: ['auto', 'neutral', 'info', 'success', 'caution', 'warning', 'critical'],
+        value: 'auto',
+        mOnly: true,
+        when: (v) => v.badges,
+        note: 'on a filled selected tab every tone gets a white backing; it shows on the see-through ones (auto, neutral)',
+      },
+      { key: 'disabled', label: 'Disable last', type: 'bool', value: false, mOnly: true },
+      {
+        key: 'narrow',
+        label: 'Narrow (320px)',
+        type: 'bool',
+        value: false,
+        note: 'tabs that do not fit go into More',
+      },
+    ],
+    markup(side, v) {
+      const settings = v.content === 'Settings';
+      const all = settings
+        ? [
+            ['General', 'Store name, sender email and contact details.'],
+            ['Notifications', 'Order, shipping and checkout emails.'],
+            ['Inventory', 'Low stock threshold and weight unit.'],
+            ['Shipping', 'Rates, zones and packaging.'],
+            ['Taxes', 'Regions and tax-inclusive prices.'],
+            ['Checkout', 'Customer contact and tipping.'],
+          ]
+        : [
+            ['All', 'Every product in the store.'],
+            ['Active', 'Products on sale.'],
+            ['Draft', 'Products that are not published yet.'],
+            ['Archived', 'Products hidden from the store.'],
+            ['Low stock', 'Active products with fewer than 10 left.'],
+            ['Gift cards', 'Gift card products.'],
+          ];
+      const tabs = all.slice(0, Number(v.count));
+      const value = (title) => title.toLowerCase().replace(/\s+/g, '-');
+      const indent = (text) =>
+        text
+          .split('\n')
+          .map((line) => '  ' + line)
+          .join('\n');
+      const badge = (i) =>
+        v.badges && (i === 1 || i === 2)
+          ? ' <s-badge slot="end"' +
+            attr('tone', v.badgeTone && v.badgeTone !== 'auto' ? v.badgeTone : '') +
+            '>' +
+            (i === 1 ? '3' : '12') +
+            '</s-badge>'
+          : '';
+      const narrow = (text) =>
+        v.narrow ? '<s-box maxInlineSize="320px">\n' + indent(text) + '\n</s-box>' : text;
+      const label = settings ? 'Settings' : 'Product views';
+      // Polaris has no tabs: the closest is a segmented button group, which picks a value instead.
+      if (side === 's')
+        return narrow(
+          '<s-button-group gap="none"' +
+            attr('accessibilityLabel', label) +
+            '>\n' +
+            tabs
+              .map(
+                ([title]) => '  <s-button slot="secondary-actions">' + esc(title) + '</s-button>',
+              )
+              .join('\n') +
+            '\n</s-button-group>',
+        );
+      let markup =
+        '<m-tabs' +
+        (v.variant && v.variant !== 'pill' ? ' variant="' + v.variant + '"' : '') +
+        attr('value', value(tabs[0][0])) +
+        attr('accessibility-label', label) +
+        '>\n' +
+        tabs
+          .map(
+            ([title], i) =>
+              '  <m-tab' +
+              attr('value', value(title)) +
+              (v.disabled && i === tabs.length - 1 && i > 0 ? ' disabled' : '') +
+              '>' +
+              esc(title) +
+              badge(i) +
+              '</m-tab>',
+          )
+          .join('\n') +
+        (v.panels
+          ? '\n' +
+            tabs
+              .map(
+                ([title, text]) =>
+                  '  <m-tab-panel' +
+                  attr('value', value(title)) +
+                  '>\n    <s-paragraph>' +
+                  esc(text) +
+                  '</s-paragraph>\n  </m-tab-panel>',
+              )
+              .join('\n')
+          : '') +
+        '\n</m-tabs>';
+      if (v.card) markup = '<m-card padding="none">\n' + indent(markup) + '\n</m-card>';
+      return narrow(markup);
+    },
+  },
+  'sortable-list': {
+    label: 'Sortable list',
+    tagFor: (side) =>
+      side === 'm' ? '<m-sortable-list>' : 'no s- twin (static rows, no reordering)',
+    controls: [
+      {
+        key: 'label',
+        label: 'Label',
+        type: 'text',
+        value: 'Columns',
+        note: 'read by screen readers; not shown',
+      },
+      { key: 'lock', label: 'Lock the first item', type: 'bool', value: true },
+      { key: 'buttons', label: 'Show/hide buttons', type: 'bool', value: true },
+      { key: 'disabled', label: 'Disabled', type: 'bool', value: false, mOnly: true },
+    ],
+    markup(side, v) {
+      const rows = ['Product', 'Status', 'Inventory', 'Vendor', 'Updated'];
+      // A locked row shows a lock where the others have their show/hide button.
+      const end = (title, i) =>
+        i === 0 && v.lock
+          ? '<s-box slot="end" padding="small-300"><s-icon type="lock"></s-icon></s-box>'
+          : v.buttons
+            ? '<s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="Hide ' +
+              title +
+              '"><s-icon type="view"></s-icon></s-clickable>'
+            : '';
+      if (side === 's')
+        return (
+          '<s-stack gap="small-500" maxInlineSize="280px">\n' +
+          rows
+            .map(
+              (title, i) =>
+                '  <s-grid gridTemplateColumns="auto 1fr auto" gap="small-300" alignItems="center" minBlockSize="32px">\n    <s-icon type="drag-handle"' +
+                (i === 0 && v.lock ? ' color="subdued"' : '') +
+                '></s-icon><s-text>' +
+                title +
+                '</s-text>' +
+                end(title, i).replace(' slot="end"', '') +
+                '\n  </s-grid>\n',
+            )
+            .join('') +
+          '</s-stack>'
+        );
+      return (
+        '<s-box maxInlineSize="280px">\n<m-sortable-list' +
+        attr('label', v.label) +
+        attr('disabled', v.disabled) +
+        '>\n' +
+        rows
+          .map(
+            (title, i) =>
+              '  <m-sortable-item' +
+              attr('value', title.toLowerCase()) +
+              (i === 0 && v.lock ? ' locked' : '') +
+              '>' +
+              title +
+              end(title, i) +
+              '</m-sortable-item>\n',
+          )
+          .join('') +
+        '</m-sortable-list>\n</s-box>'
+      );
+    },
+  },
+});
+
 export const PRESETS = {
   card: [
     {
@@ -2218,8 +2698,14 @@ export const PRESETS = {
       id: 'edge',
       label: 'Edge to edge',
       about:
-        'Shared behavior: padding="none" lets content such as a table reach the edges. On m-card the header and footer keep their padding.',
-      values: { padding: 'none', footer: '1' },
+        'Shared behavior: padding="none" is for content that pads itself, such as a list of rows or a table. Here an FAQ: each m-collapsible row has its own padding, so the rows, their hover and the dividers between them reach the edges. With no heading, accessibilityLabel names the card. A heading or footer keeps its padding on m-card.',
+      values: {
+        heading: '',
+        actions: false,
+        padding: 'none',
+        footer: '0',
+        a11yLabel: 'Frequently asked questions',
+      },
     },
     {
       id: 'nested',
@@ -2227,6 +2713,38 @@ export const PRESETS = {
       about:
         'A section inside a section: s-section turns the inner one flat, m-card keeps it a full card.',
       values: { nested: true, footer: '0' },
+    },
+    {
+      id: 'media',
+      label: 'Media card',
+      about:
+        'The media slot at the start, edge to edge, as the old Polaris MediaCard, with a close button. When the card itself is narrower than 490px (Polaris’ sm breakpoint) the media goes on top. s-section has no media slot.',
+      values: {
+        heading: 'Get started with your store',
+        actions: false,
+        footer: '0',
+        media: 'start',
+        dismissible: true,
+      },
+    },
+    {
+      id: 'top',
+      label: 'Media on top',
+      about:
+        'media-placement="top": edge to edge across the top at 16:9. Set --m-card-media-aspect-ratio for another ratio.',
+      values: { heading: 'Get started with your store', actions: false, footer: '0', media: 'top' },
+    },
+    {
+      id: 'callout',
+      label: 'Callout card',
+      about:
+        'media-placement="end": an illustration inside the padding after the content, as the old Polaris CalloutCard.',
+      values: {
+        heading: 'Customize the style of your checkout',
+        actions: false,
+        footer: '0',
+        media: 'end',
+      },
     },
   ],
   banner: [
@@ -2771,3 +3289,116 @@ export const PRESETS = {
     },
   ],
 };
+
+Object.assign(PRESETS, {
+  choice: [
+    {
+      id: 'default',
+      label: 'Two blocks, one group',
+      about:
+        'Each m-choice sits in its own box and they still form one group by name. Polaris needs them inside s-choice-list.',
+      values: {},
+    },
+    {
+      id: 'magic',
+      label: 'Picked by AI',
+      about: 'The magic tone on the choice AI picked, with text under it while it is checked.',
+      values: { tone: 'magic', selectedContent: 'Suggested from your theme' },
+    },
+  ],
+  collapsible: [
+    {
+      id: 'default',
+      label: 'FAQ',
+      about:
+        'One answer open at a time. The Polaris side shows the closest build by hand: rows without an expanded state.',
+      values: {},
+    },
+    {
+      id: 'single',
+      label: 'One section',
+      about: 'A single collapsible, closed.',
+      values: { count: '1', open: false },
+    },
+    {
+      id: 'end',
+      label: 'Status rows',
+      about:
+        'Settings rows with an icon in the heading and a badge or a summary in the end slot. The summary stays beside the heading while it fits and wraps under it, lined up with the heading text, when it does not. The link opens on its own; a click anywhere else on the row toggles.',
+      values: { content: 'App status' },
+    },
+  ],
+  tabs: [
+    {
+      id: 'default',
+      label: 'Pill',
+      about:
+        'Views above a table, as on admin index pages. The tabs only switch: listen to change and show the view. Polaris has no tabs; its side shows the closest, a segmented button group, which picks a value instead.',
+      values: {},
+    },
+    {
+      id: 'outline',
+      label: 'Outline',
+      about:
+        'Every tab has a border, as a chip, and the selected one is filled dark. Badges get a white backing so they still read.',
+      values: { variant: 'outline', badges: true },
+    },
+    {
+      id: 'segmented',
+      label: 'Segmented',
+      about:
+        'The tabs sit in a rounded track and the selected one is raised in white, as a segmented control. Suits two to four short views.',
+      values: { variant: 'segmented', count: '3' },
+    },
+    {
+      id: 'underline',
+      label: 'Underline',
+      about:
+        'A line under the row and a bar under the selected tab, which slides to the next one. Each tab has a panel, shown while it is selected; the hidden ones stay in the page.',
+      values: { variant: 'underline', panels: true, content: 'Settings', count: '3' },
+    },
+    {
+      id: 'badge-tones',
+      label: 'Badge tones',
+      about:
+        'Badges keep their tone on the selected tab. On a filled one (pill, outline) every badge gets a white backing; it only shows on the see-through tones, auto and neutral. Pick another tone under Badge tone.',
+      values: { variant: 'outline', badges: true, badgeTone: 'success' },
+    },
+    {
+      id: 'card',
+      label: 'In a card',
+      about:
+        'Inside m-card padding="none": the row lines up with the card, the hairline runs edge to edge and the panels take the card padding.',
+      values: { variant: 'underline', panels: true, card: true, content: 'Settings', count: '3' },
+    },
+    {
+      id: 'overflow',
+      label: 'Overflow',
+      about:
+        'Six views in 320px: the ones that do not fit go into More, and picking one brings it into the row. The selected tab always stays out of the menu.',
+      values: { count: '6', narrow: true },
+    },
+    {
+      id: 'badges',
+      label: 'With badges',
+      about:
+        'A count goes in the end slot as an s-badge and is read with the tab name. On a filled selected tab the badge gets a white backing, so it still reads. The last tab is disabled, so the arrow keys skip it.',
+      values: { badges: true, disabled: true },
+    },
+  ],
+  'sortable-list': [
+    {
+      id: 'default',
+      label: 'Columns',
+      about:
+        'Drag a handle, or focus it and press the arrow keys. Product is locked, so it stays first. Polaris has no sortable list.',
+      values: {},
+    },
+    {
+      id: 'plain',
+      label: 'Plain rows',
+      about: 'No end buttons and nothing locked.',
+      values: { lock: false, buttons: false },
+    },
+  ],
+});

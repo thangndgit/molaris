@@ -8,41 +8,13 @@ export const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-export function hlHtml(src) {
-  let out = '';
-  let last = 0;
-  const tagRe = /<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g;
-  for (const m of src.matchAll(tagRe)) {
-    out += esc(src.slice(last, m.index));
-    const attrs = m[3].replace(
-      /([^\s=]+)(?:(=)("[^"]*"|\{[^}]*\}))?/g,
-      (all, name, eq, val) =>
-        `<span class="tk-attr">${esc(name)}</span>${eq ? '=' : ''}${val ? `<span class="tk-str">${esc(val)}</span>` : ''}`,
-    );
-    out += `&lt;${m[1]}<span class="tk-tag">${m[2]}</span>${attrs}${m[4]}&gt;`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(src.slice(last));
-}
-export function hlJs(src) {
-  const re =
-    /(\/\/[^\n]*|#[^\n!]*$)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|\b(import|from|const|let|await|export|new|return|function|npm|install)\b/gm;
-  let out = '';
-  let last = 0;
-  for (const m of src.matchAll(re)) {
-    out += esc(src.slice(last, m.index));
-    const cls = m[1] ? 'tk-com' : m[2] ? 'tk-str' : 'tk-kw';
-    out += `<span class="${cls}">${esc(m[0])}</span>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(src.slice(last));
-}
-export const hl = (src, lang) =>
-  lang === 'text' ? esc(src) : lang === 'html' || lang === 'jsx' ? hlHtml(src) : hlJs(src);
+// Code blocks carry plain, escaped code and their language in data-lang. molaris-docs.js highlights them in
+// the browser, so the templates stay small (a theme template must stay under 256 KB).
+export const hl = (src) => esc(src);
 
 /** A dark code block, with an optional file / language label. */
 export const code = (src, lang = 'html', label = '') =>
-  `<div class="code">${label ? `<div class="code-head">${esc(label)}</div>` : ''}<pre><code>${hl(src, lang)}</code></pre></div>`;
+  `<div class="code">${label ? `<div class="code-head">${esc(label)}</div>` : ''}<pre><code data-lang="${lang}">${hl(src)}</code></pre></div>`;
 
 /** Tabs of code blocks: [[label, src, lang], …]. */
 let tabSeq = 0;
@@ -91,13 +63,15 @@ export function setExamples(ex) {
 export function componentData(cem, polarisProps, ABOUT, GROUPS) {
   // Twins whose tone is Polaris' own list: no magic tone to mention.
   const PLAIN_TONE = new Set(['text', 'link']);
+  // Same name as a Polaris element but not its twin: s-choice only works inside s-choice-list, m-choice alone.
+  const NOT_TWIN = new Set(['choice']);
   const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   const list = [];
   for (const mod of cem.modules)
     for (const d of mod.declarations || []) {
       if (!d.tagName) continue;
       const key = d.tagName.slice(2);
-      const twin = polarisProps[`s-${key}`] ? `s-${key}` : null;
+      const twin = polarisProps[`s-${key}`] && !NOT_TWIN.has(key) ? `s-${key}` : null;
       const pprops = twin ? polarisProps[twin] : {};
       const plower = new Map(Object.keys(pprops).map((k) => [k.toLowerCase(), k]));
       const attrs = (d.attributes || []).map((a) => {
@@ -168,7 +142,8 @@ Docs for agents: ${SITE}llms.txt. All docs in one file: ${SITE}llms-full.txt. AP
 ## Rules
 - Load Polaris before Molaris: \`<script src="${POLARIS}"></script>\`, then \`<script src="${CDN}" crossorigin="anonymous"></script>\`, or \`import '@matitmui/molaris';\` once in the app entry.
 - Use the Polaris s-* element when it does what you need. Switch to its m-* twin only for what Molaris adds: tone="magic", indicator, loading, suggested, filter chips in m-search-field, m-popover, m-select-trigger.
-- An m-* element takes the same attributes, slots and events as its s-* twin. Never invent attributes: check ${SITE}api/<tag>.md or custom-elements.json.
+- For what Polaris lacks, use the Molaris-only elements: m-card (a card with header actions, footer buttons, media or a close button), m-collapsible, m-tabs with m-tab and m-tab-panel, m-sortable-list with m-sortable-item, m-choice (a radio on its own, or an item of m-choice-list), m-clickable-chip-group and m-tone-context.
+- A Molaris twin takes the same attributes, slots and events as its s-* element. Never invent attributes: check ${SITE}api/<tag>.md or custom-elements.json.
 - Values AI wrote: set tone="magic" and add indicator. When the user should accept or dismiss a value, set suggested, or call el.suggest(value) to keep the old value for dismiss.
 - Handle suggestionaccept and suggestiondismiss. They don't fire input or change. Editing a suggested value accepts it.
 - loading makes an element inert while work runs. Remove it when the work ends, also when it fails.
@@ -422,7 +397,12 @@ export function docsSide(current, comps, C) {
   const h = C.href;
   const link = (href, label, id) =>
     `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`;
-  const names = { 'url-field': 'URL field', 'tone-context': 'Tone context' };
+  const names = {
+    'url-field': 'URL field',
+    'tone-context': 'Tone context',
+    choice: 'Choice item',
+    tab: 'Tab item',
+  };
   const label = (c) =>
     names[c.key] || c.key.charAt(0).toUpperCase() + c.key.slice(1).replace(/-/g, ' ');
   const groups = [...new Set(comps.map((c) => c.group))];
@@ -472,7 +452,10 @@ export function docsSide(current, comps, C) {
     patternList.length,
     `<div class="side-list">${patternList.map((pt) => `<a class="side-component" href="${h.patterns}#${pt.id}">${esc(pt.name)}</a>`).join('')}</div>`,
   );
-  return `<nav aria-label="Documentation">${guide}${components}${patterns}</nav>`;
+  // Restores the sections the reader opened or closed before the first paint, so the sidebar doesn't shift
+  // when molaris-docs.js (deferred) runs. On phones every group of the current section opens.
+  const restore = `<script>(function(){var s={};try{s=JSON.parse(localStorage.getItem('molaris-docs:side')||'{}')||{}}catch(e){}document.querySelectorAll('.side-sec').forEach(function(d){if(!d.hasAttribute('data-current')&&typeof s[d.dataset.sec]==='boolean')d.open=s[d.dataset.sec]});if(matchMedia('(max-width: 860px)').matches)document.querySelectorAll('.side-sec[data-current] .side-group').forEach(function(g){g.open=true})})()</script>`;
+  return `<nav aria-label="Documentation">${guide}${components}${patterns}</nav>${restore}`;
 }
 
 export function footerTail(searchIndex) {

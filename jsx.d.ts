@@ -743,6 +743,37 @@ export type MCheckboxJSXProps = MolarisDOMAttributes & {
   onchange?: (event: Event) => void;
 };
 
+export type MChoiceJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "accessibility-label"?: string;
+  "details"?: string;
+  "error"?: string;
+  "required"?: MolarisBooleanish;
+  "disabled"?: MolarisBooleanish;
+  "name"?: string;
+  "value"?: string;
+  "checked"?: MolarisBooleanish;
+  "default-checked"?: MolarisBooleanish;
+  "tone"?: string;
+  "loading"?: MolarisBooleanish;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  accessibilityLabel?: string;
+  details?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  name?: string;
+  value?: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  tone?: string;
+  loading?: boolean;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+};
+
 export type MTextJSXProps = MolarisDOMAttributes & {
   "type"?: string;
   "tone"?: string;
@@ -920,10 +951,67 @@ export type MCardJSXProps = MolarisDOMAttributes & {
   "padding"?: string;
   "background"?: string;
   "accessibility-label"?: string;
+  "media-placement"?: string;
+  "dismissible"?: MolarisBooleanish;
   heading?: string;
   padding?: string;
   background?: string;
   accessibilityLabel?: string;
+  mediaPlacement?: string;
+  dismissible?: boolean;
+  ondismiss?: (event: Event) => void;
+  onafterhide?: (event: Event) => void;
+};
+
+export type MCollapsibleJSXProps = MolarisDOMAttributes & {
+  "heading"?: string;
+  "open"?: MolarisBooleanish;
+  "name"?: string;
+  "heading-level"?: number | string;
+  "disabled"?: MolarisBooleanish;
+  heading?: string;
+  open?: boolean;
+  name?: string;
+  headingLevel?: number;
+  disabled?: boolean;
+  ontoggle?: (event: Event) => void;
+};
+
+export type MTabsJSXProps = MolarisDOMAttributes & {
+  "value"?: string;
+  "variant"?: string;
+  "accessibility-label"?: string;
+  value?: string;
+  variant?: string;
+  accessibilityLabel?: string;
+  onchange?: (event: Event) => void;
+};
+
+export type MTabJSXProps = MolarisDOMAttributes & {
+  "value"?: string;
+  "disabled"?: MolarisBooleanish;
+  value?: string;
+  disabled?: boolean;
+};
+
+export type MTabPanelJSXProps = MolarisDOMAttributes & {
+  "value"?: string;
+  value?: string;
+};
+
+export type MSortableListJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "disabled"?: MolarisBooleanish;
+  label?: string;
+  disabled?: boolean;
+  onchange?: (event: Event) => void;
+};
+
+export type MSortableItemJSXProps = MolarisDOMAttributes & {
+  "value"?: string;
+  "locked"?: MolarisBooleanish;
+  value?: string;
+  locked?: boolean;
 };
 
 declare module "react" {
@@ -944,6 +1032,7 @@ declare module "react" {
       "m-color-field": import("@matitmui/molaris/jsx").MColorFieldJSXProps;
       "m-date-field": import("@matitmui/molaris/jsx").MDateFieldJSXProps;
       "m-checkbox": import("@matitmui/molaris/jsx").MCheckboxJSXProps;
+      "m-choice": import("@matitmui/molaris/jsx").MChoiceJSXProps;
       "m-text": import("@matitmui/molaris/jsx").MTextJSXProps;
       "m-link": import("@matitmui/molaris/jsx").MLinkJSXProps;
       "m-badge": import("@matitmui/molaris/jsx").MBadgeJSXProps;
@@ -953,6 +1042,12 @@ declare module "react" {
       "m-popover": import("@matitmui/molaris/jsx").MPopoverJSXProps;
       "m-choice-list": import("@matitmui/molaris/jsx").MChoiceListJSXProps;
       "m-card": import("@matitmui/molaris/jsx").MCardJSXProps;
+      "m-collapsible": import("@matitmui/molaris/jsx").MCollapsibleJSXProps;
+      "m-tabs": import("@matitmui/molaris/jsx").MTabsJSXProps;
+      "m-tab": import("@matitmui/molaris/jsx").MTabJSXProps;
+      "m-tab-panel": import("@matitmui/molaris/jsx").MTabPanelJSXProps;
+      "m-sortable-list": import("@matitmui/molaris/jsx").MSortableListJSXProps;
+      "m-sortable-item": import("@matitmui/molaris/jsx").MSortableItemJSXProps;
     }
   }
 }
@@ -974,6 +1069,7 @@ declare namespace JSX {
     "m-color-field": import("@matitmui/molaris/jsx").MColorFieldJSXProps;
     "m-date-field": import("@matitmui/molaris/jsx").MDateFieldJSXProps;
     "m-checkbox": import("@matitmui/molaris/jsx").MCheckboxJSXProps;
+    "m-choice": import("@matitmui/molaris/jsx").MChoiceJSXProps;
     "m-text": import("@matitmui/molaris/jsx").MTextJSXProps;
     "m-link": import("@matitmui/molaris/jsx").MLinkJSXProps;
     "m-badge": import("@matitmui/molaris/jsx").MBadgeJSXProps;
@@ -983,6 +1079,12 @@ declare namespace JSX {
     "m-popover": import("@matitmui/molaris/jsx").MPopoverJSXProps;
     "m-choice-list": import("@matitmui/molaris/jsx").MChoiceListJSXProps;
     "m-card": import("@matitmui/molaris/jsx").MCardJSXProps;
+    "m-collapsible": import("@matitmui/molaris/jsx").MCollapsibleJSXProps;
+    "m-tabs": import("@matitmui/molaris/jsx").MTabsJSXProps;
+    "m-tab": import("@matitmui/molaris/jsx").MTabJSXProps;
+    "m-tab-panel": import("@matitmui/molaris/jsx").MTabPanelJSXProps;
+    "m-sortable-list": import("@matitmui/molaris/jsx").MSortableListJSXProps;
+    "m-sortable-item": import("@matitmui/molaris/jsx").MSortableItemJSXProps;
   }
 }
 

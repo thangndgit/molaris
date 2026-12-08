@@ -152,14 +152,37 @@ function liveValues(comp, values) {
   }
   return live;
 }
+// The Molaris side is built from Molaris elements: every Polaris element with a Molaris twin (and s-choice, which
+// m-choice-list takes as m-choice) is written as its m- element, and every m- element's camelCase attributes in kebab case. Component
+// definitions can then share nested content between the sides; the Polaris side keeps its s- elements.
+const TWINS =
+  'banner|select|text-field|text-area|email-field|url-field|password-field|search-field|number-field|money-field|color-field|date-field|checkbox|text|link|badge|progress|clickable-chip|popover|choice-list|choice';
+const TWIN_OPEN = new RegExp(`<s-(${TWINS})(?![\\w-])([^>]*)>`, 'g');
+const TWIN_CLOSE = new RegExp(`</s-(${TWINS})>`, 'g');
+const kebab = (name) => name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+function sideMarkup(comp, side, live) {
+  const markup = comp.markup(side, live);
+  if (side !== 'm') return markup;
+  return markup
+    .replace(TWIN_OPEN, '<m-$1$2>')
+    .replace(TWIN_CLOSE, '</m-$1>')
+    .replace(
+      /<m-([a-z-]+)([^>]*)>/g,
+      (_, tag, attrs) =>
+        `<m-${tag}${attrs.replace(/(\s)([a-z]+(?:[A-Z][a-z0-9]*)+)=/g, (__, space, name) => space + kebab(name) + '=')}>`,
+    );
+}
 function stageMarkup(comp, side, values) {
   const live = liveValues(comp, values);
-  const markup = comp.markup(side, live);
+  const markup = sideMarkup(comp, side, live);
   return comp.stage ? comp.stage(side, live, markup) : markup;
 }
 /** The code panel shows the component's real markup only: data-* attributes are playground wiring, not API. */
 function codeMarkup(comp, side, values) {
-  return comp.markup(side, liveValues(comp, values)).replace(/\s+data-[a-z-]+(?:="[^"]*")?/g, '');
+  return sideMarkup(comp, side, liveValues(comp, values)).replace(
+    /\s+data-[a-z-]+(?:="[^"]*")?/g,
+    '',
+  );
 }
 
 /** Pretty-prints a markup snippet: one element per line, nested by depth, attributes wrapped when long. */

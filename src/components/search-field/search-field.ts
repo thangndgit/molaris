@@ -63,9 +63,12 @@ const FILTERS_CSS = css`
     inline-size: auto;
     min-inline-size: 6rem;
   }
+  /* A token keeps its own width: a chip group caps itself at 100% of its container, and in the one-line track
+     that let a long group shrink its box while its chips overflowed it, so the next token drew on top. */
   .chips slot::slotted(*),
   .pending slot::slotted(*) {
     flex: none;
+    max-inline-size: none;
   }
 
   /* scroll (default): one line that scrolls sideways, no scrollbar, faded where it's clipped */
@@ -138,6 +141,8 @@ const FILTERS_CSS = css`
 defineSheet('search-field-filters', () => FILTERS_CSS);
 
 const CHIP = 'm-clickable-chip';
+/** The narrowest box a menu anchored at the query gets, in px (15rem). */
+const MIN_QUERY_ANCHOR = 240;
 const LIST = 'm-choice-list';
 
 /** What the field needs from an m-choice-list variant="list" (the list the query drives). */
@@ -268,8 +273,15 @@ class MSearchField extends MolarisInputField {
         const rtl = getComputedStyle(wrapper).direction === 'rtl';
         // Clamped to the field: in a scrolled track the query can sit partly outside it.
         const clamp = (x: number) => Math.min(Math.max(x, box.left), box.right);
-        const left = rtl ? box.left : clamp(at.left);
-        const right = rtl ? clamp(at.right) : box.right;
+        let left = rtl ? box.left : clamp(at.left);
+        let right = rtl ? clamp(at.right) : box.right;
+        // Too little room after the filters for a menu: line it up with the field's end instead, as wide as
+        // MIN_QUERY_ANCHOR (or the whole field when that is narrower), so it never shrinks to a sliver.
+        const min = Math.min(box.width, MIN_QUERY_ANCHOR);
+        if (right - left < min) {
+          if (rtl) right = left + min;
+          else left = right - min;
+        }
         return new DOMRect(left, box.top, Math.max(0, right - left), box.height);
       },
     };

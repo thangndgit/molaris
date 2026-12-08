@@ -23,6 +23,19 @@ async function mount(attrs: Record<string, string>, html: string): Promise<Choic
   return el;
 }
 
+const rowsOf = (el: Element) =>
+  Array.from(el.shadowRoot!.querySelector('.rows')!.children) as HTMLElement[];
+const focusedRow = (el: Element) => {
+  const active = el.shadowRoot!.activeElement as HTMLElement | null;
+  return active?.classList.contains('row') ? active : null;
+};
+const tabIndexes = (el: Element) =>
+  rowsOf(el).map((row) => (row.hasAttribute('tabindex') ? row.tabIndex : null));
+const press = (el: Element, key: string) =>
+  (focusedRow(el) ?? el).dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, composed: true }),
+  );
+
 const CHOICES =
   '<s-choice value="a">A</s-choice><s-choice value="b" disabled>B</s-choice><s-choice value="c">C</s-choice>';
 
@@ -59,14 +72,52 @@ describe('m-choice-list', () => {
     el.remove();
   });
 
-  it('variant=list with multiple toggles values and responds to arrow keys', async () => {
+  it('variant=list with multiple toggles values from the focused row', async () => {
     const el = await mount({ variant: 'list', multiple: '' }, CHOICES);
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    el.focus();
+    expect(focusedRow(el)?.textContent).toContain('A');
+    press(el, ' ');
     expect(el.values).toEqual(['a']);
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    press(el, ' ');
     expect(el.values).toEqual([]);
+    // arrows move focus past the disabled row, Enter picks
+    press(el, 'ArrowDown');
+    expect(focusedRow(el)?.textContent).toContain('C');
+    press(el, 'Enter');
+    expect(el.values).toEqual(['c']);
     el.remove();
+  });
+
+  it('variant=list tab stops: one per single list, every row of a multiple list', async () => {
+    const single = await mount(
+      { variant: 'list' },
+      '<s-choice value="a">A</s-choice><s-choice value="b" disabled>B</s-choice><s-choice value="c" selected>C</s-choice>',
+    );
+    expect(tabIndexes(single)).toEqual([-1, null, 0]);
+    single.focus();
+    expect(focusedRow(single)?.textContent).toContain('C');
+    expect(single.activeOption?.getAttribute('value')).toBe('c');
+    press(single, 'ArrowDown'); // wraps to the first row
+    expect(focusedRow(single)?.textContent).toContain('A');
+    expect(tabIndexes(single)).toEqual([0, null, -1]);
+    expect(single.values).toEqual(['c']); // moving focus does not pick
+    press(single, 'End');
+    expect(focusedRow(single)?.textContent).toContain('C');
+    single.remove();
+
+    const multiple = await mount({ variant: 'list', multiple: '' }, CHOICES);
+    expect(tabIndexes(multiple)).toEqual([0, null, 0]);
+    multiple.remove();
+  });
+
+  it('variant=list driven by a field keeps its rows out of the tab order', async () => {
+    const field = document.createElement('div');
+    field.setAttribute('controls', 'driven-list');
+    document.body.append(field);
+    const el = await mount({ variant: 'list', id: 'driven-list' }, CHOICES);
+    expect(tabIndexes(el)).toEqual([-1, null, -1]);
+    el.remove();
+    field.remove();
   });
 
   it('enter-hint activation does not scroll the page', async () => {
@@ -96,9 +147,10 @@ describe('m-choice-list', () => {
     host.append(el);
     await el.updateComplete;
     const before = window.scrollY;
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    el.focus({ preventScroll: true });
+    press(el, 'ArrowDown');
+    press(el, 'ArrowDown');
+    press(el, 'ArrowDown');
     expect(window.scrollY).toBe(before);
     expect(el.activeOption).toBeTruthy();
     el.remove();
@@ -125,5 +177,25 @@ describe('m-choice-list', () => {
     c!.setAttribute('selected', '');
     await new Promise((resolve) => setTimeout(resolve));
     expect(el.values).toEqual(['a', 'b', 'c']);
+  });
+  it('takes m-choice children: checked counts as selected, and auto mirrors them as s-choice', async () => {
+    const items =
+      '<m-choice value="a">A</m-choice><m-choice value="b" checked>B</m-choice><m-choice value="c" label="C" disabled></m-choice>';
+    const list = await mount({ variant: 'list', label: 'Status' }, items);
+    expect(list.values).toEqual(['b']);
+    const rows = [...list.shadowRoot!.querySelectorAll('.row')];
+    expect(rows.map((r) => r.querySelector('.label')!.textContent)).toEqual(['A', 'B', 'C']);
+    expect(rows[2]!.classList.contains('disabled')).toBe(true);
+    list.querySelector('m-choice[value="a"]')!.setAttribute('checked', '');
+    await new Promise((resolve) => setTimeout(resolve));
+    await list.updateComplete;
+    expect(list.values).toEqual(['a']);
+    list.remove();
+    const auto = await mount({ label: 'Status' }, items);
+    const mirror = [...auto.shadowRoot!.querySelectorAll('.mirror s-choice')];
+    expect(mirror.map((c) => c.getAttribute('value'))).toEqual(['a', 'b', 'c']);
+    expect(mirror[1]!.hasAttribute('selected')).toBe(true);
+    expect(mirror[2]!.hasAttribute('disabled')).toBe(true);
+    auto.remove();
   });
 });

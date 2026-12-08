@@ -1,5 +1,40 @@
 # @matitmui/molaris
 
+## 1.0.5
+
+### Added
+
+- `m-collapsible`: a heading row that shows and hides the content under it, for FAQs and long settings. Collapsibles with the same `name` open one at a time, like `<details name>`. It has `open`, `heading` (or a `heading` slot), an `end` slot for a badge, summary or link beside the heading (links there stay links; the rest of the row toggles; it wraps under the heading only when it does not fit beside it), `heading-level`, `disabled`, a `toggle` event and `show()`, `hide()` and `toggle(force)`, and is a button in a heading with `aria-expanded` for screen readers.
+- `m-sortable-list` and `m-sortable-item`: a list the user reorders by dragging a handle, with a mouse, a pen or a finger (pointer events, so touch works), or with the arrow keys, Home and End on the focused handle. The other rows slide out of the way and the order changes once, on release, with a `change` event (`detail.item`, `from`, `to`, `values`); Escape cancels a drag. Dragging near the edge of a scrolling container (a popover, a modal, the page) scrolls it, and hidden items are skipped. A `locked` item has a greyed-out handle, can't be moved and nothing moves past it; in a `disabled` list every row is drawn disabled. Items have a `value` and an `end` slot as wide as an icon button, so icons and buttons line up; the list has `label`, `disabled`, `values` and `move(item, index)`, and a live region announces each new position.
+- `m-choice`: a radio that works on its own, for forms laid out by hand, and the item of `m-choice-list` beside `s-choice` (its `checked` counts as selected). Choices with the same `name` form one group wherever they sit, also in separate blocks: only one is checked, a checked one can't be unchecked by a click, arrow keys move and select (skipping disabled and loading ones) and the group has one tab stop. It is drawn like Polaris' radio (14px at rest, 16px once checked, with a 50% white center), takes `m-checkbox`'s label, details, error, required, disabled, tone, loading and form props, and adds the `details` and `selected-content` slots, `group()` and a `selected` alias. `required` on any choice makes the group invalid until one is checked. `m-select-trigger popup="listbox"` shows a picked `m-choice`'s text, as it does for `s-choice`.
+- `m-tabs`, `m-tab` and `m-tab-panel`: tabs, which Polaris lacks. `variant` picks one of four looks: `pill` (the default) fills the selected tab, as the views above admin tables; `underline` draws a line under the row and a bar under the selected tab that slides to the next one; `segmented` raises it in a rounded track; `outline` borders every tab and fills the selected one dark. A badge in a filled selected tab gets a white backing, so see-through tones still read. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons, and pill, segmented and outline tabs are fully rounded. Panels are optional: without them the tabs switch views and fire `change` (`detail.value`, `detail.previous`); with them the selected tab shows its panel and the others stay in the page, hidden, so fields keep their values. Tabs that do not fit go into a More menu, and the selected tab stays out. Inside `m-card padding="none"` the row lines up with the card and the panels take its padding. Tabs take an icon in `start`, a badge in `end` and `disabled`; the row is one tab stop, and the arrow keys, Home and End move and select.
+- `m-card`: a `media` slot, placed by `media-placement`: `start` (edge to edge beside the content, and on top when the card is narrower than 490px, the Polaris sm breakpoint, as the old MediaCard), `top` (edge to edge above the content) or `end` (inside the padding after the content, as the old CalloutCard illustration). An `s-image` in a filled box is cropped to cover it; images anywhere else in the card stay content. `dismissible` adds a close button on the top end corner, placed as on `m-banner`, with `dismiss` and `afterhide` as there.
+
+### Changed
+
+- `m-card` fills the height of its grid or flex cell, so cards side by side end on the same line.
+- `m-choice-list variant="list"`: the label is drawn and placed like the default variant's: 13px in the regular text color, lined up with the content around the list. Rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move focus between rows, Space or Enter picks, and the focus ring is on the focused row, never around the whole list. A list an `m-search-field` drives keeps focus in the field.
+- Docs: a Setup guide pattern: two paths built from `m-choice` in separate blocks, steps per path, progress, collapse and dismiss.
+- Docs: the page navigation marks the section you are reading once its heading passes about a third of the screen, and keeps the section you picked.
+- Docs: the Accordion pattern is an FAQ built from `m-collapsible`, with no CSS; "Allow several open" removes the shared `name`.
+- Docs: the `m-choice-list` example shows the default choices next to `variant="list"`.
+- Docs: the Index table column list is an `m-sortable-list`, so columns reorder by touch too.
+- Docs: Concepts covers the Molaris-only elements, what `m-card` adds over `s-section`, and touch and keyboard; components are regrouped (`m-tone-context` with the text inputs, `m-choice-list` and `m-choice` with search and filters) and the `m-choice-list` examples use `m-choice`.
+- Docs: every example, pattern and home page demo is built from Molaris twins (`m-text`, `m-badge`, `m-link`, `m-checkbox`, `m-select`, `m-text-field`, `m-choice`…) wherever one exists, and from `s-*` (`s-stack`, `s-grid`, `s-box`, `s-clickable`, `s-image`, `s-thumbnail`) otherwise, instead of plain HTML and custom CSS. A pattern shows a CSS tab only for a piece Polaris doesn't have yet.
+- Docs: every choice list in the examples, patterns and playground has a `name`, so its radios are one group with one tab stop, as Polaris expects.
+- Playground: `m-collapsible` and `m-sortable-list`.
+- Playground: `m-tabs`, with a preset for each look and presets for a settings card, badges and overflow into More.
+- Playground: `m-card` presets for a media card, media on top and a callout card, with Media and Dismissible controls.
+- Playground: `m-choice`, next to `s-choice` inside `s-choice-list`.
+- Playground: the hover card and brand color examples are built from `s-*` the same way.
+- Playground: the Molaris side writes every element that has a Molaris twin as its `m-*` element, also inside other components, with kebab-case attributes; the Polaris side stays `s-*`.
+
+### Fixed
+
+- `m-search-field`: a long chip group no longer draws over the next one; chips keep their own width.
+- `m-search-field`: a popover anchored to the query gets at least 240px (or the field's width if smaller), lined up with the field's end when the query has no room.
+- `m-popover`: a start- or end-aligned surface that would run off the screen flips to the anchor's other edge before it is clamped.
+
 ## 1.0.4
 
 ### Changed

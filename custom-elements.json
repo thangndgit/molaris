@@ -7458,6 +7458,325 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/choice/choice.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A radio that works on its own, without a list around it, and the item of m-choice-list. Choices with the same name group together wherever they sit. Molaris only.",
+          "name": "MChoice",
+          "tagName": "m-choice",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "An accessible name when there is no visible text, or to replace it for screen readers."
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error",
+              "description": "An error under the choice, and a red circle. For a group, set it on the last choice."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "On any choice of a group: the group is invalid (`valueMissing`) until one is checked."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "Groups choices: the same name in the same document or shadow root, and the same form, is one group. Without it a choice stands alone."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "on",
+              "fieldName": "value",
+              "description": "The value submitted while checked."
+            },
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "checked",
+              "description": "Checked at first. Checking a choice, by click, keys or the property, unchecks the others in its group."
+            },
+            {
+              "name": "default-checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "defaultChecked",
+              "description": "The starting checked state, restored when the form resets."
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "tone",
+              "description": "Colors the circle when checked, and on hover. Use `magic` for an option AI picked. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "loading",
+              "description": "The circle becomes a small spinner while work runs, and the row ignores presses (`aria-busy`). The arrow keys skip it."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "An accessible name when there is no visible text, or to replace it for screen readers."
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error",
+              "description": "An error under the choice, and a red circle. For a group, set it on the last choice."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required",
+              "description": "On any choice of a group: the group is invalid (`valueMissing`) until one is checked."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "Groups choices: the same name in the same document or shadow root, and the same form, is one group. Without it a choice stands alone."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The value submitted while checked."
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "checked",
+              "description": "Checked at first. Checking a choice, by click, keys or the property, unchecks the others in its group."
+            },
+            {
+              "kind": "field",
+              "name": "defaultChecked",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "default-checked",
+              "description": "The starting checked state, restored when the form resets."
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone",
+              "description": "Colors the circle when checked, and on hover. Use `magic` for an option AI picked. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading",
+              "description": "The circle becomes a small spinner while work runs, and the row ignores presses (`aria-busy`). The arrow keys skip it."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the choice."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "group",
+              "return": {
+                "type": {
+                  "text": "MChoice[]"
+                }
+              },
+              "description": "The choices grouped with this one, itself included, in document order."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user checked this choice."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user checked this choice."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The label, like s-choice. Use it or the label attribute."
+            },
+            {
+              "name": "details",
+              "description": "Help text under the label."
+            },
+            {
+              "name": "selected-content",
+              "description": "Shown under the label only while the choice is checked."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MChoice",
+          "declaration": {
+            "name": "MChoice",
+            "module": "src/components/choice/choice.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/text/text.ts",
       "declarations": [
         {
@@ -9003,7 +9322,7 @@
               },
               "default": "auto",
               "fieldName": "variant",
-              "description": "`list` is the admin filter list: rows you move through with the arrow keys and pick with Enter. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`."
             },
             {
               "name": "enter-hint",
@@ -9085,7 +9404,7 @@
                 "text": "string"
               },
               "attribute": "variant",
-              "description": "`list` is the admin filter list: rows you move through with the arrow keys and pick with Enter. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`."
             },
             {
               "kind": "field",
@@ -9177,7 +9496,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons and a subdued background.",
+          "description": "A card with the look of s-section and the API of the old Polaris Card: a heading, header actions, footer buttons, a subdued background, a close button and a media slot (the old MediaCard and CalloutCard layouts).",
           "name": "MCard",
           "tagName": "m-card",
           "customElement": true,
@@ -9215,6 +9534,24 @@
               },
               "fieldName": "accessibilityLabel",
               "description": "Names the region for screen readers instead of the heading."
+            },
+            {
+              "name": "media-placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "start",
+              "fieldName": "mediaPlacement",
+              "description": "Where the `media` slot goes. `start`: edge to edge beside the content, 40% of the card, as the old MediaCard; when the card itself is narrower than 490px (the Polaris sm breakpoint) it goes on top. `top`: edge to edge above the content, at 16:9. `end`: inside the padding after the content, 100px wide, as the old CalloutCard illustration. Change the size with `--m-card-media-inline-size`, `--m-card-media-block-size` (the least height for `start`) and `--m-card-media-aspect-ratio` (for `top`). An `s-image` in a filled box (`start`, `top`) is cropped to cover it unless it sets `objectFit`. Accepts: `start`, `top`, `end`."
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "dismissible",
+              "description": "Adds a close button on the top end corner, placed as on `m-banner`: a small raised chip that shows on hover or focus, and always on touch screens. Closing fires `dismiss`, which you can cancel; otherwise the card hides and fires `afterhide`."
             }
           ],
           "members": [
@@ -9253,13 +9590,71 @@
               },
               "attribute": "accessibility-label",
               "description": "Names the region for screen readers instead of the heading."
+            },
+            {
+              "kind": "field",
+              "name": "mediaPlacement",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "media-placement",
+              "description": "Where the `media` slot goes. `start`: edge to edge beside the content, 40% of the card, as the old MediaCard; when the card itself is narrower than 490px (the Polaris sm breakpoint) it goes on top. `top`: edge to edge above the content, at 16:9. `end`: inside the padding after the content, 100px wide, as the old CalloutCard illustration. Change the size with `--m-card-media-inline-size`, `--m-card-media-block-size` (the least height for `start`) and `--m-card-media-aspect-ratio` (for `top`). An `s-image` in a filled box (`start`, `top`) is cropped to cover it unless it sets `objectFit`. Accepts: `start`, `top`, `end`."
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "dismissible",
+              "description": "Adds a close button on the top end corner, placed as on `m-banner`: a small raised chip that shows on hover or focus, and always on touch screens. Closing fires `dismiss`, which you can cancel; otherwise the card hides and fires `afterhide`."
+            },
+            {
+              "kind": "field",
+              "name": "ondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `dismiss` event."
+            },
+            {
+              "kind": "field",
+              "name": "onafterhide",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `afterhide` event."
+            },
+            {
+              "kind": "method",
+              "name": "dismiss",
+              "description": "Closes the card, as the close button does. Fires dismiss and afterhide."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "dismiss",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The close button was pressed. Cancelable: preventDefault() keeps the card."
+            },
+            {
+              "name": "afterhide",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The card was hidden, after dismiss."
+            }
+          ],
           "slots": [
             {
               "name": "",
               "description": "The card content."
+            },
+            {
+              "name": "media",
+              "description": "An image (s-image, img) or video, placed by media-placement. Images anywhere else in the card are content."
             },
             {
               "name": "actions",
@@ -9283,6 +9678,620 @@
           "declaration": {
             "name": "MCard",
             "module": "src/components/card/card.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/collapsible/collapsible.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A heading row that shows and hides the content under it. Collapsibles with the same name open one at a time. Molaris only.",
+          "name": "MCollapsible",
+          "tagName": "m-collapsible",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "heading",
+              "description": "The text of the row. For richer content, put it in the `heading` slot."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "open",
+              "description": "Shows the content. It reflects, so read or set it like `<details open>`."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "Collapsibles with the same name, in the same document or shadow root, open one at a time."
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "fieldName": "headingLevel",
+              "description": "The heading level screen readers announce for the row. Accepts: `1` to `6`."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "The row can't be opened or closed."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "heading",
+              "description": "The text of the row. For richer content, put it in the `heading` slot."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "open",
+              "description": "Shows the content. It reflects, so read or set it like `<details open>`."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "Collapsibles with the same name, in the same document or shadow root, open one at a time."
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "heading-level",
+              "description": "The heading level screen readers announce for the row. Accepts: `1` to `6`."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "The row can't be opened or closed."
+            },
+            {
+              "kind": "field",
+              "name": "ontoggle",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `toggle` event."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "description": "Opens the content and closes the others with the same name."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "description": "Closes the content."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "parameters": [
+                {
+                  "name": "force",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Opens or closes the content; with force, sets it. Fires toggle when the state changes."
+            }
+          ],
+          "events": [
+            {
+              "name": "toggle",
+              "type": {
+                "text": "Event"
+              },
+              "description": "It opened or closed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The content, shown when open."
+            },
+            {
+              "name": "heading",
+              "description": "Rich heading content instead of the heading attribute, such as an s-icon and text in a span: its children sit in a row, 8px apart, in the heading font. It is the button, so keep links out of it."
+            },
+            {
+              "name": "end",
+              "description": "Beside the heading, before the chevron and outside the button: a badge, a short summary or a link. Links and buttons here work as themselves; a click anywhere else on the row toggles. It stays beside the heading while it fits and wraps under it, lined up with the heading text, when it does not."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MCollapsible",
+          "declaration": {
+            "name": "MCollapsible",
+            "module": "src/components/collapsible/collapsible.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/tabs/tabs.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A row of tabs that switches between views or sections, in four looks: pill (default), outline, segmented or underline, with optional panels and a More menu for tabs that do not fit. Molaris only.",
+          "name": "MTabs",
+          "tagName": "m-tabs",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "The value of the selected tab. It reflects when the user picks a tab, and setting it selects that tab without firing `change`. With no value, the first enabled tab is selected. A tab with no value is known by its position, from `0`."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "string"
+              },
+              "default": "pill",
+              "fieldName": "variant",
+              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `outline`, `segmented`, `underline`."
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "Names the row of tabs for screen readers, such as \"Customer views\"."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The value of the selected tab. It reflects when the user picks a tab, and setting it selects that tab without firing `change`. With no value, the first enabled tab is selected. A tab with no value is known by its position, from `0`."
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "variant",
+              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `outline`, `segmented`, `underline`."
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "Names the row of tabs for screen readers, such as \"Customer views\"."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Selects the tab with this value, as setting value does. It does not fire change."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<{ value: string; previous: string }>"
+              },
+              "description": "The user picked a tab, by click, keys or the More menu. select() and setting value do not fire it."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The m-tab-panel elements, one per tab, shown under the row."
+            },
+            {
+              "name": "tab",
+              "description": "Filled by the m-tab children; no need to set it."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MTabs",
+          "declaration": {
+            "name": "MTabs",
+            "module": "src/components/tabs/tabs.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/tabs/tabs.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One tab of an m-tabs: its label, an icon before it and a badge after it. Molaris only.",
+          "name": "MTab",
+          "tagName": "m-tab",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "Matches the `m-tab-panel` with the same value, and becomes the value of `m-tabs` when the tab is selected."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "The tab can not be selected and the arrow keys skip it. In the More menu it shows greyed out."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "Matches the `m-tab-panel` with the same value, and becomes the value of `m-tabs` when the tab is selected."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "The tab can not be selected and the arrow keys skip it. In the More menu it shows greyed out."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The label."
+            },
+            {
+              "name": "start",
+              "description": "Before the label: an s-icon."
+            },
+            {
+              "name": "end",
+              "description": "After the label: an s-badge or m-badge count, read with the tab name."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MTab",
+          "declaration": {
+            "name": "MTab",
+            "module": "src/components/tabs/tabs.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/tabs/tabs.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The content of one tab, shown while the tab with the same value is selected. Molaris only.",
+          "name": "MTabPanel",
+          "tagName": "m-tab-panel",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "Shows while the tab with the same value is selected. Without one, panels match tabs by position."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "Shows while the tab with the same value is selected. Without one, panels match tabs by position."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The content."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MTabPanel",
+          "declaration": {
+            "name": "MTabPanel",
+            "module": "src/components/tabs/tabs.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/sortable-list/sortable-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A list the user reorders by dragging a handle, with a mouse, a pen or a finger, or with the arrow keys. Molaris only.",
+          "name": "MSortableList",
+          "tagName": "m-sortable-list",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "Names the list for screen readers, such as \"Columns\"."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "Names the list for screen readers, such as \"Columns\"."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "method",
+              "name": "move",
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "MSortableItem"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "description": "Moves an item to an index, kept between the locked items around it, and returns where it landed. It does not fire change."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The user moved an item, by drag or keys. detail: { item, from, to, values }. move() does not fire it."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The m-sortable-item elements."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MSortableList",
+          "declaration": {
+            "name": "MSortableList",
+            "module": "src/components/sortable-list/sortable-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/sortable-list/sortable-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One row of an m-sortable-list: a drag handle, its label and an optional end slot. Molaris only.",
+          "name": "MSortableItem",
+          "tagName": "m-sortable-item",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "Identifies the item in the list's `values` and in the `change` event."
+            },
+            {
+              "name": "locked",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "locked",
+              "description": "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "Identifies the item in the list's `values` and in the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "locked",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "locked",
+              "description": "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The label."
+            },
+            {
+              "name": "end",
+              "description": "An icon or icon button at the end of the row, at least as wide as an icon button so icons and buttons line up."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MSortableItem",
+          "declaration": {
+            "name": "MSortableItem",
+            "module": "src/components/sortable-list/sortable-list.ts"
           }
         }
       ]

@@ -22,4 +22,5 @@ export function parseNumber(raw: string | null, spec: PropSpec): unknown {
   return value;
 }
 
-export const toCamel = (s: string): string => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+export const toCamel = (s: string): string =>
+  s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());

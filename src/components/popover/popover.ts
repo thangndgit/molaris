@@ -686,7 +686,8 @@ class MPopover extends MolarisElement {
   }
 
   // Fixed coordinates from the anchor's box: flip to the side with more room when the preferred side is too
-  // small, cap the height to the room left, and clamp inside the viewport margins.
+  // small, flip to the anchor's other edge when the preferred alignment runs off the viewport, cap the height to
+  // the room left, and clamp inside the viewport margins.
   #position(): void {
     const surface = qs(this, '.popover');
     const anchor = this.#anchor();
@@ -734,6 +735,14 @@ class MPopover extends MolarisElement {
     const end = rtl ? rect.left : rect.right - width;
     let left =
       align === 'start' ? start : align === 'end' ? end : rect.left + (rect.width - width) / 2;
+    // Flip sideways like the block axis does: a start- or end-aligned surface that would run past the viewport
+    // lines up with the anchor's other edge when that fits, instead of being pushed off its anchor by the clamp.
+    const maxLeft = viewportWidth - VIEWPORT_MARGIN - width;
+    const fits = (x: number): boolean => x >= VIEWPORT_MARGIN && x <= maxLeft;
+    if (align !== 'center' && !fits(left)) {
+      const other = left === start ? end : start;
+      if (fits(other)) left = other;
+    }
     left = Math.min(
       Math.max(left, VIEWPORT_MARGIN),
       Math.max(VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - width),

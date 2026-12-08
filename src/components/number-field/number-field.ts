@@ -7,50 +7,98 @@ import { MolarisInputField, type ControlElement } from '../../internal/input.js'
 import { css } from '../../internal/literals.js';
 
 const NUMBER_FIELD_CSS = css`
-.steppers button { all: unset; }
-.steppers button:not(:disabled) { cursor: pointer; }
-.chevrons { display: none; flex-direction: column; margin-inline-end: calc(${p('space-300', '.75rem')} * -1); }
-.chevrons button { padding-inline: ${p('space-100', '.25rem')}; }
-.chevrons .increment { padding-block-start: ${p('space-100', '.25rem')}; }
-.chevrons .decrement { padding-block-end: ${p('space-100', '.25rem')}; }
-.chevrons .inner-bg {
-  --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  block-size: ${p('height-300', '.75rem')};
-  inline-size: ${p('width-500', '1.25rem')};
-  background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
-}
-.chevrons .increment .inner-bg { border-start-start-radius: ${p('border-radius-control-inner', '.25rem')}; border-start-end-radius: ${p('border-radius-control-inner', '.25rem')}; }
-.chevrons .decrement .inner-bg { border-end-start-radius: ${p('border-radius-control-inner', '.25rem')}; border-end-end-radius: ${p('border-radius-control-inner', '.25rem')}; }
-.chevrons button:not(:disabled):hover .inner-bg { --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')}; background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')}; }
-.chevrons button:not(:disabled):active .inner-bg { --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')}; background-color: ${p('color-bg-fill-tertiary-active', '#ccc')}; }
-.error .chevrons button:not(:disabled):hover .inner-bg { background-color: ${p('color-bg-fill-transparent-secondary-hover', 'rgba(0,0,0,.08)')}; }
-.error .chevrons button:not(:disabled):active .inner-bg { background-color: ${p('color-bg-fill-transparent-secondary-active', 'rgba(0,0,0,.11)')}; }
-.plus-minus { display: flex; gap: ${p('space-100', '.25rem')}; margin-inline-end: calc(${p('space-100', '.25rem')} * -1); }
-.plus-minus button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  block-size: ${p('height-1000', '2.5rem')};
-  inline-size: ${p('width-1000', '2.5rem')};
-  background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
-  border-radius: ${p('border-radius-control-inner', '.25rem')};
-  overflow: hidden;
-}
-.plus-minus button:not(:disabled):hover { background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')}; }
-.plus-minus button:not(:disabled):active { background-color: ${p('color-bg-fill-tertiary-active', '#ccc')}; }
-.plus-minus.small { margin-inline-end: calc(${p('space-200', '.5rem')} * -1); }
-.plus-minus.small button { block-size: ${p('height-900', '2.25rem')}; inline-size: ${p('width-900', '2.25rem')}; }
-.chevrons button:disabled .inner-bg, .plus-minus button:disabled {
-  --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
-  background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')};
-}
-@media ${DESKTOP_QUERY} {
-  .chevrons { display: flex; }
-  .plus-minus { display: none; }
-}
+  .steppers button {
+    all: unset;
+  }
+  .steppers button:not(:disabled) {
+    cursor: pointer;
+  }
+  .chevrons {
+    display: none;
+    flex-direction: column;
+    margin-inline-end: calc(${p('space-300', '.75rem')} * -1);
+  }
+  .chevrons button {
+    padding-inline: ${p('space-100', '.25rem')};
+  }
+  .chevrons .increment {
+    padding-block-start: ${p('space-100', '.25rem')};
+  }
+  .chevrons .decrement {
+    padding-block-end: ${p('space-100', '.25rem')};
+  }
+  .chevrons .inner-bg {
+    --s-icon-color§: ${p('color-icon-secondary', '#8a8a8a')};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: ${p('height-300', '.75rem')};
+    inline-size: ${p('width-500', '1.25rem')};
+    background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
+  }
+  .chevrons .increment .inner-bg {
+    border-start-start-radius: ${p('border-radius-control-inner', '.25rem')};
+    border-start-end-radius: ${p('border-radius-control-inner', '.25rem')};
+  }
+  .chevrons .decrement .inner-bg {
+    border-end-start-radius: ${p('border-radius-control-inner', '.25rem')};
+    border-end-end-radius: ${p('border-radius-control-inner', '.25rem')};
+  }
+  .chevrons button:not(:disabled):hover .inner-bg {
+    --s-icon-color§: ${p('color-icon-secondary-hover', '#616161')};
+    background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')};
+  }
+  .chevrons button:not(:disabled):active .inner-bg {
+    --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
+    background-color: ${p('color-bg-fill-tertiary-active', '#ccc')};
+  }
+  .error .chevrons button:not(:disabled):hover .inner-bg {
+    background-color: ${p('color-bg-fill-transparent-secondary-hover', 'rgba(0,0,0,.08)')};
+  }
+  .error .chevrons button:not(:disabled):active .inner-bg {
+    background-color: ${p('color-bg-fill-transparent-secondary-active', 'rgba(0,0,0,.11)')};
+  }
+  .plus-minus {
+    display: flex;
+    gap: ${p('space-100', '.25rem')};
+    margin-inline-end: calc(${p('space-100', '.25rem')} * -1);
+  }
+  .plus-minus button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: ${p('height-1000', '2.5rem')};
+    inline-size: ${p('width-1000', '2.5rem')};
+    background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
+    border-radius: ${p('border-radius-control-inner', '.25rem')};
+    overflow: hidden;
+  }
+  .plus-minus button:not(:disabled):hover {
+    background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')};
+  }
+  .plus-minus button:not(:disabled):active {
+    background-color: ${p('color-bg-fill-tertiary-active', '#ccc')};
+  }
+  .plus-minus.small {
+    margin-inline-end: calc(${p('space-200', '.5rem')} * -1);
+  }
+  .plus-minus.small button {
+    block-size: ${p('height-900', '2.25rem')};
+    inline-size: ${p('width-900', '2.25rem')};
+  }
+  .chevrons button:disabled .inner-bg,
+  .plus-minus button:disabled {
+    --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')};
+  }
+  @media ${DESKTOP_QUERY} {
+    .chevrons {
+      display: flex;
+    }
+    .plus-minus {
+      display: none;
+    }
+  }
 `;
 defineSheet('number-field', () => NUMBER_FIELD_CSS);
 

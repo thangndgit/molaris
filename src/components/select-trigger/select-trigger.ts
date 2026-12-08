@@ -278,7 +278,7 @@ class MSelectTrigger extends MolarisElement {
     if (!list) return;
     const value = list.values?.[0];
     if (value == null) return;
-    const choice = [...list.querySelectorAll('s-choice')].find(
+    const choice = [...list.querySelectorAll('s-choice, m-choice')].find(
       (c) => c.getAttribute('value') === value,
     );
     this.commit(value, choice ? choiceText(choice) : undefined);

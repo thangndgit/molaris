@@ -15,7 +15,7 @@ Choice list twin; variant=list is the Index filter menu.
 | `name` | `name` | `string` | — | The name the value is submitted under in a form. |
 | `details` | `details` | `string` | — | Help text below the field, linked with `aria-describedby`. |
 | `error` | `error` | `string` | — | An error message below the field. It also marks the field invalid and replaces `details`. |
-| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list: rows you move through with the arrow keys and pick with Enter. Accepts: `auto`, `list`. |
+| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`. |
 | `enter-hint` | `enterHint` | `string` | — | The key hint shown on the active row in the list variant. |
 
 ## Events
@@ -33,3 +33,8 @@ Choice list twin; variant=list is the Index filter menu.
 ## Slots
 
 _None_
+
+## Behavior
+
+- Takes s-choice or m-choice children; checked counts as selected. Give it a name: like s-choice-list, its radios form one group (one tab stop) only when the list has a name.
+- variant=list: rows take focus. A single list is one tab stop (the picked row, else the first) and a multiple list stops on every row; the arrow keys, Home and End move between rows, and Space or Enter picks. A list an m-search-field drives (controls) stays out of the tab order and follows the field with move() and pick().

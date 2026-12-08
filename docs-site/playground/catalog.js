@@ -25,25 +25,30 @@ export const GROUPS = [
     [
       'text-field',
       'text-area',
-      'number-field',
-      'money-field',
-      'email-field',
       'url-field',
+      'email-field',
+      'money-field',
+      'number-field',
       'password-field',
+      'tone-context',
     ],
   ],
   [
     'Choices and pickers',
     'select',
-    ['select', 'select-trigger', 'color-field', 'date-field', 'checkbox', 'tone-context'],
+    ['select', 'select-trigger', 'checkbox', 'date-field', 'color-field'],
   ],
   [
     'Search and filters',
     'search-field',
-    ['search-field', 'choice-list', 'clickable-chip', 'clickable-chip-group'],
+    ['choice-list', 'choice', 'clickable-chip', 'clickable-chip-group', 'search-field'],
   ],
-  ['Feedback and overlays', 'info', ['banner', 'badge', 'progress', 'popover']],
-  ['Typography and layout', 'text', ['text', 'link', 'card']],
+  ['Feedback and overlays', 'info', ['badge', 'banner', 'popover', 'progress']],
+  [
+    'Typography and layout',
+    'text',
+    ['text', 'link', 'card', 'tabs', 'sortable-list', 'collapsible'],
+  ],
 ];
 export const groupOf = (key) =>
   GROUPS.find(([, , keys]) => keys.includes(key)) ?? ['Other', 'layers', []];
@@ -67,11 +72,16 @@ export const ABOUT = {
     'Hex color input with a picker. Molaris adds tones, an indicator, loading and an optional eyedropper.',
   'date-field': 'Date input with a calendar. Molaris adds tones, an indicator and loading.',
   checkbox: 'A single on/off choice. Molaris adds tones and loading.',
+  choice:
+    'A radio that works on its own: choices with the same name group wherever they sit. Molaris only.',
   'tone-context':
     'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
   text: 'Inline text with Polaris type, tone and size. Molaris adds line-clamp.',
   link: 'A link, or a button that controls an overlay. Molaris adds line-clamp.',
-  card: 'A card with the look of s-section. Molaris adds a footer for buttons and a subdued background.',
+  card: 'A card with the look of s-section. Molaris adds a footer for buttons, a subdued background, a close button and a media slot (the old MediaCard and CalloutCard).',
+  collapsible: 'A heading row that shows and hides what is under it. Molaris only.',
+  tabs: 'A row of tabs that switches views or sections, in four looks (pill, outline, segmented, underline), with optional panels and a More menu. Molaris only.',
+  'sortable-list': 'A list the user reorders by dragging or with the arrow keys. Molaris only.',
   'search-field':
     'Search input. Molaris adds the admin index filters: chips, a pending key and a suggestion list.',
   'choice-list':

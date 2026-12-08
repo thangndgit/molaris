@@ -55,36 +55,41 @@ const tone = (name: string, text: string, hover: string, active: string): string
 }`;
 
 const TEXT_CSS = css`
-:host { display: contents; }
-.text {
-  /* links inside text take its color and stay underlined */
-  --s-link-text-decoration§: underline;
-  --s-link-color§: currentColor;
-  --s-link-color-hover§: currentColor;
-  --s-link-color-active§: currentColor;
-  --s-icon-color§: currentColor;
-  display: inline;
-  font-family: var(--s-global-font-family§, ${p('font-family-sans', FONT)});
-  font-size: var(--s-global-font-size§, ${p('font-size-body-medium', '.8125rem')});
-  line-height: var(--s-global-line-height§, ${p('font-line-height-body-medium', '1.25rem')});
-  letter-spacing: var(--s-global-letter-spacing§, ${p('font-letter-spacing-body-medium', '0')});
-  font-weight: var(--s-global-font-weight§, ${p('font-weight-regular', '450')});
-  font-feature-settings: ${p('font-feature-settings', "'calt' 0")}, normal;
-  color: var(--s-global-color§, ${p('color-text', 'rgba(48,48,48,1)')});
-  text-align: var(--s-text-align§, initial);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-/* type="strong" is semantic: like s-text, the weight still comes from font-weight (the rule above wins over
+  :host {
+    display: contents;
+  }
+  .text {
+    /* links inside text take its color and stay underlined */
+    --s-link-text-decoration§: underline;
+    --s-link-color§: currentColor;
+    --s-link-color-hover§: currentColor;
+    --s-link-color-active§: currentColor;
+    --s-icon-color§: currentColor;
+    display: inline;
+    font-family: var(--s-global-font-family§, ${p('font-family-sans', FONT)});
+    font-size: var(--s-global-font-size§, ${p('font-size-body-medium', '.8125rem')});
+    line-height: var(--s-global-line-height§, ${p('font-line-height-body-medium', '1.25rem')});
+    letter-spacing: var(--s-global-letter-spacing§, ${p('font-letter-spacing-body-medium', '0')});
+    font-weight: var(--s-global-font-weight§, ${p('font-weight-regular', '450')});
+    font-feature-settings: ${p('font-feature-settings', "'calt' 0")}, normal;
+    color: var(--s-global-color§, ${p('color-text', 'rgba(48,48,48,1)')});
+    text-align: var(--s-text-align§, initial);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* type="strong" is semantic: like s-text, the weight still comes from font-weight (the rule above wins over
    the browser's bold), so <m-text type="strong" font-weight="semibold"> reads bold. */
-address.text { font-style: normal; }
-.text:focus-visible {
-  outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', 'rgba(0,91,211,1)')};
-  outline-offset: ${p('space-025', '.0625rem')};
-  border-radius: ${p('border-radius-focus', '.25rem')};
-}
-${size(['small-200'], 'x-small', '.6875rem', '.75rem')}
-${size(['small', 'small-100'], 'small', '.75rem', '1rem')}
+  address.text {
+    font-style: normal;
+  }
+  .text:focus-visible {
+    outline: ${p('border-width-050', '.125rem')} solid
+      ${p('color-border-focus', 'rgba(0,91,211,1)')};
+    outline-offset: ${p('space-025', '.0625rem')};
+    border-radius: ${p('border-radius-focus', '.25rem')};
+  }
+  ${size(['small-200'], 'x-small', '.6875rem', '.75rem')}
+  ${size(['small', 'small-100'], 'small', '.75rem', '1rem')}
 ${size(['base'], 'medium', '.8125rem', '1.25rem')}
 ${size(['large', 'large-100'], 'large', '.875rem', '1.25rem')}
 ${weight('base', 'regular', '450')}
@@ -96,21 +101,29 @@ ${tone('success', 'rgba(1,75,64,1)', 'rgba(7,54,48,1)', 'rgba(2,38,34,1)')}
 ${tone('warning', 'rgba(94,66,0,1)', 'rgba(65,45,0,1)', 'rgba(37,26,0,1)')}
 ${tone('critical', 'rgba(142,11,33,1)', 'rgba(95,7,22,1)', 'rgba(47,4,11,1)')}
 ${tone('caution', 'rgba(79,71,0,1)', 'rgba(51,46,0,1)', 'rgba(31,28,0,1)')}
-.color-subdued:is(.tone-auto, .tone-neutral) { --s-global-color§: ${p('color-text-secondary', 'rgba(97,97,97,1)')}; }
-.font-variant-numeric-tabular-nums { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
-.accessibility-visibility-exclusive {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* interestFor: a dotted underline when the target asks for one (textunderline), on precise pointers */
-@media (pointer: fine) {
-  .interest-underline { border-block-end: ${p('border-width-050', '.125rem')} dotted ${p('color-border', 'rgba(227,227,227,1)')}; }
-}
+.color-subdued:is(.tone-auto, .tone-neutral) {
+    --s-global-color§: ${p('color-text-secondary', 'rgba(97,97,97,1)')};
+  }
+  .font-variant-numeric-tabular-nums {
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+  }
+  .accessibility-visibility-exclusive {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* interestFor: a dotted underline when the target asks for one (textunderline), on precise pointers */
+  @media (pointer: fine) {
+    .interest-underline {
+      border-block-end: ${p('border-width-050', '.125rem')} dotted
+        ${p('color-border', 'rgba(227,227,227,1)')};
+    }
+  }
 `;
 defineSheet('text', () => TEXT_CSS);
 

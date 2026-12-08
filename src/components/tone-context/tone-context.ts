@@ -11,7 +11,14 @@ import { MolarisElement } from '../../internal/element.js';
 import { ContextProvider, toneContext } from '../../internal/context.js';
 import type { PropDef } from '../../internal/props.js';
 
-defineSheet('tone-context', () => css`:host { display: contents; }`);
+defineSheet(
+  'tone-context',
+  () => css`
+    :host {
+      display: contents;
+    }
+  `,
+);
 
 class MToneContext extends MolarisElement {
   static props: Record<string, PropDef> = { tone: 'string' };

@@ -22,27 +22,42 @@ import { css, html } from '../../internal/literals.js';
 defineSheet(
   'color-field',
   () => css`
-.swatch {
-  all: unset;
-  position: relative;
-  display: block;
-  flex: none;
-  inline-size: ${p('width-500', '1.25rem')};
-  block-size: ${p('height-500', '1.25rem')};
-  border-radius: ${p('border-radius-preview', '.25rem')};
-  /* a checkerboard under the color, so transparency reads as transparency */
-  background:
-    linear-gradient(var(--m-swatch, #fff), var(--m-swatch, #fff)),
-    repeating-conic-gradient(#e3e3e3 0 25%, #fff 0 50%) 0 0 / .5rem .5rem;
-  box-shadow: ${p('shadow-border-inset', 'inset 0 0 0 .0625rem rgba(0,0,0,.08)')};
-  cursor: pointer;
-}
-@media ${DESKTOP_QUERY} { .swatch { margin-inline-start: calc(${p('space-300', '.75rem')} / -2); } }
-.swatch:focus-visible { outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')}; outline-offset: ${p('space-025', '.0625rem')}; }
-.swatch:disabled { cursor: default; }
-@media print { .swatch { print-color-adjust: exact; } }
-.color-panel { padding: ${p('space-200', '.5rem')}; }
-`,
+    .swatch {
+      all: unset;
+      position: relative;
+      display: block;
+      flex: none;
+      inline-size: ${p('width-500', '1.25rem')};
+      block-size: ${p('height-500', '1.25rem')};
+      border-radius: ${p('border-radius-preview', '.25rem')};
+      /* a checkerboard under the color, so transparency reads as transparency */
+      background:
+        linear-gradient(var(--m-swatch, #fff), var(--m-swatch, #fff)),
+        repeating-conic-gradient(#e3e3e3 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
+      box-shadow: ${p('shadow-border-inset', 'inset 0 0 0 .0625rem rgba(0,0,0,.08)')};
+      cursor: pointer;
+    }
+    @media ${DESKTOP_QUERY} {
+      .swatch {
+        margin-inline-start: calc(${p('space-300', '.75rem')} / -2);
+      }
+    }
+    .swatch:focus-visible {
+      outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
+      outline-offset: ${p('space-025', '.0625rem')};
+    }
+    .swatch:disabled {
+      cursor: default;
+    }
+    @media print {
+      .swatch {
+        print-color-adjust: exact;
+      }
+    }
+    .color-panel {
+      padding: ${p('space-200', '.5rem')};
+    }
+  `,
 );
 
 const HEX = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -85,7 +100,9 @@ export function normalizeColor(raw: string, alpha: boolean): string {
 }
 
 type EyeDropperResult = { sRGBHex: string };
-type EyeDropperCtor = new () => { open: (options?: { signal?: AbortSignal }) => Promise<EyeDropperResult> };
+type EyeDropperCtor = new () => {
+  open: (options?: { signal?: AbortSignal }) => Promise<EyeDropperResult>;
+};
 const eyeDropper = (): EyeDropperCtor | undefined =>
   (globalThis as { EyeDropper?: EyeDropperCtor }).EyeDropper;
 
@@ -210,7 +227,10 @@ class MColorField extends MolarisInputField {
     this.#swatch.style.setProperty('--m-swatch', color || '#ffffff');
     const inactive = this.flag('disabled') || this.flag('read-only');
     this.#swatch.disabled = inactive;
-    this.#swatch.setAttribute('aria-label', color ? `Color ${color}. Open color picker` : 'Open color picker');
+    this.#swatch.setAttribute(
+      'aria-label',
+      color ? `Color ${color}. Open color picker` : 'Open color picker',
+    );
     if (inactive) this.#panel.hide();
     if (this.#panel.open) this.#syncPicker();
   }

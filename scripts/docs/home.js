@@ -42,8 +42,8 @@ export function renderHome(L, C, comps) {
             <m-text-area label="Description" rows="3" value="Relaxed linen overshirt with a boxy fit and corozo buttons." indicator></m-text-area>
           </m-tone-context></div>
         </div>
-        <div class="code compare-code" data-side-panel="s" hidden><pre><code>${L.hl('<s-text-field\n  label="Product title"\n  value="Linen overshirt"\n></s-text-field>\n\n<!-- Polaris can\'t mark\n     AI-written values -->', 'html')}</code></pre></div>
-        <div class="code compare-code" data-side-panel="m"><pre><code>${L.hl('<!-- One wrapper. Every field\n     inside turns magic. -->\n<m-tone-context tone="magic">\n  <m-text-field … indicator></m-text-field>\n  <m-select … indicator></m-select>\n  <m-text-field … indicator></m-text-field>\n  <m-text-area … indicator></m-text-area>\n</m-tone-context>', 'html')}</code></pre></div>
+        <div class="code compare-code" data-side-panel="s" hidden><pre><code data-lang="html">${L.hl('<s-text-field\n  label="Product title"\n  value="Linen overshirt"\n></s-text-field>\n\n<!-- Polaris can\'t mark\n     AI-written values -->', 'html')}</code></pre></div>
+        <div class="code compare-code" data-side-panel="m"><pre><code data-lang="html">${L.hl('<!-- One wrapper. Every field\n     inside turns magic. -->\n<m-tone-context tone="magic">\n  <m-text-field … indicator></m-text-field>\n  <m-select … indicator></m-select>\n  <m-text-field … indicator></m-text-field>\n  <m-text-area … indicator></m-text-area>\n</m-tone-context>', 'html')}</code></pre></div>
       </div>
     </div>
   </div>
@@ -93,7 +93,7 @@ export function renderHome(L, C, comps) {
         'wide',
         'AI tone and indicators',
         'Mark what AI wrote, and let people keep or dismiss what it suggests.',
-        '<div class="demo-pair"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field></div>',
+        '<s-grid gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))" gap="base" alignItems="center" inlineSize="100%" maxInlineSize="520px"><m-color-field label="Brand color" value="#8051FF" tone="magic" indicator indicator-label="Picked by AI" eyedropper></m-color-field><m-text-field label="SEO title" value="Linen overshirt, relaxed fit" tone="magic" suggested></m-text-field></s-grid>',
         pg('text-field', 'magic'),
       )}
       ${feature(
@@ -107,14 +107,14 @@ export function renderHome(L, C, comps) {
         '',
         'Selects that open anything',
         'Looks like a select, opens a modal.',
-        '<m-select-trigger id="home-color-trigger" label="Brand color" value="purple" display-value="Purple" command-for="home-color-modal"><span slot="face" class="demo-swatch" style="background:#8051FF"></span></m-select-trigger><s-modal id="home-color-modal" heading="Brand color"><s-stack gap="base" data-demo-palette="home-color-trigger"><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center"><s-text type="strong">From your logo</s-text><m-badge tone="magic">Suggested by AI</m-badge></s-stack><div class="demo-palette"><button type="button" class="demo-palette-tile" data-color="#8051FF" data-value="purple" data-name="Purple" aria-label="Purple, #8051FF" data-selected><span class="demo-palette-dot" style="background:#8051FF"></span><s-text type="strong">Purple</s-text><s-text color="subdued">#8051FF</s-text></button><button type="button" class="demo-palette-tile" data-color="#C9B48F" data-value="sand" data-name="Sand" aria-label="Sand, #C9B48F"><span class="demo-palette-dot" style="background:#C9B48F"></span><s-text type="strong">Sand</s-text><s-text color="subdued">#C9B48F</s-text></button></div></s-stack><s-stack gap="small-200"><s-text type="strong">More colors</s-text><div class="demo-palette"><button type="button" class="demo-palette-tile" data-color="#2C6ECB" data-value="ocean" data-name="Ocean" aria-label="Ocean, #2C6ECB"><span class="demo-palette-dot" style="background:#2C6ECB"></span><s-text type="strong">Ocean</s-text><s-text color="subdued">#2C6ECB</s-text></button><button type="button" class="demo-palette-tile" data-color="#29845A" data-value="forest" data-name="Forest" aria-label="Forest, #29845A"><span class="demo-palette-dot" style="background:#29845A"></span><s-text type="strong">Forest</s-text><s-text color="subdued">#29845A</s-text></button><button type="button" class="demo-palette-tile" data-color="#E8604C" data-value="coral" data-name="Coral" aria-label="Coral, #E8604C"><span class="demo-palette-dot" style="background:#E8604C"></span><s-text type="strong">Coral</s-text><s-text color="subdued">#E8604C</s-text></button><button type="button" class="demo-palette-tile" data-color="#303030" data-value="ink" data-name="Ink" aria-label="Ink, #303030"><span class="demo-palette-dot" style="background:#303030"></span><s-text type="strong">Ink</s-text><s-text color="subdued">#303030</s-text></button></div></s-stack><s-divider></s-divider><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><s-text type="strong">Preview</s-text><s-text color="subdued">Painted live by Molaris.registerTone()</s-text></s-stack><div class="demo-brand-preview"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><s-text type="strong">Spring drop</s-text><m-badge tone="brand">Scheduled</m-badge></s-stack><m-progress tone="brand" value="5" max="8" label="Launch checklist" show-value></m-progress><s-stack direction="inline" gap="small-200"><m-clickable-chip tone="brand">New arrivals</m-clickable-chip><m-clickable-chip tone="brand">Linen</m-clickable-chip></s-stack></div></s-stack></s-stack><s-button slot="secondary-actions" commandfor="home-color-modal" command="--hide">Cancel</s-button><s-button slot="primary-action" variant="primary" data-demo-commit commandfor="home-color-modal" command="--hide">Use color</s-button></s-modal>',
+        '<m-select-trigger id="home-color-trigger" label="Brand color" value="purple" display-value="Purple" command-for="home-color-modal"><span slot="face" class="demo-swatch" style="--color: #8051FF"></span></m-select-trigger><s-modal id="home-color-modal" heading="Brand color"><s-stack gap="base" data-demo-palette="home-color-trigger"><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center"><m-text type="strong">From your logo</m-text><m-badge tone="magic">Suggested by AI</m-badge></s-stack><s-grid gridTemplateColumns="repeat(auto-fill, minmax(140px, 1fr))" gap="small-200"><s-clickable data-color="#8051FF" data-value="purple" data-name="Purple" accessibilityLabel="Purple, #8051FF" border="large-100 strong" borderRadius="large" padding="small-100 small" data-selected><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #8051FF"></span><s-stack gap="none"><m-text type="strong">Purple</m-text><m-text color="subdued">#8051FF</m-text></s-stack></s-grid></s-clickable><s-clickable data-color="#C9B48F" data-value="sand" data-name="Sand" accessibilityLabel="Sand, #C9B48F" border="base" borderRadius="large" padding="small-100 small"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #C9B48F"></span><s-stack gap="none"><m-text type="strong">Sand</m-text><m-text color="subdued">#C9B48F</m-text></s-stack></s-grid></s-clickable></s-grid></s-stack><s-stack gap="small-200"><m-text type="strong">More colors</m-text><s-grid gridTemplateColumns="repeat(auto-fill, minmax(140px, 1fr))" gap="small-200"><s-clickable data-color="#2C6ECB" data-value="ocean" data-name="Ocean" accessibilityLabel="Ocean, #2C6ECB" border="base" borderRadius="large" padding="small-100 small"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #2C6ECB"></span><s-stack gap="none"><m-text type="strong">Ocean</m-text><m-text color="subdued">#2C6ECB</m-text></s-stack></s-grid></s-clickable><s-clickable data-color="#29845A" data-value="forest" data-name="Forest" accessibilityLabel="Forest, #29845A" border="base" borderRadius="large" padding="small-100 small"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #29845A"></span><s-stack gap="none"><m-text type="strong">Forest</m-text><m-text color="subdued">#29845A</m-text></s-stack></s-grid></s-clickable><s-clickable data-color="#E8604C" data-value="coral" data-name="Coral" accessibilityLabel="Coral, #E8604C" border="base" borderRadius="large" padding="small-100 small"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #E8604C"></span><s-stack gap="none"><m-text type="strong">Coral</m-text><m-text color="subdued">#E8604C</m-text></s-stack></s-grid></s-clickable><s-clickable data-color="#303030" data-value="ink" data-name="Ink" accessibilityLabel="Ink, #303030" border="base" borderRadius="large" padding="small-100 small"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><span class="demo-swatch is-large" style="--color: #303030"></span><s-stack gap="none"><m-text type="strong">Ink</m-text><m-text color="subdued">#303030</m-text></s-stack></s-grid></s-clickable></s-grid></s-stack><s-divider></s-divider><s-stack gap="small-200"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><m-text type="strong">Preview</m-text><m-text color="subdued">Painted live by Molaris.registerTone()</m-text></s-stack><s-box padding="base" borderRadius="large" background="subdued"><s-stack gap="base"><s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between"><m-text type="strong">Spring drop</m-text><m-badge tone="brand">Scheduled</m-badge></s-stack><m-progress tone="brand" value="5" max="8" label="Launch checklist" show-value></m-progress><s-stack direction="inline" gap="small-200"><m-clickable-chip tone="brand">New arrivals</m-clickable-chip><m-clickable-chip tone="brand">Linen</m-clickable-chip></s-stack></s-stack></s-box></s-stack></s-stack><s-button slot="secondary-actions" commandfor="home-color-modal" command="--hide">Cancel</s-button><s-button slot="primary-action" variant="primary" data-demo-commit commandfor="home-color-modal" command="--hide">Use color</s-button></s-modal>',
         pg('select-trigger', 'brand-color'),
       )}
       ${feature(
         'wide',
         'Popovers, extended',
         'Open on hover, or hang from another element.',
-        '<div class="demo-pair is-popovers"><div class="demo-hover"><span class="demo-thumb" tabindex="0" role="img" aria-label="Linen overshirt, sand"><m-popover trigger="hover" placement="bottom-start"><div class="demo-hover-card"><span class="demo-thumb is-lg" aria-hidden="true"></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Sand · 3 sizes · 12 in stock</s-text><s-badge tone="success">Active</s-badge></span></div></m-popover></span><span class="demo-hover-text"><s-text type="strong">Linen overshirt</s-text><s-text color="subdued">Hover or tap the photo</s-text></span></div><div class="demo-stack"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><div class="demo-row"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></div><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><s-choice value="status">Status</s-choice><s-choice value="vendor">Vendor</s-choice><s-choice value="tag">Tag</s-choice></m-choice-list></m-popover></div></div>',
+        '<s-grid gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))" gap="large" alignItems="center" inlineSize="100%"><s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small" alignItems="center"><s-clickable borderRadius="large" accessibilityLabel="Linen overshirt, sand"><s-thumbnail src="https://cdn.shopify.com/s/files/1/0745/8032/8482/files/molaris-thumb-linen-sand.svg" alt="" size="base"></s-thumbnail><m-popover trigger="hover" placement="bottom-start"><s-box padding="small" minInlineSize="240px"><s-stack direction="inline" gap="small" alignItems="center"><s-thumbnail src="https://cdn.shopify.com/s/files/1/0745/8032/8482/files/molaris-thumb-linen-sand.svg" alt="" size="large"></s-thumbnail><s-stack gap="small-500" alignItems="start"><m-text type="strong">Linen overshirt</m-text><m-text color="subdued">Sand · 3 sizes · 12 in stock</m-text><m-badge tone="success">Active</m-badge></s-stack></s-stack></s-box></m-popover></s-clickable><s-stack gap="small-500"><m-text type="strong">Linen overshirt</m-text><m-text color="subdued">Hover or tap the photo</m-text></s-stack></s-grid><s-stack gap="small-200"><m-search-field id="home-pop-anchor" data-demo-filters label="Search and filter" label-accessibility-visibility="exclusive" placeholder="Search and filter"></m-search-field><s-stack direction="inline" gap="small-200" alignItems="center"><s-button commandfor="home-pop" icon="filter">Add filter</s-button></s-stack><m-popover id="home-pop" anchor="home-pop-anchor" placement="bottom-start" inline-size="anchor"><m-choice-list variant="list" name="filter-by" label="Filter by" label-accessibility-visibility="exclusive" data-demo-add-filter="home-pop-anchor"><m-choice value="status">Status</m-choice><m-choice value="vendor">Vendor</m-choice><m-choice value="tag">Tag</m-choice></m-choice-list></m-popover></s-stack></s-grid>',
         pg('popover', 'hover-card'),
       )}
       ${feature(
@@ -128,7 +128,7 @@ export function renderHome(L, C, comps) {
         '',
         'Card, back again',
         'Polaris 2 dropped Card. Molaris brings it back.',
-        '<m-card heading="Shipping"><s-text color="subdued">Ships in 2–4 business days from Hanoi.</s-text></m-card>',
+        '<m-card heading="Shipping"><m-text color="subdued">Ships in 2–4 business days from Hanoi.</m-text></m-card>',
         pg('card'),
       )}
       ${feature(
@@ -142,7 +142,7 @@ export function renderHome(L, C, comps) {
         '',
         'Rows that stay tidy',
         'Long names cut to one line; AI ticks marked.',
-        '<div class="demo-lines">' +
+        '<s-stack gap="small-200" inlineSize="100%">' +
           [
             ['Relaxed linen overshirt with corozo buttons and a boxy fit', true],
             ['Heavyweight cotton tee, garment dyed in small batches', true],
@@ -150,23 +150,23 @@ export function renderHome(L, C, comps) {
           ]
             .map(
               ([name, on]) =>
-                '<div class="demo-line"><m-checkbox label="Select ' +
+                '<s-grid gridTemplateColumns="auto minmax(0, 1fr)" gap="small-200" alignItems="center"><m-checkbox label="Select ' +
                 name +
                 '" label-accessibility-visibility="exclusive" tone="magic"' +
                 (on ? ' checked' : '') +
                 '></m-checkbox><m-link href="#" line-clamp="1">' +
                 name +
-                '</m-link></div>',
+                '</m-link></s-grid>',
             )
             .join('') +
-          '</div>',
+          '</s-stack>',
         pg('link', 'clamp-1'),
       )}
       ${feature(
         '',
         'Filter menus',
         'Arrow keys and an Enter hint.',
-        '<m-choice-list variant="list" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><s-choice value="northwind" selected>Northwind</s-choice><s-choice value="fieldhouse">Fieldhouse</s-choice><s-choice value="other">Other</s-choice></m-choice-list>',
+        '<m-choice-list variant="list" name="vendor" label="Vendor" label-accessibility-visibility="exclusive" enter-hint="Enter"><m-choice value="northwind" selected>Northwind</m-choice><m-choice value="fieldhouse">Fieldhouse</m-choice><m-choice value="other">Other</m-choice></m-choice-list>',
         pg('choice-list', 'keyboard'),
       )}
     </div>
@@ -182,7 +182,7 @@ export function renderHome(L, C, comps) {
       </div>
       <div class="stats-band" data-reveal data-count-up>
         <div class="stat"><b>${comps.length}</b><span>components</span></div>
-        <div class="stat"><b>~41 KB</b><span>gzip, CDN build</span></div>
+        <div class="stat"><b>~51 KB</b><span>gzip, CDN build</span></div>
         <div class="stat"><b>0</b><span>npm dependencies. Polaris loads from Shopify's CDN</span></div>
         <div class="stat"><b>Typed</b><span>TypeScript, JSX types and a custom elements manifest</span></div>
       </div>

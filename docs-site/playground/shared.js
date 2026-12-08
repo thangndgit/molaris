@@ -1,9 +1,15 @@
 // Shared playground helpers (markup insertion, attr writers, inspector grouping).
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 // Polaris attributes are its property names (labelAccessibilityVisibility, readOnly, maxLength); a kebab-case
 // name such as read-only is ignored by Polaris. Molaris accepts both, so the playground writes the Polaris form.
-const camel = (name) => (/^(data|aria)-/.test(name) ? name : name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
-const attr = (name, v) => (v === true ? ` ${camel(name)}` : v || v === 0 ? ` ${camel(name)}="${esc(v)}"` : '');
+const camel = (name) =>
+  /^(data|aria)-/.test(name) ? name : name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const attr = (name, v) =>
+  v === true ? ` ${camel(name)}` : v || v === 0 ? ` ${camel(name)}="${esc(v)}"` : '';
 
 /** Markup as a fragment of this document, with its custom elements upgraded (as createElement does). */
 function fragment(markup) {
@@ -35,19 +41,100 @@ const appendMarkup = (target, markup) => {
 };
 
 // Inspector groups for shared props. Anything not listed is Content.
-const PROP_GROUPS = [['content', 'Content'], ['state', 'State'], ['layout', 'Layout'], ['form', 'Form and accessibility']];
-const STATE_KEYS = new Set(['tone', 'color', 'variant', 'disabled', 'error', 'required', 'readOnly', 'loading', 'hidden', 'dismissible', 'removable', 'removeOnHover', 'multiple', 'showValue', 'indicator', 'indicatorLabel', 'clipped']);
-const LAYOUT_KEYS = new Set(['size', 'rows', 'gap', 'by', 'placement', 'inlineSize', 'minInlineSize', 'maxInlineSize', 'blockSize', 'minBlockSize', 'maxBlockSize', 'labelVisibility', 'overflow']);
-const FORM_KEYS = new Set(['name', 'autocomplete', 'minLength', 'maxLength', 'min', 'max', 'step', 'inputMode', 'href', 'a11yLabel', 'enterHint']);
-const propGroup = (key) => (STATE_KEYS.has(key) ? 'state' : LAYOUT_KEYS.has(key) ? 'layout' : FORM_KEYS.has(key) ? 'form' : 'content');
+const PROP_GROUPS = [
+  ['content', 'Content'],
+  ['state', 'State'],
+  ['layout', 'Layout'],
+  ['form', 'Form and accessibility'],
+];
+const STATE_KEYS = new Set([
+  'tone',
+  'color',
+  'variant',
+  'disabled',
+  'error',
+  'required',
+  'readOnly',
+  'loading',
+  'hidden',
+  'dismissible',
+  'removable',
+  'removeOnHover',
+  'multiple',
+  'showValue',
+  'indicator',
+  'indicatorLabel',
+  'clipped',
+]);
+const LAYOUT_KEYS = new Set([
+  'size',
+  'rows',
+  'gap',
+  'by',
+  'placement',
+  'inlineSize',
+  'minInlineSize',
+  'maxInlineSize',
+  'blockSize',
+  'minBlockSize',
+  'maxBlockSize',
+  'labelVisibility',
+  'overflow',
+]);
+const FORM_KEYS = new Set([
+  'name',
+  'autocomplete',
+  'minLength',
+  'maxLength',
+  'min',
+  'max',
+  'step',
+  'inputMode',
+  'href',
+  'a11yLabel',
+  'enterHint',
+]);
+const propGroup = (key) =>
+  STATE_KEYS.has(key)
+    ? 'state'
+    : LAYOUT_KEYS.has(key)
+      ? 'layout'
+      : FORM_KEYS.has(key)
+        ? 'form'
+        : 'content';
 /** Caps the native textarea inside s-/m-text-area so overflow shows the Polaris scrollbar. */
 const TEXT_AREA_SCROLL_MAX = '6.25rem';
 // Icon types both libraries render: checked against s-icon's public icon list in polaris-2.js.
-const ICON_TYPES = ['', 'search', 'product', 'collection', 'color', 'magic', 'calendar', 'email', 'globe', 'person', 'star', 'wand'];
-const iconControl = (value = '') => ({ key: 'icon', label: 'Icon', type: 'select', options: ICON_TYPES, value });
+const ICON_TYPES = [
+  '',
+  'search',
+  'product',
+  'collection',
+  'color',
+  'magic',
+  'calendar',
+  'email',
+  'globe',
+  'person',
+  'star',
+  'wand',
+];
+const iconControl = (value = '') => ({
+  key: 'icon',
+  label: 'Icon',
+  type: 'select',
+  options: ICON_TYPES,
+  value,
+});
 const FIELD_TONES = ['auto', 'magic', 'info', 'success', 'warning', 'critical'];
 
-const COLORS = [['black', 'Black'], ['white', 'White'], ['blue', 'Blue'], ['pink', 'Pink'], ['gray', 'Gray']];
+const COLORS = [
+  ['black', 'Black'],
+  ['white', 'White'],
+  ['blue', 'Blue'],
+  ['pink', 'Pink'],
+  ['gray', 'Gray'],
+];
 // Control types: text, textarea, select (options), bool. mOnly: applies to the Molaris side only.
 
 export {

@@ -2294,8 +2294,8 @@ body.docs-playground .mpg-top .logo {
   color: var(--ink);
 }
 /* Two even rows instead of a wrap that splits the tools: the logo and the site links, then every playground
-   tool, the example picker on the left and the rest on the right. The bar scrolls away; the component nav
-   below it sticks to the top, so switching components is always one tap away. */
+   tool, the example picker on the left and the rest on the right. The bar and the component nav below it
+   both stick, so the tools and switching components are always one tap away. */
 @media (max-width: 760px) {
   body.docs-playground .mpg-top {
     position: relative;
@@ -2330,8 +2330,20 @@ body.docs-playground .mpg-top .logo {
     position: absolute;
     inset: 100% 0 auto;
   }
+  /* The tools row and the nav stick, the logo row scrolls away: molaris-docs.js measures the logo row into
+     --mpg-top-skip and the rest of the bar into --mpg-top-h, under which the nav sticks. */
+  body.docs-playground .mpg-top {
+    position: sticky;
+    top: calc(-1 * var(--mpg-top-skip, 0px));
+    z-index: 5;
+  }
   body.docs-playground .mpg-side {
-    top: 0;
+    top: var(--mpg-top-h, 0px);
+  }
+  /* The line between the two rows runs edge to edge. */
+  body.docs-playground .mpg-top-tools {
+    margin-inline: -12px;
+    padding-inline: 12px;
   }
   /* The example menu hangs from its button, which now sits on the second row. */
   body.docs-playground .pg-examples {

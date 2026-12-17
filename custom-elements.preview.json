@@ -1,0 +1,704 @@
+{
+  "schemaVersion": "2.1.0",
+  "readme": "Held back from 1.0.6 (see src/preview.ts). Merge these modules back into custom-elements.json when the elements ship.",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/components/field/field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The box of a text field around any control, with face, foot, end and toolbar slots, to build inputs Polaris does not have. Molaris only.",
+          "name": "MField",
+          "tagName": "m-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "'visible' | 'exclusive'"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "The name the value is submitted under."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "The current value."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled",
+              "description": "The field can't be used and isn't submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "required",
+              "description": "A value is required."
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details",
+              "description": "Help text under the field."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error",
+              "description": "An error message under the field. It also marks the field invalid."
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "readOnly",
+              "description": "Draws the box read only."
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "'base' | 'none'"
+              },
+              "default": "base",
+              "fieldName": "padding",
+              "description": "`none` drops the inner padding, for controls that pad themselves, such as an editor surface."
+            },
+            {
+              "name": "label-placement",
+              "type": {
+                "text": "'auto' | 'outside'"
+              },
+              "default": "'auto'",
+              "fieldName": "labelPlacement",
+              "description": "Where the label sits. auto: inside the box on touch screens, as on m-text-field (an empty input shows it on the value line instead of the placeholder), above it on desktop. outside: always above. Editors (a toolbar, padding=\"none\") keep it above."
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tone",
+              "description": "A Molaris tone, as on m-text-field."
+            },
+            {
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "indicator",
+              "description": "A dot at the corner of the box, as on m-text-field."
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorLabel",
+              "description": "Names the indicator for screen readers."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading",
+              "description": "Shows the loading state of the tone."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "'visible' | 'exclusive'"
+              },
+              "attribute": "label-accessibility-visibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "The name the value is submitted under."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The current value."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "The field can't be used and isn't submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required",
+              "description": "A value is required."
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details",
+              "description": "Help text under the field."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error",
+              "description": "An error message under the field. It also marks the field invalid."
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "read-only",
+              "description": "Draws the box read only."
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "'base' | 'none'"
+              },
+              "attribute": "padding",
+              "description": "`none` drops the inner padding, for controls that pad themselves, such as an editor surface."
+            },
+            {
+              "kind": "field",
+              "name": "labelPlacement",
+              "type": {
+                "text": "'auto' | 'outside'"
+              },
+              "default": "'auto'",
+              "attribute": "label-placement",
+              "description": "Where the label sits. auto: inside the box on touch screens, as on m-text-field (an empty input shows it on the value line instead of the placeholder), above it on desktop. outside: always above. Editors (a toolbar, padding=\"none\") keep it above."
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone",
+              "description": "A Molaris tone, as on m-text-field."
+            },
+            {
+              "kind": "field",
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indicator",
+              "description": "A dot at the corner of the box, as on m-text-field."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-label",
+              "description": "Names the indicator for screen readers."
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading",
+              "description": "Shows the loading state of the tone."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The control: an input, textarea, select, contenteditable or any focusable element."
+            },
+            {
+              "name": "face",
+              "description": "A small visual before the control (a swatch, an icon, a thumbnail, up to 20px tall), as in m-select. On desktop it sits as far from the start edge as from the top and bottom."
+            },
+            {
+              "name": "foot",
+              "description": "After the control, in order: text or icons (such as a unit) beside the value, and controls (buttons, an m-toolbar, an m-select-trigger drawn flat) as tall as the box. When the last item is a control it reaches the end of the box."
+            },
+            {
+              "name": "toolbar",
+              "description": "A bar along the top of the box, such as an m-toolbar."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          },
+          "cssParts": [
+            {
+              "name": "label-inside",
+              "description": "The label inside the box (touch screens)."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MField",
+          "declaration": {
+            "name": "MField",
+            "module": "src/components/field/field.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "m-field",
+          "declaration": {
+            "name": "MField",
+            "module": "src/components/field/field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toolbar/toolbar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A row of toolbar buttons and groups with one tab stop and arrow-key navigation. Molaris only.",
+          "name": "MToolbar",
+          "tagName": "m-toolbar",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "Names the toolbar for screen readers."
+            },
+            {
+              "name": "overflow",
+              "type": {
+                "text": "'menu' | 'wrap'"
+              },
+              "default": "'menu'",
+              "fieldName": "overflow",
+              "description": "menu: one row; buttons that don't fit move into a More (…) menu one at a time from the last, a group's buttons together there. wrap: the row wraps."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "Names the toolbar for screen readers."
+            },
+            {
+              "kind": "field",
+              "name": "overflow",
+              "type": {
+                "text": "'menu' | 'wrap'"
+              },
+              "default": "'menu'",
+              "attribute": "overflow",
+              "description": "menu: one row; buttons that don't fit move into a More (…) menu one at a time from the last, a group's buttons together there. wrap: the row wraps."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "m-toolbar-button and m-toolbar-group elements."
+            },
+            {
+              "name": "end",
+              "description": "Items pushed to the end of the row, such as undo and redo."
+            },
+            {
+              "name": "overflow",
+              "description": "Set by the toolbar on items it moved into the More menu; leave it to the toolbar."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          },
+          "cssParts": [
+            {
+              "name": "end",
+              "description": "The end slot wrapper."
+            },
+            {
+              "name": "more",
+              "description": "The More button."
+            },
+            {
+              "name": "menu",
+              "description": "The More menu."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MToolbar",
+          "declaration": {
+            "name": "MToolbar",
+            "module": "src/components/toolbar/toolbar.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "m-toolbar",
+          "declaration": {
+            "name": "MToolbar",
+            "module": "src/components/toolbar/toolbar.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toolbar-group/toolbar-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A labelled run of toolbar buttons. In m-toolbar, groups are separated by dividers. Molaris only.",
+          "name": "MToolbarGroup",
+          "tagName": "m-toolbar-group",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "Names the group for screen readers."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "Names the group for screen readers."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "m-toolbar-button elements."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MToolbarGroup",
+          "declaration": {
+            "name": "MToolbarGroup",
+            "module": "src/components/toolbar-group/toolbar-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "m-toolbar-group",
+          "declaration": {
+            "name": "MToolbarGroup",
+            "module": "src/components/toolbar-group/toolbar-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toolbar-button/toolbar-button.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A compact icon or text button for toolbars, with toggle and menu states. Molaris only.",
+          "name": "MToolbarButton",
+          "tagName": "m-toolbar-button",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "icon",
+              "description": "An s-icon type."
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "The name and tooltip of an icon-only button."
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "toggle",
+              "description": "Makes it a toggle button: a click flips `pressed` before click listeners run, like a checkbox."
+            },
+            {
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "pressed",
+              "description": "The state of a toggle button. A click flips it; an editor sets it from its selection, which wins."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled",
+              "description": "The button can't be pressed."
+            },
+            {
+              "name": "disclosure",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disclosure",
+              "description": "A chevron after the icon, for a button that opens a menu."
+            },
+            {
+              "name": "command-for",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "commandFor",
+              "description": "The id of a popover or menu the button opens."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "default": "--auto",
+              "fieldName": "command",
+              "description": "The command sent to it."
+            },
+            {
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "expanded",
+              "description": "Whether the menu it opens is open."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "icon",
+              "description": "An s-icon type."
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "The name and tooltip of an icon-only button."
+            },
+            {
+              "kind": "field",
+              "name": "toggle",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "toggle",
+              "description": "Makes it a toggle button: a click flips `pressed` before click listeners run, like a checkbox."
+            },
+            {
+              "kind": "field",
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "pressed",
+              "description": "The state of a toggle button. A click flips it; an editor sets it from its selection, which wins."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "The button can't be pressed."
+            },
+            {
+              "kind": "field",
+              "name": "disclosure",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disclosure",
+              "description": "A chevron after the icon, for a button that opens a menu."
+            },
+            {
+              "kind": "field",
+              "name": "commandFor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command-for",
+              "description": "The id of a popover or menu the button opens."
+            },
+            {
+              "kind": "field",
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "command",
+              "description": "The command sent to it."
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "expanded",
+              "description": "Whether the menu it opens is open."
+            }
+          ],
+          "events": [
+            {
+              "name": "click",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The button was pressed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Text or markup, such as S or x², for marks with no icon."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MToolbarButton",
+          "declaration": {
+            "name": "MToolbarButton",
+            "module": "src/components/toolbar-button/toolbar-button.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "m-toolbar-button",
+          "declaration": {
+            "name": "MToolbarButton",
+            "module": "src/components/toolbar-button/toolbar-button.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

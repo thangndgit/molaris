@@ -113,6 +113,12 @@ ${polarisTone('caution', p('color-badge-bg-fill-caution', 'rgba(255,235,120,1)')
     background-color: var(--m-tone-accent);
     color: var(--m-tone-on-accent);
   }
+  /* magic strong takes Polaris' AI accent pair, as the Polaris tones take color-bg-*-accent and color-text-*-on-accent */
+  :host([tone='magic']) .tinted.color-strong,
+  :host(:state(tone-magic)) .tinted.color-strong {
+    background-color: ${p('color-bg-ai-accent', '#8051ff')};
+    color: ${p('color-text-ai-on-accent', '#fdfdff')};
+  }
 `;
 defineSheet('badge', () => BADGE_CSS);
 
@@ -165,7 +171,13 @@ class MBadge extends MolarisElement {
     graphic.hidden = !icon;
     if (icon) {
       let sIcon = graphic.firstElementChild;
-      if (!sIcon) graphic.append((sIcon = document.createElement('s-icon')));
+      if (!sIcon) {
+        // Attributes before connecting: Polaris renders on connect and warns about an empty type.
+        sIcon = document.createElement('s-icon');
+        sIcon.setAttribute('type', icon);
+        sIcon.setAttribute('size', 'small');
+        graphic.append(sIcon);
+      }
       sIcon.setAttribute('type', icon);
       sIcon.setAttribute('size', 'small');
     } else {

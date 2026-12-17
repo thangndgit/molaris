@@ -1836,6 +1836,10 @@
           ],
           "slots": [
             {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            },
+            {
               "name": "accessory",
               "description": "Trailing accessory controls."
             }
@@ -2402,7 +2406,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -2947,7 +2956,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -3543,7 +3557,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -4088,7 +4107,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -4735,6 +4759,10 @@
           ],
           "slots": [
             {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            },
+            {
               "name": "accessory",
               "description": "Trailing accessory controls."
             },
@@ -5374,7 +5402,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -5937,7 +5970,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -6482,7 +6520,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -7106,7 +7149,12 @@
               "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom."
+            }
+          ],
           "superclass": {
             "name": "MolarisElement",
             "module": "src/internal/element.ts"
@@ -9322,7 +9370,7 @@
               },
               "default": "auto",
               "fieldName": "variant",
-              "description": "`list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. Accepts: `auto`, `list`."
             },
             {
               "name": "enter-hint",
@@ -9404,7 +9452,7 @@
                 "text": "string"
               },
               "attribute": "variant",
-              "description": "`list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. Accepts: `auto`, `list`."
             },
             {
               "kind": "field",
@@ -9882,7 +9930,7 @@
               },
               "default": "pill",
               "fieldName": "variant",
-              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `outline`, `segmented`, `underline`."
+              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `segmented`, `outline`, `underline`."
             },
             {
               "name": "accessibility-label",
@@ -9910,7 +9958,7 @@
                 "text": "string"
               },
               "attribute": "variant",
-              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `outline`, `segmented`, `underline`."
+              "description": "`pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `segmented`, `outline`, `underline`."
             },
             {
               "kind": "field",
@@ -10134,6 +10182,33 @@
               "default": "false",
               "fieldName": "disabled",
               "description": "Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not."
+            },
+            {
+              "name": "handle-placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "center",
+              "fieldName": "handlePlacement",
+              "description": "Where every item puts its drag handle. `top` lines the handle up with the first line of the row, for rows that are blocks, such as an option with fields under its name. An item can set its own. Accepts: `center`, `top`."
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "default": "none",
+              "fieldName": "padding",
+              "description": "Pads every row, the handle included, like a card section: for a list that fills an `m-card padding=\"none\"`, with an `s-divider` between the rows (add `gap=\"none\"`, so the rows meet the dividers and no strip is left outside the hover fill). Padded rows are blocks, so they don't take the hover fill. An item can set its own. Accepts: `none`, `small`, `base`."
+            },
+            {
+              "name": "gap",
+              "type": {
+                "text": "string"
+              },
+              "default": "small-500",
+              "fieldName": "gap",
+              "description": "Space between the rows, on the Polaris spacing scale as `s-stack` takes it: `none`, `small-500` to `small-100`, `small`, `base`, `large` to `large-500`. For rows of text fields, `small-200` keeps them apart. Accepts: The Polaris spacing scale."
             }
           ],
           "members": [
@@ -10154,6 +10229,33 @@
               },
               "attribute": "disabled",
               "description": "Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not."
+            },
+            {
+              "kind": "field",
+              "name": "handlePlacement",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "handle-placement",
+              "description": "Where every item puts its drag handle. `top` lines the handle up with the first line of the row, for rows that are blocks, such as an option with fields under its name. An item can set its own. Accepts: `center`, `top`."
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "padding",
+              "description": "Pads every row, the handle included, like a card section: for a list that fills an `m-card padding=\"none\"`, with an `s-divider` between the rows (add `gap=\"none\"`, so the rows meet the dividers and no strip is left outside the hover fill). Padded rows are blocks, so they don't take the hover fill. An item can set its own. Accepts: `none`, `small`, `base`."
+            },
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "gap",
+              "description": "Space between the rows, on the Polaris spacing scale as `s-stack` takes it: `none`, `small-500` to `small-100`, `small`, `base`, `large` to `large-500`. For rows of text fields, `small-200` keeps them apart. Accepts: The Polaris spacing scale."
             },
             {
               "kind": "field",
@@ -10246,6 +10348,41 @@
               },
               "fieldName": "locked",
               "description": "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it."
+            },
+            {
+              "name": "handle-placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "the list's",
+              "fieldName": "handlePlacement",
+              "description": "Where the drag handle sits: in the middle of the row, or on its first line of text. Overrides the list. Accepts: `center`, `top`."
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "default": "the list's",
+              "fieldName": "padding",
+              "description": "Pads the row, the handle included. Overrides the list. Accepts: `none`, `small`, `base`."
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "Names the item for screen readers, in its handle and in the announced position, when the row holds more than its name, such as a text field or an editor. Without it, the row's text is used."
+            },
+            {
+              "name": "clickable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "clickable",
+              "description": "The whole row is one target, as `s-clickable`: it takes the hover and pressed fills, and a click anywhere on it but the handle, the end slot and controls inside it fires `activate`. Its label becomes a button after the handle in the tab order, so Enter and Space fire it too. Use it for a row that opens, such as an option that opens into its editor; remove it while the row is open."
             }
           ],
           "members": [
@@ -10266,9 +10403,60 @@
               },
               "attribute": "locked",
               "description": "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it."
+            },
+            {
+              "kind": "field",
+              "name": "handlePlacement",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "handle-placement",
+              "description": "Where the drag handle sits: in the middle of the row, or on its first line of text. Overrides the list. Accepts: `center`, `top`."
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "padding",
+              "description": "Pads the row, the handle included. Overrides the list. Accepts: `none`, `small`, `base`."
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "Names the item for screen readers, in its handle and in the announced position, when the row holds more than its name, such as a text field or an editor. Without it, the row's text is used."
+            },
+            {
+              "kind": "field",
+              "name": "clickable",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "clickable",
+              "description": "The whole row is one target, as `s-clickable`: it takes the hover and pressed fills, and a click anywhere on it but the handle, the end slot and controls inside it fires `activate`. Its label becomes a button after the handle in the tab order, so Enter and Space fire it too. Use it for a row that opens, such as an option that opens into its editor; remove it while the row is open."
+            },
+            {
+              "kind": "field",
+              "name": "onactivate",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `activate` event."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "activate",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "slots": [
             {
               "name": "",
@@ -10292,6 +10480,1222 @@
           "declaration": {
             "name": "MSortableItem",
             "module": "src/components/sortable-list/sortable-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/button-select/button-select.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Pick one option from a few: a row of segmented buttons while they fit, a select when they do not. Options are s-option or option children, like s-select. Molaris only.",
+          "name": "MButtonSelect",
+          "tagName": "m-button-select",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "name": "layout",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "layout"
+            },
+            {
+              "name": "inline-size",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "inlineSize",
+              "description": "The width. `anchor` matches the anchor's width. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`, or `anchor`."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "layout"
+            },
+            {
+              "kind": "field",
+              "name": "inlineSize",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "inline-size",
+              "description": "The width. `anchor` matches the anchor's width. Accepts: A length (`240px`, `20rem`, `100%`) or `auto`, or `anchor`."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user picked an option."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user picked an option."
+            },
+            {
+              "name": "layoutchange",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The look switched between buttons and select. Read `currentLayout`."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The options: `s-option` or `option`, each with a `value`. An `icon` attribute on an option shows only its icon, and its text becomes the button's name and tooltip."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MButtonSelect",
+          "declaration": {
+            "name": "MButtonSelect",
+            "module": "src/components/button-select/button-select.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/range-field/range-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A slider with a number input beside it, in the look of the admin's sliders: a dotted rail filled up to the value, a round thumb that grows while it is dragged. One value, or a range with `dual`.",
+          "name": "MRangeField",
+          "tagName": "m-range-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "name": "accessibility-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "accessibilityLabel",
+              "description": "An accessible name when there is no visible text, or to replace it for screen readers."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "fieldName": "min",
+              "description": "The lowest value the form accepts. Accepts: A number."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "fieldName": "max",
+              "description": "The highest value the form accepts. Accepts: A number."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "fieldName": "step",
+              "description": "How much the arrow keys and step buttons change the value. Accepts: A number."
+            },
+            {
+              "name": "prefix",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "prefix",
+              "description": "Text before the value inside the field, such as a unit."
+            },
+            {
+              "name": "suffix",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "suffix",
+              "description": "Text after the value inside the field, such as a unit."
+            },
+            {
+              "name": "number-input",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "numberInput"
+            },
+            {
+              "name": "output",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "output"
+            },
+            {
+              "name": "dual",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "dual"
+            },
+            {
+              "name": "marks",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "marks"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "tone",
+              "description": "Washes the field in a tone. Use `magic` for values AI filled in. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "kind": "field",
+              "name": "accessibilityLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "accessibility-label",
+              "description": "An accessible name when there is no visible text, or to replace it for screen readers."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "min",
+              "description": "The lowest value the form accepts. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "max",
+              "description": "The highest value the form accepts. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "step",
+              "description": "How much the arrow keys and step buttons change the value. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "prefix",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "prefix",
+              "description": "Text before the value inside the field, such as a unit."
+            },
+            {
+              "kind": "field",
+              "name": "suffix",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "suffix",
+              "description": "Text after the value inside the field, such as a unit."
+            },
+            {
+              "kind": "field",
+              "name": "numberInput",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "number-input"
+            },
+            {
+              "kind": "field",
+              "name": "output",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "output"
+            },
+            {
+              "kind": "field",
+              "name": "dual",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "dual"
+            },
+            {
+              "kind": "field",
+              "name": "marks",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "marks"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone",
+              "description": "Washes the field in a tone. Use `magic` for values AI filled in. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value changed while dragging or typing."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value was committed: the slider was released or the typed number confirmed."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A typed value could not be read; the last value came back."
+            }
+          ],
+          "slots": [],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MRangeField",
+          "declaration": {
+            "name": "MRangeField",
+            "module": "src/components/range-field/range-field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/time-field/time-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A time input with a list of times to pick from, in the look of s-text-field. Typing is free form and the value is always HH:mm. Molaris only.",
+          "name": "MTimeField",
+          "tagName": "m-time-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "name": "label-accessibility-visibility",
+              "type": {
+                "text": "string"
+              },
+              "default": "visible",
+              "fieldName": "labelAccessibilityVisibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "name": "default-value",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "defaultValue",
+              "description": "The starting value, restored when the form resets."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "placeholder",
+              "description": "Hint text while empty. Don't use it instead of a label."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "readOnly",
+              "description": "Not editable, but focusable and submitted."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "autocomplete",
+              "description": "Browser autofill, as on a native input. Off by default on every field, so suggestions never cover the admin's own menus. Accepts: `on`, `off` or an autofill token (`email`, `name`…)."
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "default": "auto",
+              "fieldName": "tone",
+              "description": "Washes the field in a tone. Use `magic` for values AI filled in. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            },
+            {
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "indicator",
+              "description": "A small badge in the corner that marks the value as changed or AI-filled. Shows only with a tone."
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorLabel",
+              "description": "What the indicator says to screen readers and in its tooltip, such as \"Filled by AI\"."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "loading",
+              "description": "Freezes the element while work runs: it dims under a sheen, ignores input and sets `aria-busy`."
+            },
+            {
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone=\"magic\"`."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "min",
+              "description": "The lowest value the form accepts. Accepts: A number."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "max",
+              "description": "The highest value the form accepts. Accepts: A number."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "30",
+              "fieldName": "step",
+              "description": "How much the arrow keys and step buttons change the value. Accepts: A number."
+            },
+            {
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "name": "border-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "borderColor",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "name": "indicator-color",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "indicatorColor",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label",
+              "description": "The visible label. Also the accessible name, so set it even when you hide it."
+            },
+            {
+              "kind": "field",
+              "name": "labelAccessibilityVisibility",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "label-accessibility-visibility",
+              "description": "`exclusive` hides the label visually and keeps it for screen readers. Accepts: `visible`, `exclusive`."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "The name the value is submitted under in a form."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The current value. Setting it replaces what the user typed."
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "default-value",
+              "description": "The starting value, restored when the form resets."
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "placeholder",
+              "description": "Hint text while empty. Don't use it instead of a label."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "description": "Not editable, not focusable and not submitted."
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "read-only",
+              "description": "Not editable, but focusable and submitted."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "required",
+              "description": "The form doesn't submit while it is empty."
+            },
+            {
+              "kind": "field",
+              "name": "details",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "details",
+              "description": "Help text below the field, linked with `aria-describedby`."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "error",
+              "description": "An error message below the field. It also marks the field invalid and replaces `details`."
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "autocomplete",
+              "description": "Browser autofill, as on a native input. Off by default on every field, so suggestions never cover the admin's own menus. Accepts: `on`, `off` or an autofill token (`email`, `name`…)."
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "tone",
+              "description": "Washes the field in a tone. Use `magic` for values AI filled in. Accepts: `auto`, `info`, `success`, `warning`, `critical`, `magic`, or a tone from `Molaris.registerTone()`."
+            },
+            {
+              "kind": "field",
+              "name": "indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indicator",
+              "description": "A small badge in the corner that marks the value as changed or AI-filled. Shows only with a tone."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-label",
+              "description": "What the indicator says to screen readers and in its tooltip, such as \"Filled by AI\"."
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading",
+              "description": "Freezes the element while work runs: it dims under a sheen, ignores input and sets `aria-busy`."
+            },
+            {
+              "kind": "field",
+              "name": "suggested",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "suggested",
+              "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone=\"magic\"`."
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "min",
+              "description": "The lowest value the form accepts. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "max",
+              "description": "The highest value the form accepts. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "attribute": "step",
+              "description": "How much the arrow keys and step buttons change the value. Accepts: A number."
+            },
+            {
+              "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "background",
+              "description": "Sets host CSS custom property --m-tone-field-bg."
+            },
+            {
+              "kind": "field",
+              "name": "borderColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "border-color",
+              "description": "Sets host CSS custom property --m-tone-border."
+            },
+            {
+              "kind": "field",
+              "name": "indicatorColor",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "indicator-color",
+              "description": "Sets host CSS custom property --m-tone-badge-fg."
+            },
+            {
+              "kind": "field",
+              "name": "oninput",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `input` event."
+            },
+            {
+              "kind": "field",
+              "name": "onchange",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `change` event."
+            },
+            {
+              "kind": "field",
+              "name": "onfocus",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `focus` event."
+            },
+            {
+              "kind": "field",
+              "name": "onblur",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `blur` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestionaccept",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestionaccept` event."
+            },
+            {
+              "kind": "field",
+              "name": "onsuggestiondismiss",
+              "type": {
+                "text": "((event: Event) => void) | null"
+              },
+              "description": "Handler property for the `suggestiondismiss` event."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the input."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Removes focus."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text in the input."
+            },
+            {
+              "kind": "method",
+              "name": "suggest",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Shows value as a suggestion: remembers the current value, sets the new one and sets suggested. Dismissing puts the remembered value back. Fires no input or change."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A time was picked from the list."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A time was picked, or a typed time was committed."
+            },
+            {
+              "name": "focus",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The field got focus."
+            },
+            {
+              "name": "blur",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The field lost focus."
+            },
+            {
+              "name": "suggestionaccept",
+              "type": {
+                "text": "CustomEvent<{ edited: boolean }>"
+              },
+              "description": "The suggestion was taken: the accept button was pressed, or the user edited the value (detail.edited is true). Fires no input or change."
+            },
+            {
+              "name": "suggestiondismiss",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The dismiss button was pressed. Cancelable: unless cancelled, suggested clears and, after suggest(), the earlier value comes back. Without suggest(), restore the value in this handler."
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A typed time could not be read or is out of range; the last value came back."
+            }
+          ],
+          "slots": [
+            {
+              "name": "face",
+              "description": "A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall."
+            }
+          ],
+          "superclass": {
+            "name": "MolarisElement",
+            "module": "src/internal/element.ts"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MTimeField",
+          "declaration": {
+            "name": "MTimeField",
+            "module": "src/components/time-field/time-field.ts"
           }
         }
       ]

@@ -6,6 +6,33 @@ beforeAll(() => {
 });
 
 describe('m-text-field', () => {
+  it('shows slot face after the prefix and keeps the accessory slot live', async () => {
+    const el = document.createElement('m-text-field') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    };
+    el.setAttribute('label', 'Color');
+    el.setAttribute('prefix', '#');
+    document.body.append(el);
+    await el.updateComplete;
+    const face = el.shadowRoot!.querySelector('.face') as HTMLElement;
+    expect(face.hidden).toBe(true);
+    const swatch = document.createElement('span');
+    swatch.slot = 'face';
+    el.append(swatch);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(face.hidden).toBe(false);
+    // prefix first, then face, then the value
+    expect(face.previousElementSibling?.classList.contains('prefix-wrapper')).toBe(true);
+    const button = document.createElement('button');
+    button.slot = 'accessory';
+    el.append(button);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect((el.shadowRoot!.querySelector('.accessory') as HTMLElement).hidden).toBe(false);
+    el.remove();
+  });
+
   it('supports tone, required asterisk, loading freeze, and oninput', async () => {
     const el = document.createElement('m-text-field') as HTMLElement & {
       oninput: ((ev: Event) => void) | null;

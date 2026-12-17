@@ -75,4 +75,34 @@ describe('m-color-field', () => {
     expect(swatch.disabled).toBe(true);
     el.remove();
   });
+
+  it('opens the picker from a click in the input and closes on Escape', async () => {
+    const el = await mount('m-color-field', { label: 'Color', value: '#8051FF', suggested: '' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    input.click();
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    const picker = el.shadowRoot!.querySelector('s-color-picker')!;
+    picker.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(el.hasAttribute('suggested')).toBe(true);
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    el.remove();
+  });
+
+  it('takes a whole pasted color and closes', async () => {
+    const el = await mount('m-color-field', { label: 'Color', value: '#8051FF' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    let changes = 0;
+    el.addEventListener('change', () => changes++);
+    input.click();
+    input.dispatchEvent(new Event('paste', { bubbles: true }));
+    input.value = '#00ff00';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(el.value).toBe('#00FF00');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(changes).toBe(1);
+    el.remove();
+  });
 });

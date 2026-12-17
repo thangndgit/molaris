@@ -1002,16 +1002,157 @@ export type MTabPanelJSXProps = MolarisDOMAttributes & {
 export type MSortableListJSXProps = MolarisDOMAttributes & {
   "label"?: string;
   "disabled"?: MolarisBooleanish;
+  "handle-placement"?: string;
+  "padding"?: string;
+  "gap"?: string;
   label?: string;
   disabled?: boolean;
+  handlePlacement?: string;
+  padding?: string;
+  gap?: string;
   onchange?: (event: Event) => void;
 };
 
 export type MSortableItemJSXProps = MolarisDOMAttributes & {
   "value"?: string;
   "locked"?: MolarisBooleanish;
+  "handle-placement"?: string;
+  "padding"?: string;
+  "accessibility-label"?: string;
+  "clickable"?: MolarisBooleanish;
   value?: string;
   locked?: boolean;
+  handlePlacement?: string;
+  padding?: string;
+  accessibilityLabel?: string;
+  clickable?: boolean;
+  onactivate?: (event: Event) => void;
+};
+
+export type MButtonSelectJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "name"?: string;
+  "value"?: string;
+  "disabled"?: MolarisBooleanish;
+  "required"?: MolarisBooleanish;
+  "details"?: string;
+  "error"?: string;
+  "layout"?: string;
+  "inline-size"?: string;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  name?: string;
+  value?: string;
+  disabled?: boolean;
+  required?: boolean;
+  details?: string;
+  error?: string;
+  layout?: string;
+  inlineSize?: string;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+  onlayoutchange?: (event: Event) => void;
+};
+
+export type MRangeFieldJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "accessibility-label"?: string;
+  "name"?: string;
+  "value"?: string;
+  "min"?: number | string;
+  "max"?: number | string;
+  "step"?: number | string;
+  "prefix"?: string;
+  "suffix"?: string;
+  "number-input"?: string;
+  "output"?: MolarisBooleanish;
+  "dual"?: MolarisBooleanish;
+  "marks"?: string;
+  "disabled"?: MolarisBooleanish;
+  "required"?: MolarisBooleanish;
+  "details"?: string;
+  "error"?: string;
+  "tone"?: string;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  accessibilityLabel?: string;
+  name?: string;
+  value?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  prefix?: string;
+  suffix?: string;
+  numberInput?: string;
+  output?: boolean;
+  dual?: boolean;
+  marks?: string;
+  disabled?: boolean;
+  required?: boolean;
+  details?: string;
+  error?: string;
+  tone?: string;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+  oninvalid?: (event: Event) => void;
+};
+
+export type MTimeFieldJSXProps = MolarisDOMAttributes & {
+  "label"?: string;
+  "label-accessibility-visibility"?: string;
+  "name"?: string;
+  "value"?: string;
+  "default-value"?: string;
+  "placeholder"?: string;
+  "disabled"?: MolarisBooleanish;
+  "read-only"?: MolarisBooleanish;
+  "required"?: MolarisBooleanish;
+  "details"?: string;
+  "error"?: string;
+  "autocomplete"?: string;
+  "tone"?: string;
+  "indicator"?: MolarisBooleanish;
+  "indicator-label"?: string;
+  "loading"?: MolarisBooleanish;
+  "suggested"?: MolarisBooleanish;
+  "min"?: string;
+  "max"?: string;
+  "step"?: number | string;
+  "background"?: string;
+  "border-color"?: string;
+  "indicator-color"?: string;
+  label?: string;
+  labelAccessibilityVisibility?: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  details?: string;
+  error?: string;
+  autocomplete?: string;
+  tone?: string;
+  indicator?: boolean;
+  indicatorLabel?: string;
+  loading?: boolean;
+  suggested?: boolean;
+  min?: string;
+  max?: string;
+  step?: number;
+  background?: string;
+  borderColor?: string;
+  indicatorColor?: string;
+  oninput?: (event: Event) => void;
+  onchange?: (event: Event) => void;
+  onfocus?: (event: Event) => void;
+  onblur?: (event: Event) => void;
+  onsuggestionaccept?: (event: Event) => void;
+  onsuggestiondismiss?: (event: Event) => void;
+  oninvalid?: (event: Event) => void;
 };
 
 declare module "react" {
@@ -1048,6 +1189,9 @@ declare module "react" {
       "m-tab-panel": import("@matitmui/molaris/jsx").MTabPanelJSXProps;
       "m-sortable-list": import("@matitmui/molaris/jsx").MSortableListJSXProps;
       "m-sortable-item": import("@matitmui/molaris/jsx").MSortableItemJSXProps;
+      "m-button-select": import("@matitmui/molaris/jsx").MButtonSelectJSXProps;
+      "m-range-field": import("@matitmui/molaris/jsx").MRangeFieldJSXProps;
+      "m-time-field": import("@matitmui/molaris/jsx").MTimeFieldJSXProps;
     }
   }
 }
@@ -1085,6 +1229,9 @@ declare namespace JSX {
     "m-tab-panel": import("@matitmui/molaris/jsx").MTabPanelJSXProps;
     "m-sortable-list": import("@matitmui/molaris/jsx").MSortableListJSXProps;
     "m-sortable-item": import("@matitmui/molaris/jsx").MSortableItemJSXProps;
+    "m-button-select": import("@matitmui/molaris/jsx").MButtonSelectJSXProps;
+    "m-range-field": import("@matitmui/molaris/jsx").MRangeFieldJSXProps;
+    "m-time-field": import("@matitmui/molaris/jsx").MTimeFieldJSXProps;
   }
 }
 

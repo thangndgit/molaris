@@ -13,10 +13,15 @@
 //            the element's own lang attribute, else the browser language. The value itself stays YYYY-MM-DD.
 //   open     a click, Space, ArrowDown or a typed digit opens the calendar (Polaris' own s-date-picker) and the
 //            input shows YYYY-MM-DD with the day selected; a click while open selects the part under it.
-//            ←/→ and Tab/Shift+Tab move between year, month and day (Tab leaves the field past either end);
-//            ↑/↓ step the selected part, skipping dates that aren't allowed, and the calendar follows.
+//            As in s-date-field, ←/→ select year, month or day, and so do Tab/Shift+Tab (Tab leaves the field
+//            past either end); ↑/↓ step the selected part by one and keep it selected, skipping dates that aren't
+//            allowed, with the calendar following. PageUp/PageDown step a month (Shift: a year).
 //            Enter commits what was typed (digits are put in YYYY-MM-DD form) and closes; Escape restores;
-//            closing (any way) checks "invalid" and goes back to the long date. Picking a day commits and closes.
+//            closing (any way) checks "invalid" and goes back to the long date; leaving with a date the keys
+//            moved fires change. Picking a day commits and closes. A whole date pasted in (Ctrl+A, Ctrl+V, also
+//            2026/03/05) is taken and closes the calendar.
+//   The picker also reports a change when the field sets its value; those are skipped, so opening never takes
+//   a suggestion as edited or closes the calendar again.
 // Molaris adds tone / indicator / indicator-label / loading, as on every Molaris field.
 import { defineSheet, p } from '../../internal/core.js';
 import type { PropDef } from '../../internal/props.js';
@@ -144,12 +149,16 @@ class MDateField extends MolarisInputField {
       onToggle: (open) => {
         control.setAttribute('aria-expanded', String(open));
         if (open) {
+          this.#changed = false;
           this.#syncPicker();
           return;
         }
         // However it closed (Enter, a pick, Escape, a press outside, leaving): check, then show the long date.
         if (this.#checkOnClose && this.value && !isDate(this.value))
           this.dispatchEvent(new Event('invalid'));
+        // Keys move the value as they go, so leaving with a moved date is a change, as Enter would be.
+        if (!this.#changed && this.value !== this.#original && isDate(this.value))
+          this.dispatchEvent(new Event('change', { bubbles: true }));
         this.#checkOnClose = true;
         this.requestRender();
       },
@@ -157,6 +166,15 @@ class MDateField extends MolarisInputField {
     const panelEl = this.#panel.el;
     // Pressing inside the calendar keeps focus (and the caret) in the input, as in s-date-field.
     panelEl.addEventListener('mousedown', (event) => event.preventDefault(), { capture: true });
+    // A press marks the next picker change as a pick (a press on the selected day closes too).
+    panelEl.addEventListener(
+      'pointerdown',
+      () => {
+        this.#pressed = true;
+        setTimeout(() => (this.#pressed = false), 400);
+      },
+      { capture: true },
+    );
 
     control.addEventListener('click', () => {
       if (this.#locked()) return;
@@ -165,9 +183,13 @@ class MDateField extends MolarisInputField {
       else this.#selectPart(partAt(control.selectionStart ?? 10));
     });
     control.addEventListener('keydown', (event) => this.#onKeydown(event as KeyboardEvent));
-    // Pasting while closed opens the editor first, so the text goes into YYYY-MM-DD, not the long date.
+    // Pasting while closed opens the editor first, so the text goes into YYYY-MM-DD, not the long date; a whole
+    // date pasted is then taken and closes the calendar (commitValue).
     control.addEventListener('paste', () => {
-      if (!this.#panel.open && !this.#locked()) this.#open('day', true);
+      if (this.#locked()) return;
+      this.#pasted = true;
+      setTimeout(() => (this.#pasted = false));
+      if (!this.#panel.open) this.#open('day', true);
     });
     control.addEventListener('blur', (event) => {
       const next = (event as FocusEvent).relatedTarget as Node | null;
@@ -179,14 +201,20 @@ class MDateField extends MolarisInputField {
     picker.addEventListener('input', (event) => event.stopPropagation());
     picker.addEventListener('change', (event) => {
       event.stopPropagation();
+      // Setting the picker's value from the field (opening, typing, keys) makes it report a change too.
+      if (this.#syncing) return;
       const value = String(picker.value ?? '');
       if (!isDate(value)) return;
-      this.commitValue(value, { change: true });
+      if (value === this.value && !this.#pressed) return;
+      this.#pressed = false;
+      if (value !== this.value) this.commitValue(value, { change: true });
+      else this.#changed = this.value === this.#original;
       this.#close({ check: false });
       control.focus();
     });
     picker.addEventListener('viewchange', (event) => {
       event.stopPropagation();
+      if (this.#syncing) return;
       this.#view = String(picker.view ?? '');
       this.dispatchEvent(new Event('viewchange', { bubbles: true }));
     });
@@ -211,6 +239,14 @@ class MDateField extends MolarisInputField {
 
   /** Whether closing fires "invalid" for a value that isn't a date (not after Escape or a pick). */
   #checkOnClose = true;
+  /** While the field sets the picker: its change and viewchange are not the user's. */
+  #syncing = false;
+  /** A press in the calendar just happened. */
+  #pressed = false;
+  /** The next input comes from a paste. */
+  #pasted = false;
+  /** A change already fired since the calendar opened. */
+  #changed = false;
 
   #close({ check = true }: { check?: boolean } = {}): void {
     if (!this.#panel.open) return;
@@ -236,20 +272,35 @@ class MDateField extends MolarisInputField {
     return !ranges(this.str('disallow')).some((r) => inRange(value, r));
   }
 
-  /** ↑/↓: the selected part one step up or down, then on to the nearest allowed date in that direction. */
-  #step(part: Part, delta: 1 | -1): void {
-    const date = isDate(this.value) ? toDate(this.value) : new Date();
-    if (part === 'year') date.setFullYear(date.getFullYear() + delta);
-    else if (part === 'month') date.setMonth(date.getMonth() + delta);
-    else date.setDate(date.getDate() + delta);
+  /**
+   * Keys, as in s-date-field: the part being edited (year, month or day) steps by one, on to the nearest allowed
+   * date in that direction, and stays selected; the calendar follows. A month or year step keeps the day where
+   * the month has it (Jan 31 + 1 month is Feb 28/29).
+   */
+  #move(unit: 'day' | 'month' | 'year', delta: number): void {
+    const base = isDate(this.value)
+      ? this.value
+      : isDate(this.#original)
+        ? this.#original
+        : iso(new Date());
+    const date = toDate(base);
+    if (unit === 'day') date.setDate(date.getDate() + delta);
+    else {
+      const day = date.getDate();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + (unit === 'year' ? 12 * delta : delta));
+      date.setDate(Math.min(day, new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()));
+    }
     let next = iso(date);
+    const dir = delta > 0 ? 1 : -1;
     for (let i = 0; i < 366 * 2 && !this.#allowed(next); i += 1) {
-      date.setDate(date.getDate() + delta);
+      date.setDate(date.getDate() + dir);
       next = iso(date);
     }
+    if (!this.#allowed(next)) return;
     this.commitValue(next);
     this.control.value = next;
-    this.#selectPart(part);
+    this.#selectPart(unit);
   }
 
   #onKeydown(event: KeyboardEvent): void {
@@ -274,6 +325,7 @@ class MDateField extends MolarisInputField {
         event.preventDefault();
         event.stopPropagation();
         if (this.value !== this.#original) this.commitValue(this.#original);
+        this.#changed = true;
         this.#close({ check: false });
         return;
       case 'Enter': {
@@ -283,10 +335,18 @@ class MDateField extends MolarisInputField {
         this.#close();
         return;
       }
+      // ↑/↓ step the part the caret is in (↑ up, ↓ down); ←/→ and Tab inside the date select another part.
       case 'ArrowUp':
-      case 'ArrowDown':
+      case 'ArrowDown': {
         event.preventDefault();
-        this.#step(partAt(control.selectionStart ?? 10), event.key === 'ArrowUp' ? 1 : -1);
+        const part: Part = isDate(control.value) ? partAt(control.selectionStart ?? 10) : 'day';
+        this.#move(part, event.key === 'ArrowUp' ? 1 : -1);
+        return;
+      }
+      case 'PageUp':
+      case 'PageDown':
+        event.preventDefault();
+        this.#move(event.shiftKey ? 'year' : 'month', event.key === 'PageUp' ? -1 : 1);
         return;
       case 'ArrowLeft':
       case 'ArrowRight':
@@ -327,6 +387,15 @@ class MDateField extends MolarisInputField {
 
   #syncPicker(): void {
     const picker = this.#picker;
+    this.#syncing = true;
+    try {
+      this.#applyPicker(picker);
+    } finally {
+      this.#syncing = false;
+    }
+  }
+
+  #applyPicker(picker: DatePicker): void {
     for (const [attr, prop] of Object.entries(PICKER_PROPS)) {
       const value = this.str(attr);
       if (picker[prop] !== value) picker[prop] = value;
@@ -370,18 +439,28 @@ class MDateField extends MolarisInputField {
     options?: { input?: boolean; change?: boolean; fromControl?: boolean },
   ): void {
     let next = value == null ? '' : String(value);
+    const pasted = Boolean(options?.fromControl && #pasted in this && this.#pasted);
     if (options?.fromControl) {
-      // Pasted text can still hold other characters; keep the date's characters, at most 10.
-      const cleaned = next.replace(/[^\d-]/g, '').slice(0, 10);
+      this.#pasted = false;
+      // Pasted text can hold other characters: a paste is put in YYYY-MM-DD form (2026/03/05 too); typing keeps
+      // the date's characters, at most 10.
+      const cleaned = pasted ? normalize(next) : next.replace(/[^\d-]/g, '').slice(0, 10);
       if (cleaned !== next) {
         next = cleaned;
         this.control.value = cleaned;
       }
     }
     super.commitValue(next, options);
+    if (options?.change) this.#changed = true;
     if (isDate(next)) {
       this.#view = next.slice(0, 7);
       if (this.#panel.open) this.#syncPicker();
+      // A whole date pasted in (Ctrl+A, Ctrl+V) is taken as it is, and the calendar closes.
+      if (pasted && this.#panel.open && this.#allowed(next)) {
+        if (next !== this.#original) this.dispatchEvent(new Event('change', { bubbles: true }));
+        this.#changed = true;
+        this.#close({ check: false });
+      }
     } else if (options?.fromControl && next.length === 10) {
       this.dispatchEvent(new Event('invalid'));
     }

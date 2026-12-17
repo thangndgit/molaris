@@ -33,3 +33,6 @@ Generated from `custom-elements.json`.
 - [`<m-tab-panel>`](./m-tab-panel.md) — The content of one tab, shown while the tab with the same value is selected. Molaris only.
 - [`<m-sortable-list>`](./m-sortable-list.md) — A list the user reorders by dragging a handle, with a mouse, a pen or a finger, or with the arrow keys. Molaris only.
 - [`<m-sortable-item>`](./m-sortable-item.md) — One row of an m-sortable-list: a drag handle, its label and an optional end slot. Molaris only.
+- [`<m-button-select>`](./m-button-select.md) — Pick one option from a few: a row of segmented buttons while they fit, a select when they do not. Options are s-option or option children, like s-select. Molaris only.
+- [`<m-range-field>`](./m-range-field.md) — A slider with a number input beside it, in the look of the admin's sliders: a dotted rail filled up to the value, a round thumb that grows while it is dragged. One value, or a range with `dual`.
+- [`<m-time-field>`](./m-time-field.md) — A time input with a list of times to pick from, in the look of s-text-field. Typing is free form and the value is always HH:mm. Molaris only.

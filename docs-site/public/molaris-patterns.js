@@ -592,9 +592,7 @@
       startField.error = '';
       endField.error = '';
       timeFields[0].value = draft.from;
-      timeFields[0].setAttribute('display-value', showTime(draft.from));
       timeFields[1].value = draft.to;
-      timeFields[1].setAttribute('display-value', showTime(draft.to));
       // While the second click is pending the calendar keeps an open range, so that click sets the end.
       picker.value = iso(draft.start) + '--' + (picking ? '' : iso(draft.end));
       choose(presetList, draft.preset);
@@ -643,30 +641,17 @@
       });
     }
 
-    // Time fields: m-select-trigger pickers (no caret, nothing to type). Each opens its list of half hours,
-    // scrolled to the current time; with popup="listbox" the trigger marks its value, commits a pick and closes.
+    // Time fields: m-time-field takes a typed time (9:30, 9pm) or a pick from its grid of half hours, and
+    // its value is "HH:MM". An empty field means the start or end of the day.
     const timeFields = [...root.querySelectorAll('[data-drp-time]')];
-    const timeMenus = [...root.querySelectorAll('[data-drp-time-menu]')];
     timeFields.forEach((field, index) => {
-      const menu = timeMenus[index];
-      const list = menu.querySelector('m-choice-list');
       const key = index === 0 ? 'from' : 'to';
-      for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
-        const value = pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
-        const option = document.createElement('m-choice');
-        option.setAttribute('value', value);
-        option.textContent = showTime(value);
-        list.append(option);
-      }
-      menu.addEventListener('show', () =>
-        requestAnimationFrame(() =>
-          list.shadowRoot
-            ?.querySelector('[aria-selected="true"]')
-            ?.scrollIntoView({ block: 'center' }),
-        ),
-      );
+      const take = () => {
+        draft = { ...draft, [key]: field.value || (index === 0 ? DAY_START : DAY_END) };
+      };
+      field.addEventListener('input', take);
       field.addEventListener('change', () => {
-        draft = { ...draft, [key]: field.value };
+        take();
         render();
       });
     });
@@ -687,7 +672,7 @@
     });
 
     popover.addEventListener('show', (event) => {
-      if (event.target !== popover) return; // a time list opening inside the panel
+      if (event.target !== popover) return; // a popover nested in the panel
       draft = { ...committed };
       picking = false;
       layout();
@@ -1094,7 +1079,791 @@
   }
   // #endregion
 
+  // #region rich-text-editor
+  /**
+   * Rich text editor: m-field draws the box, m-toolbar the buttons (one row, a More menu for what doesn't fit),
+   * Tiptap (ProseMirror) the editing. The surface already holds the HTML, so the field looks the same before
+   * the editor loads.
+   */
+  function richTextEditor(root) {
+    const TIPTAP = 'https://esm.sh/@tiptap/';
+    const VERSION = '@2.11.5';
+    const field = root.querySelector('m-field');
+    const toolbar = field.querySelector('m-toolbar');
+    const surface = root.querySelector('[data-rte-surface]');
+    const source = root.querySelector('[data-rte-source]');
+    const buttons = [...root.querySelectorAll('m-toolbar-button[data-rte]')];
+    const menuButtons = [...root.querySelectorAll('m-toolbar-button[data-rte-menu]')];
+    const formatButton = root.querySelector('[data-rte-menu="format"]');
+    const alignButton = root.querySelector('[data-rte-menu="align"]');
+    const htmlButton = root.querySelector('[data-rte-html]');
+    const linkButton = root.querySelector('[data-rte="link"]');
+    const linkPopover = root.querySelector('[data-rte-link]');
+    const hrefField = root.querySelector('[data-rte-href]');
+    const popovers = Object.fromEntries(
+      [...root.querySelectorAll('[data-rte-pop]')].map((p) => [p.dataset.rtePop, p]),
+    );
+    const formatList = popovers.format.querySelector('m-choice-list');
+    const alignButtons = [...popovers.align.querySelectorAll('[data-rte-align]')];
+
+    const COMMANDS = {
+      bold: (c) => c.toggleBold(),
+      italic: (c) => c.toggleItalic(),
+      underline: (c) => c.toggleUnderline(),
+      bullet: (c) => c.toggleBulletList(),
+      ordered: (c) => c.toggleOrderedList(),
+      clear: (c) => c.unsetAllMarks().clearNodes(),
+    };
+    const ACTIVE = {
+      bold: ['bold'],
+      italic: ['italic'],
+      underline: ['underline'],
+      link: ['link'],
+      bullet: ['bulletList'],
+      ordered: ['orderedList'],
+    };
+    // Text formats: the command that sets each (from a plain paragraph) and its name on the button.
+    const FORMATS = {
+      paragraph: { name: 'Paragraph', set: (c) => c, active: (e) => e.isActive('paragraph') },
+      h2: {
+        name: 'Heading 2',
+        set: (c) => c.setHeading({ level: 2 }),
+        active: (e) => e.isActive('heading', { level: 2 }),
+      },
+      h3: {
+        name: 'Heading 3',
+        set: (c) => c.setHeading({ level: 3 }),
+        active: (e) => e.isActive('heading', { level: 3 }),
+      },
+      h4: {
+        name: 'Heading 4',
+        set: (c) => c.setHeading({ level: 4 }),
+        active: (e) => e.isActive('heading', { level: 4 }),
+      },
+      quote: {
+        name: 'Quote',
+        set: (c) => c.toggleBlockquote(),
+        active: (e) => e.isActive('blockquote'),
+      },
+      code: {
+        name: 'Code block',
+        set: (c) => c.setCodeBlock(),
+        active: (e) => e.isActive('codeBlock'),
+      },
+    };
+    const ALIGN_ICONS = {
+      left: 'text-align-left',
+      center: 'text-align-center',
+      right: 'text-align-right',
+    };
+
+    // A menu opened from a button that the toolbar moved into its More menu opens from the More button.
+    const anchorFor = (button) =>
+      button.closest('[data-m-overflow]')
+        ? (toolbar.shadowRoot?.querySelector('[part="more"]') ?? button)
+        : button;
+    const openPopover = (popover, button) => {
+      popover.anchorElement = anchorFor(button);
+      popover.open = true;
+    };
+
+    // A narrow field shows the text format as an icon, so the text style group keeps its place on the row.
+    new ResizeObserver(() => {
+      const compact = field.clientWidth < 420;
+      formatButton.classList.toggle('is-compact', compact);
+      if (compact) formatButton.setAttribute('icon', 'text-title');
+      else formatButton.removeAttribute('icon');
+    }).observe(field);
+
+    const load = (name) =>
+      import(TIPTAP + name + VERSION).then((module) => module.default ?? module);
+    Promise.all([
+      import(TIPTAP + 'core' + VERSION),
+      load('starter-kit'),
+      load('extension-underline'),
+      load('extension-link'),
+      load('extension-placeholder'),
+      load('extension-text-style'),
+      load('extension-color'),
+      load('extension-text-align'),
+    ])
+      .then(
+        ([{ Editor }, StarterKit, Underline, Link, Placeholder, TextStyle, Color, TextAlign]) => {
+          const content = surface.innerHTML;
+          surface.textContent = '';
+          surface.classList.remove('rte-content');
+          const editor = new Editor({
+            element: surface,
+            content,
+            extensions: [
+              StarterKit.configure({ heading: { levels: [2, 3, 4] } }),
+              Underline,
+              Link.configure({ openOnClick: false, autolink: true }),
+              Placeholder.configure({ placeholder: 'Describe the product' }),
+              TextStyle,
+              Color,
+              TextAlign.configure({ types: ['heading', 'paragraph'] }),
+            ],
+            editorProps: {
+              attributes: {
+                class: 'rte-content',
+                role: 'textbox',
+                'aria-multiline': 'true',
+                'aria-label': field.getAttribute('label'),
+              },
+            },
+          });
+
+          const currentFormat = () =>
+            Object.keys(FORMATS).find(
+              (key) => key !== 'paragraph' && FORMATS[key].active(editor),
+            ) ?? 'paragraph';
+          const currentAlign = () =>
+            ['center', 'right'].find((a) => editor.isActive({ textAlign: a })) ?? 'left';
+          const sync = () => {
+            for (const button of buttons) {
+              const key = button.dataset.rte;
+              if (ACTIVE[key]) button.pressed = editor.isActive(...ACTIVE[key]);
+            }
+            const format = currentFormat();
+            formatButton.textContent = FORMATS[format].name;
+            formatButton.setAttribute(
+              'accessibility-label',
+              'Text format: ' + FORMATS[format].name,
+            );
+            for (const choice of formatList.querySelectorAll('m-choice'))
+              choice.toggleAttribute('selected', choice.getAttribute('value') === format);
+            const align = currentAlign();
+            alignButton.setAttribute('icon', ALIGN_ICONS[align]);
+            for (const b of alignButtons) b.pressed = b.dataset.rteAlign === align;
+            const color = editor.getAttributes('textStyle').color ?? '#303030';
+            for (const swatch of root.querySelectorAll('[data-rte-color]'))
+              swatch.setAttribute(
+                'aria-pressed',
+                String(swatch.dataset.rteColor.toLowerCase() === color.toLowerCase()),
+              );
+          };
+          const words = () => {
+            const text = editor.getText().trim();
+            const count = text ? text.split(/\s+/).length : 0;
+            field.setAttribute('details', count === 1 ? '1 word' : count + ' words');
+            field.value = editor.getHTML();
+          };
+          editor.on('transaction', sync);
+          editor.on('update', words);
+          sync();
+          words();
+
+          for (const button of buttons) {
+            button.addEventListener('click', () => {
+              const key = button.dataset.rte;
+              if (key === 'link') {
+                hrefField.value = editor.getAttributes('link').href ?? '';
+                openPopover(linkPopover, linkButton);
+                requestAnimationFrame(() => hrefField.focus());
+                sync(); // a toggle button flips itself on click; the selection decides
+                return;
+              }
+              COMMANDS[key](editor.chain().focus()).run();
+              sync();
+            });
+          }
+          for (const button of menuButtons)
+            button.addEventListener('click', () =>
+              openPopover(popovers[button.dataset.rteMenu], button),
+            );
+
+          formatList.addEventListener('change', () => {
+            const key = formatList.values?.[0];
+            if (!FORMATS[key]) return;
+            FORMATS[key].set(editor.chain().focus().clearNodes()).run();
+            popovers.format.open = false;
+          });
+          for (const swatch of root.querySelectorAll('[data-rte-color]')) {
+            swatch.addEventListener('click', () => {
+              const color = swatch.dataset.rteColor;
+              const chain = editor.chain().focus();
+              (color === '#303030' ? chain.unsetColor() : chain.setColor(color)).run();
+              popovers.color.open = false;
+            });
+          }
+          for (const button of alignButtons) {
+            button.addEventListener('click', () => {
+              editor.chain().focus().setTextAlign(button.dataset.rteAlign).run();
+              popovers.align.open = false;
+            });
+          }
+
+          const setLink = (href) => {
+            const chain = editor.chain().focus().extendMarkRange('link');
+            (href ? chain.setLink({ href }) : chain.unsetLink()).run();
+            linkPopover.open = false;
+          };
+          root
+            .querySelector('[data-rte-apply]')
+            .addEventListener('click', () => setLink(hrefField.value.trim()));
+          root.querySelector('[data-rte-unlink]').addEventListener('click', () => setLink(''));
+          hrefField.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            setLink(hrefField.value.trim());
+          });
+
+          // Show HTML: the editor's HTML in a textarea, one block per line; switching back loads the edits.
+          htmlButton.addEventListener('click', () => {
+            const on = htmlButton.pressed;
+            if (on) {
+              source.value = editor
+                .getHTML()
+                .replace(/(<\/(?:p|h\d|ul|ol|li|blockquote|pre)>)/g, '$1\n')
+                .trim();
+              source.style.blockSize = Math.max(surface.offsetHeight, 160) + 'px';
+            } else {
+              editor.commands.setContent(source.value, true);
+            }
+            surface.hidden = on;
+            source.hidden = !on;
+            for (const b of [...buttons, ...menuButtons]) b.disabled = on;
+            (on ? source : editor.view.dom).focus();
+          });
+          source.addEventListener('input', () => {
+            field.value = source.value;
+          });
+        },
+      )
+      .catch((error) => {
+        // Offline or blocked: the text stays editable as plain contenteditable.
+        surface.contentEditable = 'true';
+        for (const button of [...buttons, ...menuButtons, htmlButton]) button.disabled = true;
+        console.error('Rich text editor: Tiptap did not load', error);
+      });
+  }
+  // #endregion
+
+  // #region code-editor
+  /**
+   * Code editor: m-field draws the box, the focus ring and the error; CodeMirror 6 edits, in a light or a dark
+   * theme made from Polaris colors. Each language keeps its own document and history; Prettier formats (loaded
+   * on first use); a canvas minimap on the right scrolls the code; full screen pins the field over the page.
+   */
+  function codeEditor(root) {
+    const ESM = 'https://esm.sh/';
+    const PRETTIER = ESM + 'prettier@3.3.3/';
+    const THEME_KEY = 'molaris-docs:code-theme';
+    const field = root.querySelector('m-field');
+    const toolbar = field.querySelector('m-toolbar');
+    const surface = root.querySelector('[data-code-surface]');
+    const langButton = root.querySelector('[data-code-menu="lang"]');
+    const keysButton = root.querySelector('[data-code-menu="keys"]');
+    const button = (name) => root.querySelector('[data-code="' + name + '"]');
+    const popovers = Object.fromEntries(
+      [...root.querySelectorAll('[data-code-pop]')].map((p) => [p.dataset.codePop, p]),
+    );
+    const langList = popovers.lang.querySelector('m-choice-list');
+    const NAMES = { css: 'CSS', javascript: 'JavaScript', json: 'JSON', html: 'HTML' };
+
+    const SAMPLES = {
+      css: surface.textContent,
+      javascript:
+        "document.addEventListener('cart:updated', (event) => {\n  const count = event.detail.itemCount;\n  document.querySelector('.cart-count').textContent = count;\n});\n",
+      json: '{\n  "badge": "New",\n  "colors": ["#303030", "#8051FF"],\n  "showReviews": true\n}\n',
+      html: '<section class="promo">\n  <h2>Free shipping over $50</h2>\n  <a href="/collections/all">Shop now</a>\n</section>\n',
+    };
+
+    // A menu opened from a button inside the toolbar's More menu opens from the More button.
+    const anchorFor = (b) =>
+      b.closest('[data-m-overflow]')
+        ? (toolbar.shadowRoot?.querySelector('[part="more"]') ?? b)
+        : b;
+    const openPopover = (popover, b) => {
+      popover.anchorElement = anchorFor(b);
+      popover.open = true;
+    };
+    keysButton.addEventListener('click', () => openPopover(popovers.keys, keysButton));
+    langButton.addEventListener('click', () => openPopover(popovers.lang, langButton));
+
+    Promise.all([
+      import(ESM + 'codemirror@6.0.1'),
+      import(ESM + '@codemirror/state@6'),
+      import(ESM + '@codemirror/view@6'),
+      import(ESM + '@codemirror/commands@6'),
+      import(ESM + '@codemirror/search@6'),
+      import(ESM + '@codemirror/language@6'),
+      import(ESM + '@lezer/highlight@1'),
+      import(ESM + '@codemirror/lang-css@6'),
+      import(ESM + '@codemirror/lang-javascript@6'),
+      import(ESM + '@codemirror/lang-json@6'),
+      import(ESM + '@codemirror/lang-html@6'),
+    ])
+      .then(
+        ([
+          cm,
+          { EditorState, Compartment },
+          { keymap },
+          commands,
+          search,
+          language,
+          { tags: t },
+          { css },
+          { javascript },
+          { json },
+          { html },
+        ]) => {
+          const { EditorView, basicSetup } = cm;
+          const { HighlightStyle, syntaxHighlighting } = language;
+          const LANGUAGES = { css: css(), javascript: javascript(), json: json(), html: html() };
+          const wrapSlot = new Compartment();
+          const themeSlot = new Compartment();
+          const sizeSlot = new Compartment();
+          let lang = 'css';
+          let wrapped = false;
+          let dark = false;
+          let full = false;
+          try {
+            dark = localStorage.getItem(THEME_KEY) === 'dark';
+          } catch {}
+
+          // Polaris colors: text #303030, secondary #616161 / #8a8a8a, magic purple, success green, info blue.
+          const chrome = (isDark) =>
+            EditorView.theme(
+              {
+                '&': {
+                  fontSize: '13px',
+                  color: isDark ? '#e3e3e3' : '#303030',
+                  backgroundColor: isDark ? '#1a1a1a' : 'transparent',
+                  blockSize: '100%',
+                },
+                '&.cm-focused': { outline: 'none' },
+                '.cm-scroller': {
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  lineHeight: '1.6',
+                },
+                '.cm-content': { padding: '8px 0', caretColor: isDark ? '#ffffff' : '#303030' },
+                '.cm-cursor, .cm-dropCursor': {
+                  borderInlineStartColor: isDark ? '#ffffff' : '#303030',
+                },
+                '.cm-gutters': {
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: isDark ? '#6b6b6b' : '#8a8a8a',
+                  paddingInlineStart: '4px',
+                },
+                '.cm-activeLine': {
+                  backgroundColor: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.03)',
+                },
+                '.cm-activeLineGutter': {
+                  backgroundColor: 'transparent',
+                  color: isDark ? '#e3e3e3' : '#303030',
+                },
+                '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
+                  {
+                    backgroundColor: isDark ? 'rgba(66,139,255,.35)' : 'rgba(0,91,211,.18)',
+                  },
+                '.cm-selectionMatch': {
+                  backgroundColor: isDark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.07)',
+                },
+                '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': {
+                  backgroundColor: isDark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)',
+                  outline: 'none',
+                },
+                '.cm-searchMatch': {
+                  backgroundColor: 'rgba(255,184,0,.3)',
+                  outline: '1px solid rgba(255,184,0,.7)',
+                },
+                '.cm-searchMatch.cm-searchMatch-selected': {
+                  backgroundColor: 'rgba(255,184,0,.6)',
+                },
+                '.cm-foldPlaceholder': {
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#8a8a8a',
+                },
+                '.cm-tooltip': {
+                  border: 'none',
+                  borderRadius: '8px',
+                  backgroundColor: isDark ? '#303030' : '#ffffff',
+                  boxShadow: '0 4px 12px rgba(0,0,0,.18)',
+                },
+                '.cm-tooltip-autocomplete ul li[aria-selected]': {
+                  backgroundColor: isDark ? '#4a4a4a' : '#f1f1f1',
+                  color: 'inherit',
+                },
+                // Find and replace, in the field's style.
+                '.cm-panels': { backgroundColor: isDark ? '#242424' : '#f7f7f7', color: 'inherit' },
+                '.cm-panels.cm-panels-top': {
+                  borderBottom: '1px solid ' + (isDark ? '#383838' : '#ebebeb'),
+                },
+                '.cm-panels.cm-panels-bottom': {
+                  borderTop: '1px solid ' + (isDark ? '#383838' : '#ebebeb'),
+                },
+                '.cm-panel.cm-search': {
+                  padding: '8px 36px 8px 12px',
+                  fontFamily: 'Inter, -apple-system, sans-serif',
+                  fontSize: '13px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '6px',
+                },
+                '.cm-panel.cm-search br': { flexBasis: '100%', blockSize: 0, content: '""' },
+                '.cm-panel.cm-search label': {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontSize: '12px',
+                },
+                '.cm-textfield': {
+                  margin: 0,
+                  padding: '4px 8px',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  backgroundColor: isDark ? '#1a1a1a' : '#fdfdfd',
+                  color: 'inherit',
+                  boxShadow: 'inset 0 0 0 1px ' + (isDark ? '#4a4a4a' : '#8a8a8a'),
+                },
+                '.cm-textfield:focus': { outline: '2px solid #005bd3', outlineOffset: '1px' },
+                '.cm-button': {
+                  margin: 0,
+                  padding: '4px 10px',
+                  border: 'none',
+                  borderRadius: '8px',
+                  backgroundImage: 'none',
+                  fontSize: '12px',
+                  fontWeight: '550',
+                  backgroundColor: isDark ? '#383838' : '#ffffff',
+                  color: 'inherit',
+                  boxShadow: isDark
+                    ? 'none'
+                    : 'inset 0 -1px 0 #b5b5b5, inset 0 0 0 1px rgba(0,0,0,.1)',
+                },
+                '.cm-button:active': {
+                  backgroundImage: 'none',
+                  backgroundColor: isDark ? '#4a4a4a' : '#f1f1f1',
+                },
+                '.cm-panel.cm-search [name=close]': {
+                  insetInlineEnd: '10px',
+                  insetBlockStart: '8px',
+                  fontSize: '18px',
+                  color: '#8a8a8a',
+                  cursor: 'pointer',
+                },
+              },
+              { dark: isDark },
+            );
+          const palette = (isDark) =>
+            HighlightStyle.define([
+              {
+                tag: [t.keyword, t.modifier, t.operatorKeyword, t.controlKeyword],
+                color: isDark ? '#c5a8ff' : '#8051ff',
+              },
+              {
+                tag: [t.string, t.special(t.string), t.regexp],
+                color: isDark ? '#7ad7a5' : '#29845a',
+              },
+              {
+                tag: [t.number, t.bool, t.null, t.atom, t.unit],
+                color: isDark ? '#ffc96b' : '#a35200',
+              },
+              {
+                tag: [t.comment, t.lineComment, t.blockComment],
+                color: isDark ? '#7a7a7a' : '#8a8a8a',
+                fontStyle: 'italic',
+              },
+              { tag: [t.propertyName, t.attributeName], color: isDark ? '#82b5ff' : '#005bd3' },
+              { tag: [t.tagName, t.className, t.typeName], color: isDark ? '#ff8ccf' : '#c4007f' },
+              {
+                tag: [t.function(t.variableName), t.function(t.propertyName), t.labelName],
+                color: isDark ? '#6fdcf0' : '#0b7285',
+              },
+              {
+                tag: [t.definition(t.variableName), t.variableName],
+                color: isDark ? '#e3e3e3' : '#303030',
+              },
+              {
+                tag: [t.punctuation, t.separator, t.bracket, t.operator],
+                color: isDark ? '#a3a3a3' : '#616161',
+              },
+              { tag: t.invalid, color: '#e51c00' },
+            ]);
+          const themeFor = (isDark) => [chrome(isDark), syntaxHighlighting(palette(isDark))];
+          // Full screen lets the editor fill the field; otherwise it grows to 22rem, then scrolls.
+          const sizeFor = (isFull) =>
+            EditorView.theme({
+              '&': { maxBlockSize: isFull ? 'none' : '22rem' },
+              '.cm-scroller': { minBlockSize: '12rem' },
+            });
+
+          // Shortcuts first, so they win over the defaults with the same keys.
+          const keys = keymap.of([
+            { key: 'Shift-Alt-f', run: () => (format(), true) },
+            { key: 'Alt-z', run: () => (toggleWrap(!wrapped), true) },
+            { key: 'Mod-Shift-Enter', run: () => (toggleFull(!full), true) },
+            commands.indentWithTab,
+          ]);
+          const update = EditorView.updateListener.of((u) => {
+            if (u.docChanged) check();
+            if (u.docChanged || u.selectionSet) status();
+            if (u.docChanged || u.viewportChanged || u.geometryChanged) drawMinimap();
+          });
+          const stateFor = (l, doc) =>
+            EditorState.create({
+              doc,
+              extensions: [
+                keys,
+                basicSetup,
+                LANGUAGES[l],
+                wrapSlot.of(wrapped ? EditorView.lineWrapping : []),
+                themeSlot.of(themeFor(dark)),
+                sizeSlot.of(sizeFor(full)),
+                update,
+                EditorView.contentAttributes.of({ 'aria-label': field.getAttribute('label') }),
+              ],
+            });
+          const states = {};
+
+          // CodeMirror renders in a shadow root and keeps its styles there; the minimap canvas sits beside it.
+          surface.textContent = '';
+          const host = document.createElement('div');
+          host.className = 'code-host';
+          const minimap = document.createElement('canvas');
+          minimap.className = 'code-minimap';
+          minimap.setAttribute('aria-hidden', 'true');
+          surface.append(host, minimap);
+          const shadow = host.attachShadow({ mode: 'open' });
+          const view = new EditorView({
+            state: stateFor('css', SAMPLES.css),
+            parent: shadow,
+            root: shadow,
+          });
+
+          // ---- minimap: every line as a bar (indent and length), and the part on screen as a band.
+          const LINE = 2;
+          let frame = 0;
+          function drawMinimap() {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+              const width = minimap.clientWidth;
+              const height = surface.clientHeight;
+              if (!width || !height) return;
+              const ratio = devicePixelRatio || 1;
+              minimap.width = width * ratio;
+              minimap.height = height * ratio;
+              const ctx = minimap.getContext('2d');
+              ctx.scale(ratio, ratio);
+              const doc = view.state.doc;
+              const step = Math.min(LINE + 1, height / doc.lines);
+              ctx.fillStyle = dark ? 'rgba(227,227,227,.35)' : 'rgba(48,48,48,.28)';
+              for (let i = 1; i <= doc.lines; i++) {
+                const text = doc.line(i).text;
+                const indent = text.length - text.trimStart().length;
+                const length = text.trimEnd().length - indent;
+                if (length > 0)
+                  ctx.fillRect(
+                    6 + Math.min(indent, 40),
+                    (i - 1) * step,
+                    Math.min(length, width - 12 - indent),
+                    Math.max(1, step - 1),
+                  );
+              }
+              const scroller = view.scrollDOM;
+              const total = Math.min(height, doc.lines * step);
+              const top = (scroller.scrollTop / scroller.scrollHeight) * total;
+              const band = Math.max(8, (scroller.clientHeight / scroller.scrollHeight) * total);
+              ctx.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)';
+              ctx.fillRect(0, top, width, Math.min(band, height - top));
+            });
+          }
+          view.scrollDOM.addEventListener('scroll', drawMinimap, { passive: true });
+          new ResizeObserver(drawMinimap).observe(surface);
+          const scrollTo = (event) => {
+            const rect = minimap.getBoundingClientRect();
+            const scroller = view.scrollDOM;
+            const total = Math.min(
+              rect.height,
+              view.state.doc.lines * Math.min(LINE + 1, rect.height / view.state.doc.lines),
+            );
+            const at = Math.min(1, Math.max(0, (event.clientY - rect.top) / total));
+            scroller.scrollTop = at * scroller.scrollHeight - scroller.clientHeight / 2;
+          };
+          minimap.addEventListener('pointerdown', (event) => {
+            minimap.setPointerCapture(event.pointerId);
+            scrollTo(event);
+          });
+          minimap.addEventListener('pointermove', (event) => {
+            if (minimap.hasPointerCapture(event.pointerId)) scrollTo(event);
+          });
+
+          function status() {
+            const state = view.state;
+            const head = state.selection.main.head;
+            const line = state.doc.lineAt(head);
+            const lines = state.doc.lines;
+            field.setAttribute(
+              'details',
+              'Ln ' +
+                line.number +
+                ', Col ' +
+                (head - line.from + 1) +
+                ' · ' +
+                lines +
+                (lines === 1 ? ' line' : ' lines') +
+                ' · ' +
+                NAMES[lang],
+            );
+            field.value = state.doc.toString();
+          }
+          function check() {
+            if (lang !== 'json') return field.removeAttribute('error');
+            const text = view.state.doc.toString();
+            try {
+              JSON.parse(text);
+              field.removeAttribute('error');
+            } catch (error) {
+              // Browsers word it differently: "at position 12" or "(line 2 column 5)".
+              const at = /position (\d+)/.exec(error.message);
+              const named = /line (\d+)/.exec(error.message);
+              const line = at
+                ? view.state.doc.lineAt(Math.min(Number(at[1]), text.length)).number
+                : named
+                  ? Number(named[1])
+                  : null;
+              field.setAttribute('error', line ? 'Invalid JSON on line ' + line : 'Invalid JSON');
+            }
+          }
+
+          function setLanguage(next) {
+            if (next === lang) return;
+            states[lang] = view.state;
+            lang = next;
+            view.setState(states[next] ?? stateFor(next, SAMPLES[next]));
+            // A kept state has the theme, wrap and size it was left with; match the current ones.
+            view.dispatch({
+              effects: [
+                wrapSlot.reconfigure(wrapped ? EditorView.lineWrapping : []),
+                themeSlot.reconfigure(themeFor(dark)),
+                sizeSlot.reconfigure(sizeFor(full)),
+              ],
+            });
+            langButton.textContent = NAMES[next];
+            for (const c of langList.querySelectorAll('m-choice'))
+              c.toggleAttribute('selected', c.getAttribute('value') === next);
+            check();
+            status();
+            drawMinimap();
+          }
+          langList.addEventListener('change', () => {
+            const next = langList.values?.[0];
+            if (!NAMES[next]) return;
+            popovers.lang.open = false;
+            setLanguage(next);
+            view.focus();
+          });
+
+          let prettier;
+          async function format() {
+            const code = view.state.doc.toString();
+            let out = code;
+            try {
+              if (lang === 'json') out = JSON.stringify(JSON.parse(code), null, 2) + '\n';
+              else {
+                prettier ??= Promise.all([
+                  import(PRETTIER + 'standalone'),
+                  import(PRETTIER + 'plugins/postcss'),
+                  import(PRETTIER + 'plugins/babel'),
+                  import(PRETTIER + 'plugins/estree'),
+                  import(PRETTIER + 'plugins/html'),
+                ]);
+                const [p, postcss, babel, estree, htmlPlugin] = await prettier;
+                const parser = { css: 'css', javascript: 'babel', html: 'html' }[lang];
+                const plugins = [postcss, babel, estree, htmlPlugin].map((m) => m.default ?? m);
+                out = await (p.default ?? p).format(code, { parser, plugins, singleQuote: true });
+              }
+            } catch (error) {
+              field.setAttribute(
+                'error',
+                'Could not format: ' + String(error.message || error).split('\n')[0],
+              );
+              return;
+            }
+            if (out !== code)
+              view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: out } });
+            check();
+            view.focus();
+          }
+
+          function toggleWrap(on) {
+            wrapped = on;
+            button('wrap').pressed = on;
+            view.dispatch({ effects: wrapSlot.reconfigure(on ? EditorView.lineWrapping : []) });
+          }
+          function toggleTheme(on) {
+            dark = on;
+            const b = button('theme');
+            b.pressed = on;
+            b.setAttribute('icon', on ? 'sun' : 'moon');
+            b.setAttribute('accessibility-label', on ? 'Light theme' : 'Dark theme');
+            surface.dataset.theme = on ? 'dark' : 'light';
+            try {
+              localStorage.setItem(THEME_KEY, on ? 'dark' : 'light');
+            } catch {}
+            view.dispatch({ effects: themeSlot.reconfigure(themeFor(on)) });
+            drawMinimap();
+          }
+          function toggleFull(on) {
+            full = on;
+            const b = button('full');
+            b.pressed = on;
+            b.setAttribute('icon', on ? 'minimize' : 'maximize');
+            b.setAttribute(
+              'accessibility-label',
+              on ? 'Exit full screen (Esc)' : 'Full screen (Ctrl/⌘+Shift+Enter)',
+            );
+            root.toggleAttribute('data-full', on);
+            document.documentElement.classList.toggle('code-full-open', on);
+            view.dispatch({ effects: sizeSlot.reconfigure(sizeFor(on)) });
+            view.focus();
+            drawMinimap();
+          }
+          // Esc leaves full screen once CodeMirror has nothing of its own to close (search, autocomplete).
+          root.addEventListener('keydown', (event) => {
+            if (
+              event.key === 'Escape' &&
+              full &&
+              !event.defaultPrevented &&
+              !search.searchPanelOpen(view.state)
+            )
+              toggleFull(false);
+          });
+
+          button('format').addEventListener('click', format);
+          button('search').addEventListener('click', () => {
+            view.focus();
+            search.openSearchPanel(view);
+          });
+          button('wrap').addEventListener('click', () => toggleWrap(button('wrap').pressed));
+          button('theme').addEventListener('click', () => toggleTheme(button('theme').pressed));
+          button('full').addEventListener('click', () => toggleFull(button('full').pressed));
+          button('copy').addEventListener('click', () => {
+            navigator.clipboard?.writeText(view.state.doc.toString());
+            const b = button('copy');
+            b.setAttribute('icon', 'check');
+            setTimeout(() => b.setAttribute('icon', 'duplicate'), 1500);
+          });
+          if (dark) toggleTheme(true);
+          status();
+          drawMinimap();
+        },
+      )
+      .catch((error) => {
+        console.error('Code editor: CodeMirror did not load', error);
+      });
+  }
+  // #endregion
+
   const PATTERNS = {
+    'rich-text-editor': richTextEditor,
+    'code-editor': codeEditor,
     autocomplete,
     'date-range-picker': dateRangePicker,
     'index-table': indexTable,

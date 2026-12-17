@@ -1,6 +1,6 @@
 // molaris-money-field: <m-money-field>, the s-money-field twin: number input with the currency symbol before
-// the value. currency-code "auto" (default) uses MolarisConfig.currencyCode, then the storefront's active
-// currency, then USD.
+// the value. currency-code "auto" (default) uses MolarisConfig.currencyCode, then Polaris' config
+// (globalThis.polaris), then the storefront's active currency; without any, no symbol shows, as in s-money-field.
 import { defineSheet } from '../../internal/core.js';
 import { css } from '../../internal/literals.js';
 import type { PropDef } from '../../internal/props.js';
@@ -17,7 +17,7 @@ defineSheet(
 
 const symbolCache = new Map<string, string>();
 
-/** Narrow currency symbol for a code and locale ("₫", "$", "€"), or the code itself if unknown. */
+/** Currency symbol for a code and locale, as Polaris shows it ("$", "₫", "CA$"), or the code itself if unknown. */
 function currencySymbol(code: string, locale: string | undefined): string {
   const key = `${code}|${locale ?? ''}`;
   if (!symbolCache.has(key)) {
@@ -26,7 +26,6 @@ function currencySymbol(code: string, locale: string | undefined): string {
       const parts = new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: code,
-        currencyDisplay: 'narrowSymbol',
       }).formatToParts(0);
       symbol = parts.find((part) => part.type === 'currency')?.value ?? code;
     } catch {
@@ -37,10 +36,18 @@ function currencySymbol(code: string, locale: string | undefined): string {
   return symbolCache.get(key) ?? code;
 }
 
-// Shopify's storefront global is not typed here.
+// currency-code "auto": MolarisConfig.currencyCode, then Polaris' own config (globalThis.polaris, which App Bridge
+// fills in the admin; "XXX" means none), then the storefront's active currency. Without one, no symbol shows, as
+// in s-money-field. The globals are not typed here.
 function autoCurrency(): string {
+  const polaris = (globalThis as { polaris?: { currencyCode?: string } }).polaris?.currencyCode;
   const shopify = (globalThis as { Shopify?: { currency?: { active?: string } } }).Shopify;
-  return globalThis.MolarisConfig?.currencyCode || shopify?.currency?.active || 'USD';
+  return (
+    globalThis.MolarisConfig?.currencyCode ||
+    (polaris && polaris !== 'XXX' ? polaris : '') ||
+    shopify?.currency?.active ||
+    ''
+  );
 }
 
 class MMoneyField extends MolarisInputField {
@@ -71,6 +78,7 @@ class MMoneyField extends MolarisInputField {
   get currencySymbol(): string {
     const attr = this.str('currency-code');
     const code = !attr || attr === 'auto' ? autoCurrency() : attr.toUpperCase();
+    if (!code || code === 'XXX') return '';
     const locale = (this.closest('[lang]') as HTMLElement | null)?.lang || undefined;
     return currencySymbol(code, locale);
   }

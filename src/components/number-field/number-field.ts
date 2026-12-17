@@ -124,6 +124,18 @@ const stepButton = (direction: number, icon: string, small: boolean): HTMLButton
 };
 
 class MNumberField extends MolarisInputField {
+  // As s-number-field: a value that isn't a number reads and shows as empty.
+  get value(): string {
+    const v = super.value;
+    return Number.isNaN(Number(v)) ? '' : v;
+  }
+  set value(v: unknown) {
+    super.value = v;
+  }
+  displayValue(value: string): string {
+    return Number.isNaN(Number(value)) ? '' : value;
+  }
+
   static sheets = [...MolarisInputField.sheets, 'number-field'];
   static props: Record<string, PropDef> = {
     ...MolarisInputField.props,

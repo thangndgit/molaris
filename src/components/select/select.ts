@@ -115,6 +115,11 @@ const SELECT_CSS = css`
     .select.has-icon {
       padding-inline-start: ${p('space-200', '.5rem')};
     }
+    /* As m-color-field's swatch: a 20px face (with no icon before it) sits as far from the start edge as
+       from the top and bottom of the 32px row. */
+    .prefix[hidden] + .face {
+      margin-inline-start: calc(${p('space-300', '.75rem')} / -2);
+    }
   }
   .select.label-hidden {
     min-block-size: 44px;

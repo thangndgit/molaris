@@ -9,7 +9,7 @@ A row of tabs that switches between views or sections, in four looks: pill (defa
 | Attribute | Property | Type | Default | Notes |
 |---|---|---|---|---|
 | `value` | `value` | `string` | — | The value of the selected tab. It reflects when the user picks a tab, and setting it selects that tab without firing `change`. With no value, the first enabled tab is selected. A tab with no value is known by its position, from `0`. |
-| `variant` | `variant` | `string` | `pill` | `pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `outline`, `segmented`, `underline`. |
+| `variant` | `variant` | `string` | `pill` | `pill` fills the selected tab, as the views above admin tables. `underline` draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. `segmented` sets the tabs in a rounded track and raises the selected one, for a few short views. `outline` borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons. Accepts: `pill`, `segmented`, `outline`, `underline`. |
 | `accessibility-label` | `accessibilityLabel` | `string` | — | Names the row of tabs for screen readers, such as "Customer views". |
 
 ## Events

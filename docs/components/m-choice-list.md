@@ -15,7 +15,7 @@ Choice list twin; variant=list is the Index filter menu.
 | `name` | `name` | `string` | — | The name the value is submitted under in a form. |
 | `details` | `details` | `string` | — | Help text below the field, linked with `aria-describedby`. |
 | `error` | `error` | `string` | — | An error message below the field. It also marks the field invalid and replaces `details`. |
-| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list. Its rows take focus like the radios and checkboxes of the default variant: Tab reaches the picked row of a single list (every row of a multiple one), the arrow keys move between rows, and Space or Enter picks. A list a search field drives stays out of the tab order. Accepts: `auto`, `list`. |
+| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list. Accepts: `auto`, `list`. |
 | `enter-hint` | `enterHint` | `string` | — | The key hint shown on the active row in the list variant. |
 
 ## Events

@@ -3,7 +3,7 @@
 // Polaris builds all of its text-like fields on one field core.
 //
 // The core renders: label (outside on desktop, inside and floating on touch screens), prefix (icon + text),
-// the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
+// slot "face" (a small visual after the prefix), the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
 // through FieldController the tone highlight, corner badge, loading freeze and suggestion actions
 // (`suggested`, suggest(): accept and dismiss buttons before the trailing controls; see molaris-suggestion).
 //
@@ -11,7 +11,7 @@
 //   static control           'input' (default) | 'textarea'
 //   static inputType         type of the <input> ('text', 'email', 'search', 'number'…)
 //   static floatingLabel     false keeps the touch-screen label at rest (multiline)
-//   static counter           'end' (default) | 'bottom' | 'none'
+//   static counter           'end' | 'bottom' | 'none' (default)
 //   static defaultAutocomplete  autocomplete when the attribute is not set
 //   static props             { ...MolarisInputField.props, …their own attributes }
 //   prefixContent()          { icon, text } before the value (default: icon + prefix attributes)
@@ -169,7 +169,30 @@ const INPUT_FIELD_CSS = css`
   .disabled .connected-right {
     color: ${p('color-text-disabled', '#b5b5b5')};
   }
+  /* Slot "face" (Molaris): a swatch, icon or thumbnail up to 20px tall, after the prefix, 8px before the value
+     with the row gap, as in m-select. In a text area it sits on the first line. */
+  .face {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    margin-inline-end: ${p('space-100', '.25rem')};
+  }
+  .face[hidden] {
+    display: none;
+  }
+  ::slotted([slot='face']) {
+    display: block;
+    max-block-size: 1.25rem;
+  }
+  .multiline .face {
+    margin-block-start: var(--m-textarea-pad-block, ${p('space-150', '.375rem')});
+  }
   @media ${DESKTOP_QUERY} {
+    /* First in the box, the face sits as far from the start edge as from the top and bottom, like the swatch
+       of m-color-field. */
+    .prefix-wrapper[hidden] + .face {
+      margin-inline-start: calc(${p('space-300', '.75rem')} / -2);
+    }
     .prefix-wrapper .icon-wrapper:first-child {
       margin-inline-start: calc(${p('space-100', '.25rem')} * -1);
     }
@@ -405,6 +428,7 @@ const template = (control: ControlKind): string =>
           <label class="label inside" for="control"><span class="label-content"></span></label>
           <div class="prefix-suffix-wrapper">
             <div class="prefix-wrapper" hidden></div>
+            <span class="face" part="face" hidden><slot name="face"></slot></span>
             ${
               control === 'textarea'
                 ? '<textarea id="control" aria-describedby="details"></textarea>'
@@ -448,7 +472,8 @@ class MolarisInputField extends MolarisElement {
   static control: ControlKind = 'input';
   static inputType = 'text';
   static floatingLabel = true;
-  static counter: 'end' | 'bottom' | 'none' = 'end';
+  // Polaris counts characters only in s-text-field (after the value) and s-text-area (under it).
+  static counter: 'end' | 'bottom' | 'none' = 'none';
   // Off: the inner input is not a form field (the host submits through ElementInternals), and browser
   // suggestions would cover the admin's own menus. Set the autocomplete attribute to opt back in.
   static defaultAutocomplete = 'off';
@@ -526,7 +551,9 @@ class MolarisInputField extends MolarisElement {
       event.stopPropagation();
       this.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    qs<HTMLSlotElement>(this, 'slot').addEventListener('slotchange', () => this.requestRender());
+    // Every slot (face, accessory) re-renders: face shows or hides, accessory changes the end of the box.
+    for (const slot of this.root.querySelectorAll('slot'))
+      slot.addEventListener('slotchange', () => this.requestRender());
   }
 
   connectedCallback(): void {
@@ -590,8 +617,14 @@ class MolarisInputField extends MolarisElement {
     return qs(this, '.input-wrapper');
   }
 
+  // Only a field that declares icon, prefix or suffix shows them, as its Polaris twin: s-email-field, s-text-area
+  // and the others ignore these attributes.
   prefixContent(): { icon: string; text: string } {
-    return { icon: this.str('icon'), text: this.str('prefix') };
+    const props = (this.constructor as typeof MolarisInputField).props;
+    return {
+      icon: 'icon' in props ? this.str('icon') : '',
+      text: 'prefix' in props ? this.str('prefix') : '',
+    };
   }
 
   /** An element shown first in the prefix, kept across renders (the swatch of m-color-field). */
@@ -600,7 +633,9 @@ class MolarisInputField extends MolarisElement {
   }
 
   suffixContent(): string {
-    return this.str('suffix');
+    return 'suffix' in (this.constructor as typeof MolarisInputField).props
+      ? this.str('suffix')
+      : '';
   }
 
   configureControl(_control: ControlElement): void {}
@@ -682,7 +717,9 @@ class MolarisInputField extends MolarisElement {
       !icon &&
       !text &&
       !this.prefixNode() &&
-      !this.suffixContent();
+      !this.suffixContent() &&
+      !(qs(this, 'slot[name="face"]') as HTMLSlotElement).assignedElements({ flatten: true })
+        .length;
     qs(this, '.input-field').classList.toggle('transform-label', Boolean(float));
     this.#internals?.setFormValue(this.#value);
   }
@@ -730,6 +767,10 @@ class MolarisInputField extends MolarisElement {
     }
     if (text) prefix.append(Object.assign(document.createElement('span'), { textContent: text }));
     prefix.hidden = !icon && !text && !node;
+    // Slot "face" (Molaris): a small visual after the prefix (icon, prefix text, a color field's swatch).
+    qs(this, '.face').hidden = !(qs(this, 'slot[name="face"]') as HTMLSlotElement)
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? '').trim() !== '');
     const suffixText = this.suffixContent();
     const suffix = qs(this, '.suffix-wrapper');
     suffix.textContent = suffixText;
@@ -768,7 +809,8 @@ class MolarisInputField extends MolarisElement {
     const trailing = qs(this, '.trailing');
     this.renderTrailing(trailing);
     const counterOn = ctor.counter !== 'none' && hasLimit(this.maxLength);
-    const hasAccessory = qs<HTMLSlotElement>(this, 'slot').assignedElements().length > 0;
+    const hasAccessory =
+      qs<HTMLSlotElement>(this, 'slot[name="accessory"]').assignedElements().length > 0;
     const hasTrailing =
       suggestionShown(this) ||
       Array.from(trailing.children).some((c) => !(c as HTMLElement).hidden);

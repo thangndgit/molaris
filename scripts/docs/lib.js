@@ -108,7 +108,9 @@ export function componentData(cem, polarisProps, ABOUT, GROUPS) {
         )
       )
         adds.unshift('magic tone');
-      const group = GROUPS.find(([, keys]) => keys.includes(key))?.[0] || 'Other';
+      // An element in no group is held back from the release (HELD_BACK in content.js): no page, no entry.
+      const group = GROUPS.find(([, keys]) => keys.includes(key))?.[0];
+      if (!group) continue;
       list.push({
         tag: d.tagName,
         key,
@@ -395,8 +397,8 @@ export function compHref(C, tag) {
 // current is a page id; a group page is "group:<slug>".
 export function docsSide(current, comps, C) {
   const h = C.href;
-  const link = (href, label, id) =>
-    `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`;
+  const link = (href, label, id, cls = '') =>
+    `<a${cls ? ` class="${cls}"` : ''} href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`;
   const names = {
     'url-field': 'URL field',
     'tone-context': 'Tone context',
@@ -408,8 +410,8 @@ export function docsSide(current, comps, C) {
   const groups = [...new Set(comps.map((c) => c.group))];
   const playground =
     current === 'playground'
-      ? link(h.playground, 'Playground', 'playground')
-      : `<a href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
+      ? link(h.playground, 'Playground', 'playground', 'side-component')
+      : `<a class="side-component" href="${h.playground}" target="_blank" rel="noopener">${extLink('Playground')}</a>`;
   const chevron =
     '<svg class="side-chevron" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const count = (n) => `<span class="side-count">${n}</span>`;
@@ -429,7 +431,8 @@ export function docsSide(current, comps, C) {
     'guide',
     '<span class="side-sec-title">Guide</span>',
     5,
-    `${link(h.gettingStarted, 'Getting started', 'getting-started')}${link(h.ai, 'Use with AI', 'ai')}${link(h.concepts, 'Concepts', 'concepts')}${link(h.changelog, 'Changelog', 'changelog')}${playground}`,
+    // A list hanging from a guide line, as Patterns and the component groups, so the pages sit under the title.
+    `<div class="side-list">${link(h.gettingStarted, 'Getting started', 'getting-started', 'side-component')}${link(h.ai, 'Use with AI', 'ai', 'side-component')}${link(h.concepts, 'Concepts', 'concepts', 'side-component')}${link(h.changelog, 'Changelog', 'changelog', 'side-component')}${playground}</div>`,
   );
   const components = section(
     'components',
@@ -452,9 +455,10 @@ export function docsSide(current, comps, C) {
     patternList.length,
     `<div class="side-list">${patternList.map((pt) => `<a class="side-component" href="${h.patterns}#${pt.id}">${esc(pt.name)}</a>`).join('')}</div>`,
   );
-  // Restores the sections the reader opened or closed before the first paint, so the sidebar doesn't shift
-  // when molaris-docs.js (deferred) runs. On phones every group of the current section opens.
-  const restore = `<script>(function(){var s={};try{s=JSON.parse(localStorage.getItem('molaris-docs:side')||'{}')||{}}catch(e){}document.querySelectorAll('.side-sec').forEach(function(d){if(!d.hasAttribute('data-current')&&typeof s[d.dataset.sec]==='boolean')d.open=s[d.dataset.sec]});if(matchMedia('(max-width: 860px)').matches)document.querySelectorAll('.side-sec[data-current] .side-group').forEach(function(g){g.open=true})})()</script>`;
+  // Guide and Patterns open or close as the reader last left them (molaris-docs.js saves it), restored here
+  // before the first paint so the sidebar doesn't shift when molaris-docs.js (deferred) runs. On phones the
+  // sidebar is one row of the current section, so every group in it opens and nothing is restored.
+  const restore = `<script>(function(){if(matchMedia('(max-width: 860px)').matches){document.querySelectorAll('.side-sec[data-current] .side-group').forEach(function(g){g.open=true});return}try{var s=JSON.parse(localStorage.getItem('molaris-docs:sec')||'{}');['guide','patterns'].forEach(function(k){var d=document.querySelector('.side-sec[data-sec="'+k+'"]');if(d&&typeof s[k]==='boolean')d.open=s[k]})}catch(e){}})()</script>`;
   return `<nav aria-label="Documentation">${guide}${components}${patterns}</nav>${restore}`;
 }
 

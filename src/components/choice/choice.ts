@@ -38,28 +38,32 @@ const CHOICE_CSS = css`
   .box {
     transition-property: background-color, box-shadow, inline-size, block-size, margin;
   }
-  @media (min-width: 48rem), (pointer: fine) {
-    .box {
-      margin: ${p('space-025', '.0625rem')};
-    }
-    input:checked + .box {
-      inline-size: ${p('space-400', '1rem')};
-      block-size: ${p('space-400', '1rem')};
-      margin: 0;
-    }
+  /* As s-choice's radio: the box itself is clear and the center (its ::after there) paints the fill at 93.75%,
+     shrinking to 75% while pressed; once checked the box takes the fill and the center the icon color. */
+  input:not(:checked, :disabled) + .box {
+    background-color: transparent;
   }
   .dot {
     inline-size: 100%;
     block-size: 100%;
     border-radius: 50%;
-    background: transparent;
+    background: var(--c-bg);
     transform: scale(0.9375);
     transition: transform ${p('motion-duration-150', '150ms')}
       ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
   }
+  .choice:not(.disabled, .loading):active input:not(:checked) + .box .dot {
+    transform: scale(0.75);
+  }
   input:checked + .box .dot {
     background: var(--c-icon);
     transform: scale(0.5);
+  }
+  input:disabled + .box {
+    box-shadow: ${p('shadow-input-disabled', 'none')};
+  }
+  input:disabled + .box .dot {
+    background: transparent;
   }
   @media (prefers-reduced-motion: reduce) {
     .dot,
@@ -252,6 +256,7 @@ class MChoice extends MCheckbox {
     } else {
       this.#internals?.setValidity({});
     }
+    input.setAttribute('role', 'radio');
   }
 
   #onKeydown(event: KeyboardEvent): void {

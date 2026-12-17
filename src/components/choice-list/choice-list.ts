@@ -320,8 +320,12 @@ const asPolarisChoice = (choice: Element): Node => {
   if (choice.localName === 's-choice') return choice.cloneNode(true);
   const clone = document.createElement('s-choice');
   clone.setAttribute('value', choiceValue(choice));
-  for (const name of ['disabled', 'accessibility-label'])
-    if (choice.hasAttribute(name)) clone.setAttribute(name, choice.getAttribute(name) ?? '');
+  // Polaris reads its attributes by the property name (accessibilityLabel), not in kebab case.
+  for (const [name, polaris] of [
+    ['disabled', 'disabled'],
+    ['accessibility-label', 'accessibilityLabel'],
+  ] as const)
+    if (choice.hasAttribute(name)) clone.setAttribute(polaris, choice.getAttribute(name) ?? '');
   clone.append(choiceText(choice));
   for (const details of Array.from(choice.children).filter(
     (n) => n.getAttribute('slot') === 'details',
@@ -657,14 +661,20 @@ class MChoiceList extends MolarisElement {
         this.#emit();
       });
       mirror.addEventListener('input', (event) => event.stopPropagation());
-      qs(this, '.mirror').append(mirror);
       this.#mirror = mirror;
     }
     const mirror = this.#mirror;
-    for (const name of ['label', 'label-accessibility-visibility', 'name', 'details', 'error']) {
+    // Polaris reads its attributes by the property name: labelAccessibilityVisibility, not kebab case.
+    for (const [name, polaris] of [
+      ['label', 'label'],
+      ['label-accessibility-visibility', 'labelAccessibilityVisibility'],
+      ['name', 'name'],
+      ['details', 'details'],
+      ['error', 'error'],
+    ] as const) {
       const value = this.str(name);
-      if (value) mirror.setAttribute(name, value);
-      else mirror.removeAttribute(name);
+      if (value) mirror.setAttribute(polaris, value);
+      else mirror.removeAttribute(polaris);
     }
     mirror.toggleAttribute('multiple', this.flag('multiple'));
     mirror.toggleAttribute('disabled', this.flag('disabled'));
@@ -673,6 +683,9 @@ class MChoiceList extends MolarisElement {
       clone.toggleAttribute('selected', this.#values.includes(choiceValue(clone)));
     if ('values' in mirror) mirror.values = [...this.#values];
     this.#mirrorDirty = false;
+    // Connected only once its label, name and choices are set: s-choice-list renders on connect and warns
+    // "ChoiceList should have a name / a label" when they come after.
+    if (!mirror.parentNode) qs(this, '.mirror').append(mirror);
   }
 
   #renderRows(): void {

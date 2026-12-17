@@ -483,7 +483,12 @@ class MClickableChip extends MolarisElement {
     const iconHolder = qs(this, '.icon');
     if (icon && !hasSlottedGraphic) {
       let sIcon = iconHolder.firstElementChild;
-      if (!sIcon) iconHolder.append((sIcon = document.createElement('s-icon')));
+      if (!sIcon) {
+        // The type before connecting: Polaris renders on connect and warns about an empty type.
+        sIcon = document.createElement('s-icon');
+        sIcon.setAttribute('type', icon);
+        iconHolder.append(sIcon);
+      }
       sIcon.setAttribute('type', icon);
     } else {
       iconHolder.replaceChildren();

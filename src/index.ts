@@ -59,6 +59,10 @@ import { MCard } from './components/card/card.js';
 import { MCollapsible } from './components/collapsible/collapsible.js';
 import { MTabs, MTab, MTabPanel } from './components/tabs/tabs.js';
 import { MSortableList, MSortableItem } from './components/sortable-list/sortable-list.js';
+import { MButtonSelect } from './components/button-select/button-select.js';
+import { MRangeField } from './components/range-field/range-field.js';
+import { MTimeField } from './components/time-field/time-field.js';
+// m-field and the toolbar elements are held back from this release: see preview.ts.
 
 export type MolarisGlobal = {
   readonly version: string;
@@ -119,6 +123,9 @@ const ELEMENTS: Record<string, typeof MolarisElement> = {
   tab: MTab,
   'tab-panel': MTabPanel,
   tabs: MTabs,
+  'button-select': MButtonSelect,
+  'range-field': MRangeField,
+  'time-field': MTimeField,
 };
 for (const cls of Object.values(ELEMENTS)) cls.installProperties();
 
@@ -126,11 +133,12 @@ let warnedVersionMismatch = false;
 
 /** Warns once when another Molaris copy with a different version already owns `globalThis.Molaris`. */
 function checkVersion(): void {
-  const other = globalThis.Molaris;
-  if (!other || other.version === VERSION || warnedVersionMismatch) return;
+  // The IIFE build's namespace object exists (empty) before this runs, so only a copy that reports a version counts.
+  const otherVersion = globalThis.Molaris?.version;
+  if (!otherVersion || otherVersion === VERSION || warnedVersionMismatch) return;
   warnedVersionMismatch = true;
   console.warn(
-    `[molaris] Another Molaris (v${other.version}) is already loaded; this copy is v${VERSION}. ` +
+    `[molaris] Another Molaris (v${otherVersion}) is already loaded; this copy is v${VERSION}. ` +
       'Elements already defined by the first copy are kept.',
   );
 }
@@ -170,6 +178,9 @@ if (HAS_DOM) {
 
 export {
   Molaris,
+  MButtonSelect,
+  MRangeField,
+  MTimeField,
   MToneContext,
   MBanner,
   MSelect,

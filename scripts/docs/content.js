@@ -43,7 +43,7 @@ export const ABOUT = {
     'A list the user reorders by dragging a handle, with a mouse or a finger, or with the arrow keys. Locked items keep their place. Molaris only.',
   'sortable-item':
     'One row of m-sortable-list: a drag handle, the label and an end slot for an icon or icon button. Molaris only.',
-  tabs: 'A row of tabs that switches between views or sections, in four looks: pill, outline, segmented and underline. Panels are optional, and tabs that do not fit go into a More menu.',
+  tabs: 'A row of tabs that switches between views or sections, in four looks: pill, segmented, outline and underline. Panels are optional, and tabs that do not fit go into a More menu.',
   tab: 'One tab of m-tabs: its label, with a start slot for an icon and an end slot for a badge.',
   'tab-panel':
     'The content of one tab, shown while that tab is selected and hidden, not removed, otherwise.',
@@ -57,6 +57,20 @@ export const ABOUT = {
     'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
   popover:
     'Floating content anchored to an activator. Molaris adds placement, an anchor separate from the activator and opening on hover.',
+  'button-select':
+    'Pick one of a few options: segmented buttons while they fit, a select when they do not. Options can be icons. Molaris only.',
+  'range-field':
+    "A slider with a number input, in the look of the admin's sliders: tones, the value above the thumb while dragging, marks, and a range with two thumbs. Molaris only.",
+  'time-field':
+    'A time input with a picker in the look of the date picker: a grid of times, a page per half day. Type it any way, such as 930 or 9pm; the value is HH:mm. Molaris only.',
+  field:
+    'The box of a text field around any control, with face, foot and toolbar slots, to build inputs Polaris does not have. Molaris only.',
+  toolbar:
+    'A row of toolbar buttons and groups with one tab stop and arrow-key navigation, such as the formatting bar of an editor. Molaris only.',
+  'toolbar-group':
+    'A labelled run of toolbar buttons, set apart from the next group in m-toolbar. Molaris only.',
+  'toolbar-button':
+    'A compact icon or text button for toolbars: toggle buttons for bold or italic, and buttons that open a menu. Molaris only.',
   'tone-context':
     'A layout-free wrapper that gives every Molaris field inside it the same tone. Molaris only.',
 };
@@ -73,10 +87,23 @@ export const GROUPS = [
       'money-field',
       'number-field',
       'password-field',
+      'range-field',
+      'field',
       'tone-context',
     ],
   ],
-  ['Choices and pickers', ['select', 'select-trigger', 'checkbox', 'date-field', 'color-field']],
+  [
+    'Choices and pickers',
+    [
+      'select',
+      'select-trigger',
+      'button-select',
+      'checkbox',
+      'date-field',
+      'time-field',
+      'color-field',
+    ],
+  ],
   [
     'Search and filters',
     ['choice-list', 'choice', 'clickable-chip', 'clickable-chip-group', 'search-field'],
@@ -94,6 +121,9 @@ export const GROUPS = [
       'sortable-list',
       'sortable-item',
       'collapsible',
+      'toolbar',
+      'toolbar-group',
+      'toolbar-button',
     ],
   ],
 ];
@@ -194,7 +224,7 @@ export const PATTERNS = [
       's-press-button',
       's-date-picker',
       'm-select',
-      'm-select-trigger',
+      'm-time-field',
       's-grid',
       's-stack',
       's-box',
@@ -218,9 +248,60 @@ export const PATTERNS = [
       's-grid',
     ],
   },
+  {
+    id: 'rich-text-editor',
+    name: 'Rich text editor',
+    about:
+      "A formatted text field, such as a product description, with a toolbar laid out like the admin's: text format, style and color, alignment, links and lists, and an HTML view. It keeps to one row and moves what doesn't fit into a More menu. Runs on Tiptap.",
+    uses: [
+      'm-field',
+      'm-toolbar',
+      'm-toolbar-group',
+      'm-toolbar-button',
+      'm-popover',
+      'm-choice-list',
+      'm-choice',
+      'm-text-field',
+      's-button',
+      's-box',
+      's-stack',
+    ],
+  },
+  {
+    id: 'code-editor',
+    name: 'Code editor',
+    about:
+      'A code field for custom CSS, scripts or JSON: light and dark themes, full screen, find and replace, formatting, a minimap and shortcuts. Runs on CodeMirror, with Prettier for formatting.',
+    uses: [
+      'm-field',
+      'm-toolbar',
+      'm-toolbar-group',
+      'm-toolbar-button',
+      'm-popover',
+      'm-choice-list',
+      'm-choice',
+      's-box',
+      's-stack',
+      's-text',
+    ],
+  },
 ];
 
 export const EXAMPLES = {
+  'button-select':
+    '<m-button-select label="Alignment" name="align" value="center" inline-size="fill">\n  <s-option value="left">Left</s-option>\n  <s-option value="center">Center</s-option>\n  <s-option value="right">Right</s-option>\n</m-button-select>\n<m-button-select label="Text align" name="text-align" value="left" inline-size="fill">\n  <s-option value="left" icon="text-align-left">Align left</s-option>\n  <s-option value="center" icon="text-align-center">Align center</s-option>\n  <s-option value="right" icon="text-align-right">Align right</s-option>\n</m-button-select>\n<m-button-select label="Unit" name="unit" value="kg" inline-size="fill" error="Pick the unit your carrier uses.">\n  <s-option value="kg">Kilograms</s-option>\n  <s-option value="lb">Pounds</s-option>\n</m-button-select>\n<!-- Adapts to its space: buttons while they fit, a select when they don\'t. The box below grows and shrinks on a loop to show it (hover to pause). -->\n<style>\n  .adapt-demo { box-sizing: border-box; inline-size: 100%; padding: 8px; border: 1px dashed #b5b5b5; border-radius: 12px; animation: adapt-demo 9s ease-in-out infinite; }\n  .adapt-demo:hover, .adapt-demo:focus-within { animation-play-state: paused; }\n  @keyframes adapt-demo { 0%, 22% { inline-size: 100%; } 42%, 64% { inline-size: 16rem; } 84%, 100% { inline-size: 100%; } }\n  @media (prefers-reduced-motion: reduce) { .adapt-demo { animation: none; resize: horizontal; overflow: hidden; } }\n</style>\n<div class="adapt-demo">\n  <m-button-select label="Size (adapts to its space)" name="size" value="medium" inline-size="fill" details="Buttons while the options fit, a select when they don\'t">\n    <s-option value="small">Small</s-option>\n    <s-option value="medium">Medium</s-option>\n    <s-option value="large">Large</s-option>\n    <s-option value="x-large">Extra large</s-option>\n  </m-button-select>\n</div>',
+  'range-field':
+    '<m-range-field label="Corner radius" name="radius" value="12" max="40" suffix="px" output></m-range-field>\n<m-range-field label="Overlay opacity" name="opacity" value="60" step="5" suffix="%" tone="magic" output></m-range-field>\n<m-range-field label="Columns" name="columns" value="3" min="1" max="6" marks="1,2,3,4,5,6" number-input="hidden"></m-range-field>\n<m-range-field label="Price" name="price" dual value="20,80" max="200" prefix="$" output></m-range-field>\n<m-range-field label="Gap" name="gap" value="8" max="32" step="4" marks="steps" suffix="px"\n  error="Too small a gap for this layout"></m-range-field>',
+  'time-field':
+    '<m-time-field label="Opens at" value="09:00"></m-time-field>\n<m-time-field label="Closes at" value="18:00" tone="magic" indicator></m-time-field>\n<m-time-field label="Pickup from" tone="magic" loading></m-time-field>\n<m-time-field label="Pickup until" value="17:30" tone="magic" suggested></m-time-field>\n<m-time-field label="Order cutoff" min="08:00" max="20:00" step="15" error="Pick a time"></m-time-field>',
+  field:
+    '<!-- Border: color, width and line style in one field. The swatch draws the border as it is set; click it for the color. -->\n<m-field label="Border" name="border" value="1px solid #303030" details="border: 1px solid #303030" data-demo-border>\n  <button slot="face" type="button" class="field-swatch is-border" data-color="#303030" data-color-for="border-color" aria-label="Border color: #303030"></button>\n  <input value="1" inputmode="decimal" aria-label="Border width" data-border-width />\n  <span slot="foot">px</span>\n  <m-select-trigger slot="foot" label="Style" value="solid" display-value="Solid" command-for="border-line" popup="listbox"></m-select-trigger>\n</m-field>\n<m-popover id="border-color" placement="bottom-start">\n  <s-box padding="base">\n    <s-stack gap="base">\n      <s-color-picker value="#303030"></s-color-picker>\n      <div class="field-presets" role="group" aria-label="Border colors">\n      <button type="button" class="field-preset" style="--swatch-color: #303030" data-color="#303030" aria-label="#303030"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #616161" data-color="#616161" aria-label="#616161"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #8a8a8a" data-color="#8a8a8a" aria-label="#8a8a8a"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #e51c00" data-color="#e51c00" aria-label="#e51c00"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #e8a200" data-color="#e8a200" aria-label="#e8a200"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #29845a" data-color="#29845a" aria-label="#29845a"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #005bd3" data-color="#005bd3" aria-label="#005bd3"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #8051ff" data-color="#8051ff" aria-label="#8051ff"></button>\n      </div>\n    </s-stack>\n  </s-box>\n</m-popover>\n<m-popover id="border-line" placement="bottom-end" data-demo-select>\n  <s-box padding="small-200">\n    <m-choice-list variant="list" name="border-line" label="Style" label-accessibility-visibility="exclusive">\n      <m-choice value="solid" selected><span class="field-line" style="border-block-start-style: solid"></span>Solid</m-choice>\n      <m-choice value="dashed"><span class="field-line" style="border-block-start-style: dashed"></span>Dashed</m-choice>\n      <m-choice value="dotted"><span class="field-line" style="border-block-start-style: dotted"></span>Dotted</m-choice>\n      <m-choice value="double"><span class="field-line" style="border-block-start-style: double"></span>Double</m-choice>\n      <m-choice value="none"><span class="field-line" style="border-block-start-style: none"></span>None</m-choice>\n    </m-choice-list>\n  </s-box>\n</m-popover>\n\n<!-- Text style: color, bold, italic, underline, strikethrough and letter case in one field. The text in it takes the style (its wrapper keeps the field from resetting the font and color). -->\n<m-field label="Heading style" name="heading-style" data-demo-text-style>\n  <button slot="face" type="button" class="field-swatch is-text" data-color="#303030" data-color-for="text-color" aria-label="Text color: #303030">A</button>\n  <span class="field-sample"><input value="Linen camp shirt" aria-label="Sample text" /></span>\n  <m-toolbar slot="foot" accessibility-label="Text style">\n    <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle pressed data-style="bold"></m-toolbar-button>\n    <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-style="italic"></m-toolbar-button>\n    <m-toolbar-button icon="text-underline" accessibility-label="Underline" toggle data-style="underline"></m-toolbar-button>\n    <m-toolbar-button accessibility-label="Strikethrough" toggle data-style="strike"><s>S</s></m-toolbar-button>\n  </m-toolbar>\n  <m-select-trigger slot="foot" label="Letter case" value="none" display-value="Aa" command-for="text-case" popup="listbox"></m-select-trigger>\n</m-field>\n<m-popover id="text-color" placement="bottom-start">\n  <s-box padding="base">\n    <s-stack gap="base">\n      <s-color-picker value="#303030"></s-color-picker>\n      <div class="field-presets" role="group" aria-label="Text colors">\n      <button type="button" class="field-preset" style="--swatch-color: #303030" data-color="#303030" aria-label="#303030"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #616161" data-color="#616161" aria-label="#616161"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #8a8a8a" data-color="#8a8a8a" aria-label="#8a8a8a"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #e51c00" data-color="#e51c00" aria-label="#e51c00"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #e8a200" data-color="#e8a200" aria-label="#e8a200"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #29845a" data-color="#29845a" aria-label="#29845a"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #005bd3" data-color="#005bd3" aria-label="#005bd3"></button>\n      <button type="button" class="field-preset" style="--swatch-color: #8051ff" data-color="#8051ff" aria-label="#8051ff"></button>\n      </div>\n    </s-stack>\n  </s-box>\n</m-popover>\n<m-popover id="text-case" placement="bottom-end">\n  <s-box padding="small-200">\n    <m-choice-list variant="list" name="text-case" label="Letter case" label-accessibility-visibility="exclusive">\n      <m-choice value="none" data-short="Aa" selected>As typed</m-choice>\n      <m-choice value="uppercase" data-short="AA">UPPERCASE</m-choice>\n      <m-choice value="lowercase" data-short="aa">lowercase</m-choice>\n      <m-choice value="capitalize" data-short="Ab">Title Case</m-choice>\n    </m-choice-list>\n  </s-box>\n</m-popover>\n\n<!-- Buttons in the foot. -->\n<m-field label="Discount code">\n  <input value="SPRING-24" />\n  <s-button slot="foot" variant="tertiary" icon="duplicate" accessibilityLabel="Copy code" data-demo-copy></s-button>\n  <s-button slot="foot" variant="tertiary" icon="refresh" accessibilityLabel="Generate a new code" data-demo-generate></s-button>\n</m-field>\n\n<!-- A toolbar slot over an editor. -->\n<m-field label="Notes" padding="none">\n  <m-toolbar slot="toolbar" accessibility-label="Formatting" data-demo-format>\n    <m-toolbar-group accessibility-label="Text style">\n      <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle data-command="bold"></m-toolbar-button>\n      <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-command="italic"></m-toolbar-button>\n      <m-toolbar-button icon="text-underline" accessibility-label="Underline" toggle data-command="underline"></m-toolbar-button>\n    </m-toolbar-group>\n    <m-toolbar-group accessibility-label="Lists">\n      <m-toolbar-button icon="list-bulleted" accessibility-label="Bulleted list" toggle data-command="insertUnorderedList"></m-toolbar-button>\n      <m-toolbar-button icon="list-numbered" accessibility-label="Numbered list" toggle data-command="insertOrderedList"></m-toolbar-button>\n    </m-toolbar-group>\n  </m-toolbar>\n  <div contenteditable="true" style="min-block-size: 5rem; padding: 6px 12px">Ships in a recycled mailer.</div>\n</m-field>\n\n<!-- An error that clears once there is text. -->\n<m-field label="Order note" error="Write a note for the courier" data-demo-required>\n  <input placeholder="Leave at the door" />\n</m-field>',
+  toolbar:
+    '<m-toolbar accessibility-label="Formatting" data-demo-format="toolbar-text">\n  <m-toolbar-group accessibility-label="Text style">\n    <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle data-command="bold"></m-toolbar-button>\n    <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-command="italic"></m-toolbar-button>\n    <m-toolbar-button accessibility-label="Strikethrough" toggle data-command="strikeThrough"><s>S</s></m-toolbar-button>\n    <m-toolbar-button accessibility-label="Superscript" toggle data-command="superscript">x²</m-toolbar-button>\n  </m-toolbar-group>\n  <m-toolbar-group accessibility-label="Lists">\n    <m-toolbar-button icon="list-bulleted" accessibility-label="Bulleted list" toggle data-command="insertUnorderedList"></m-toolbar-button>\n    <m-toolbar-button icon="list-numbered" accessibility-label="Numbered list" toggle data-command="insertOrderedList"></m-toolbar-button>\n  </m-toolbar-group>\n  <m-toolbar-button slot="end" icon="undo" accessibility-label="Undo" data-command="undo"></m-toolbar-button>\n  <m-toolbar-button slot="end" icon="redo" accessibility-label="Redo" data-command="redo"></m-toolbar-button>\n</m-toolbar>\n<div id="toolbar-text" class="demo-editable" contenteditable="true">Select some text, then format it. Bold, italic and the rest follow the caret.</div>',
+  'toolbar-group':
+    '<m-toolbar accessibility-label="Alignment" data-demo-format="align-text">\n  <m-toolbar-group accessibility-label="Align">\n    <m-toolbar-button icon="text-align-left" accessibility-label="Align left" toggle pressed data-command="justifyLeft"></m-toolbar-button>\n    <m-toolbar-button icon="text-align-center" accessibility-label="Align center" toggle data-command="justifyCenter"></m-toolbar-button>\n    <m-toolbar-button icon="text-align-right" accessibility-label="Align right" toggle data-command="justifyRight"></m-toolbar-button>\n  </m-toolbar-group>\n</m-toolbar>\n<div id="align-text" class="demo-editable" contenteditable="true">Click in this line, then align it.</div>',
+  'toolbar-button':
+    '<m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle pressed></m-toolbar-button>\n<m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle></m-toolbar-button>\n<m-toolbar-button accessibility-label="Heading">H1</m-toolbar-button>\n<m-toolbar-button icon="list-bulleted" accessibility-label="Lists" disclosure command-for="list-menu"></m-toolbar-button>\n<m-toolbar-button icon="image" accessibility-label="Image" disabled></m-toolbar-button>\n<m-popover id="list-menu" placement="bottom-start">\n  <s-box padding="small-200">\n    <m-choice-list variant="list" name="list-type" label="List" label-accessibility-visibility="exclusive" data-demo-close>\n      <m-choice value="bulleted" selected>Bulleted list</m-choice>\n      <m-choice value="numbered">Numbered list</m-choice>\n      <m-choice value="checklist">Checklist</m-choice>\n    </m-choice-list>\n  </s-box>\n</m-popover>',
   choice:
     '<m-choice name="rate" value="standard">Standard shipping</m-choice>\n<m-choice name="rate" value="express" tone="magic" checked>Express shipping</m-choice>\n<m-choice name="rate" value="pickup" tone="magic" loading>Local pickup</m-choice>\n<m-choice name="refund" value="original" error="Choose how to refund">Refund to the original payment</m-choice>',
   'text-field':
@@ -234,7 +315,7 @@ export const EXAMPLES = {
   'number-field':
     '<m-number-field label="Quantity" value="12"></m-number-field>\n<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>\n<m-number-field label="Stock" tone="magic" loading></m-number-field>\n<m-number-field label="Weight (kg)" value="0.4" suffix="kg" step="0.1" tone="magic" suggested></m-number-field>\n<m-number-field label="Minimum order" value="-1" error="Enter 0 or more"></m-number-field>',
   'money-field':
-    '<m-money-field label="Shipping fee" value="5.00"></m-money-field>\n<m-money-field label="Price" value="49.00" tone="magic" indicator></m-money-field>\n<m-money-field label="Compare-at price" tone="magic" loading></m-money-field>\n<m-money-field label="Cost per item" value="21.00" tone="magic" suggested></m-money-field>\n<m-money-field label="Gift card value" error="Enter an amount"></m-money-field>',
+    '<m-money-field currency-code="USD" label="Shipping fee" value="5.00"></m-money-field>\n<m-money-field currency-code="USD" label="Price" value="49.00" tone="magic" indicator></m-money-field>\n<m-money-field currency-code="USD" label="Compare-at price" tone="magic" loading></m-money-field>\n<m-money-field currency-code="USD" label="Cost per item" value="21.00" tone="magic" suggested></m-money-field>\n<m-money-field currency-code="USD" label="Gift card value" error="Enter an amount"></m-money-field>',
   'email-field':
     '<m-email-field label="Sender email" value="shop@example.com"></m-email-field>\n<m-email-field label="Support email" value="hello@example.com" tone="magic" indicator></m-email-field>\n<m-email-field label="Contact email" tone="magic" loading></m-email-field>\n<m-email-field label="Reply-to email" value="orders@example.com" tone="magic" suggested></m-email-field>\n<m-email-field label="Billing email" value="billing@" error="Enter a valid email"></m-email-field>',
   'url-field':
@@ -255,7 +336,7 @@ export const EXAMPLES = {
     '<s-box maxInlineSize="280px">\n  <m-sortable-list label="Columns">\n    <m-sortable-item value="product" locked>\n      Product\n      <s-box slot="end" padding="small-300"><s-icon type="lock"></s-icon></s-box>\n    </m-sortable-item>\n    <m-sortable-item value="status">\n      Status\n      <s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="Hide Status"><s-icon type="view"></s-icon></s-clickable>\n    </m-sortable-item>\n    <m-sortable-item value="inventory">\n      Inventory\n      <s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="Hide Inventory"><s-icon type="view"></s-icon></s-clickable>\n    </m-sortable-item>\n    <m-sortable-item value="vendor">\n      Vendor\n      <s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="Hide Vendor"><s-icon type="view"></s-icon></s-clickable>\n    </m-sortable-item>\n  </m-sortable-list>\n</s-box>',
   'sortable-item':
     '<s-box maxInlineSize="280px">\n  <m-sortable-list label="Steps">\n    <m-sortable-item value="pack">Pack the order</m-sortable-item>\n    <m-sortable-item value="label">Print the label</m-sortable-item>\n    <m-sortable-item value="ship" locked>Hand to the carrier</m-sortable-item>\n  </m-sortable-list>\n</s-box>',
-  tabs: '<s-stack gap="large">\n  <m-tabs value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="outline" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="segmented" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="underline" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n</s-stack>',
+  tabs: '<s-stack gap="large">\n  <m-tabs value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="segmented" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="outline" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n  <m-tabs variant="underline" value="all" accessibility-label="Product views">\n    <m-tab value="all">All</m-tab>\n    <m-tab value="active">Active <m-badge slot="end">12</m-badge></m-tab>\n    <m-tab value="draft">Draft</m-tab>\n    <m-tab value="archived">Archived</m-tab>\n  </m-tabs>\n</s-stack>',
   tab: '<m-tabs accessibility-label="Order views">\n  <m-tab value="all">All</m-tab>\n  <m-tab value="unfulfilled">Unfulfilled <m-badge slot="end">12</m-badge></m-tab>\n  <m-tab value="unpaid">Unpaid <m-badge slot="end">3</m-badge></m-tab>\n  <m-tab value="archived" disabled>Archived</m-tab>\n</m-tabs>',
   'tab-panel':
     '<m-card padding="none">\n  <m-tabs variant="underline" value="sync" accessibility-label="Settings">\n    <m-tab value="sync">Sync options</m-tab>\n    <m-tab value="setup">Setup guide</m-tab>\n    <m-tab value="style">Style configuration</m-tab>\n    <m-tab-panel value="sync">\n      <s-paragraph>Imports options and option values from your products. Sync again after you add new ones.</s-paragraph>\n    </m-tab-panel>\n    <m-tab-panel value="setup">\n      <s-paragraph>Three steps to show your options on the storefront.</s-paragraph>\n    </m-tab-panel>\n    <m-tab-panel value="style">\n      <s-paragraph>Colors, corner radius and spacing for the option buttons.</s-paragraph>\n    </m-tab-panel>\n  </m-tabs>\n</m-card>',
@@ -277,7 +358,7 @@ export const EXAMPLES = {
   progress:
     '<m-progress value="6" max="8" tone="magic" label="Assigning combinations" show-value\n  accessibility-label="Magic fill progress"></m-progress>',
   'tone-context':
-    '<m-card heading="Product details">\n  <s-stack gap="base">\n    <m-tone-context tone="magic">\n      <s-stack gap="base">\n        <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n        <s-query-container>\n          <s-grid gridTemplateColumns="@container (inline-size > 420px) 1fr 1fr, 1fr" gap="base">\n            <m-select label="Color" indicator>\n              <s-option value="sand" selected>Sand</s-option>\n              <s-option value="olive">Olive</s-option>\n            </m-select>\n            <m-text-field label="Material" value="100% linen" indicator></m-text-field>\n            <m-money-field label="Price" value="49.00" indicator></m-money-field>\n            <m-number-field label="Weight (g)" value="320" indicator></m-number-field>\n          </s-grid>\n        </s-query-container>\n        <m-text-area label="Description" rows="3" indicator\n          value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>\n        <m-checkbox label="Continue selling when out of stock" checked></m-checkbox>\n      </s-stack>\n    </m-tone-context>\n  </s-stack>\n</m-card>',
+    '<m-card heading="Product details">\n  <s-stack gap="base">\n    <m-tone-context tone="magic">\n      <s-stack gap="base">\n        <m-text-field label="Title" value="Linen overshirt" indicator></m-text-field>\n        <s-query-container>\n          <s-grid gridTemplateColumns="@container (inline-size > 420px) 1fr 1fr, 1fr" gap="base">\n            <m-select label="Color" indicator>\n              <s-option value="sand" selected>Sand</s-option>\n              <s-option value="olive">Olive</s-option>\n            </m-select>\n            <m-text-field label="Material" value="100% linen" indicator></m-text-field>\n            <m-money-field currency-code="USD" label="Price" value="49.00" indicator></m-money-field>\n            <m-number-field label="Weight (g)" value="320" indicator></m-number-field>\n          </s-grid>\n        </s-query-container>\n        <m-text-area label="Description" rows="3" indicator\n          value="Relaxed linen overshirt with a boxy fit and corozo buttons."></m-text-area>\n        <m-checkbox label="Continue selling when out of stock" checked></m-checkbox>\n      </s-stack>\n    </m-tone-context>\n  </s-stack>\n</m-card>',
 };
 
 const filterChip = (k, v) =>
@@ -286,6 +367,19 @@ const opts3 =
   '<s-option value="black">Black</s-option><s-option value="sand" selected>Sand</s-option>';
 
 export const PREVIEW = {
+  'button-select':
+    '<m-button-select label="Alignment" name="pv-align" value="center"><s-option value="left">Left</s-option><s-option value="center">Center</s-option><s-option value="right">Right</s-option></m-button-select>',
+  'range-field':
+    '<m-range-field label="Corner radius" name="pv-radius" value="12" max="40" suffix="px"></m-range-field>',
+  'time-field': '<m-time-field label="Opens at" name="pv-opens" value="09:00"></m-time-field>',
+  field:
+    '<m-field label="Border"><span slot="face" class="field-swatch is-border"></span><input value="303030" /><m-select-trigger slot="foot" label="Style" value="solid" display-value="Solid"></m-select-trigger></m-field>',
+  toolbar:
+    '<m-toolbar accessibility-label="Formatting"><m-toolbar-group accessibility-label="Style"><m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle pressed></m-toolbar-button><m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle></m-toolbar-button></m-toolbar-group><m-toolbar-group accessibility-label="Insert"><m-toolbar-button icon="link" accessibility-label="Link"></m-toolbar-button></m-toolbar-group></m-toolbar>',
+  'toolbar-group':
+    '<m-toolbar accessibility-label="Align"><m-toolbar-group accessibility-label="Align"><m-toolbar-button icon="text-align-left" accessibility-label="Left" toggle pressed></m-toolbar-button><m-toolbar-button icon="text-align-center" accessibility-label="Center" toggle></m-toolbar-button></m-toolbar-group></m-toolbar>',
+  'toolbar-button':
+    '<m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle pressed></m-toolbar-button>',
   'text-field':
     '<m-text-field label="Title" value="Linen overshirt" tone="magic" indicator></m-text-field>',
   'text-area':
@@ -294,7 +388,7 @@ export const PREVIEW = {
   'number-field':
     '<m-number-field label="Weight (g)" value="320" tone="magic" indicator></m-number-field>',
   'money-field':
-    '<m-money-field label="Price" value="49.00" tone="magic" indicator></m-money-field>',
+    '<m-money-field currency-code="USD" label="Price" value="49.00" tone="magic" indicator></m-money-field>',
   'email-field':
     '<m-email-field label="Email" value="hello@example.com" tone="magic" indicator></m-email-field>',
   'url-field':
@@ -343,7 +437,68 @@ export const PREVIEW = {
     '<s-stack alignItems="start"><m-choice name="preview-placement" value="page" tone="magic" checked>Product page</m-choice><m-choice name="preview-placement" value="card">Product cards</m-choice></s-stack>',
 };
 
+// Changelog lines of elements held back from a release (src/preview.ts, HELD-BACK.md). Not rendered; move them
+// into the release's sections when the elements ship.
+export const CHANGELOG_HELD_BACK = {
+  '1.0.6': [
+    '`m-field`: the box of a text field around any control, to build the inputs Polaris doesn\'t have. The default slot takes an input, a textarea, a select or any focusable element; `face` (a small visual such as a swatch, which on desktop sits as far from the edge as from the top and bottom, like the swatch of `m-color-field`; the same slot name as on `m-select` and `m-select-trigger`) and `foot` sit inside the box. `foot` takes text such as a unit, beside the value, and controls such as buttons, an `m-toolbar` or an `m-select-trigger` (drawn flat there), which stand as tall as the box; when the last one is a control it reaches the end of the box. `toolbar` puts a bar along the top for an editor. On touch screens the label sits inside the box as on `m-text-field`, and an empty input shows it on the value line instead of the placeholder; `label-placement="outside"` keeps it above. Label, details, error, tones, indicator, loading, `read-only` and `padding="none"` as on the other fields.',
+    "`m-toolbar`, `m-toolbar-group` and `m-toolbar-button`: a toolbar with one tab stop and arrow-key navigation, groups set apart by space and an `end` slot. It keeps to one row: buttons that don't fit move into a More (…) menu one at a time from the end, a group's buttons together there (`overflow=\"wrap\"` wraps instead). Buttons take an icon or text (for marks Polaris has no icon for, such as S or x²), `toggle` (a click flips `pressed`, like a checkbox; an editor sets it from its selection) for bold or italic, `disclosure` for a menu, and `command-for` to open a popover. A press doesn't take focus, so an editor keeps its caret, selection and focus ring; buttons grow to touch size on phones.",
+    'Patterns: Rich text editor and Code editor, built from `m-field` and the toolbar, with Tiptap, CodeMirror and Prettier behind them.',
+    'Playground: pages for `m-field` (Border, Text style, an editor and AI states) and the toolbar (formatting, More menu, wrap), each with its examples.',
+  ],
+};
+
 export const CHANGELOG = [
+  {
+    version: '1.0.6',
+    sections: [
+      [
+        'Added',
+        [
+          '`m-button-select`: pick one of a few options, as a row of segmented buttons while they fit and as a select when they don\'t, so a settings column never overflows. Options are `s-option` or `option` children, like `s-select`; an `icon` on an option shows only the icon, with its text as the name and tooltip. `layout` (`auto`, `buttons`, `select`) and `inline-size="fill"`, `currentLayout` and a `layoutchange` event; the buttons are a radio group (arrow keys, Home, End), and the select is the Molaris select box.',
+          '`m-range-field`: a slider with a number input beside it (a real `m-text-field`, so it focuses and resizes like every field), in the look of the admin\'s sliders: a rail of thin ticks filled up to the value and a round thumb with a focus ring that grows while it is dragged. `min`, `max`, `step`, `prefix`, `suffix`, `number-input="hidden"`, `tone`, `output` (the value above the thumb while dragging), `marks` (a tick at every step, or labelled values that can be clicked) and `dual` (a range with two thumbs and two number inputs, value "start,end"). Typed values are kept in range and snapped to the step, ↑ and ↓ step (Shift for ten steps); `valueAsNumber`, `valueStart` and `valueEnd` read it as numbers.',
+          "`m-time-field`: a time input in the look of `s-date-field`, with a picker drawn like `s-date-picker`: a grid of times with earlier and later pages (a page per half day at the default 30-minute `step`, AM and PM or the locale's own names), the picked time filled, the current time outlined and times outside `min` and `max` greyed out. Type it any way (`930`, `9:30`, `9h30`, `9pm`, `9:30 PM`); it shows in the visitor's language and the value is always `HH:mm`. A time that can't be read or is out of range fires `invalid` and puts the last value back. Tones, indicator, loading and suggestions as on the other fields.",
+          'A `face` slot on every text-like field (`m-text-field`, `m-text-area`, `m-email-field`, `m-url-field`, `m-password-field`, `m-search-field`, `m-number-field`, `m-money-field`, `m-color-field`, `m-date-field`, `m-time-field`), as on `m-select`: a small visual such as a swatch, an icon or a thumbnail, up to 20px tall, after the icon, the prefix or the color swatch and 8px before the value. First in the box, on desktop it sits as far from the start edge as from the top and bottom, like the swatch of `m-color-field`; in `m-text-area` it sits on the first line.',
+          "Patterns: the Date range picker's start and end times are `m-time-field`s, so a time can be typed or picked.",
+          '`m-sortable-list` and `m-sortable-item`: `padding` (`none`, `small`, `base`) pads each row, the handle included, like a card section, and `handle-placement="top"` lines the handle up with the row\'s first line of text, for rows that are blocks, such as an option with fields under its name. Set them on the list for every item, or on one item. Padded rows don\'t take the hover fill.',
+          '`m-sortable-item`: `accessibility-label` names the item for its handle and the announced position, for a row that holds a text field or an editor rather than its name.',
+          "`m-sortable-item`: `clickable` makes the whole row one target, as `s-clickable`: the hover and pressed fills, and a click anywhere but the handle, the end slot and controls inside it (or Enter and Space on its label, a button after the handle) fires `activate`. The hover fill follows pointer moves, so a row that turns clickable under a still pointer, such as an editor closed with its own Done button, doesn't look hovered.",
+          '`m-sortable-list`: `gap` takes the Polaris spacing scale, as `s-stack` does, such as `small-200` for rows of text fields.',
+          'Playground: pages for `m-button-select`, `m-range-field` and `m-time-field`, each with its examples.',
+          'Playground: an Option editor example for `m-sortable-list`, and controls for `padding`, `handle-placement`, `gap` and `clickable`. Options sit in an `m-card` with an `s-divider` between them; a click anywhere on one opens its editor, with its own sortable list of values.',
+        ],
+      ],
+      [
+        'Changed',
+        [
+          "`m-date-field`: the keys work as in `s-date-field`: ←/→ select year, month or day, and ↑/↓ step the selected part by one and keep it selected, with the calendar following and dates that aren't allowed skipped. A month step keeps the day inside the month (Jan 31 → Feb 28). PageUp/PageDown step a month, with Shift a year. Leaving with a date the keys moved fires `change`.",
+          '`m-date-field`, `m-time-field` and `m-color-field`: a whole value pasted in (Ctrl+A, Ctrl+V) is taken as it is and closes the picker; `m-date-field` also reads 2026/03/05 as 2026-03-05.',
+          '`m-color-field`: a click in the input opens the color picker, as in the date and time fields; ArrowDown opens it too, Enter commits what was typed and closes, Escape closes, and leaving the field closes it.',
+          "Children of `m-sortable-list` that aren't items, such as an `s-divider` between rows, keep their places: a drag, the keys and `values` only swap the items around them. Before, a move pushed them to the end.",
+          "A dragged `m-sortable-item` without `padding` lifts on a surface a step larger than the row, so a text field or button in it keeps clear of the surface's edges; the row itself doesn't move or grow.",
+          "`m-sortable-list`: the dragged row follows the pointer freely, also past the ends of the list, and a row makes way once the dragged row's leading edge covers half of the shorter of the two. Rows of the same height swap at the middle as before, and a tall row, such as a block of fields, now passes a short one instead of getting stuck.",
+        ],
+      ],
+      [
+        'Fixed',
+        [
+          '`m-date-field`: the first click in the field opens the calendar (it sometimes took two), and opening keeps a suggested value: the calendar reported the value the field had just given it as a pick, which accepted the suggestion and closed the calendar again. The same report no longer accepts a suggestion in `m-color-field`.',
+          'The warning "Another Molaris (vundefined) is already loaded" no longer shows on every page that loads the script build: it only appears when another copy of Molaris with a different version really is loaded.',
+          "`m-checkbox` and `m-choice` are drawn with Polaris' own choice shadows, as `s-checkbox` and `s-choice`: in admin-next a 1px ring outside the 14px box with a soft drop shadow and a 1px margin, 16px once checked, and the checked, error and disabled shadows. They no longer look smaller than the Polaris controls at rest. A toned box keeps the same ring in the tone's border color. The radio's center shrinks while pressed, and a disabled checked radio is a plain gray dot, as in `s-choice`.",
+          '`m-progress` with `tone="magic"` (or a registered tone) keeps the same gray track as every other tone; only the bar takes the tone.',
+          'Fields with `tone="magic"` no longer color their prefix icon; no tone does, as with the other tones.',
+          '`m-select` and `m-select-trigger`: on desktop a `face` (with no icon before it) sits as far from the start edge as from the top and bottom, like the swatch of `m-color-field`.',
+          '`m-badge tone="magic" color="strong"` takes Polaris\' AI accent pair (`color-bg-ai-accent` and `color-text-ai-on-accent`), as the Polaris tones take their accent pair.',
+          'No more Polaris console warnings from Molaris\' own Polaris elements: `m-banner`, `m-badge` and `m-clickable-chip` set their icon\'s `type` before they connect it ("Icon component rendered with no type"), and `m-choice-list variant="auto"` connects its `s-choice-list` once its label, name and choices are set ("ChoiceList should have a name" and "should have a label").',
+          '`m-choice-list variant="auto"` hides its label with `label-accessibility-visibility="exclusive"`, as `s-choice-list`, and an `m-choice`\'s `accessibility-label` reaches its choice: both are now passed to Polaris under the names it reads.',
+          'Shared field attributes behave as in Polaris: `icon`, `prefix` and `suffix` show only on the fields that have them (`m-text-field` and `m-number-field` as in Polaris, and `m-url-field`), so `m-text-area`, `m-email-field`, `m-password-field`, `m-search-field` and `m-money-field` ignore them as their Polaris twins do. The `max-length` character counter shows only in `m-text-field` and `m-text-area`, as in Polaris.',
+          '`m-checkbox required` shows no asterisk after its label, as `s-checkbox`; the checkbox is still required.',
+          '`m-money-field`: `currency-code="auto"` also reads Polaris\' own currency (the one App Bridge sets in the admin), and with no currency at all it shows no symbol, as `s-money-field`, instead of `$`. The symbol is the one Polaris shows, such as `CA$` for Canadian dollars in English.',
+          "`m-number-field`: a value that isn't a number reads and shows as empty, as in `s-number-field`.",
+        ],
+      ],
+    ],
+  },
   {
     version: '1.0.5',
     sections: [
@@ -574,3 +729,25 @@ export const CHANGELOG = [
     ],
   },
 ];
+
+// ---------------------------------------------------------------------------------------------------------
+// Held back from the release (src/preview.ts): their entries stay above, but every page, the playground
+// catalog, the search index and the llms files leave them out. Empty the list when they ship.
+// ---------------------------------------------------------------------------------------------------------
+export const HELD_BACK = ['field', 'toolbar', 'toolbar-group', 'toolbar-button'];
+(function applyHeldBack() {
+  const held = new Set(HELD_BACK);
+  const tags = new Set(HELD_BACK.map((n) => `m-${n}`));
+  for (const g of GROUPS) {
+    const kept = g[1].filter((n) => !held.has(n));
+    g[1].splice(0, g[1].length, ...kept);
+  }
+  for (let i = PATTERNS.length - 1; i >= 0; i--) {
+    if ((PATTERNS[i].uses || []).some((t) => tags.has(t))) PATTERNS.splice(i, 1);
+  }
+  for (const n of HELD_BACK) {
+    delete ABOUT[n];
+    delete EXAMPLES[n];
+    delete PREVIEW[n];
+  }
+})();

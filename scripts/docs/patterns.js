@@ -72,16 +72,10 @@ const DEMOS = {
           <s-icon type="arrow-right" tone="neutral"></s-icon>
           <m-text-field label="End date" labelaccessibilityvisibility="exclusive" autocomplete="off" data-drp-date></m-text-field>
           <s-press-button icon="clock" accessibilitylabel="Set times" data-drp-time-toggle></s-press-button>
-          <s-box display="none" data-drp-times><m-select-trigger id="drp-start-time" label="Start time" label-accessibility-visibility="exclusive" icon="clock" commandfor="drp-start-time-menu" popup="listbox" data-drp-time></m-select-trigger></s-box>
+          <s-box display="none" data-drp-times><m-time-field label="Start time" label-accessibility-visibility="exclusive" name="start-time" data-drp-time></m-time-field></s-box>
           <s-box display="none" data-drp-times><s-icon type="arrow-right" tone="neutral"></s-icon></s-box>
-          <s-box display="none" data-drp-times><m-select-trigger id="drp-end-time" label="End time" label-accessibility-visibility="exclusive" icon="clock" commandfor="drp-end-time-menu" popup="listbox" data-drp-time></m-select-trigger></s-box>
+          <s-box display="none" data-drp-times><m-time-field label="End time" label-accessibility-visibility="exclusive" name="end-time" data-drp-time></m-time-field></s-box>
         </s-grid>
-        <m-popover id="drp-start-time-menu" anchor="drp-start-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
-          <m-choice-list variant="list" name="start-time" label="Start time" label-accessibility-visibility="exclusive"></m-choice-list>
-        </m-popover>
-        <m-popover id="drp-end-time-menu" anchor="drp-end-time" inline-size="anchor" max-block-size="240px" data-drp-time-menu>
-          <m-choice-list variant="list" name="end-time" label="End time" label-accessibility-visibility="exclusive"></m-choice-list>
-        </m-popover>
         <s-date-picker type="range" visiblemonths="2"></s-date-picker>
         <s-box paddingBlockStart="small" borderWidth="base none none none" borderColor="base">
           <s-stack direction="inline" justifyContent="end" gap="small-200">
@@ -189,7 +183,7 @@ const DEMOS = {
       <m-text-field label="Title" placeholder="Short sleeve t-shirt" data-suggestion="Linen overshirt, relaxed fit"></m-text-field>
       <m-text-area label="Description" rows="3" data-suggestion="A breathable overshirt in washed linen, cut loose to layer over a tee. Chest pocket, horn buttons."></m-text-area>
       <s-grid gridTemplateColumns="repeat(auto-fit, minmax(140px, 1fr))" gap="base">
-        <m-money-field label="Price" placeholder="0.00" data-suggestion="68.00"></m-money-field>
+        <m-money-field currency-code="USD" label="Price" placeholder="0.00" data-suggestion="68.00"></m-money-field>
         <m-number-field label="Weight" suffix="kg" placeholder="0.0" step="0.1" data-suggestion="0.4"></m-number-field>
       </s-grid>
       <m-text-field label="Product type" placeholder="Shirts" data-suggestion="Shirts"></m-text-field>
@@ -369,6 +363,148 @@ const DEMOS = {
   </m-card>
 </s-stack>`,
   ],
+  'rich-text-editor': [
+    `<s-stack gap="base" maxInlineSize="640px" data-pattern="rich-text-editor">
+  <m-field label="Description" name="description" padding="none" details="27 words">
+    <m-toolbar slot="toolbar" accessibility-label="Formatting">
+      <m-toolbar-group accessibility-label="Text format">
+        <m-toolbar-button class="rte-format" disclosure data-rte-menu="format">Paragraph</m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Text style">
+        <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle data-rte="bold"></m-toolbar-button>
+        <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-rte="italic"></m-toolbar-button>
+        <m-toolbar-button icon="text-underline" accessibility-label="Underline" toggle data-rte="underline"></m-toolbar-button>
+        <m-toolbar-button icon="text-color" accessibility-label="Text color" disclosure data-rte-menu="color"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Alignment">
+        <m-toolbar-button icon="text-align-left" accessibility-label="Alignment" disclosure data-rte-menu="align"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Insert">
+        <m-toolbar-button icon="link" accessibility-label="Link" toggle data-rte="link"></m-toolbar-button>
+        <m-toolbar-button icon="list-bulleted" accessibility-label="Bulleted list" toggle data-rte="bullet"></m-toolbar-button>
+        <m-toolbar-button icon="list-numbered" accessibility-label="Numbered list" toggle data-rte="ordered"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Clear">
+        <m-toolbar-button icon="eraser" accessibility-label="Clear formatting" data-rte="clear"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-button slot="end" icon="code" accessibility-label="Show HTML" toggle data-rte-html></m-toolbar-button>
+    </m-toolbar>
+    <div class="rte-content" data-rte-surface>
+      <h2>Linen camp shirt</h2>
+      <p>Cut from <strong>washed European linen</strong> that softens with every wear, with a relaxed fit and a <em>camp collar</em>.</p>
+      <ul><li>100% linen</li><li>Coconut shell buttons</li></ul>
+      <p>Read the <a href="#">care guide</a> before the first wash.</p>
+    </div>
+    <textarea class="rte-html" aria-label="HTML" spellcheck="false" hidden data-rte-source></textarea>
+  </m-field>
+  <m-popover data-rte-pop="format" placement="bottom-start">
+    <s-box padding="small-200">
+      <m-choice-list variant="list" name="rte-format" label="Text format" label-accessibility-visibility="exclusive">
+        <m-choice value="paragraph" selected>Paragraph</m-choice>
+        <m-choice value="h2"><span class="rte-opt-h2">Heading 2</span></m-choice>
+        <m-choice value="h3"><span class="rte-opt-h3">Heading 3</span></m-choice>
+        <m-choice value="h4"><span class="rte-opt-h4">Heading 4</span></m-choice>
+        <m-choice value="quote"><span class="rte-opt-quote">Quote</span></m-choice>
+        <m-choice value="code"><span class="rte-opt-code">Code block</span></m-choice>
+      </m-choice-list>
+    </s-box>
+  </m-popover>
+  <m-popover data-rte-pop="color" placement="bottom-start">
+    <s-box padding="small-300">
+      <s-stack gap="small-200">
+        <div class="rte-swatches" role="group" aria-label="Text color">
+          <button type="button" class="rte-swatch" style="--rte-color: #303030" data-rte-color="#303030" aria-label="Default"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #616161" data-rte-color="#616161" aria-label="Gray"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #e51c00" data-rte-color="#e51c00" aria-label="Red"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #b98900" data-rte-color="#b98900" aria-label="Amber"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #29845a" data-rte-color="#29845a" aria-label="Green"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #005bd3" data-rte-color="#005bd3" aria-label="Blue"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #8051ff" data-rte-color="#8051ff" aria-label="Purple"></button>
+          <button type="button" class="rte-swatch" style="--rte-color: #c4007f" data-rte-color="#c4007f" aria-label="Pink"></button>
+        </div>
+      </s-stack>
+    </s-box>
+  </m-popover>
+  <m-popover data-rte-pop="align" placement="bottom-start">
+    <s-box padding="small-200">
+      <m-toolbar accessibility-label="Alignment" overflow="wrap">
+        <m-toolbar-button icon="text-align-left" accessibility-label="Align left" toggle data-rte-align="left"></m-toolbar-button>
+        <m-toolbar-button icon="text-align-center" accessibility-label="Align center" toggle data-rte-align="center"></m-toolbar-button>
+        <m-toolbar-button icon="text-align-right" accessibility-label="Align right" toggle data-rte-align="right"></m-toolbar-button>
+      </m-toolbar>
+    </s-box>
+  </m-popover>
+  <m-popover data-rte-link placement="bottom-start">
+    <s-box padding="base" maxInlineSize="320px">
+      <s-stack gap="small-200">
+        <m-text-field label="Link" placeholder="https://" data-rte-href></m-text-field>
+        <s-stack direction="inline" gap="small-200" justifyContent="end">
+          <s-button variant="tertiary" data-rte-unlink>Remove</s-button>
+          <s-button variant="primary" data-rte-apply>Apply</s-button>
+        </s-stack>
+      </s-stack>
+    </s-box>
+  </m-popover>
+</s-stack>`,
+  ],
+  'code-editor': [
+    `<s-stack gap="base" maxInlineSize="760px" data-pattern="code-editor">
+  <m-field label="Custom code" name="custom-code" padding="none" details="Ln 1, Col 1 · 7 lines · CSS">
+    <m-toolbar slot="toolbar" accessibility-label="Code">
+      <m-toolbar-group accessibility-label="Language">
+        <m-toolbar-button class="code-lang" disclosure data-code-menu="lang">CSS</m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Edit">
+        <m-toolbar-button icon="wand" accessibility-label="Format code (Shift+Alt+F)" data-code="format"></m-toolbar-button>
+        <m-toolbar-button icon="search" accessibility-label="Find and replace (Ctrl/⌘+F)" data-code="search"></m-toolbar-button>
+        <m-toolbar-button toggle data-code="wrap" accessibility-label="Wrap lines (Alt+Z)">Wrap</m-toolbar-button>
+        <m-toolbar-button icon="duplicate" accessibility-label="Copy code" data-code="copy"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-group accessibility-label="Help">
+        <m-toolbar-button icon="keyboard" accessibility-label="Keyboard shortcuts" data-code-menu="keys"></m-toolbar-button>
+      </m-toolbar-group>
+      <m-toolbar-button slot="end" icon="moon" accessibility-label="Dark theme" toggle data-code="theme"></m-toolbar-button>
+      <m-toolbar-button slot="end" icon="maximize" accessibility-label="Full screen (Ctrl/⌘+Shift+Enter)" toggle data-code="full"></m-toolbar-button>
+    </m-toolbar>
+    <div class="code-surface" data-code-surface><pre class="code-fallback">.product-card {
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.product-card:hover {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}</pre></div>
+  </m-field>
+  <m-popover data-code-pop="lang" placement="bottom-start">
+    <s-box padding="small-200">
+      <m-choice-list variant="list" name="code-language" label="Language" label-accessibility-visibility="exclusive">
+        <m-choice value="css" selected>CSS</m-choice>
+        <m-choice value="javascript">JavaScript</m-choice>
+        <m-choice value="json">JSON</m-choice>
+        <m-choice value="html">HTML</m-choice>
+      </m-choice-list>
+    </s-box>
+  </m-popover>
+  <m-popover data-code-pop="keys" placement="bottom-end">
+    <s-box padding="base" maxInlineSize="320px">
+      <s-stack gap="small-200">
+        <s-text type="strong">Keyboard shortcuts</s-text>
+        <dl class="code-keys">
+          <dt>Format</dt><dd><kbd>Shift</kbd> <kbd>Alt</kbd> <kbd>F</kbd></dd>
+          <dt>Find and replace</dt><dd><kbd>Ctrl/⌘</kbd> <kbd>F</kbd></dd>
+          <dt>Go to line</dt><dd><kbd>Ctrl/⌘</kbd> <kbd>Alt</kbd> <kbd>G</kbd></dd>
+          <dt>Comment line</dt><dd><kbd>Ctrl/⌘</kbd> <kbd>/</kbd></dd>
+          <dt>Move line</dt><dd><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>
+          <dt>Select next match</dt><dd><kbd>Ctrl/⌘</kbd> <kbd>D</kbd></dd>
+          <dt>Wrap lines</dt><dd><kbd>Alt</kbd> <kbd>Z</kbd></dd>
+          <dt>Full screen</dt><dd><kbd>Ctrl/⌘</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dd>
+          <dt>Leave the editor</dt><dd><kbd>Esc</kbd> then <kbd>Tab</kbd></dd>
+        </dl>
+      </s-stack>
+    </s-box>
+  </m-popover>
+</s-stack>`,
+  ],
 };
 
 /** How each pattern behaves, for the list under its demo. */
@@ -384,13 +520,13 @@ const BEHAVIOR = {
     'Presets fill both dates and move the calendar to them. Picking days or typing dates switches the preset to Custom.',
     'One click on the calendar picks a single day: the end date matches the start until a second click sets it.',
     "Dates and times use the calendar's locale. Typed dates follow its order, such as <code>12/1/2026</code> or <code>1/12/2026</code>; an unreadable date shows an error.",
-    'The clock button shows start and end times. Each is an <code>m-select-trigger</code> that opens a list of half hours scrolled to its time, so there is nothing to type.',
+    'The clock button shows start and end times. Each is an <code>m-time-field</code>: type a time such as <code>9:30</code> or <code>9pm</code>, or pick one from its grid of half hours.',
     'Apply is on whenever the range is valid. Cancel, <kbd>Esc</kbd> or a click outside drop the draft.',
     'Under 640px the presets become a select and the calendar shows one month.',
   ],
   'index-table': [
     'The view button filters by status. Search matches titles and vendors as you type.',
-    'Filters work as on the Concepts page: pick a filter, then values and a condition; chips reopen either part, and × or <kbd>Backspace</kbd> removes them. The index filters code is shared, so the JavaScript tab starts with it.',
+    'Filters work as on the Concepts page: pick a filter, then values and a condition; chips reopen either part, and × (shown on hover) or <kbd>Backspace</kbd> removes them. The index filters code is shared, so the JavaScript tab starts with it.',
     "The row under the table pages through the products and shows the range on screen and the total, such as 1 - 5 of 12. It is plain s-button and m-text, because s-table's own paging has no place for a label.",
     'The columns button sets the sort and order, shows or hides columns, and reorders them in an <code>m-sortable-list</code>: drag a handle with a mouse or a finger, or press <kbd>↑</kbd> <kbd>↓</kbd> on it. Product is a locked item, so it stays first.',
     'Selecting rows swaps the toolbar for bulk actions. In a narrow table they collapse into an Actions menu. Deleting asks first.',
@@ -412,6 +548,20 @@ const BEHAVIOR = {
     'An FAQ: each question is an <code>m-collapsible</code>, a heading row that opens its answer below it, split by <code>s-divider</code> in an <code>m-card padding="none"</code>. Screen readers hear each row as a button that is expanded or collapsed.',
     'Collapsibles with the same <code>name</code> open one at a time, like <code>&lt;details name&gt;</code>. The switch above removes the name so several can stay open.',
     'Answers are plain text: an <code>s-paragraph</code>, or a short <code>s-unordered-list</code> when a list reads better. No CSS: the row, its hover and the space above the answer come with the element.',
+  ],
+  'rich-text-editor': [
+    'An <code>m-field padding="none"</code> holds the editor, with an <code>m-toolbar</code> in its <code>toolbar</code> slot, laid out like the admin\'s description editor: text format, text style and color, alignment, insert, clear formatting, and Show HTML at the end. The editor is <a href="https://tiptap.dev">Tiptap</a> (ProseMirror), loaded from esm.sh; until it loads, the surface shows the same HTML, so nothing jumps.',
+    "The toolbar keeps to one row. When it runs out of room, buttons move into its More (…) menu one at a time from the end (a group's buttons stay together there), so a phone keeps as many in the row as fit. On phones the buttons grow to a touch size.",
+    'The text format button names the block the cursor is in (Paragraph, Heading, Quote, Code block) and opens a list drawn in each style. In a narrow field it shrinks to an icon, so bold, italic, underline and color stay on the row. Color and alignment open their own popovers; a menu opened from inside More opens from the More button.',
+    'Style buttons are pressed while the selection has that format. Link opens an <code>m-text-field</code> in a popover: Apply or <kbd>Enter</kbd> sets it, Remove or an empty URL takes it off. Clear formatting removes marks and turns the block back into a paragraph.',
+    "Show HTML swaps the editor for a textarea with its HTML; edits there come back when you switch again. Shortcuts come with the editor: Ctrl/⌘+B, I, U, Z, # for a heading, - or 1. for a list, &gt; for a quote. The details line counts the words, and the field's <code>value</code> holds the HTML.",
+  ],
+  'code-editor': [
+    'An <code>m-field padding="none"</code> around <a href="https://codemirror.net">CodeMirror 6</a>, loaded from esm.sh, in light and dark themes made from Polaris colors. The field draws the box, the focus ring and the error; the toolbar is an <code>m-toolbar</code> that keeps to one row and moves what doesn\'t fit into More.',
+    'The language button opens a list (CSS, JavaScript, JSON, HTML); each language keeps its own text and undo history. Format runs <a href="https://prettier.io">Prettier</a>, loaded the first time it\'s used. Search opens find and replace, Wrap wraps long lines, Copy copies the code.',
+    'The keyboard button lists the shortcuts (it is the first to move into More on a phone). At the end, the moon switches to the dark theme (the choice is remembered), and Full screen fills the window with the editor (<kbd>Esc</kbd> or the button brings it back).',
+    "A minimap on the right draws every line and the part on screen; click or drag it to scroll. It hides on phones, where the editor needs the width. The details line shows the cursor's line and column, the line count and the language.",
+    "JSON is checked as you type: a parse error shows as the field's <code>error</code> with its line. Tab and Shift+Tab indent, brackets close themselves, and <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor, so Tab doesn't trap keyboard users. The field's <code>value</code> holds the code.",
   ],
 };
 

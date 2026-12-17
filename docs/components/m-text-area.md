@@ -50,7 +50,7 @@ Multiline text field.
 
 ## Slots
 
-_None_
+- `face`: A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.
 
 ## Behavior
 

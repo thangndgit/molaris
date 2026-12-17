@@ -67,3 +67,249 @@
   }
 }
 /* #endregion */
+
+/* #region rich-text-editor */
+/* The text inside the editor, in the admin's type scale. The field draws the box; Tiptap renders into
+   .rte-content (the surface shows the same HTML before it loads). */
+[data-pattern='rich-text-editor'] .rte-content {
+  min-block-size: 8rem;
+  padding: 8px 12px;
+  outline: none;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+[data-pattern='rich-text-editor'] .rte-content > :first-child {
+  margin-block-start: 0;
+}
+[data-pattern='rich-text-editor'] .rte-content > :last-child {
+  margin-block-end: 0;
+}
+[data-pattern='rich-text-editor'] .rte-content p {
+  margin: 0 0 0.5rem;
+}
+[data-pattern='rich-text-editor'] .rte-content h2 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+}
+[data-pattern='rich-text-editor'] .rte-content h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+[data-pattern='rich-text-editor'] .rte-content :is(ul, ol) {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 1.25rem;
+}
+[data-pattern='rich-text-editor'] .rte-content li p {
+  margin: 0;
+}
+[data-pattern='rich-text-editor'] .rte-content blockquote {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid #e3e3e3;
+  color: #616161;
+}
+[data-pattern='rich-text-editor'] .rte-content pre {
+  margin: 0 0 0.5rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f7f7f7;
+  font:
+    0.75rem/1.25rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+}
+[data-pattern='rich-text-editor'] .rte-content a {
+  color: #005bd3;
+  text-decoration: underline;
+}
+/* Tiptap's placeholder: the first empty paragraph shows data-placeholder. */
+[data-pattern='rich-text-editor'] .rte-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  block-size: 0;
+  color: #8a8a8a;
+  pointer-events: none;
+}
+/* The text format button keeps one width as its name changes, so the row doesn't shift. */
+[data-pattern='rich-text-editor'] .rte-format {
+  min-inline-size: 7.25rem;
+}
+[data-pattern='rich-text-editor'] .rte-format::part(button) {
+  inline-size: 100%;
+  justify-content: space-between;
+}
+[data-pattern='rich-text-editor'] .rte-format.is-compact {
+  min-inline-size: 0;
+}
+[data-pattern='rich-text-editor'] .rte-format.is-compact::part(label) {
+  display: none;
+}
+/* Show HTML: the textarea takes the editor's place; m-field draws the box. */
+[data-pattern='rich-text-editor'] .rte-html {
+  min-block-size: 10rem;
+  padding: 8px 12px !important;
+  font:
+    0.75rem/1.25rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace !important;
+  white-space: pre !important;
+  overflow: auto;
+}
+[data-pattern='rich-text-editor'] .rte-content [style*='text-align'] {
+  display: block;
+}
+/* The text format list draws each option in its style. */
+.rte-opt-h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.rte-opt-h3 {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.rte-opt-h4 {
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.rte-opt-quote {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid #e3e3e3;
+  color: #616161;
+}
+.rte-opt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+.rte-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1.75rem);
+  gap: 0.375rem;
+}
+.rte-swatch {
+  all: unset;
+  box-sizing: border-box;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 0.375rem;
+  background: var(--rte-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+.rte-swatch[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 0 0 2px #fff,
+    0 0 0 4px #303030;
+}
+.rte-swatch:focus-visible {
+  outline: 2px solid #005bd3;
+  outline-offset: 2px;
+}
+/* #endregion */
+
+/* #region code-editor */
+/* The surface holds the editor (its own look is the theme in the JavaScript tab) and the minimap; the
+   fallback is the text before CodeMirror loads, at the same size, so nothing jumps. */
+[data-pattern='code-editor'] .code-surface {
+  display: flex;
+  min-block-size: 12rem;
+}
+[data-pattern='code-editor'] .code-surface[data-theme='dark'] {
+  background: #1a1a1a;
+}
+[data-pattern='code-editor'] .code-host {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+[data-pattern='code-editor'] .code-minimap {
+  flex: 0 0 4.5rem;
+  inline-size: 4.5rem;
+  border-inline-start: 1px solid #ebebeb;
+  cursor: pointer;
+  touch-action: none;
+}
+[data-pattern='code-editor'] .code-surface[data-theme='dark'] .code-minimap {
+  border-color: #303030;
+}
+@media (max-width: 640px) {
+  [data-pattern='code-editor'] .code-minimap {
+    display: none;
+  }
+}
+[data-pattern='code-editor'] .code-fallback {
+  margin: 0;
+  flex: 1;
+  min-block-size: 12rem;
+  padding: 8px 12px 8px 3.25rem;
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+}
+[data-pattern='code-editor'] .code-lang {
+  min-inline-size: 6.5rem;
+}
+[data-pattern='code-editor'] .code-lang::part(button) {
+  inline-size: 100%;
+  justify-content: space-between;
+}
+/* Phones: the language button is as wide as its name, so the row keeps room for the edit buttons. */
+@media (max-width: 47.99rem) {
+  [data-pattern='code-editor'] .code-lang {
+    min-inline-size: 0;
+  }
+}
+/* Full screen: the field covers the window; the surface takes the height the label, toolbar and details leave. */
+[data-pattern='code-editor'][data-full] > m-field {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  padding: 16px;
+  background: #f1f1f1;
+}
+[data-pattern='code-editor'][data-full] .code-surface {
+  block-size: calc(100dvh - 9.5rem);
+}
+html.code-full-open {
+  overflow: hidden;
+}
+.code-keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.code-keys dt {
+  color: #616161;
+}
+.code-keys dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.code-keys kbd {
+  display: inline-block;
+  min-inline-size: 1.25rem;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f1f1f1;
+  box-shadow: inset 0 -1px 0 #d4d4d4;
+  font:
+    0.75rem/1.25rem Inter,
+    sans-serif;
+  text-align: center;
+}
+/* #endregion */

@@ -1,5 +1,46 @@
 # @matitmui/molaris
 
+## 1.0.6
+
+### Added
+
+- `m-button-select`: pick one of a few options, as a row of segmented buttons while they fit and as a select when they don't, so a settings column never overflows. Options are `s-option` or `option` children, like `s-select`; an `icon` on an option shows only the icon, with its text as the name and tooltip. `layout` (`auto`, `buttons`, `select`) and `inline-size="fill"`, `currentLayout` and a `layoutchange` event; the buttons are a radio group (arrow keys, Home, End), and the select is the Molaris select box.
+- `m-range-field`: a slider with a number input beside it (a real `m-text-field`, so it focuses and resizes like every field), in the look of the admin's sliders: a rail of thin ticks filled up to the value and a round thumb with a focus ring that grows while it is dragged. `min`, `max`, `step`, `prefix`, `suffix`, `number-input="hidden"`, `tone`, `output` (the value above the thumb while dragging), `marks` (a tick at every step, or labelled values that can be clicked) and `dual` (a range with two thumbs and two number inputs, value "start,end"). Typed values are kept in range and snapped to the step, ↑ and ↓ step (Shift for ten steps); `valueAsNumber`, `valueStart` and `valueEnd` read it as numbers.
+- `m-time-field`: a time input in the look of `s-date-field`, with a picker drawn like `s-date-picker`: a grid of times with earlier and later pages (a page per half day at the default 30-minute `step`, AM and PM or the locale's own names), the picked time filled, the current time outlined and times outside `min` and `max` greyed out. Type it any way (`930`, `9:30`, `9h30`, `9pm`, `9:30 PM`); it shows in the visitor's language and the value is always `HH:mm`. A time that can't be read or is out of range fires `invalid` and puts the last value back. Tones, indicator, loading and suggestions as on the other fields.
+- A `face` slot on every text-like field (`m-text-field`, `m-text-area`, `m-email-field`, `m-url-field`, `m-password-field`, `m-search-field`, `m-number-field`, `m-money-field`, `m-color-field`, `m-date-field`, `m-time-field`), as on `m-select`: a small visual such as a swatch, an icon or a thumbnail, up to 20px tall, after the icon, the prefix or the color swatch and 8px before the value. First in the box, on desktop it sits as far from the start edge as from the top and bottom, like the swatch of `m-color-field`; in `m-text-area` it sits on the first line.
+- Patterns: the Date range picker's start and end times are `m-time-field`s, so a time can be typed or picked.
+- `m-sortable-list` and `m-sortable-item`: `padding` (`none`, `small`, `base`) pads each row, the handle included, like a card section, and `handle-placement="top"` lines the handle up with the row's first line of text, for rows that are blocks, such as an option with fields under its name. Set them on the list for every item, or on one item. Padded rows don't take the hover fill.
+- `m-sortable-item`: `accessibility-label` names the item for its handle and the announced position, for a row that holds a text field or an editor rather than its name.
+- `m-sortable-item`: `clickable` makes the whole row one target, as `s-clickable`: the hover and pressed fills, and a click anywhere but the handle, the end slot and controls inside it (or Enter and Space on its label, a button after the handle) fires `activate`. The hover fill follows pointer moves, so a row that turns clickable under a still pointer, such as an editor closed with its own Done button, doesn't look hovered.
+- `m-sortable-list`: `gap` takes the Polaris spacing scale, as `s-stack` does, such as `small-200` for rows of text fields.
+- Playground: pages for `m-button-select`, `m-range-field` and `m-time-field`, each with its examples.
+- Playground: an Option editor example for `m-sortable-list`, and controls for `padding`, `handle-placement`, `gap` and `clickable`. Options sit in an `m-card` with an `s-divider` between them; a click anywhere on one opens its editor, with its own sortable list of values.
+
+### Changed
+
+- `m-date-field`: the keys work as in `s-date-field`: ←/→ select year, month or day, and ↑/↓ step the selected part by one and keep it selected, with the calendar following and dates that aren't allowed skipped. A month step keeps the day inside the month (Jan 31 → Feb 28). PageUp/PageDown step a month, with Shift a year. Leaving with a date the keys moved fires `change`.
+- `m-date-field`, `m-time-field` and `m-color-field`: a whole value pasted in (Ctrl+A, Ctrl+V) is taken as it is and closes the picker; `m-date-field` also reads 2026/03/05 as 2026-03-05.
+- `m-color-field`: a click in the input opens the color picker, as in the date and time fields; ArrowDown opens it too, Enter commits what was typed and closes, Escape closes, and leaving the field closes it.
+- Children of `m-sortable-list` that aren't items, such as an `s-divider` between rows, keep their places: a drag, the keys and `values` only swap the items around them. Before, a move pushed them to the end.
+- A dragged `m-sortable-item` without `padding` lifts on a surface a step larger than the row, so a text field or button in it keeps clear of the surface's edges; the row itself doesn't move or grow.
+- `m-sortable-list`: the dragged row follows the pointer freely, also past the ends of the list, and a row makes way once the dragged row's leading edge covers half of the shorter of the two. Rows of the same height swap at the middle as before, and a tall row, such as a block of fields, now passes a short one instead of getting stuck.
+
+### Fixed
+
+- `m-date-field`: the first click in the field opens the calendar (it sometimes took two), and opening keeps a suggested value: the calendar reported the value the field had just given it as a pick, which accepted the suggestion and closed the calendar again. The same report no longer accepts a suggestion in `m-color-field`.
+- The warning "Another Molaris (vundefined) is already loaded" no longer shows on every page that loads the script build: it only appears when another copy of Molaris with a different version really is loaded.
+- `m-checkbox` and `m-choice` are drawn with Polaris' own choice shadows, as `s-checkbox` and `s-choice`: in admin-next a 1px ring outside the 14px box with a soft drop shadow and a 1px margin, 16px once checked, and the checked, error and disabled shadows. They no longer look smaller than the Polaris controls at rest. A toned box keeps the same ring in the tone's border color. The radio's center shrinks while pressed, and a disabled checked radio is a plain gray dot, as in `s-choice`.
+- `m-progress` with `tone="magic"` (or a registered tone) keeps the same gray track as every other tone; only the bar takes the tone.
+- Fields with `tone="magic"` no longer color their prefix icon; no tone does, as with the other tones.
+- `m-select` and `m-select-trigger`: on desktop a `face` (with no icon before it) sits as far from the start edge as from the top and bottom, like the swatch of `m-color-field`.
+- `m-badge tone="magic" color="strong"` takes Polaris' AI accent pair (`color-bg-ai-accent` and `color-text-ai-on-accent`), as the Polaris tones take their accent pair.
+- No more Polaris console warnings from Molaris' own Polaris elements: `m-banner`, `m-badge` and `m-clickable-chip` set their icon's `type` before they connect it ("Icon component rendered with no type"), and `m-choice-list variant="auto"` connects its `s-choice-list` once its label, name and choices are set ("ChoiceList should have a name" and "should have a label").
+- `m-choice-list variant="auto"` hides its label with `label-accessibility-visibility="exclusive"`, as `s-choice-list`, and an `m-choice`'s `accessibility-label` reaches its choice: both are now passed to Polaris under the names it reads.
+- Shared field attributes behave as in Polaris: `icon`, `prefix` and `suffix` show only on the fields that have them (`m-text-field` and `m-number-field` as in Polaris, and `m-url-field`), so `m-text-area`, `m-email-field`, `m-password-field`, `m-search-field` and `m-money-field` ignore them as their Polaris twins do. The `max-length` character counter shows only in `m-text-field` and `m-text-area`, as in Polaris.
+- `m-checkbox required` shows no asterisk after its label, as `s-checkbox`; the checkbox is still required.
+- `m-money-field`: `currency-code="auto"` also reads Polaris' own currency (the one App Bridge sets in the admin), and with no currency at all it shows no symbol, as `s-money-field`, instead of `$`. The symbol is the one Polaris shows, such as `CA$` for Canadian dollars in English.
+- `m-number-field`: a value that isn't a number reads and shows as empty, as in `s-number-field`.
+
 ## 1.0.5
 
 ### Added

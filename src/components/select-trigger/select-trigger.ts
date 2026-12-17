@@ -24,7 +24,9 @@
 // Suggestions: `suggested` / suggest(value, displayValue?) add accept and dismiss before the chevron.
 // Lists: with popup="listbox", a single-pick m-choice-list or s-choice-list inside the surface needs no glue.
 // A pick commits its value and the choice's text and closes the surface; each open marks the current value.
-import { defineSheet } from '../../internal/core.js';
+// In m-field: in a field's slot="foot" the trigger draws flat and as tall as the field's box, its label kept for
+// assistive tech only (a border style menu next to a width input).
+import { defineSheet, p } from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import { FIELD_COLOR_PROPS, FieldController, renderLabel } from '../../internal/field.js';
 import type { PropDef } from '../../internal/props.js';
@@ -74,7 +76,50 @@ const TRIGGER_CSS = css`
   }
   /* The face slot and the one-line row come from m-select's sheet. */
 `;
-defineSheet('select-trigger', () => TRIGGER_CSS);
+const EMBEDDED_CSS = css`
+  .field.embedded {
+    align-self: stretch;
+    block-size: 100%;
+  }
+  .field.embedded label.outside {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .field.embedded label.inside {
+    display: none !important;
+  }
+  .field.embedded .select {
+    block-size: 100%;
+    min-block-size: 0 !important;
+    padding-inline: ${p('space-300', '.75rem')} ${p('space-200', '.5rem')};
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+  }
+  @media (hover: hover) {
+    .field.embedded .select:not(.disabled):hover {
+      background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0,0,0,.05)')} !important;
+    }
+  }
+  .field.embedded .select:has(.trigger:focus-visible) {
+    outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')} !important;
+    outline-offset: calc(-1 * ${p('border-width-050', '.125rem')}) !important;
+  }
+`;
+defineSheet(
+  'select-trigger',
+  () => css`
+    ${TRIGGER_CSS}${EMBEDDED_CSS}
+  `,
+);
 
 class MSelectTrigger extends MolarisElement {
   /** @fires input - after commit(), when the app confirms a value */
@@ -300,6 +345,9 @@ class MSelectTrigger extends MolarisElement {
   }
 
   render(): void {
+    // In the foot slot of an m-field (or any *-field host): flat, full height, label for assistive tech only.
+    const embedded = this.slot === 'foot' && /-field$/.test(this.parentElement?.localName ?? '');
+    qs(this, '.field').classList.toggle('embedded', embedded);
     const label = this.str('label');
     const hiddenLabel = this.str('label-accessibility-visibility') === 'exclusive';
     const disabled = this.flag('disabled');

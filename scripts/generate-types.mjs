@@ -87,13 +87,27 @@ const ELEMENTS = [
     path: 'components/text-field/text-field.js',
     className: 'MTextField',
     summary: 'Single-line text field.',
-    slots: [{ name: 'accessory', description: 'Trailing accessory controls.' }],
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+      { name: 'accessory', description: 'Trailing accessory controls.' },
+    ],
   },
   {
     tag: 'm-text-area',
     path: 'components/text-area/text-area.js',
     className: 'MTextArea',
     summary: 'Multiline text field.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
     behavior: [
       'Scrollbar matches Polaris (`s-text-area`): thin rounded thumb with token colors and hover states on the textarea (base size). This is parity, not a Molaris addition.',
     ],
@@ -103,18 +117,39 @@ const ELEMENTS = [
     path: 'components/email-field/email-field.js',
     className: 'MEmailField',
     summary: 'Email input field.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-url-field',
     path: 'components/url-field/url-field.js',
     className: 'MUrlField',
     summary: 'URL input field.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-password-field',
     path: 'components/password-field/password-field.js',
     className: 'MPasswordField',
     summary: 'Password field with show/hide.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-search-field',
@@ -122,6 +157,11 @@ const ELEMENTS = [
     className: 'MSearchField',
     summary: 'Search field with clear, optional filter chips, and combobox controls.',
     slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
       { name: 'accessory', description: 'Trailing accessory controls.' },
       { name: 'chips', description: 'Applied filter chips / chip groups.' },
       { name: 'pending', description: 'Filter being built (e.g. Vendor is).' },
@@ -136,18 +176,39 @@ const ELEMENTS = [
     path: 'components/number-field/number-field.js',
     className: 'MNumberField',
     summary: 'Number field with steppers.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-money-field',
     path: 'components/money-field/money-field.js',
     className: 'MMoneyField',
     summary: 'Money field with currency symbol.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-color-field',
     path: 'components/color-field/color-field.js',
     className: 'MColorField',
     summary: 'Color field with picker and optional eyedropper.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
     behavior: [
       'Eyedropper (Molaris): opt-in trailing EyeDropper control when the API is available (eyedropper attribute).',
     ],
@@ -157,6 +218,13 @@ const ELEMENTS = [
     path: 'components/date-field/date-field.js',
     className: 'MDateField',
     summary: 'Date field with calendar picker.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall. First in the box, on desktop it sits as far from the start edge as from the top and bottom.',
+      },
+    ],
   },
   {
     tag: 'm-checkbox',
@@ -365,6 +433,53 @@ const ELEMENTS = [
       },
     ],
   },
+  {
+    tag: 'm-button-select',
+    path: 'components/button-select/button-select.js',
+    className: 'MButtonSelect',
+    summary:
+      'Pick one option from a few: a row of segmented buttons while they fit, a select when they do not. Options are s-option or option children, like s-select. Molaris only.',
+    slots: [
+      {
+        name: '',
+        description:
+          "The options: `s-option` or `option`, each with a `value`. An `icon` attribute on an option shows only its icon, and its text becomes the button's name and tooltip.",
+      },
+    ],
+    behavior: [
+      '`layout` (`auto`, `buttons`, `select`) picks the look; `auto` switches when the buttons no longer fit. `currentLayout` and `layoutchange` report the switch.',
+      'The buttons are a radio group (arrow keys, Home, End). The select uses the Molaris select box.',
+    ],
+  },
+  {
+    tag: 'm-range-field',
+    path: 'components/range-field/range-field.js',
+    className: 'MRangeField',
+    summary:
+      "A slider with a number input beside it, in the look of the admin's sliders: a dotted rail filled up to the value, a round thumb that grows while it is dragged. One value, or a range with `dual`.",
+    behavior: [
+      '`min`, `max`, `step`, `prefix`, `suffix`, `number-input="hidden"`, `tone`, `output` (value above the thumb while dragging), `marks` and `dual` (two thumbs, value "start,end").',
+      'Typed values stay in range and snap to the step; ↑/↓ step (Shift for ten). `valueAsNumber`, `valueStart` and `valueEnd` read it as numbers.',
+    ],
+  },
+  {
+    tag: 'm-time-field',
+    path: 'components/time-field/time-field.js',
+    className: 'MTimeField',
+    summary:
+      'A time input with a list of times to pick from, in the look of s-text-field. Typing is free form and the value is always HH:mm. Molaris only.',
+    slots: [
+      {
+        name: 'face',
+        description:
+          'A small visual after the icon, the prefix or the color swatch, such as a swatch, an icon or a thumbnail, up to 20px tall.',
+      },
+    ],
+    behavior: [
+      'Type free form (`930`, `9:30`, `9pm`); the value is always `HH:mm`. Out of range or unreadable input fires `invalid` and restores the last value.',
+      'Tones, indicator, loading and suggestions as on the other fields.',
+    ],
+  },
 ];
 
 // Descriptions the static props / events can't carry. Shared by every element that has the attribute or event.
@@ -430,6 +545,23 @@ const EVENT_DOCS = {
     description:
       'The user moved an item, by drag or keys. detail: { item, from, to, values }. move() does not fire it.',
   },
+  'm-button-select:input': { description: 'The user picked an option.' },
+  'm-button-select:change': { description: 'The user picked an option.' },
+  'm-button-select:layoutchange': {
+    description: 'The look switched between buttons and select. Read `currentLayout`.',
+  },
+  'm-range-field:input': { description: 'The value changed while dragging or typing.' },
+  'm-range-field:change': {
+    description: 'The value was committed: the slider was released or the typed number confirmed.',
+  },
+  'm-range-field:invalid': {
+    description: 'A typed value could not be read; the last value came back.',
+  },
+  'm-time-field:input': { description: 'A time was picked from the list.' },
+  'm-time-field:change': { description: 'A time was picked, or a typed time was committed.' },
+  'm-time-field:invalid': {
+    description: 'A typed time could not be read or is out of range; the last value came back.',
+  },
 };
 
 // Events an element dispatches without listing them in static events (which would also add on* properties
@@ -439,6 +571,9 @@ const EXTRA_EVENTS = {
   'm-choice': ['input', 'change'],
   'm-choice-list': ['input', 'change', 'activechange'],
   'm-tabs': ['change'],
+  'm-button-select': ['input', 'change', 'layoutchange'],
+  'm-range-field': ['input', 'change', 'invalid'],
+  'm-time-field': ['input', 'change', 'invalid'],
 };
 
 // Public methods, beyond the attributes. [name, parameters, description, return type?]
@@ -467,6 +602,7 @@ const METHOD_DOCS = {
   'm-money-field': INPUT_METHODS,
   'm-color-field': INPUT_METHODS,
   'm-date-field': INPUT_METHODS,
+  'm-time-field': INPUT_METHODS,
   'm-number-field': [
     ...INPUT_METHODS,
     [

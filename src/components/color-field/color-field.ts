@@ -8,6 +8,10 @@
 // disabled, read-only, required, details, error, autocomplete; events input, change, focus, blur;
 // form-associated. As in Polaris the swatch before the value opens a color picker (Polaris' own s-color-picker)
 // and the value is kept as a hex color (#RRGGBB, or #RRGGBBAA with alpha) when it is committed.
+// Like m-date-field and m-time-field, a click in the input (or ArrowDown) opens the picker too; Enter commits
+// what was typed and closes, Escape closes, leaving the field closes. A whole color pasted in (Ctrl+A, Ctrl+V)
+// is taken and closes the picker. The picker's own reports while the field sets it are skipped, so opening
+// never takes a suggestion as edited.
 // Molaris adds:
 //   eyedropper button at the end: picks a color from anywhere on the screen. It shows only where the browser
 //               can do that (the EyeDropper API: Chrome and Edge on desktop); opt in with the eyedropper attribute.
@@ -123,6 +127,12 @@ class MColorField extends MolarisInputField {
   #dropper: HTMLButtonElement;
   #panel: AnchoredPanel;
   #picking: AbortController | null = null;
+  /** While the field sets the picker: its input and change are not the user's. */
+  #syncing = false;
+  /** The next input comes from a paste. */
+  #pasted = false;
+  /** The value of the last change, so a drag that ends where it began fires none. */
+  #settled = '';
 
   constructor() {
     super();
@@ -140,32 +150,97 @@ class MColorField extends MolarisInputField {
       void this.#pickFromScreen();
     });
 
+    const control = this.control;
     const panelEl = qs(this, '.color-panel');
     this.#panel = new AnchoredPanel(this, panelEl, () => this.anchorBox(), {
       onToggle: (open) => {
         this.#swatch.setAttribute('aria-expanded', String(open));
-        if (open) this.#syncPicker();
+        control.setAttribute('aria-expanded', String(open));
+        if (open) {
+          this.#settled = this.value;
+          this.#syncPicker();
+        }
       },
     });
-    // The picker reports while dragging (input) and when it settles (change).
+    control.setAttribute('aria-haspopup', 'dialog');
+    control.setAttribute('aria-expanded', 'false');
+    // Pressing in the picker keeps focus in the input, so leaving the field (Tab, a press elsewhere) closes it.
+    panelEl.addEventListener('mousedown', (event) => event.preventDefault(), { capture: true });
+    const inside = (next: EventTarget | null): boolean =>
+      next instanceof Node && (panelEl.contains(next) || this.root.contains(next));
+    const leave = (event: FocusEvent): void => {
+      if (!inside(event.relatedTarget)) this.#panel.hide();
+    };
+    control.addEventListener('blur', leave as EventListener);
+    panelEl.addEventListener('focusout', leave as EventListener);
+    control.addEventListener('click', () => {
+      if (!this.#locked() && !this.#panel.open) this.#panel.show();
+    });
+    control.addEventListener('keydown', (event) => {
+      const keyEvent = event as KeyboardEvent;
+      if (
+        keyEvent.isComposing ||
+        keyEvent.metaKey ||
+        keyEvent.ctrlKey ||
+        keyEvent.altKey ||
+        this.#locked()
+      )
+        return;
+      const open = this.#panel.open;
+      if (!open && keyEvent.key === 'ArrowDown') {
+        keyEvent.preventDefault();
+        this.#panel.show();
+      } else if (open && keyEvent.key === 'Escape') {
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        this.#panel.hide();
+      } else if (open && keyEvent.key === 'Enter') {
+        keyEvent.preventDefault();
+        const next = normalizeColor(control.value, this.flag('alpha'));
+        if (next && next !== this.#settled)
+          this.commitValue(next, { input: next !== this.value, change: true });
+        else if (!next && control.value) control.value = this.displayValue(this.value);
+        this.#panel.hide();
+      }
+    });
+    control.addEventListener('paste', () => {
+      if (this.#locked()) return;
+      this.#pasted = true;
+      setTimeout(() => (this.#pasted = false));
+    });
+    // The picker reports while dragging (input) and when it settles (change), and also when the field sets it.
     const picker = this.#picker;
     picker.addEventListener('input', (event) => {
       event.stopPropagation();
-      this.commitValue(this.#pickerValue());
+      if (this.#syncing) return;
+      const next = this.#pickerValue();
+      if (next && next !== this.value) this.commitValue(next);
     });
     picker.addEventListener('change', (event) => {
       event.stopPropagation();
-      this.commitValue(this.#pickerValue(), { input: false, change: true });
+      if (this.#syncing) return;
+      const next = this.#pickerValue();
+      if (!next) return;
+      if (next !== this.value) this.commitValue(next, { input: false, change: true });
+      else if (next !== this.#settled) {
+        this.#settled = next;
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     });
     // Normalize what was typed when it is committed, as s-color-field does.
-    this.control.addEventListener(
+    control.addEventListener(
       'change',
       () => {
-        const next = normalizeColor(this.control.value, this.flag('alpha'));
-        if (next && next !== this.control.value) this.commitValue(next, { input: false });
+        const next = normalizeColor(control.value, this.flag('alpha'));
+        if (next && next !== control.value) this.commitValue(next, { input: false });
+        if (next) this.#settled = next;
       },
       { capture: true },
     );
+  }
+
+  #locked(): boolean {
+    return this.flag('read-only') || this.flag('disabled');
   }
 
   disconnectedCallback(): void {
@@ -184,9 +259,14 @@ class MColorField extends MolarisInputField {
 
   #syncPicker(): void {
     const picker = this.#picker;
-    picker.toggleAttribute('alpha', this.flag('alpha'));
-    const value = normalizeColor(this.value, this.flag('alpha'));
-    if (value && picker.value !== value) picker.value = value;
+    this.#syncing = true;
+    try {
+      picker.toggleAttribute('alpha', this.flag('alpha'));
+      const value = normalizeColor(this.value, this.flag('alpha'));
+      if (value && picker.value !== value) picker.value = value;
+    } finally {
+      this.#syncing = false;
+    }
   }
 
   async #pickFromScreen(): Promise<void> {
@@ -239,10 +319,22 @@ class MColorField extends MolarisInputField {
     value: unknown,
     options?: { input?: boolean; change?: boolean; fromControl?: boolean },
   ): void {
+    const pasted = Boolean(options?.fromControl && #pasted in this && this.#pasted);
+    if (pasted) this.#pasted = false;
     super.commitValue(value, options);
     const color = normalizeColor(this.value, true);
     this.#swatch.style.setProperty('--m-swatch', color || '#ffffff');
     if (!options?.fromControl && this.#panel.open) this.#syncPicker();
+    if (options?.change) this.#settled = this.value;
+    // A whole color pasted in (Ctrl+A, Ctrl+V) is taken as it is, and the picker closes.
+    if (pasted) {
+      const next = normalizeColor(this.control.value, this.flag('alpha'));
+      if (next) {
+        this.commitValue(next, { input: next !== this.value, change: next !== this.#settled });
+        this.#settled = next;
+        this.#panel.hide();
+      }
+    }
   }
 
   renderTrailing(trailing: HTMLElement): void {

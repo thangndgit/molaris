@@ -274,6 +274,11 @@ export const ATTRS = {
 };
 
 export const OVERRIDES = {
+  'm-choice-list:variant': {
+    values: '<code>auto</code>, <code>list</code>',
+    def: 'auto',
+    desc: '<code>list</code> is the admin filter list.',
+  },
   'm-select-trigger:value': {
     desc: 'The chosen value, submitted with the form. Setting it fires no events; call <code>commit()</code> when the user confirms a choice.',
   },
@@ -417,11 +422,43 @@ export const OVERRIDES = {
   'm-sortable-list:disabled': {
     desc: 'Nothing can be dragged or moved with the keys, the handles leave the tab order and every row is drawn disabled, as Polaris draws disabled fields. Buttons in the end slots keep working, so disable them too when they should not.',
   },
+  'm-sortable-list:handle-placement': {
+    values: '<code>center</code>, <code>top</code>',
+    def: 'center',
+    desc: 'Where every item puts its drag handle. <code>top</code> lines the handle up with the first line of the row, for rows that are blocks, such as an option with fields under its name. An item can set its own.',
+  },
+  'm-sortable-list:padding': {
+    values: '<code>none</code>, <code>small</code>, <code>base</code>',
+    def: 'none',
+    desc: 'Pads every row, the handle included, like a card section: for a list that fills an <code>m-card padding=\"none\"</code>, with an <code>s-divider</code> between the rows (add <code>gap="none"</code>, so the rows meet the dividers and no strip is left outside the hover fill). Padded rows are blocks, so they don\'t take the hover fill. An item can set its own.',
+  },
+  'm-sortable-list:gap': {
+    values: 'The Polaris spacing scale',
+    def: 'small-500',
+    desc: 'Space between the rows, on the Polaris spacing scale as <code>s-stack</code> takes it: <code>none</code>, <code>small-500</code> to <code>small-100</code>, <code>small</code>, <code>base</code>, <code>large</code> to <code>large-500</code>. For rows of text fields, <code>small-200</code> keeps them apart.',
+  },
   'm-sortable-item:value': {
     desc: "Identifies the item in the list's <code>values</code> and in the <code>change</code> event.",
   },
   'm-sortable-item:locked': {
     desc: "The item can't be moved, and no other item moves past it, so it keeps its place, such as a first column that always stays first. Its handle is greyed out, so it reads as fixed before anyone tries to move it.",
+  },
+  'm-sortable-item:clickable': {
+    def: 'false',
+    desc: 'The whole row is one target, as <code>s-clickable</code>: it takes the hover and pressed fills, and a click anywhere on it but the handle, the end slot and controls inside it fires <code>activate</code>. Its label becomes a button after the handle in the tab order, so Enter and Space fire it too. Use it for a row that opens, such as an option that opens into its editor; remove it while the row is open.',
+  },
+  'm-sortable-item:accessibility-label': {
+    desc: "Names the item for screen readers, in its handle and in the announced position, when the row holds more than its name, such as a text field or an editor. Without it, the row's text is used.",
+  },
+  'm-sortable-item:handle-placement': {
+    values: '<code>center</code>, <code>top</code>',
+    def: "the list's",
+    desc: 'Where the drag handle sits: in the middle of the row, or on its first line of text. Overrides the list.',
+  },
+  'm-sortable-item:padding': {
+    values: '<code>none</code>, <code>small</code>, <code>base</code>',
+    def: "the list's",
+    desc: 'Pads the row, the handle included. Overrides the list.',
   },
   'm-collapsible:heading': {
     desc: 'The text of the row. For richer content, put it in the <code>heading</code> slot.',
@@ -445,7 +482,7 @@ export const OVERRIDES = {
   },
   'm-tabs:variant': {
     values:
-      '<code>pill</code>, <code>outline</code>, <code>segmented</code>, <code>underline</code>',
+      '<code>pill</code>, <code>segmented</code>, <code>outline</code>, <code>underline</code>',
     def: 'pill',
     desc: '<code>pill</code> fills the selected tab, as the views above admin tables. <code>underline</code> draws a hairline under the row and a bar under the selected tab, which slides to the next one; it suits tabs at the top of a card. <code>segmented</code> sets the tabs in a rounded track and raises the selected one, for a few short views. <code>outline</code> borders every tab and fills the selected one dark, like chips. Tabs are 44px tall on phones and compact on desktop, as Polaris buttons.',
   },
@@ -465,6 +502,20 @@ export const OVERRIDES = {
 
 // One line on when to reach for the element, shown under its description.
 export const USAGE = {
+  'button-select':
+    'For a short list of options in a settings column, such as alignment or size, where buttons read faster than a select but may not always fit. For a long list, use <code>m-select</code>; for a choice with descriptions, use <code>m-choice-list</code>.',
+  'range-field':
+    'For a value in a known range that people tune by eye, such as a corner radius, a font size or an opacity. For any number, use <code>m-number-field</code>.',
+  'time-field':
+    'For a time of day, such as opening hours or a pickup slot. For a date, use <code>m-date-field</code>; for both, put the two side by side.',
+  field:
+    'For an input Polaris has no field for: a value with a unit menu, a code with copy and refresh buttons, or an editor with a toolbar. For plain text, use <code>m-text-field</code>.',
+  toolbar:
+    'For the formatting bar of an editor, or a row of tools above a canvas. For page actions, use buttons.',
+  'toolbar-group':
+    'To group related toolbar buttons, such as text styles or alignment, and set them apart from the next group.',
+  'toolbar-button':
+    "Inside <code>m-toolbar</code>. Use <code>toggle</code> for marks that are on or off (a click flips <code>pressed</code>; set it from your editor's selection to keep it in step), and <code>disclosure</code> with <code>command-for</code> for a menu.",
   'text-field':
     'Use it wherever you would use <code>s-text-field</code> and need to show which values AI filled in, which changed, or that a value is loading.',
   'text-area': 'For longer copy AI writes or edits, such as descriptions and SEO text.',
@@ -514,6 +565,23 @@ export const USAGE = {
 
 // What screen readers and keyboards get. Kept short; the element does the work.
 export const A11Y = {
+  'button-select':
+    'The buttons are a <code>radiogroup</code> named by the label: one tab stop, <kbd>←</kbd> <kbd>→</kbd> move and pick, <kbd>Home</kbd> and <kbd>End</kbd> go to the ends. Icon-only options are named by their text. When it becomes a select, it is a native select with the same label.',
+  'range-field':
+    'Native range inputs do the work under the drawn slider, so the keys, touch and screen readers behave as they do for any slider: <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Page Up</kbd> <kbd>Page Down</kbd> and <kbd>Home</kbd> <kbd>End</kbd> jump. Each thumb and number input is named by the label (with minimum and maximum for <code>dual</code>), and the value is read with its prefix and suffix. In the number inputs <kbd>↑</kbd> <kbd>↓</kbd> step, with <kbd>Shift</kbd> for ten steps.',
+  'date-field':
+    "The input is a <code>combobox</code> that opens a calendar dialog; focus stays in the input, which shows YYYY-MM-DD while it is open. As in <code>s-date-field</code>, <kbd>←</kbd> <kbd>→</kbd> select year, month or day, and <kbd>↑</kbd> <kbd>↓</kbd> step the selected part by one, skipping dates that aren't allowed, with the calendar following. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> step a month (with <kbd>Shift</kbd> a year). <kbd>Tab</kbd> moves to the next part until the day. <kbd>Enter</kbd> commits and <kbd>Esc</kbd> restores. A whole date pasted in is taken and closes the calendar.",
+  'color-field':
+    'The swatch is a button that opens the color picker dialog, and so do a click in the input and <kbd>↓</kbd>. <kbd>Enter</kbd> commits what was typed, <kbd>Esc</kbd> closes, and leaving the field closes the picker. A whole color pasted in is taken and closes it.',
+  'time-field':
+    'The input is a <code>combobox</code> with a <code>listbox</code> of times: <kbd>↓</kbd> opens the picker, the arrow keys move through the grid (<kbd>↑</kbd> <kbd>↓</kbd> by a row), <kbd>Page Up</kbd> and <kbd>Page Down</kbd> turn the page, <kbd>Enter</kbd> picks and <kbd>Esc</kbd> closes it and keeps the value. Focus stays in the input while the picker is open.',
+  field:
+    'The label names the control: the field sets <code>aria-label</code> on it unless it has one, and <code>aria-invalid</code> while there is an error. Clicking the label or the empty box focuses the control. Give buttons in the end slot their own names.',
+  toolbar:
+    'A <code>toolbar</code> named by <code>accessibility-label</code>, with one tab stop: <kbd>←</kbd> <kbd>→</kbd> move between buttons (mirrored right to left), <kbd>Home</kbd> and <kbd>End</kbd> go to the ends, and disabled buttons are skipped.',
+  'toolbar-group': 'A <code>group</code> named by <code>accessibility-label</code>.',
+  'toolbar-button':
+    'A button named by <code>accessibility-label</code> (also its tooltip). <code>toggle</code> adds <code>aria-pressed</code>; a menu button has <code>aria-haspopup</code> and <code>aria-expanded</code>.',
   field:
     'The label is the accessible name; <code>details</code> and <code>error</code> are linked with <code>aria-describedby</code>. The indicator\'s label is read with the field. While loading, the field is inert and <code>aria-busy</code>. While <code>suggested</code> is set, the end of the box holds two buttons labeled "Accept suggestion" and "Dismiss suggestion"; after either, focus goes back to the field.',
   'search-field':
@@ -559,6 +627,22 @@ const INPUT_METHODS = [
   ],
 ];
 export const METHODS = {
+  'button-select': [
+    ['currentLayout', 'The look in use: <code>buttons</code> or <code>select</code>.'],
+  ],
+  'range-field': [
+    ['valueAsNumber', 'The value as a number (the start with <code>dual</code>).'],
+    ['valueStart', 'With <code>dual</code>, the start of the range.'],
+    ['valueEnd', 'With <code>dual</code>, the end of the range.'],
+  ],
+  'time-field': INPUT_METHODS,
+  field: [
+    [
+      'control',
+      'The first focusable element of the default slot: the control the label and the box focus.',
+    ],
+    ['focus()', 'Focuses the control.'],
+  ],
   'text-field': INPUT_METHODS,
   'text-area': INPUT_METHODS,
   'number-field': [
@@ -704,6 +788,8 @@ export const EVENTS = {
   'm-card:afterhide': 'The card was hidden, after <code>dismiss</code>.',
   'm-tabs:change':
     'The user picked a tab, by click, keys or the More menu. <code>detail.value</code> is the new value and <code>detail.previous</code> the old one.',
+  'm-sortable-item:activate':
+    'A <code>clickable</code> row was clicked, or Enter or Space was pressed on it. It bubbles, so the list or a parent can listen once.',
   'm-sortable-list:change':
     'The user moved an item, by dragging or with the keys. <code>detail</code> has the <code>item</code>, its <code>from</code> and <code>to</code> index and the new <code>values</code>.',
   suggestionaccept:
@@ -720,4 +806,7 @@ export const EXTRA_EVENTS = {
   checkbox: ['input', 'change'],
   choice: ['input', 'change'],
   'choice-list': ['input', 'change', 'activechange'],
+  'button-select': ['input', 'change', 'layoutchange'],
+  'range-field': ['input', 'change', 'invalid'],
+  'time-field': ['input', 'change', 'invalid'],
 };

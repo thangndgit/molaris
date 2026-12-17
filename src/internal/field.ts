@@ -70,12 +70,6 @@ const FIELD_CSS = css`
     ) {
     background-color: var(--m-tone-field-bg);
   }
-  :host([tone='magic']) .m-box.toned:not(.error, .disabled) .prefix-icon {
-    --s-icon-color§: ${p('color-icon-ai', '#8051ff')};
-  }
-  :host(:state(tone-magic)) .m-box.toned:not(.error, .disabled) .prefix-icon {
-    --s-icon-color§: ${p('color-icon-ai', '#8051ff')};
-  }
 
   /* corner badge */
   /* Touch screens draw fields taller, so the corner badge grows with them (20px, 16px with a fine pointer). */

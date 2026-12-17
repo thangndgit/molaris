@@ -312,7 +312,9 @@ class MBanner extends MolarisElement {
     box.classList.toggle('filled', adminNext);
     let icon = box.firstElementChild as HTMLElement | null;
     if (!icon || icon.localName !== tag) {
+      // The type goes on before the icon is connected: Polaris renders on connect and warns about an empty type.
       icon = document.createElement(tag);
+      icon.setAttribute('type', type);
       box.replaceChildren(icon);
     } else if (icon.getAttribute('type') === type) {
       return;

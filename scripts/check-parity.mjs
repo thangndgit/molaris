@@ -113,6 +113,9 @@ const NO_TWIN = new Set([
   'm-tab-panel',
   'm-sortable-list',
   'm-sortable-item',
+  'm-button-select',
+  'm-range-field',
+  'm-time-field',
 ]);
 
 /** Names that count as shared even when polaris-props.json omits or renames them. */

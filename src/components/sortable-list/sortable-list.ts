@@ -7,12 +7,17 @@
 //   </m-sortable-list>
 //
 // Dragging uses pointer events, so it works with a mouse, a pen and touch (the handle sets touch-action: none;
-// the rest of the row still scrolls). The dragged row follows the pointer and the others slide out of its way;
+// the rest of the row still scrolls). The dragged row follows the pointer, also past the list's ends, and a row
+// slides out of its way once the dragged row's leading edge covers half of the shorter of the two;
 // the DOM order changes once, on release, and the list fires `change`. Escape or a cancelled pointer puts it
 // back. Dragging near the top or bottom edge of a scrolling container (a popover, a modal, the page) scrolls it.
 // On the focused handle, ArrowUp/ArrowDown move the row one place and Home/End to the ends; a live region says
 // the new position. A locked item can't be moved, and no other item moves past it, so it keeps its place.
 // Hidden items are skipped: drags, keys and the announced position only count the items the user sees.
+// Other children, such as an s-divider between items, keep their place: a move only swaps the items around them.
+// For rows that are blocks (an editor with fields), padding="base" pads the row like a card section and
+// handle-placement="top" lines the handle up with the first line of the row; both can be set on the list for
+// every item, or on one item.
 import { p, defineSheet, DESKTOP_QUERY } from '../../internal/core.js';
 import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
@@ -52,12 +57,37 @@ function edgesOf(scroller: Element): [number, number] {
   return [Math.max(0, top), Math.min(innerHeight, bottom)];
 }
 
+// gap takes the Polaris spacing scale, as s-stack does.
+const GAPS: Record<string, string> = {
+  none: '0',
+  'small-500': p('space-050', '.125rem'),
+  'small-400': p('space-100', '.25rem'),
+  'small-300': p('space-150', '.375rem'),
+  'small-200': p('space-200', '.5rem'),
+  'small-100': p('space-300', '.75rem'),
+  small: p('space-300', '.75rem'),
+  base: p('space-400', '1rem'),
+  large: p('space-500', '1.25rem'),
+  'large-100': p('space-500', '1.25rem'),
+  'large-200': p('space-600', '1.5rem'),
+  'large-300': p('space-800', '2rem'),
+  'large-400': p('space-1000', '2.5rem'),
+  'large-500': p('space-1200', '3rem'),
+};
+
+// Controls inside a clickable row keep their own clicks.
+const CONTROLS =
+  'a[href], button, input, select, textarea, s-button, s-link, s-clickable, s-clickable-chip, m-clickable-chip, s-checkbox, m-checkbox, s-switch';
+
 const LIST_CSS = css`
   :host {
     display: grid;
     gap: ${p('space-050', '.125rem')};
     min-inline-size: 0;
   }
+  ${Object.entries(GAPS)
+    .map(([name, value]) => `:host([gap="${name}"]) { gap: ${value}; }`)
+    .join('\n')}
   :host([hidden]) {
     display: none !important;
   }
@@ -98,15 +128,62 @@ const ITEM_CSS = css`
     }
   }
   @media (hover: hover) {
-    :host(:not([locked])) .row:not(.off):hover {
+    :host(:not([locked])) .row:not(.off, .pad-small, .pad-base):hover {
       background-color: ${p('color-bg-surface-hover', 'rgba(247,247,247,1)')};
     }
   }
+  /* clickable: the whole row is one target, as s-clickable: the pointer, the hover and pressed fills, and a focus
+     ring around the row while its label has keyboard focus. The hover fill follows .hover, set by pointer moves, not
+     :hover: a row that turns clickable under a still pointer (an editor closed with its own Done button) would keep
+     a stale :hover until the pointer moves. */
+  :host([clickable]) .row:not(.off) {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    :host([clickable]) .row.hover:not(.off) {
+      background-color: ${p('color-bg-surface-hover', 'rgba(247,247,247,1)')};
+    }
+  }
+  :host([clickable]) .row:not(.off):active {
+    background-color: ${p('color-bg-surface-active', 'rgba(243,243,243,1)')};
+  }
+  .label:focus-visible {
+    outline: none;
+  }
+  .row:has(.label:focus-visible) {
+    outline: ${p('border-width-050', '.125rem')} solid
+      ${p('color-border-focus', 'rgba(0,91,211,1)')};
+    outline-offset: calc(${p('border-width-050', '.125rem')} * -1);
+  }
   .handle {
     display: inline-flex;
+    align-items: center;
     border-radius: ${p('border-radius-150', '.375rem')};
     cursor: grab;
     touch-action: none;
+  }
+  /* handle-placement="top": the handle, the label and the end slot share the first baseline, so the handle sits on
+     the row's first line of text. The handle carries a zero-width line of body text to give it that baseline. */
+  .row.handle-top {
+    align-items: first baseline;
+  }
+  .row.handle-top .handle::before {
+    content: '\\200b';
+    inline-size: 0;
+    font-size: ${p('font-size-body-medium', '.8125rem')};
+    line-height: ${p('font-line-height-body-medium', '1.25rem')};
+  }
+  /* padding: the row is a block, padded like a card section (the handle included). Blocks don't take the hover fill. */
+  .row.pad-small {
+    padding: ${p('space-300', '.75rem')};
+  }
+  .row.pad-base {
+    padding: ${p('space-400', '1rem')};
+  }
+  /* Padded rows fill the width of their card, edge to edge, so they are square; a dragged one is rounded again. */
+  .row:is(.pad-small, .pad-base) {
+    gap: ${p('space-200', '.5rem')};
+    border-radius: 0;
   }
   .handle:focus-visible {
     outline: ${p('border-width-050', '.125rem')} solid
@@ -145,6 +222,24 @@ const ITEM_CSS = css`
     z-index: 1;
   }
   :host([dragging]) .row {
+    border-radius: inherit;
+    background-color: ${p('color-bg-surface', 'rgba(255,255,255,1)')};
+    box-shadow: ${p('shadow-300', '0 .25rem .375rem -.125rem rgba(26,26,26,.2)')};
+  }
+  /* A row with no padding hugs its content (a text field fills it), so its lifted surface is drawn a step outside
+     it, behind the row: the content keeps clear of the surface's edges, and the row neither moves nor grows. */
+  :host([dragging]) .row:not(.pad-small, .pad-base) {
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  :host([dragging]) .row:not(.pad-small, .pad-base)::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * ${p('space-100', '.25rem')});
+    z-index: -1;
+    border-radius: ${p('border-radius-300', '.75rem')};
     background-color: ${p('color-bg-surface', 'rgba(255,255,255,1)')};
     box-shadow: ${p('shadow-300', '0 .25rem .375rem -.125rem rgba(26,26,26,.2)')};
   }
@@ -166,7 +261,12 @@ export class MSortableItem extends MolarisElement {
   static override props: Record<string, PropDef> = {
     value: 'string',
     locked: 'boolean',
+    'handle-placement': 'string',
+    padding: 'string',
+    'accessibility-label': 'string',
+    clickable: 'boolean',
   };
+  static override events = ['activate'];
   static override sheets = ['tones', 'sortable-item'];
   static override template = html`<div class="row" part="row">
     <span class="handle" part="handle" role="button" tabindex="0"
@@ -184,6 +284,37 @@ export class MSortableItem extends MolarisElement {
     super();
     for (const slot of this.shadowRoot!.querySelectorAll('slot'))
       slot.addEventListener('slotchange', () => this.requestRender());
+    // clickable: a click anywhere on the row but the handle, the end slot and controls in the label, or Enter or
+    // Space on the label, fires activate.
+    const row = qs(this, '.row');
+    row.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'touch') row.classList.add('hover');
+    });
+    row.addEventListener('pointerleave', () => row.classList.remove('hover'));
+    row.addEventListener('click', (event) => {
+      if (!this.#clickable()) return;
+      const path = event.composedPath();
+      if (path.includes(this.handle) || path.includes(qs(this, '.end'))) return;
+      const control = path.find(
+        (el) => el instanceof Element && el !== this && this.contains(el) && el.matches(CONTROLS),
+      );
+      if (!control) this.#activate();
+    });
+    qs(this, '.label').addEventListener('keydown', (event) => {
+      if (!this.#clickable() || event.composedPath()[0] !== qs(this, '.label')) return;
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      this.#activate();
+    });
+  }
+
+  #clickable(): boolean {
+    const list = this.parentElement;
+    return this.flag('clickable') && !(list instanceof MSortableList && list.flag('disabled'));
+  }
+
+  #activate(): void {
+    this.dispatchEvent(new Event('activate', { bubbles: true }));
   }
 
   override connectedCallback(): void {
@@ -196,8 +327,10 @@ export class MSortableItem extends MolarisElement {
     return qs<HTMLElement>(this, '.handle');
   }
 
-  /** The visible label, without the end slot. */
+  /** accessibility-label, else the visible label without the end slot: names the handle and the announced position. */
   get label(): string {
+    const named = this.str('accessibility-label');
+    if (named) return named;
     return qs<HTMLSlotElement>(this, 'slot:not([name])')
       .assignedNodes({ flatten: true })
       .map((node) => node.textContent ?? '')
@@ -220,7 +353,28 @@ export class MSortableItem extends MolarisElement {
       handle.removeAttribute('aria-disabled');
       handle.setAttribute('aria-describedby', 'hint');
     }
-    qs(this, '.row').classList.toggle('off', off);
+    const row = qs(this, '.row');
+    row.classList.toggle('off', off);
+    // Its own attribute wins, else the list's, so a list can set them for every item.
+    const own = (name: string) =>
+      this.str(name) || (list instanceof MSortableList ? list.str(name) : '');
+    row.classList.toggle('handle-top', own('handle-placement') === 'top');
+    const padding = own('padding');
+    row.classList.toggle('pad-small', padding === 'small');
+    row.classList.toggle('pad-base', padding === 'base');
+    // A clickable row's label is its button, after the handle in the tab order.
+    const label = qs(this, '.label');
+    const clickable = this.flag('clickable') && !off;
+    // Just turned clickable: no hover fill until the pointer moves over it.
+    if (clickable && !row.classList.contains('clickable')) row.classList.remove('hover');
+    row.classList.toggle('clickable', clickable);
+    if (clickable) {
+      label.setAttribute('role', 'button');
+      label.tabIndex = 0;
+    } else {
+      label.removeAttribute('role');
+      label.removeAttribute('tabindex');
+    }
     const end = qs<HTMLSlotElement>(this, 'slot[name="end"]').assignedNodes().length > 0;
     qs(this, '.end').classList.toggle('filled', end);
   }
@@ -252,6 +406,9 @@ export class MSortableList extends MolarisElement {
   static override props: Record<string, PropDef> = {
     label: 'string',
     disabled: 'boolean',
+    'handle-placement': 'string',
+    padding: 'string',
+    gap: 'string',
   };
   static override events = ['change'];
   static override sheets = ['tones', 'sortable-list'];
@@ -289,11 +446,26 @@ export class MSortableList extends MolarisElement {
   }
   set values(order: string[]) {
     const items = this.items;
+    const sorted: MSortableItem[] = [];
     for (const value of order) {
       const item = items.find((el) => el.value === value);
-      if (item) this.append(item);
+      if (item && !sorted.includes(item)) sorted.push(item);
     }
-    for (const item of items) if (!order.includes(item.value)) this.append(item);
+    for (const item of items) if (!sorted.includes(item)) sorted.push(item);
+    this.#arrange(sorted);
+  }
+
+  /** Puts the items in this order, each into the place an item held, so other children keep theirs. */
+  #arrange(order: MSortableItem[]): void {
+    const places = this.items;
+    if (places.every((el, i) => el === order[i])) return;
+    const marks = places.map((el) => {
+      const mark = document.createComment('');
+      this.insertBefore(mark, el);
+      return mark;
+    });
+    order.forEach((el, i) => marks[i]!.after(el));
+    for (const mark of marks) mark.remove();
   }
 
   /**
@@ -315,7 +487,13 @@ export class MSortableList extends MolarisElement {
     if (from < 0 || item.flag('locked')) return from;
     const [lo, hi] = this.#bounds(items, from);
     const to = Math.min(hi, Math.max(lo, index));
-    if (to !== from) this.insertBefore(item, to > from ? items[to]!.nextSibling : items[to]!);
+    if (to !== from) {
+      const target = items[to]!;
+      const order = this.items.filter((el) => el !== item);
+      const at = order.indexOf(target);
+      order.splice(to > from ? at + 1 : at, 0, item);
+      this.#arrange(order);
+    }
     return to;
   }
 
@@ -324,7 +502,7 @@ export class MSortableList extends MolarisElement {
     if (label) this.setAttribute('aria-label', label);
     else if (this.#labelled) this.removeAttribute('aria-label');
     this.#labelled = !!label;
-    // Items draw the list's disabled state, so they render again when it changes.
+    // Items draw the list's disabled state, handle placement and padding, so they render again when those change.
     for (const item of this.items) item.requestRender();
   }
 
@@ -410,18 +588,19 @@ export class MSortableList extends MolarisElement {
     const own = rects[from]!;
     // Scrolling moves the list, and the rows with it, under a still pointer: add the distance it moved.
     const scrolled = drag.listTop - this.getBoundingClientRect().top;
-    const dy = Math.min(
-      rects[hi]!.bottom - own.bottom,
-      Math.max(rects[lo]!.top - own.top, drag.y - drag.startY + scrolled),
-    );
+    // The row follows the pointer freely, also past the list's ends; only the place it drops at is bounded.
+    const dy = drag.y - drag.startY + scrolled;
     drag.item.style.transform = `translateY(${dy}px)`;
-    const center = own.top + own.height / 2 + dy;
+    // A row makes way once the dragged row's leading edge covers half of the shorter of the two, so a tall row
+    // (a block of fields) passes a short one as easily as rows of the same height pass each other.
+    const top = own.top + dy;
+    const bottom = own.bottom + dy;
     let to = from;
     for (let i = lo; i <= hi; i++) {
-      const mid = rects[i]!.top + rects[i]!.height / 2;
-      // <= and >=: the drag stops at the run's end, right on the last item's middle.
-      if (i < from && center <= mid) to = Math.min(to, i);
-      if (i > from && center >= mid) to = Math.max(to, i);
+      const rect = rects[i]!;
+      const half = Math.min(rect.height, own.height) / 2;
+      if (i < from && dy < 0 && rect.bottom - top >= half) to = Math.min(to, i);
+      if (i > from && dy > 0 && bottom - rect.top >= half) to = Math.max(to, i);
     }
     drag.to = to;
     // The others slide by the dragged row's height plus the gap.

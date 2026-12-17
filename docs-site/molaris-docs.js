@@ -100,16 +100,22 @@
   );
 
   // ---- copy ---------------------------------------------------------------------------------------------
+  // The label is read once, so pressing again while it says "Copied" still puts the right label back.
+  const copyTimers = new WeakMap();
   const copyText = async (text, button) => {
     try {
       await navigator.clipboard.writeText(text);
-      const label = button.textContent;
+      button.dataset.label ??= button.textContent;
       button.textContent = 'Copied';
       button.dataset.done = '';
-      setTimeout(() => {
-        button.textContent = label;
-        delete button.dataset.done;
-      }, 1400);
+      clearTimeout(copyTimers.get(button));
+      copyTimers.set(
+        button,
+        setTimeout(() => {
+          button.textContent = button.dataset.label;
+          delete button.dataset.done;
+        }, 1400),
+      );
     } catch {
       /* clipboard unavailable */
     }
@@ -125,8 +131,11 @@
     button.addEventListener('click', () => copyText(pre.innerText.trim(), button));
     code.append(button);
   }
-  for (const button of $$('[data-copy]'))
+  // The playground's icon buttons also use data-copy (naming what to copy); the playground handles them itself.
+  for (const button of $$('[data-copy]')) {
+    if (button.closest('molaris-playground')) continue;
     button.addEventListener('click', () => copyText(button.dataset.copy, button));
+  }
 
   // ---- page as Markdown ---------------------------------------------------------------------------------
   // Docs pages name their Markdown twin in <head> (written by the repo's build-llms.mjs). The page header gets
@@ -177,10 +186,12 @@
         return response.text();
       }));
     copyButton.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+    let sayTimer;
     const say = (text) => {
       copyButton.textContent = text;
       copyButton.dataset.done = '';
-      setTimeout(() => {
+      clearTimeout(sayTimer);
+      sayTimer = setTimeout(() => {
         copyButton.textContent = 'Copy as Markdown';
         delete copyButton.dataset.done;
       }, 1600);
@@ -364,23 +375,45 @@
   }
 
   // ---- sidebar sections ---------------------------------------------------------------------------------
-  // The section holding the current page always opens. The others start closed, or as the reader last left
-  // them. On phones the sidebar is one row of the current section's links, so every group in it opens.
+  // Guide and Patterns keep the state the reader last left them in, from page to page (saved here, restored
+  // before the first paint by the sidebar's inline script). Until the reader toggles one, and for Components
+  // always, the section holding the current page opens and the others start closed. On phones the sidebar is
+  // one row of the current section's links, so every group in it opens.
   {
-    const KEY = 'molaris-docs:side';
-    let saved = {};
+    const SEC_KEY = 'molaris-docs:sec';
+    const REMEMBERED = ['guide', 'patterns'];
+    const readSaved = () => {
+      try {
+        return JSON.parse(localStorage.getItem(SEC_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
     try {
-      saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+      localStorage.removeItem('molaris-docs:side');
     } catch {}
+    const saved = readSaved();
+    const desktop = !matchMedia('(max-width: 860px)').matches;
     for (const sec of $$('.side-sec')) {
-      if (!sec.hasAttribute('data-current') && typeof saved[sec.dataset.sec] === 'boolean')
-        sec.open = saved[sec.dataset.sec];
-      sec.querySelector(':scope > summary').addEventListener('click', () => {
-        // The click runs before the toggle; store the state it is about to become.
-        saved[sec.dataset.sec] = !sec.open;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(saved));
-        } catch {}
+      const id = sec.dataset.sec;
+      if (desktop && REMEMBERED.includes(id) && typeof saved[id] === 'boolean')
+        sec.open = saved[id];
+      else if (!sec.hasAttribute('data-current')) sec.open = false;
+    }
+    // Only a toggle by hand is saved, so the state the page opens with never overwrites it.
+    for (const sec of $$('.side-sec')) {
+      if (!REMEMBERED.includes(sec.dataset.sec)) continue;
+      sec.querySelector(':scope > summary')?.addEventListener('click', (event) => {
+        if (event.target.closest('a')) return; // the title opens its page, not the section
+        // details toggles after the click, so read the state on the next frame
+        requestAnimationFrame(() => {
+          if (matchMedia('(max-width: 860px)').matches) return;
+          const next = readSaved();
+          next[sec.dataset.sec] = sec.open;
+          try {
+            localStorage.setItem(SEC_KEY, JSON.stringify(next));
+          } catch {}
+        });
       });
     }
     if (matchMedia('(max-width: 860px)').matches)
@@ -388,6 +421,17 @@
     // A group the reader opens or closes by hand stays that way while scrolling.
     for (const summary of $$('.side-group > summary'))
       summary.addEventListener('click', () => delete summary.parentElement.dataset.auto);
+    // Component groups open one at a time, so the list stays short. Phones keep every group open (one row).
+    const groups = $$('.side-group');
+    for (const group of groups)
+      group.addEventListener('toggle', () => {
+        if (!group.open || matchMedia('(max-width: 860px)').matches) return;
+        for (const other of groups)
+          if (other !== group && other.open) {
+            other.open = false;
+            delete other.dataset.auto;
+          }
+      });
   }
 
   // ---- table of contents --------------------------------------------------------------------------------
@@ -1086,7 +1130,7 @@
         '<m-clickable-chip data-part="key">' +
         escHtml(label + ' ' + op) +
         '</m-clickable-chip>' +
-        '<m-clickable-chip data-part="value" tone="info" removable>' +
+        '<m-clickable-chip data-part="value" tone="info" removable remove-on-hover>' +
         escHtml(value) +
         '</m-clickable-chip></m-clickable-chip-group>'
       );
@@ -1339,6 +1383,28 @@
   for (const popover of document.querySelectorAll('m-popover[data-autocomplete]'))
     autocompleteTrigger(popover);
 
+  // A plain select popover: picking a choice commits it to the trigger that opens it (command-for) and closes.
+  for (const popover of document.querySelectorAll('m-popover[data-demo-select]')) {
+    const list = popover.querySelector('m-choice-list');
+    const trigger = popover.id && document.querySelector(`[command-for="${popover.id}"]`);
+    if (!list || !trigger) continue;
+    list.addEventListener('change', () => {
+      const value = list.values?.[0];
+      const choice = [...list.querySelectorAll('m-choice')].find(
+        (c) => c.getAttribute('value') === value,
+      );
+      if (!choice) return;
+      const name = choice.textContent.trim();
+      if (typeof trigger.commit === 'function') trigger.commit(value, name);
+      else {
+        trigger.setAttribute('value', value);
+        trigger.setAttribute('display-value', name);
+      }
+      popover.open = false;
+      trigger.focus?.();
+    });
+  }
+
   // A brand color modal. A tile previews its color live: Molaris.registerTone("brand") repaints every
   // brand-toned badge, progress bar and chip. "Use color" commits it to the trigger; closing the modal any
   // other way goes back to the committed color.
@@ -1403,6 +1469,224 @@
     modal.addEventListener('afterhide', restore);
   }
   // #endregion
+
+  // #region field-demos
+  // m-field and toolbar demos that do what they show: a border field and a text style field restyle as you set
+  // them, a code field copies and regenerates its code, a formatting toolbar formats its editor (pressed states
+  // follow the caret), and a field with an error clears it once typed in.
+
+  // A swatch with data-color-for opens that popover; its color picker and presets set the color and fire
+  // "colorpick" on the swatch.
+  for (const swatch of document.querySelectorAll('[data-color-for]')) {
+    const popover = document.getElementById(swatch.dataset.colorFor);
+    if (!popover) continue;
+    const picker = popover.querySelector('s-color-picker');
+    const presets = [...popover.querySelectorAll('[data-color]')];
+    const pick = (color, from) => {
+      if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
+      swatch.dataset.color = color;
+      if (from !== picker && picker && picker.value !== color) picker.value = color;
+      for (const b of presets) b.setAttribute('aria-pressed', String(b.dataset.color === color));
+      swatch.dispatchEvent(new CustomEvent('colorpick', { bubbles: true, detail: { color } }));
+    };
+    swatch.addEventListener('click', () => {
+      popover.anchorElement = swatch;
+      popover.open = !popover.open;
+    });
+    for (const b of presets)
+      b.addEventListener('click', () => {
+        pick(b.dataset.color);
+        popover.open = false;
+        swatch.focus();
+      });
+    for (const type of ['input', 'change'])
+      picker?.addEventListener(type, () => pick(picker.value, picker));
+    pick(swatch.dataset.color);
+  }
+
+  // Border: the swatch draws the border as set (its width capped so it fits), the details line and the field's
+  // value hold the CSS. Arrow keys step the width by 1, Shift by 10, from 0 to 20.
+  for (const field of document.querySelectorAll('m-field[data-demo-border]')) {
+    const swatch = field.querySelector('[data-color-for]');
+    const width = field.querySelector('[data-border-width]');
+    const line = field.querySelector('m-select-trigger');
+    if (!swatch || !width || !line) continue;
+    const state = { color: swatch.dataset.color || '#303030', width: Number(width.value) || 0 };
+    const render = () => {
+      const style = line.value || 'solid';
+      const none = style === 'none';
+      const css = none ? 'none' : state.width + 'px ' + style + ' ' + state.color;
+      const shown = Math.min(4, Math.max(style === 'double' ? 3 : 1, state.width));
+      swatch.style.setProperty('--swatch-color', state.color);
+      swatch.style.setProperty('--swatch-width', shown + 'px');
+      swatch.style.setProperty('--swatch-style', none ? 'solid' : style);
+      swatch.toggleAttribute('data-none', none || state.width === 0);
+      swatch.setAttribute('aria-label', 'Border color: ' + state.color);
+      field.setAttribute('details', 'border: ' + css);
+      field.setAttribute('value', css);
+      width.disabled = none;
+    };
+    const clamp = (n) => Math.min(20, Math.max(0, n));
+    swatch.addEventListener('colorpick', (event) => {
+      state.color = event.detail.color;
+      render();
+    });
+    width.addEventListener('input', () => {
+      const n = Number(width.value.replace(',', '.'));
+      if (width.value.trim() !== '' && Number.isFinite(n)) {
+        state.width = clamp(n);
+        render();
+      }
+    });
+    width.addEventListener('change', () => {
+      width.value = String(state.width);
+    });
+    width.addEventListener('keydown', (event) => {
+      const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      state.width = clamp(state.width + step * (event.shiftKey ? 10 : 1));
+      width.value = String(state.width);
+      render();
+    });
+    line.addEventListener('change', render);
+    render();
+  }
+
+  // Text style: the toggles (they flip themselves), the color and the letter case restyle the text in the field;
+  // the details line and the field's value hold the CSS.
+  for (const field of document.querySelectorAll('m-field[data-demo-text-style]')) {
+    const swatch = field.querySelector('[data-color-for]');
+    const input = field.querySelector('input');
+    const buttons = [...field.querySelectorAll('m-toolbar-button[data-style]')];
+    const letterCase = field.querySelector('m-select-trigger');
+    const casePopover =
+      letterCase && document.getElementById(letterCase.getAttribute('command-for'));
+    const caseList = casePopover?.querySelector('m-choice-list');
+    if (!swatch || !input || !letterCase || !caseList) continue;
+    let color = swatch.dataset.color || '#303030';
+    const on = (key) => Boolean(buttons.find((b) => b.dataset.style === key)?.pressed);
+    const render = () => {
+      const decoration = [on('underline') && 'underline', on('strike') && 'line-through']
+        .filter(Boolean)
+        .join(' ');
+      const rules = {
+        color,
+        'font-weight': on('bold') ? '700' : '',
+        'font-style': on('italic') ? 'italic' : '',
+        'text-decoration': decoration,
+        'text-transform': letterCase.value && letterCase.value !== 'none' ? letterCase.value : '',
+      };
+      const css = [];
+      input.removeAttribute('style');
+      for (const [prop, value] of Object.entries(rules)) {
+        if (!value) continue;
+        input.style.setProperty(prop, value);
+        css.push(prop + ': ' + value);
+      }
+      swatch.style.setProperty('--swatch-color', color);
+      swatch.setAttribute('aria-label', 'Text color: ' + color);
+      field.setAttribute('details', css.join('; '));
+      field.setAttribute('value', css.join('; '));
+    };
+    for (const b of buttons) b.addEventListener('click', render);
+    swatch.addEventListener('colorpick', (event) => {
+      color = event.detail.color;
+      render();
+    });
+    caseList.addEventListener('change', () => {
+      const value = caseList.values?.[0];
+      const choice = [...caseList.querySelectorAll('m-choice')].find(
+        (c) => c.getAttribute('value') === value,
+      );
+      if (!choice) return;
+      const short = choice.dataset.short || choice.textContent.trim();
+      if (typeof letterCase.commit === 'function') letterCase.commit(value, short);
+      else {
+        letterCase.setAttribute('value', value);
+        letterCase.setAttribute('display-value', short);
+      }
+      casePopover.open = false;
+      letterCase.focus?.();
+      render();
+    });
+    render();
+  }
+
+  // A menu that closes once an option is picked.
+  for (const list of document.querySelectorAll('m-choice-list[data-demo-close]')) {
+    list.addEventListener('change', () => {
+      const popover = list.closest('m-popover');
+      if (popover) popover.open = false;
+    });
+  }
+  for (const button of document.querySelectorAll('[data-demo-copy]')) {
+    button.addEventListener('click', async () => {
+      const input = button.closest('m-field')?.querySelector('input');
+      if (!input) return;
+      try {
+        await navigator.clipboard.writeText(input.value);
+      } catch {
+        input.select();
+      }
+      const label = button.getAttribute('accessibilityLabel') || '';
+      button.setAttribute('icon', 'check');
+      button.setAttribute('accessibilityLabel', 'Copied');
+      setTimeout(() => {
+        button.setAttribute('icon', 'duplicate');
+        button.setAttribute('accessibilityLabel', label);
+      }, 1500);
+    });
+  }
+  for (const button of document.querySelectorAll('[data-demo-generate]')) {
+    button.addEventListener('click', () => {
+      const input = button.closest('m-field')?.querySelector('input');
+      if (!input) return;
+      const words = ['SPRING', 'SUMMER', 'WELCOME', 'THANKS', 'VIP', 'FRIENDS'];
+      const word = words[Math.floor(Math.random() * words.length)];
+      input.value = `${word}-${Math.floor(10 + Math.random() * 90)}`;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  // data-demo-format names the editor's id, or the editor is the contenteditable in the same m-field.
+  for (const toolbar of document.querySelectorAll('m-toolbar[data-demo-format]')) {
+    const editor =
+      document.getElementById(toolbar.dataset.demoFormat) ??
+      toolbar.closest('m-field')?.querySelector('[contenteditable]');
+    if (!editor) continue;
+    const buttons = [...toolbar.querySelectorAll('m-toolbar-button[data-command]')];
+    const sync = () => {
+      if (!editor.contains(document.getSelection()?.anchorNode ?? null)) return;
+      for (const b of buttons) {
+        if (!b.hasAttribute('toggle')) continue;
+        let on = false;
+        try {
+          on = document.queryCommandState(b.dataset.command);
+        } catch {}
+        b.toggleAttribute('pressed', on);
+      }
+    };
+    for (const b of buttons) {
+      // m-toolbar-button never takes focus from a pointer press, so the editor keeps its selection.
+      b.addEventListener('click', () => {
+        editor.focus();
+        document.execCommand(b.dataset.command);
+        sync();
+      });
+    }
+    document.addEventListener('selectionchange', sync);
+    editor.addEventListener('keyup', sync);
+  }
+  for (const field of document.querySelectorAll('m-field[data-demo-required]')) {
+    const message = field.getAttribute('error') || field.dataset.demoRequired;
+    field.dataset.demoRequired = message;
+    field.addEventListener('input', () => {
+      const value = field.querySelector('input, textarea')?.value.trim();
+      if (value) field.removeAttribute('error');
+      else field.setAttribute('error', message);
+    });
+  }
+  // #endregion
   // Banners that can be dismissed come back after a moment, so the demo stays useful.
   for (const banner of $$('m-banner[data-demo-return]')) {
     banner.addEventListener('afterhide', () =>
@@ -1445,9 +1729,35 @@
       row.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2;
     }
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
-  else open();
-  phone.addEventListener('change', open);
+  // Wider than a phone, one group stays open: the one holding the component in view (else the current page's
+  // group). Runs on load, when the page comes back from the cache and when the window leaves phone width, so a
+  // reload or a resize never leaves every group open.
+  const collapse = () => {
+    if (phone.matches) return;
+    const groups = [...document.querySelectorAll('.side-group')];
+    const keep =
+      document.querySelector('.side a.side-component[aria-current]')?.closest('.side-group') ??
+      document.querySelector('.side a.side-group-title[aria-current]')?.closest('.side-group') ??
+      groups.find((group) => group.open);
+    for (const group of groups)
+      if (group !== keep && group.open) {
+        group.open = false;
+        delete group.dataset.auto;
+      }
+  };
+  const settle = () => (phone.matches ? open() : collapse());
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', settle);
+  else settle();
+  addEventListener('load', settle);
+  addEventListener('pageshow', (event) => {
+    // Back or forward from the cache keeps the sidebar as it was left: close the sections this page isn't in.
+    // Guide and Patterns stay as the reader left them.
+    if (event.persisted)
+      for (const sec of document.querySelectorAll('.side-sec:not([data-current])'))
+        if (!['guide', 'patterns'].includes(sec.dataset.sec)) sec.open = false;
+    settle();
+  });
+  phone.addEventListener('change', settle);
   // Playground on phones: the bar wraps to two rows; its first row (logo) and the line above the tools row scroll away; the tools row and the
   // component nav stick. --mpg-top-skip is how far the bar sticks above the top (the logo row), --mpg-top-h
   // where the nav sticks under the tools row.

@@ -219,6 +219,110 @@ describe('m-sortable-list', () => {
     host.remove();
   });
 
+  it('keeps other children, such as dividers, in their places', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Options">' +
+        '<m-sortable-item value="type">Type</m-sortable-item>' +
+        '<s-divider></s-divider>' +
+        '<m-sortable-item value="color">Color</m-sortable-item>' +
+        '</m-sortable-list>',
+    );
+    const list = $(host, 'm-sortable-list');
+    const order = () =>
+      [...list.children]
+        .map((el) => (el.localName === 's-divider' ? '|' : el.getAttribute('value')))
+        .join(' ');
+    handle(item(list, 'color')).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }),
+    );
+    expect(order()).toBe('color | type');
+    list.values = ['type', 'color'];
+    expect(order()).toBe('type | color');
+    host.remove();
+  });
+
+  it('fires activate for a click on a clickable row, but not on its handle', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Options">' +
+        '<m-sortable-item value="type" clickable>Type</m-sortable-item>' +
+        '</m-sortable-list>',
+    );
+    const list = $(host, 'm-sortable-list');
+    const row = item(list, 'type');
+    let fired = 0;
+    list.addEventListener('activate', () => fired++);
+    handle(row).click();
+    expect(fired).toBe(0);
+    row.shadowRoot!.querySelector<HTMLElement>('.row')!.click();
+    expect(fired).toBe(1);
+    const label = row.shadowRoot!.querySelector<HTMLElement>('.label')!;
+    expect(label.getAttribute('role')).toBe('button');
+    label.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    expect(fired).toBe(2);
+    host.remove();
+  });
+
+  it('drops a stale hover fill when a row turns clickable again', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Options"><m-sortable-item value="type" clickable>Type</m-sortable-item></m-sortable-list>',
+    );
+    const row = item($(host, 'm-sortable-list'), 'type');
+    const box = row.shadowRoot!.querySelector<HTMLElement>('.row')!;
+    box.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }));
+    expect(box.classList.contains('hover')).toBe(true);
+    row.removeAttribute('clickable');
+    await row.updateComplete;
+    row.setAttribute('clickable', '');
+    await row.updateComplete;
+    expect(box.classList.contains('hover')).toBe(false);
+    host.remove();
+  });
+
+  it('takes gap from the Polaris spacing scale', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Values" gap="none"><m-sortable-item value="a">A</m-sortable-item></m-sortable-list>',
+    );
+    expect(getComputedStyle($(host, 'm-sortable-list')).rowGap).toBe('0px');
+    host.remove();
+  });
+
+  it('names a row by accessibility-label when it has one', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Values">' +
+        '<m-sortable-item value="a" accessibility-label="Tank top"><input value="Tank top"></m-sortable-item>' +
+        '</m-sortable-list>',
+    );
+    const list = $(host, 'm-sortable-list');
+    await Promise.resolve();
+    expect(handle(item(list, 'a')).getAttribute('aria-label')).toBe('Move Tank top');
+    host.remove();
+  });
+
+  it('lets a tall row pass a short one, and follows the pointer past the list', async () => {
+    const host = await mount(
+      '<m-sortable-list label="Options">' +
+        '<m-sortable-item value="type">Type</m-sortable-item>' +
+        '<m-sortable-item value="color"><div style="height:300px">Color</div></m-sortable-item>' +
+        '</m-sortable-list>',
+    );
+    const list = $(host, 'm-sortable-list');
+    const short = item(list, 'type');
+    const tall = item(list, 'color');
+    const y = handle(tall).getBoundingClientRect().top + 4;
+    const lift = short.getBoundingClientRect().height * 0.6;
+    pointer(handle(tall), 'pointerdown', y, 5);
+    pointer(handle(tall), 'pointermove', y - lift, 5);
+    expect(short.style.transform).not.toBe('');
+    // far above the list: the row keeps following, the place stays first
+    pointer(handle(tall), 'pointermove', y - 1000, 5);
+    expect(tall.style.transform).toBe(`translateY(${-1000}px)`);
+    pointer(handle(tall), 'pointerup', y - 1000, 5);
+    expect(list.values).toEqual(['color', 'type']);
+    host.remove();
+  });
+
   it('scrolls its scrolling container while a drag is near an edge', async () => {
     const host = await mount('<div class="box"></div>');
     const box = $(host, '.box');
@@ -240,7 +344,8 @@ describe('m-sortable-list', () => {
       pointer(handle(first), 'pointerdown', handle(first).getBoundingClientRect().top + 4, 3);
       pointer(handle(first), 'pointermove', bottom - 5, 3);
       frames.flush(200);
-      expect(box.scrollTop).toBeGreaterThanOrEqual(box.scrollHeight - box.clientHeight - 1);
+      // Browsers can leave a few pixels of unreachable scrollHeight (subpixel layout); one SPEED is enough.
+      expect(box.scrollHeight - box.clientHeight - box.scrollTop).toBeLessThan(16);
       const rect = first.getBoundingClientRect();
       expect(Math.abs(rect.top + rect.height / 2 - (bottom - 5))).toBeLessThan(24);
       pointer(handle(first), 'pointerup', bottom - 5, 3);

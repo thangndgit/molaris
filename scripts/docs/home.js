@@ -182,7 +182,7 @@ export function renderHome(L, C, comps) {
       </div>
       <div class="stats-band" data-reveal data-count-up>
         <div class="stat"><b>${comps.length}</b><span>components</span></div>
-        <div class="stat"><b>~51 KB</b><span>gzip, CDN build</span></div>
+        <div class="stat"><b>~62 KB</b><span>gzip, CDN build</span></div>
         <div class="stat"><b>0</b><span>npm dependencies. Polaris loads from Shopify's CDN</span></div>
         <div class="stat"><b>Typed</b><span>TypeScript, JSX types and a custom elements manifest</span></div>
       </div>

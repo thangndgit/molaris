@@ -4,6 +4,7 @@ import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, lengthProps } from '../../internal/input.js';
 
 class MTextField extends MolarisInputField {
+  static counter = 'end' as const;
   static props: Record<string, PropDef> = {
     ...MolarisInputField.props,
     icon: 'string',

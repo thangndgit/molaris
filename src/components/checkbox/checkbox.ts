@@ -12,7 +12,14 @@
 //             without the attribute it follows the nearest <m-tone-context>. Error and disabled win over it.
 //   loading   the box becomes a small spinner (tone accent when toned), the label goes secondary and the
 //             row can't be toggled until it ends (aria-busy).
-import { DESKTOP_QUERY, p, defineSheet } from '../../internal/core.js';
+import {
+  DESKTOP_QUERY,
+  p,
+  defineSheet,
+  isAdminNext,
+  trackTheme,
+  untrackTheme,
+} from '../../internal/core.js';
 import { MolarisElement, internalsOf } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
@@ -83,7 +90,9 @@ const CHECKBOX_CSS = css`
     inline-size: ${p('space-500', '1.25rem')};
     block-size: ${p('space-500', '1.25rem')};
     background-color: var(--c-bg);
-    box-shadow: inset 0 0 0 var(--c-bw) var(--c-border);
+    /* As Polaris: the shadow-input-strong token when the theme has one (admin-next: a 1px ring outside the box
+       and a soft drop shadow, so the box reads 16px), else an inset border in --c-border. */
+    box-shadow: ${p('shadow-input-strong', 'inset 0 0 0 var(--c-bw) var(--c-border)')};
     border-radius: ${p('border-radius-checkbox', '.25rem')};
     pointer-events: none;
     transition:
@@ -92,10 +101,17 @@ const CHECKBOX_CSS = css`
       box-shadow ${p('motion-duration-100', '100ms')}
         ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')};
   }
+  /* As Polaris: 14px with a 1px margin at rest in admin-next (the space-choice-* tokens), 16px once checked */
   @media ${DESKTOP_QUERY} {
     .box {
       inline-size: ${p('space-choice-size', '1rem')};
       block-size: ${p('space-choice-size', '1rem')};
+      margin: ${p('space-choice-margin', '0')};
+    }
+    input:is(:checked, :indeterminate):not(:disabled) + .box {
+      inline-size: ${p('space-400', '1rem')};
+      block-size: ${p('space-400', '1rem')};
+      margin: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -117,6 +133,7 @@ const CHECKBOX_CSS = css`
   input:is(:checked, :indeterminate):not(:disabled) + .box {
     --c-border: ${p('color-choice-bg-checked', '#303030')};
     --c-bg: ${p('color-choice-bg-checked', '#303030')};
+    box-shadow: ${p('shadow-choice-checked', 'inset 0 0 0 var(--c-bw) var(--c-border)')};
     border-radius: ${p('border-radius-checkbox-checked', '.25rem')};
   }
   .choice:not(.disabled, .error):hover input:is(:checked, :indeterminate) + .box {
@@ -131,6 +148,13 @@ const CHECKBOX_CSS = css`
   }
   .choice.toned:not(.error, .disabled, .loading):hover input:not(:checked, :indeterminate) + .box {
     --c-bg: var(--m-tone-field-bg-hover);
+  }
+  /* admin-next draws the ring outside the box; a toned box keeps that ring and shadow, in the tone's border */
+  .choice.admin-next.toned:not(.error, .disabled) input:not(:checked, :indeterminate) + .box {
+    box-shadow:
+      0 0.125rem 0.1875rem -0.0625rem rgba(0, 0, 0, 0.04),
+      0 0.1875rem 0.25rem -0.09375rem rgba(0, 0, 0, 0.04),
+      0 0 0 ${p('border-width-025', '.0625rem')} var(--c-border);
   }
   .choice.toned:not(.error, .disabled) input:not(:checked, :indeterminate):active + .box {
     --c-border: var(--m-tone-accent);
@@ -148,6 +172,7 @@ const CHECKBOX_CSS = css`
   .error input:not(:checked, :indeterminate) + .box {
     --c-border: ${p('color-border-critical-secondary', '#8e0b21')};
     --c-bg: ${p('color-input-bg-surface-error', '#fee8eb')};
+    box-shadow: ${p('shadow-input-critical', 'inset 0 0 0 var(--c-bw) var(--c-border)')};
   }
   .error:hover input:not(:checked, :indeterminate) + .box {
     --c-bg: ${p('color-bg-surface-critical-hover', '#fee1e6')};
@@ -156,6 +181,7 @@ const CHECKBOX_CSS = css`
     --c-border: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
     --c-bg: ${p('color-choice-bg-checked-critical-active', '#8e0b21')};
     --c-icon: ${p('color-choice-icon-critical', '#fffafb')};
+    box-shadow: ${p('shadow-choice-critical-checked', 'inset 0 0 0 var(--c-bw) var(--c-border)')};
   }
   input:disabled + .box {
     --c-border: transparent;
@@ -431,6 +457,16 @@ class MCheckbox extends MolarisElement {
     this.#internals?.setFormValue(this.checked ? this.value : null);
   }
 
+  connectedCallback(): void {
+    super.connectedCallback();
+    trackTheme(this);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    untrackTheme(this);
+  }
+
   render(): void {
     const label = this.str('label');
     const disabled = this.flag('disabled');
@@ -440,13 +476,15 @@ class MCheckbox extends MolarisElement {
     this.applyColorProps();
 
     const text = qs(this, '.label-text');
-    renderLabel(text, label, this.flag('required'));
+    // s-checkbox shows no asterisk for required; the control is still required.
+    renderLabel(text, label, false);
     text.hidden = !label;
     text.classList.toggle('sr', this.str('label-accessibility-visibility') === 'exclusive');
 
     const choice = qs(this, '.choice');
     choice.classList.toggle('disabled', disabled);
     choice.classList.toggle('error', Boolean(error));
+    choice.classList.toggle('admin-next', isAdminNext());
     choice.classList.toggle('has-details', Boolean(error || details));
 
     const input = this.#input;

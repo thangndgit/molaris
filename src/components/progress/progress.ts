@@ -108,10 +108,8 @@ const PROGRESS_CSS = css`
   .tone-critical .indicator {
     background-color: ${p('color-bg-critical-accent', '#c70a24')};
   }
-  /* Molaris tones: the accent on a wash of the tone; magic blends its secondary border into its accent */
-  .tinted .progress {
-    background-color: var(--m-tone-fill);
-  }
+  /* Molaris tones: the tone's accent on the same track as every Polaris tone; magic blends its secondary border
+     into its accent */
   .tinted .indicator {
     background-color: var(--m-tone-accent);
   }

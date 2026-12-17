@@ -30,13 +30,22 @@ export const GROUPS = [
       'money-field',
       'number-field',
       'password-field',
+      'range-field',
       'tone-context',
     ],
   ],
   [
     'Choices and pickers',
     'select',
-    ['select', 'select-trigger', 'checkbox', 'date-field', 'color-field'],
+    [
+      'select',
+      'select-trigger',
+      'button-select',
+      'checkbox',
+      'date-field',
+      'time-field',
+      'color-field',
+    ],
   ],
   [
     'Search and filters',
@@ -89,6 +98,11 @@ export const ABOUT = {
   'clickable-chip': 'Compact, removable token. Molaris adds tones, remove on hover and loading.',
   'clickable-chip-group':
     'Joined chips that read as one token, such as "Tag is | VIP". Molaris only.',
+  'button-select':
+    "Pick one of a few options: segmented buttons while they fit, a select when they don't. Molaris only.",
+  'range-field':
+    "A slider with a number input beside it, in the look of the admin's sliders. Molaris only.",
+  'time-field': 'A time input with a picker of times, in the look of the date field. Molaris only.',
   popover:
     'Floating content anchored to an activator. Molaris adds placement, inline size and opening on hover.',
 };

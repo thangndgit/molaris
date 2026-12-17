@@ -2611,23 +2611,116 @@ Object.assign(COMPONENTS, {
       side === 'm' ? '<m-sortable-list>' : 'no s- twin (static rows, no reordering)',
     controls: [
       {
+        key: 'content',
+        label: 'Rows',
+        type: 'select',
+        options: ['columns', 'options'],
+        value: 'columns',
+        note: 'options: an option editor; a row opens into an editor with its own sortable list of values',
+      },
+      {
         key: 'label',
         label: 'Label',
         type: 'text',
         value: 'Columns',
         note: 'read by screen readers; not shown',
       },
-      { key: 'lock', label: 'Lock the first item', type: 'bool', value: true },
-      { key: 'buttons', label: 'Show/hide buttons', type: 'bool', value: true },
+      {
+        key: 'lock',
+        label: 'Lock the first item',
+        type: 'bool',
+        value: true,
+        when: (vals) => vals.content !== 'options',
+      },
+      {
+        key: 'buttons',
+        label: 'Show/hide buttons',
+        type: 'bool',
+        value: true,
+        when: (vals) => vals.content !== 'options',
+      },
+      {
+        key: 'clickable',
+        label: 'Clickable rows',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        when: (vals) => vals.content !== 'options',
+        note: 'the whole row is one target: it takes the hover fill, and a click or Enter fires activate',
+      },
+      {
+        key: 'padding',
+        label: 'Padding',
+        type: 'select',
+        options: ['none', 'small', 'base'],
+        value: 'none',
+        mOnly: true,
+      },
+      {
+        key: 'handlePlacement',
+        label: 'Handle placement',
+        type: 'select',
+        options: ['center', 'top'],
+        value: 'center',
+        mOnly: true,
+        note: 'top: on the first line of a tall row',
+      },
+      {
+        key: 'gap',
+        label: 'Gap',
+        type: 'select',
+        options: ['small-500', 'none', 'small-400', 'small-200', 'base'],
+        value: 'small-500',
+        mOnly: true,
+        note: 'the Polaris spacing scale; small-500 (2px) is the default',
+      },
       { key: 'disabled', label: 'Disabled', type: 'bool', value: false, mOnly: true },
     ],
-    markup(side, v) {
+    markup(side, vals) {
+      const listAttrs =
+        attr('label', vals.label) +
+        (vals.padding && vals.padding !== 'none' ? ` padding="${vals.padding}"` : '') +
+        (vals.handlePlacement === 'top' ? ' handle-placement="top"' : '') +
+        (vals.gap && vals.gap !== 'small-500' ? ` gap="${vals.gap}"` : '') +
+        attr('disabled', vals.disabled);
+      if (vals.content === 'options') {
+        const options = [
+          ['type', 'Type', ['Tank top', 'Sport bra']],
+          ['color', 'Color', ['Blue', 'Light blue', 'Black']],
+        ];
+        const chips = (values) => values.map((value) => `<s-chip>${esc(value)}</s-chip>`).join('');
+        if (side === 's')
+          return (
+            '<s-box maxInlineSize="520px" background="base" border="base" borderRadius="large">\n' +
+            options
+              .map(
+                ([, name, values], i) =>
+                  (i ? '  <s-divider></s-divider>\n' : '') +
+                  `  <s-box padding="base">\n    <s-grid gridTemplateColumns="auto 1fr" gap="small-200">\n      <s-icon type="drag-handle"></s-icon>\n      <s-stack gap="small-200">\n        <s-text type="strong">${esc(name)}</s-text>\n        <s-stack direction="inline" gap="small-200">${chips(values)}</s-stack>\n      </s-stack>\n    </s-grid>\n  </s-box>\n`,
+              )
+              .join('') +
+            '</s-box>'
+          );
+        return (
+          '<s-box maxInlineSize="520px">\n<m-card padding="none">\n  <m-sortable-list' +
+          listAttrs +
+          ' data-option-editor>\n' +
+          options
+            .map(
+              ([value, name, values], i) =>
+                (i ? '    <s-divider></s-divider>\n' : '') +
+                `    <m-sortable-item value="${value}" accessibility-label="${esc(name)}" clickable>\n      <s-stack gap="small-200" data-summary>\n        <s-text type="strong" data-name>${esc(name)}</s-text>\n        <s-stack direction="inline" gap="small-200" data-chips>${chips(values)}</s-stack>\n      </s-stack>\n    </m-sortable-item>\n`,
+            )
+            .join('') +
+          '  </m-sortable-list>\n  <s-divider></s-divider>\n  <s-box padding="small-200 base">\n    <s-button variant="tertiary" icon="plus-circle" data-add-option>Add another option</s-button>\n  </s-box>\n</m-card>\n</s-box>'
+        );
+      }
       const rows = ['Product', 'Status', 'Inventory', 'Vendor', 'Updated'];
       // A locked row shows a lock where the others have their show/hide button.
       const end = (title, i) =>
-        i === 0 && v.lock
+        i === 0 && vals.lock
           ? '<s-box slot="end" padding="small-300"><s-icon type="lock"></s-icon></s-box>'
-          : v.buttons
+          : vals.buttons
             ? '<s-clickable slot="end" padding="small-300" borderRadius="base" accessibilityLabel="Hide ' +
               title +
               '"><s-icon type="view"></s-icon></s-clickable>'
@@ -2639,7 +2732,7 @@ Object.assign(COMPONENTS, {
             .map(
               (title, i) =>
                 '  <s-grid gridTemplateColumns="auto 1fr auto" gap="small-300" alignItems="center" minBlockSize="32px">\n    <s-icon type="drag-handle"' +
-                (i === 0 && v.lock ? ' color="subdued"' : '') +
+                (i === 0 && vals.lock ? ' color="subdued"' : '') +
                 '></s-icon><s-text>' +
                 title +
                 '</s-text>' +
@@ -2651,15 +2744,15 @@ Object.assign(COMPONENTS, {
         );
       return (
         '<s-box maxInlineSize="280px">\n<m-sortable-list' +
-        attr('label', v.label) +
-        attr('disabled', v.disabled) +
+        listAttrs +
         '>\n' +
         rows
           .map(
             (title, i) =>
               '  <m-sortable-item' +
               attr('value', title.toLowerCase()) +
-              (i === 0 && v.lock ? ' locked' : '') +
+              (i === 0 && vals.lock ? ' locked' : '') +
+              (vals.clickable ? ' clickable' : '') +
               '>' +
               title +
               end(title, i) +
@@ -2667,6 +2760,125 @@ Object.assign(COMPONENTS, {
           )
           .join('') +
         '</m-sortable-list>\n</s-box>'
+      );
+    },
+    // Preview only: an option opens into an editor and Done writes it back, as an app would.
+    wire(stage, side, signal) {
+      const list = side === 'm' && stage.querySelector('[data-option-editor]');
+      if (!list) return;
+      let seq = 0;
+      const STYLES = [
+        ['button', 'Button'],
+        ['dropdown', 'Dropdown'],
+        ['swatch', 'Swatch'],
+      ];
+      const valueItem = (text) =>
+        `<m-sortable-item value="value-${++seq}" accessibility-label="${esc(text)}"><m-text-field label="Value" label-accessibility-visibility="exclusive" value="${esc(text)}"></m-text-field><s-button slot="end" variant="tertiary" tone="critical" icon="delete" accessibilityLabel="Delete ${esc(text)}" data-delete-value></s-button></m-sortable-item>`;
+      const select = (label, picked) =>
+        `<m-select label="${label}" value="${picked}">${STYLES.map(([key, text]) => `<s-option value="${key}">${text}</s-option>`).join('')}</m-select>`;
+      const summaryOf = (item) => item.querySelector(':scope > [data-summary]');
+      const editorOf = (item) => item.querySelector(':scope > [data-editor]');
+      const editor = (item) => {
+        const name = item.querySelector('[data-name]').textContent;
+        const values = [...item.querySelectorAll('[data-chips] s-chip')].map(
+          (chip) => chip.textContent,
+        );
+        const page = item.dataset.page || 'button';
+        return `<s-stack gap="base" data-editor><m-text-field label="Option name" value="${esc(name)}" max-length="255"></m-text-field><s-grid gridTemplateColumns="1fr 1fr" gap="base">${select('Product page style', page)}${select('Product card style', item.dataset.card || page)}</s-grid><s-stack gap="small-200"><m-sortable-list label="${esc(name || 'Option')} values" gap="small-200">${values.map(valueItem).join('')}</m-sortable-list><s-grid gridTemplateColumns="1.875rem 1fr 2.375rem"><s-box></s-box><m-text-field label="New value" label-accessibility-visibility="exclusive" placeholder="Add another value" data-new-value></m-text-field></s-grid></s-stack><s-stack direction="inline" justifyContent="space-between"><s-button tone="critical" data-delete>Delete</s-button><s-button variant="primary" data-done>Done</s-button></s-stack></s-stack>`;
+      };
+      const close = (item) => {
+        const box = editorOf(item);
+        if (!box) return;
+        const name = box.querySelector('m-text-field').value.trim() || 'Untitled option';
+        const [page, card] = box.querySelectorAll(':scope > s-grid > m-select');
+        item.dataset.page = page.value;
+        item.dataset.card = card.value;
+        const values = [...box.querySelectorAll(':scope m-sortable-list m-text-field')]
+          .map((field) => field.value.trim())
+          .filter(Boolean);
+        const summary = summaryOf(item);
+        summary.querySelector('[data-name]').textContent = name;
+        summary.querySelector('[data-chips]').innerHTML = values
+          .map((value) => `<s-chip>${esc(value)}</s-chip>`)
+          .join('');
+        summary.removeAttribute('display');
+        box.remove();
+        item.setAttribute('accessibility-label', name);
+        item.setAttribute('clickable', '');
+      };
+      const open = (item) => {
+        for (const other of list.items) if (other !== item) close(other);
+        if (editorOf(item)) return;
+        item.removeAttribute('clickable');
+        summaryOf(item).setAttribute('display', 'none');
+        summaryOf(item).insertAdjacentHTML('afterend', editor(item));
+        requestAnimationFrame(() => editorOf(item)?.querySelector('m-text-field')?.focus?.());
+      };
+      // A clickable row fires activate wherever it is clicked, or on Enter.
+      list.addEventListener(
+        'activate',
+        (event) => {
+          if (event.target.parentElement === list) open(event.target);
+        },
+        { signal },
+      );
+      stage.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target.closest?.(
+            '[data-done], [data-delete], [data-delete-value], [data-add-option]',
+          );
+          if (!target) return;
+          const item = target.closest('m-sortable-item');
+          if (target.matches('[data-delete-value]')) item.remove();
+          else if (target.matches('[data-done]')) close(item);
+          else if (target.matches('[data-delete]')) {
+            // The list keeps a divider between rows: take one with the row.
+            const before = item.previousElementSibling;
+            const after = item.nextElementSibling;
+            if (before?.localName === 's-divider') before.remove();
+            else if (after?.localName === 's-divider') after.remove();
+            item.remove();
+          } else {
+            if (list.items.length) list.insertAdjacentHTML('beforeend', '<s-divider></s-divider>');
+            list.insertAdjacentHTML(
+              'beforeend',
+              `<m-sortable-item value="option-${++seq}" accessibility-label="New option"><s-stack gap="small-200" data-summary><s-text type="strong" data-name></s-text><s-stack direction="inline" gap="small-200" data-chips></s-stack></s-stack></m-sortable-item>`,
+            );
+            open(list.lastElementChild);
+          }
+        },
+        { signal },
+      );
+      // "Add another value" adds a row once its text is committed (Enter, or leaving the field).
+      stage.addEventListener(
+        'change',
+        (event) => {
+          const field = event.target.closest?.('[data-new-value]');
+          const text = field?.value.trim();
+          if (!text) return;
+          field
+            .closest('[data-editor]')
+            .querySelector('m-sortable-list')
+            .insertAdjacentHTML('beforeend', valueItem(text));
+          field.value = '';
+        },
+        { signal },
+      );
+      // A value row is named by its text, for its handle and its delete button.
+      stage.addEventListener(
+        'input',
+        (event) => {
+          const field = event.target;
+          const item = field.closest?.('m-sortable-item');
+          if (field.localName !== 'm-text-field' || !item || item.parentElement === list) return;
+          const text = field.value.trim() || 'Empty value';
+          item.setAttribute('accessibility-label', text);
+          item
+            .querySelector('[data-delete-value]')
+            ?.setAttribute('accessibilityLabel', `Delete ${text}`);
+        },
+        { signal },
       );
     },
   },
@@ -3400,5 +3612,851 @@ Object.assign(PRESETS, {
       about: 'No end buttons and nothing locked.',
       values: { lock: false, buttons: false },
     },
+    {
+      id: 'options',
+      label: 'Option editor',
+      about:
+        'Options in a card with a divider between them. Click anywhere on a row to edit it: the whole row takes the hover fill. Its values are a sortable list of their own; Done writes the editor back. padding, handle-placement and clickable make the rows blocks; gap="none" lets the hover fill meet the dividers.',
+      values: {
+        content: 'options',
+        label: 'Options',
+        padding: 'base',
+        handlePlacement: 'top',
+        gap: 'none',
+      },
+    },
   ],
 });
+
+// ---- 1.0.6 ------------------------------------------------------------------------------------------------
+// New pages: m-button-select, m-range-field (Range slider), m-time-field (Time), and m-field and the toolbar,
+// which are held back below. `at` in their markup keeps attribute names as written (kebab-case) for m-*.
+Object.assign(COMPONENTS, {
+  'button-select': {
+    label: 'Button select',
+    tagFor: (side) =>
+      side === 'm' ? '<m-button-select>' : '<s-select> (Polaris has no segmented buttons)',
+    controls: [
+      {
+        key: 'set',
+        label: 'Options',
+        type: 'select',
+        options: ['alignment', 'icons', 'sizes'],
+        value: 'alignment',
+        note: 'sizes: four longer names, so a narrow column turns them into a select',
+      },
+      { key: 'label', label: 'Label', type: 'text', value: 'Alignment' },
+      {
+        key: 'labelVisibility',
+        label: 'Label visibility',
+        type: 'select',
+        options: ['visible', 'exclusive'],
+        value: 'visible',
+      },
+      { key: 'details', label: 'Details', type: 'text', value: '' },
+      { key: 'error', label: 'Error', type: 'text', value: '' },
+      { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
+      {
+        key: 'layout',
+        label: 'Layout',
+        type: 'select',
+        options: ['auto', 'buttons', 'select'],
+        value: 'auto',
+        mOnly: true,
+        note: 'auto: buttons while the options fit, a select when they don\u2019t',
+      },
+      {
+        key: 'inlineSize',
+        label: 'Inline size',
+        type: 'select',
+        options: ['auto', 'fill'],
+        value: 'fill',
+        mOnly: true,
+      },
+      {
+        key: 'resize',
+        label: 'Resize loop',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'the preview box grows and shrinks on a loop, so auto switches between buttons and a select; hover to pause',
+      },
+    ],
+    markup(side, vals) {
+      const at = (n, val) =>
+        val === true ? ' ' + n : val || val === 0 ? ` ${n}="${esc(val)}"` : '';
+      const sets = {
+        alignment: [
+          ['left', 'Left'],
+          ['center', 'Center'],
+          ['right', 'Right'],
+        ],
+        icons: [
+          ['left', 'Align left', 'text-align-left'],
+          ['center', 'Align center', 'text-align-center'],
+          ['right', 'Align right', 'text-align-right'],
+        ],
+        sizes: [
+          ['small', 'Small'],
+          ['medium', 'Medium'],
+          ['large', 'Large'],
+          ['x-large', 'Extra large'],
+        ],
+      };
+      const options = sets[vals.set] ?? sets.alignment;
+      const value = vals.set === 'sizes' ? 'medium' : 'center';
+      const name =
+        (vals.label || 'option')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'option';
+      const items = options
+        .map(
+          ([val, text, icon]) =>
+            `\n  <s-option value="${val}"${icon && side === 'm' ? ` icon="${icon}"` : ''}>${esc(text)}</s-option>`,
+        )
+        .join('');
+      const common =
+        at('details', vals.details) + at('error', vals.error) + at('disabled', vals.disabled);
+      if (side === 's')
+        return `<s-select${attr('label', vals.label)}${attr('label-accessibility-visibility', vals.labelVisibility === 'visible' ? '' : vals.labelVisibility)} name="${name}" value="${value}"${attr('details', vals.details)}${attr('error', vals.error)}${attr('disabled', vals.disabled)}>${items}\n</s-select>`;
+      const el = `<m-button-select${at('label', vals.label)}${at('label-accessibility-visibility', vals.labelVisibility === 'visible' ? '' : vals.labelVisibility)} name="${name}" value="${value}"${common}${at('layout', vals.layout === 'auto' ? '' : vals.layout)}${at('inline-size', vals.inlineSize === 'auto' ? '' : vals.inlineSize)}>${items}\n</m-button-select>`;
+      if (!vals.resize) return el;
+      // The same loop as the docs demo: the box grows and shrinks, and the element switches by itself.
+      const css = [
+        '  .adapt-demo { box-sizing: border-box; inline-size: 100%; padding: 8px; border: 1px dashed #b5b5b5; border-radius: 12px; animation: adapt-demo 9s ease-in-out infinite; }',
+        '  .adapt-demo:hover, .adapt-demo:focus-within { animation-play-state: paused; }',
+        '  @keyframes adapt-demo { 0%, 22% { inline-size: 100%; } 42%, 64% { inline-size: 16rem; } 84%, 100% { inline-size: 100%; } }',
+        '  @media (prefers-reduced-motion: reduce) { .adapt-demo { animation: none; resize: horizontal; overflow: hidden; } }',
+      ].join('\n');
+      return `<style>\n${css}\n</style>\n<div class="adapt-demo">\n  ${el.split('\n').join('\n  ')}\n</div>`;
+    },
+  },
+  'range-field': {
+    label: 'Range slider',
+    tagFor: (side) =>
+      side === 'm' ? '<m-range-field>' : '<s-number-field> (Polaris has no slider)',
+    controls: [
+      { key: 'label', label: 'Label', type: 'text', value: 'Corner radius' },
+      { key: 'dual', label: 'Two thumbs (a range)', type: 'bool', value: false, mOnly: true },
+      { key: 'value', label: 'Value', type: 'text', value: '12', when: (vals) => !vals.dual },
+      {
+        key: 'range',
+        label: 'Values',
+        type: 'text',
+        value: '10,30',
+        when: (vals) => vals.dual,
+        note: 'from,to',
+      },
+      { key: 'min', label: 'Min', type: 'text', value: '0' },
+      { key: 'max', label: 'Max', type: 'text', value: '40' },
+      { key: 'step', label: 'Step', type: 'text', value: '1' },
+      { key: 'prefix', label: 'Prefix', type: 'text', value: '' },
+      { key: 'suffix', label: 'Suffix', type: 'text', value: 'px' },
+      { key: 'details', label: 'Details', type: 'text', value: '' },
+      { key: 'error', label: 'Error', type: 'text', value: '' },
+      { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
+      {
+        key: 'numberInput',
+        label: 'Number input',
+        type: 'select',
+        options: ['visible', 'hidden'],
+        value: 'visible',
+        mOnly: true,
+      },
+      {
+        key: 'output',
+        label: 'Value over the thumb',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        note: 'shows while the thumb is held',
+      },
+      {
+        key: 'marks',
+        label: 'Marks',
+        type: 'select',
+        options: ['', 'steps', '0,10,20,30,40'],
+        value: '',
+        mOnly: true,
+        note: 'steps: a mark at every step',
+      },
+      {
+        key: 'tone',
+        label: 'Tone',
+        type: 'select',
+        options: ['auto', 'magic'],
+        value: 'auto',
+        mOnly: true,
+        note: 'magic: a value AI set',
+      },
+    ],
+    markup(side, vals) {
+      const at = (n, val) =>
+        val === true ? ' ' + n : val || val === 0 ? ` ${n}="${esc(val)}"` : '';
+      const name =
+        (vals.label || 'range')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'range';
+      if (side === 's') {
+        const value = vals.dual ? String(vals.range).split(',')[0] : vals.value;
+        return `<s-number-field${attr('label', vals.label)} name="${name}"${attr('value', value)}${attr('min', vals.min)}${attr('max', vals.max)}${attr('step', vals.step)}${attr('prefix', vals.prefix)}${attr('suffix', vals.suffix)}${attr('details', vals.details)}${attr('error', vals.error)}${attr('disabled', vals.disabled)}></s-number-field>`;
+      }
+      return (
+        `<m-range-field${at('label', vals.label)} name="${name}"${at('dual', vals.dual)}${at('value', vals.dual ? vals.range : vals.value)}` +
+        `${at('min', vals.min === '0' ? '' : vals.min)}${at('max', vals.max === '100' ? '' : vals.max)}${at('step', vals.step === '1' ? '' : vals.step)}` +
+        `${at('prefix', vals.prefix)}${at('suffix', vals.suffix)}${at('details', vals.details)}${at('error', vals.error)}${at('disabled', vals.disabled)}` +
+        `${at('number-input', vals.numberInput === 'hidden' ? 'hidden' : '')}${at('output', vals.output)}${at('marks', vals.marks)}${at('tone', vals.tone === 'auto' ? '' : vals.tone)}></m-range-field>`
+      );
+    },
+  },
+  'time-field': {
+    label: 'Time',
+    tagFor: (side) =>
+      side === 'm' ? '<m-time-field>' : '<s-text-field> (Polaris has no time field)',
+    controls: [
+      { key: 'label', label: 'Label', type: 'text', value: 'Opens at' },
+      { key: 'value', label: 'Value', type: 'text', value: '09:00', note: 'HH:mm' },
+      { key: 'placeholder', label: 'Placeholder', type: 'text', value: '' },
+      { key: 'details', label: 'Details', type: 'text', value: '' },
+      { key: 'error', label: 'Error', type: 'text', value: '' },
+      { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
+      { key: 'min', label: 'Earliest', type: 'text', value: '', mOnly: true, note: 'HH:mm' },
+      { key: 'max', label: 'Latest', type: 'text', value: '', mOnly: true, note: 'HH:mm' },
+      {
+        key: 'step',
+        label: 'Step (minutes)',
+        type: 'select',
+        options: ['15', '30', '60'],
+        value: '30',
+        mOnly: true,
+      },
+      {
+        key: 'tone',
+        label: 'Tone',
+        type: 'select',
+        options: ['auto', 'magic'],
+        value: 'auto',
+        mOnly: true,
+      },
+      {
+        key: 'indicator',
+        label: 'Indicator',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        when: (vals) => vals.tone !== 'auto',
+      },
+      { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+      { key: 'suggested', label: 'Suggested', type: 'bool', value: false, mOnly: true },
+    ],
+    markup(side, vals) {
+      const at = (n, val) =>
+        val === true ? ' ' + n : val || val === 0 ? ` ${n}="${esc(val)}"` : '';
+      const name =
+        (vals.label || 'time')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'time';
+      if (side === 's')
+        return `<s-text-field${attr('label', vals.label)} name="${name}"${attr('value', vals.value)}${attr('placeholder', vals.placeholder || 'HH:mm')} icon="clock"${attr('details', vals.details)}${attr('error', vals.error)}${attr('disabled', vals.disabled)}></s-text-field>`;
+      return (
+        `<m-time-field${at('label', vals.label)} name="${name}"${at('value', vals.loading ? '' : vals.value)}${at('placeholder', vals.placeholder)}${at('details', vals.details)}${at('error', vals.error)}${at('disabled', vals.disabled)}` +
+        `${at('min', vals.min)}${at('max', vals.max)}${at('step', vals.step === '30' ? '' : vals.step)}${at('tone', vals.tone === 'auto' ? '' : vals.tone)}${at('indicator', vals.indicator)}${at('loading', vals.loading)}${at('suggested', vals.suggested)}></m-time-field>`
+      );
+    },
+  },
+  field: {
+    label: 'Field',
+    tagFor: (side) =>
+      side === 'm' ? '<m-field>' : '<s-text-field> (Polaris has no field box for other controls)',
+    controls: [
+      {
+        key: 'content',
+        label: 'Content',
+        type: 'select',
+        options: ['border', 'text-style', 'code', 'editor'],
+        value: 'border',
+        note: 'border: color, width and style in one field. text-style: color, B I U S and letter case. code: buttons in the end slot. editor: a toolbar over an editor',
+      },
+      { key: 'label', label: 'Label', type: 'text', value: 'Border' },
+      { key: 'details', label: 'Details', type: 'text', value: '' },
+      { key: 'error', label: 'Error', type: 'text', value: '' },
+      { key: 'disabled', label: 'Disabled', type: 'bool', value: false },
+      {
+        key: 'labelPlacement',
+        label: 'Label placement',
+        type: 'select',
+        options: ['auto', 'outside'],
+        value: 'auto',
+        mOnly: true,
+        note: 'auto: inside the box on touch screens, above it otherwise',
+      },
+      {
+        key: 'tone',
+        label: 'Tone',
+        type: 'select',
+        options: ['auto', 'magic'],
+        value: 'auto',
+        mOnly: true,
+      },
+      {
+        key: 'indicator',
+        label: 'Indicator',
+        type: 'bool',
+        value: false,
+        mOnly: true,
+        when: (vals) => vals.tone !== 'auto',
+      },
+      { key: 'loading', label: 'Loading', type: 'bool', value: false, mOnly: true },
+    ],
+    markup(side, vals) {
+      const at = (n, val) =>
+        val === true ? ' ' + n : val || val === 0 ? ` ${n}="${esc(val)}"` : '';
+      if (side === 's') {
+        const text =
+          {
+            border: '1px solid #303030',
+            'text-style': 'Linen camp shirt',
+            code: 'SPRING-24',
+            editor: 'Ships in a recycled mailer.',
+          }[vals.content] ?? '';
+        const tag = vals.content === 'editor' ? 's-text-area' : 's-text-field';
+        return `<${tag}${attr('label', vals.label)}${attr('value', text)}${attr('details', vals.details)}${attr('error', vals.error)}${attr('disabled', vals.disabled)}></${tag}>`;
+      }
+      const field = (extra, inner) =>
+        `<m-field${at('label', vals.label)}${extra}${at('details', vals.details)}${at('error', vals.error)}${at('disabled', vals.disabled)}${at('label-placement', vals.labelPlacement === 'auto' ? '' : vals.labelPlacement)}${at('tone', vals.tone === 'auto' ? '' : vals.tone)}${at('indicator', vals.indicator)}${at('loading', vals.loading)}>\n${inner}\n</m-field>`;
+      const presets = (label) =>
+        `<m-popover data-pg-color placement="bottom-start">\n  <s-box padding="base">\n    <div class="pg-presets" role="group" aria-label="${label}">` +
+        ['#303030', '#616161', '#e51c00', '#e8a200', '#29845a', '#005bd3', '#8051ff']
+          .map(
+            (c) =>
+              `\n      <button type="button" class="pg-preset" style="background: ${c}" data-color="${c}" aria-label="${c}"></button>`,
+          )
+          .join('') +
+        `\n    </div>\n  </s-box>\n</m-popover>`;
+      if (vals.content === 'text-style')
+        return (
+          field(
+            ' name="heading-style" data-pg-text-style',
+            `  <button slot="face" type="button" class="pg-swatch is-text" data-pg-swatch aria-label="Text color">A</button>\n  <span class="pg-sample"><input value="Linen camp shirt" aria-label="Sample text" /></span>\n  <m-toolbar slot="foot" accessibility-label="Text style">\n    <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle pressed data-style="bold"></m-toolbar-button>\n    <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-style="italic"></m-toolbar-button>\n    <m-toolbar-button icon="text-underline" accessibility-label="Underline" toggle data-style="underline"></m-toolbar-button>\n    <m-toolbar-button accessibility-label="Strikethrough" toggle data-style="strike"><s>S</s></m-toolbar-button>\n  </m-toolbar>\n  <m-select-trigger slot="foot" label="Letter case" value="none" display-value="Aa" command-for="pg-case" popup="listbox"></m-select-trigger>`,
+          ) +
+          '\n' +
+          presets('Text colors') +
+          `\n<m-popover id="pg-case" placement="bottom-end">\n  <s-box padding="small-200">\n    <m-choice-list variant="list" name="letter-case" label="Letter case" label-accessibility-visibility="exclusive" data-pg-case>\n      <m-choice value="none" data-short="Aa" selected>As typed</m-choice>\n      <m-choice value="uppercase" data-short="AA">UPPERCASE</m-choice>\n      <m-choice value="lowercase" data-short="aa">lowercase</m-choice>\n      <m-choice value="capitalize" data-short="Ab">Title Case</m-choice>\n    </m-choice-list>\n  </s-box>\n</m-popover>`
+        );
+      if (vals.content === 'code')
+        return field(
+          ' name="discount-code"',
+          `  <input value="SPRING-24" />\n  <s-button slot="foot" variant="tertiary" icon="duplicate" accessibilityLabel="Copy code" data-pg-copy></s-button>\n  <s-button slot="foot" variant="tertiary" icon="refresh" accessibilityLabel="Generate a new code" data-pg-generate></s-button>`,
+        );
+      if (vals.content === 'editor')
+        return field(
+          ' name="notes" padding="none"',
+          `  <m-toolbar slot="toolbar" accessibility-label="Formatting" data-pg-format>\n    <m-toolbar-group accessibility-label="Text style">\n      <m-toolbar-button icon="text-bold" accessibility-label="Bold" toggle data-command="bold"></m-toolbar-button>\n      <m-toolbar-button icon="text-italic" accessibility-label="Italic" toggle data-command="italic"></m-toolbar-button>\n      <m-toolbar-button icon="text-underline" accessibility-label="Underline" toggle data-command="underline"></m-toolbar-button>\n    </m-toolbar-group>\n    <m-toolbar-group accessibility-label="Lists">\n      <m-toolbar-button icon="list-bulleted" accessibility-label="Bulleted list" toggle data-command="insertUnorderedList"></m-toolbar-button>\n      <m-toolbar-button icon="list-numbered" accessibility-label="Numbered list" toggle data-command="insertOrderedList"></m-toolbar-button>\n    </m-toolbar-group>\n  </m-toolbar>\n  <div contenteditable="true" style="min-block-size: 5rem; padding: 6px 12px">Ships in a recycled mailer.</div>`,
+        );
+      return (
+        field(
+          ' name="border" value="1px solid #303030" data-pg-border',
+          `  <button slot="face" type="button" class="pg-swatch is-border" data-pg-swatch aria-label="Border color"></button>\n  <input value="1" inputmode="decimal" aria-label="Border width" data-pg-width />\n  <span slot="foot">px</span>\n  <m-select-trigger slot="foot" label="Style" value="solid" display-value="Solid" command-for="pg-line" popup="listbox"></m-select-trigger>`,
+        ) +
+        '\n' +
+        presets('Border colors') +
+        `\n<m-popover id="pg-line" placement="bottom-end">\n  <s-box padding="small-200">\n    <m-choice-list variant="list" name="border-style" label="Style" label-accessibility-visibility="exclusive" data-pg-line>\n      <m-choice value="solid" selected>Solid</m-choice>\n      <m-choice value="dashed">Dashed</m-choice>\n      <m-choice value="dotted">Dotted</m-choice>\n      <m-choice value="double">Double</m-choice>\n      <m-choice value="none">None</m-choice>\n    </m-choice-list>\n  </s-box>\n</m-popover>`
+      );
+    },
+    wire(stage, side, signal) {
+      if (side !== 'm') return;
+      const field = stage.querySelector('m-field');
+      if (!field) return;
+      const on = (el, type, fn) => el?.addEventListener(type, fn, { signal });
+      const swatch = stage.querySelector('[data-pg-swatch]');
+      const colors = stage.querySelector('[data-pg-color]');
+      let color = '#303030';
+      let render = () => {};
+      on(swatch, 'click', () => {
+        colors.anchorElement = swatch;
+        colors.open = !colors.open;
+      });
+      for (const b of stage.querySelectorAll('[data-color]'))
+        on(b, 'click', () => {
+          color = b.dataset.color;
+          colors.open = false;
+          render();
+        });
+      const pickFrom = (list, trigger, short, after) =>
+        on(list, 'change', () => {
+          const value = list.values?.[0];
+          const choice = [...list.querySelectorAll('m-choice')].find(
+            (c) => c.getAttribute('value') === value,
+          );
+          if (!choice) return;
+          trigger.commit(value, short ? choice.dataset.short : choice.textContent.trim());
+          list.closest('m-popover').open = false;
+          after();
+        });
+      if (field.hasAttribute('data-pg-border')) {
+        const width = stage.querySelector('[data-pg-width]');
+        const line = field.querySelector('m-select-trigger');
+        let w = 1;
+        const userDetails = field.getAttribute('details');
+        render = () => {
+          const style = line.value || 'solid';
+          const css = style === 'none' ? 'none' : `${w}px ${style} ${color}`;
+          swatch.style.border =
+            style === 'none' || !w
+              ? '1px solid #e3e3e3'
+              : `${Math.min(4, Math.max(style === 'double' ? 3 : 1, w))}px ${style} ${color}`;
+          if (!userDetails) field.setAttribute('details', 'border: ' + css);
+          field.setAttribute('value', css);
+          width.disabled = style === 'none';
+        };
+        on(width, 'input', () => {
+          const n = Number(width.value);
+          if (width.value.trim() !== '' && Number.isFinite(n)) {
+            w = Math.min(20, Math.max(0, n));
+            render();
+          }
+        });
+        on(width, 'keydown', (event) => {
+          const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          w = Math.min(20, Math.max(0, w + step * (event.shiftKey ? 10 : 1)));
+          width.value = String(w);
+          render();
+        });
+        pickFrom(stage.querySelector('[data-pg-line]'), line, false, render);
+        render();
+      } else if (field.hasAttribute('data-pg-text-style')) {
+        const input = field.querySelector('input');
+        const buttons = [...field.querySelectorAll('m-toolbar-button[data-style]')];
+        const letterCase = field.querySelector('m-select-trigger');
+        const pressed = (k) => Boolean(buttons.find((b) => b.dataset.style === k)?.pressed);
+        render = () => {
+          const deco = [pressed('underline') && 'underline', pressed('strike') && 'line-through']
+            .filter(Boolean)
+            .join(' ');
+          const rules = {
+            color,
+            'font-weight': pressed('bold') ? '700' : '',
+            'font-style': pressed('italic') ? 'italic' : '',
+            'text-decoration': deco,
+            'text-transform':
+              letterCase.value && letterCase.value !== 'none' ? letterCase.value : '',
+          };
+          input.removeAttribute('style');
+          const css = [];
+          for (const [k, val] of Object.entries(rules))
+            if (val) {
+              input.style.setProperty(k, val);
+              css.push(k + ': ' + val);
+            }
+          swatch.style.setProperty('--pg-color', color);
+          field.setAttribute('value', css.join('; '));
+        };
+        for (const b of buttons) on(b, 'click', render);
+        pickFrom(stage.querySelector('[data-pg-case]'), letterCase, true, render);
+        render();
+      }
+      for (const b of stage.querySelectorAll('[data-pg-copy]'))
+        on(b, 'click', () =>
+          navigator.clipboard?.writeText(field.querySelector('input').value).catch(() => {}),
+        );
+      for (const b of stage.querySelectorAll('[data-pg-generate]'))
+        on(b, 'click', () => {
+          const words = ['SPRING', 'SUMMER', 'WELCOME', 'THANKS', 'VIP'];
+          field.querySelector('input').value =
+            words[Math.floor(Math.random() * words.length)] +
+            '-' +
+            Math.floor(10 + Math.random() * 90);
+        });
+      const toolbar = stage.querySelector('[data-pg-format]');
+      const editor = field.querySelector('[contenteditable]');
+      if (toolbar && editor) {
+        const buttons = [...toolbar.querySelectorAll('m-toolbar-button[data-command]')];
+        const sync = () => {
+          if (!editor.contains(document.getSelection()?.anchorNode ?? null)) return;
+          for (const b of buttons) {
+            let state = false;
+            try {
+              state = document.queryCommandState(b.dataset.command);
+            } catch {}
+            b.toggleAttribute('pressed', state);
+          }
+        };
+        for (const b of buttons)
+          on(b, 'click', () => {
+            editor.focus();
+            document.execCommand(b.dataset.command);
+            sync();
+          });
+        on(document, 'selectionchange', sync);
+      }
+    },
+  },
+  toolbar: {
+    label: 'Toolbar',
+    tagFor: (side) =>
+      side === 'm'
+        ? '<m-toolbar>, <m-toolbar-group>, <m-toolbar-button>'
+        : 'tertiary s-button in s-stack (Polaris has no toolbar)',
+    controls: [
+      {
+        key: 'groups',
+        label: 'Groups',
+        type: 'select',
+        options: ['format', 'format and insert'],
+        value: 'format and insert',
+      },
+      { key: 'end', label: 'Undo and redo at the end', type: 'bool', value: true },
+      { key: 'disabled', label: 'Disabled buttons', type: 'bool', value: false },
+      {
+        key: 'overflow',
+        label: 'Overflow',
+        type: 'select',
+        options: ['menu', 'wrap'],
+        value: 'menu',
+        mOnly: true,
+        note: 'menu: what doesn\u2019t fit moves into More (\u2026) one button at a time. Narrow the preview to see it',
+      },
+      {
+        key: 'width',
+        label: 'Width',
+        type: 'select',
+        options: ['full', '240px'],
+        value: 'full',
+        mOnly: true,
+        note: '240px shows the More menu',
+      },
+    ],
+    markup(side, vals) {
+      const at = (n, val) =>
+        val === true ? ' ' + n : val || val === 0 ? ` ${n}="${esc(val)}"` : '';
+      const format = [
+        ['text-bold', 'Bold', 'bold'],
+        ['text-italic', 'Italic', 'italic'],
+        ['text-underline', 'Underline', 'underline'],
+        ['', 'Strikethrough', 'strikeThrough', '<s>S</s>'],
+      ];
+      const insert = [
+        ['list-bulleted', 'Bulleted list', 'insertUnorderedList'],
+        ['list-numbered', 'Numbered list', 'insertOrderedList'],
+      ];
+      const disabled = vals.disabled;
+      if (side === 's') {
+        const btn = ([icon, label, , text]) =>
+          `\n    <s-button variant="tertiary"${icon ? ` icon="${icon}"` : ''} accessibilityLabel="${label}"${disabled ? ' disabled' : ''}>${text ? 'S' : ''}</s-button>`;
+        const groups = [format, ...(vals.groups === 'format' ? [] : [insert])];
+        return (
+          `<s-stack direction="inline" gap="base">\n  ` +
+          groups
+            .map(
+              (g) =>
+                `<s-stack direction="inline" gap="small-500">${g.map(btn).join('')}\n  </s-stack>`,
+            )
+            .join('\n  ') +
+          (vals.end
+            ? `\n  <s-button variant="tertiary" icon="undo" accessibilityLabel="Undo"></s-button>`
+            : '') +
+          `\n</s-stack>\n<s-paragraph>Select some text, then format it.</s-paragraph>`
+        );
+      }
+      const btn = ([icon, label, cmd, text]) =>
+        `\n    <m-toolbar-button${at('icon', icon)} accessibility-label="${label}" toggle data-command="${cmd}"${at('disabled', disabled)}>${text ?? ''}</m-toolbar-button>`;
+      const group = (name, list) =>
+        `\n  <m-toolbar-group accessibility-label="${name}">${list.map(btn).join('')}\n  </m-toolbar-group>`;
+      return (
+        `<m-toolbar accessibility-label="Formatting"${at('overflow', vals.overflow === 'menu' ? '' : vals.overflow)} data-pg-toolbar${vals.width === 'full' ? '' : ` style="max-inline-size: ${vals.width}"`}>` +
+        group('Text style', format) +
+        (vals.groups === 'format' ? '' : group('Lists', insert)) +
+        (vals.end
+          ? `\n  <m-toolbar-button slot="end" icon="undo" accessibility-label="Undo" data-command="undo"></m-toolbar-button>\n  <m-toolbar-button slot="end" icon="redo" accessibility-label="Redo" data-command="redo"></m-toolbar-button>`
+          : '') +
+        `\n</m-toolbar>\n<div contenteditable="true" class="pg-editable" data-pg-editable>Select some text, then format it. The buttons follow the caret.</div>`
+      );
+    },
+    wire(stage, side, signal) {
+      const toolbar = side === 'm' && stage.querySelector('[data-pg-toolbar]');
+      const editor = toolbar && stage.querySelector('[data-pg-editable]');
+      if (!editor) return;
+      const buttons = [...stage.querySelectorAll('m-toolbar-button[data-command]')];
+      const sync = () => {
+        if (!editor.contains(document.getSelection()?.anchorNode ?? null)) return;
+        for (const b of buttons) {
+          if (!b.hasAttribute('toggle')) continue;
+          let state = false;
+          try {
+            state = document.queryCommandState(b.dataset.command);
+          } catch {}
+          b.toggleAttribute('pressed', state);
+        }
+      };
+      for (const b of buttons)
+        b.addEventListener(
+          'click',
+          () => {
+            editor.focus();
+            document.execCommand(b.dataset.command);
+            sync();
+          },
+          { signal },
+        );
+      document.addEventListener('selectionchange', sync, { signal });
+    },
+  },
+});
+
+// Held back from 1.0.6: m-field and the toolbar (src/preview.ts). Delete this line to show their pages again.
+for (const k of ['field', 'toolbar']) delete COMPONENTS[k];
+
+// The face slot on every text-like field (Molaris only): a swatch or an icon after the icon or prefix.
+for (const k of [
+  'text-field',
+  'text-area',
+  'email-field',
+  'url-field',
+  'password-field',
+  'search-field',
+  'number-field',
+  'money-field',
+  'color-field',
+  'date-field',
+  'time-field',
+]) {
+  const def = COMPONENTS[k];
+  if (!def) continue;
+  const markup = def.markup.bind(def);
+  COMPONENTS[k] = {
+    ...def,
+    controls: [
+      ...def.controls,
+      {
+        key: 'face',
+        label: 'Face',
+        type: 'select',
+        options: ['none', 'swatch', 'icon'],
+        value: 'none',
+        mOnly: true,
+        note: 'slot face: a small visual after the icon or prefix, up to 20px tall',
+      },
+    ],
+    markup(side, vals) {
+      const out = markup(side, vals);
+      if (side !== 'm' || !vals.face || vals.face === 'none') return out;
+      const face =
+        vals.face === 'icon'
+          ? '<s-icon slot="face" type="product"></s-icon>'
+          : '<span slot="face" style="inline-size:20px;block-size:20px;border-radius:6px;background:#2c6ecb"></span>';
+      const close = `</m-${k}>`;
+      const at = out.lastIndexOf(close);
+      if (at < 0) return out;
+      return (
+        out.slice(0, at) + (out[at - 1] === '\n' ? `  ${face}\n` : `\n  ${face}\n`) + out.slice(at)
+      );
+    },
+  };
+}
+
+// Examples of the 1.0.6 pages (in the order Polaris parity, magic, loading, AI suggestion, Validation error, extras).
+Object.assign(PRESETS, {
+  'button-select': [
+    {
+      id: 'default',
+      label: 'Polaris parity',
+      about:
+        'The same label, options and value as s-select. Molaris shows them as segmented buttons while they fit.',
+      values: {},
+    },
+    {
+      id: 'icons',
+      label: 'Icon buttons',
+      about:
+        'Options with an icon show as icon buttons, named by their text for screen readers and tooltips.',
+      values: { set: 'icons', label: 'Text align' },
+    },
+    {
+      id: 'adapts',
+      label: 'Adapts to its space',
+      about:
+        'Four longer names in a box that grows and shrinks on a loop (hover to pause): the buttons turn into a select once they no longer fit and come back when there is room, so a settings column never overflows.',
+      values: { set: 'sizes', label: 'Size', resize: !0 },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'Shared behavior: the error shows under the field the same way.',
+      values: { error: 'Pick an alignment' },
+    },
+  ],
+  'range-field': [
+    {
+      id: 'default',
+      label: 'Polaris parity',
+      about:
+        'A number with min, max, step and a suffix, as s-number-field. Molaris adds the slider beside a real text field.',
+      values: {},
+    },
+    {
+      id: 'magic',
+      label: 'Set by AI',
+      about: 'The magic tone: the fill and the thumb in the AI color, for a value AI set.',
+      values: {
+        tone: 'magic',
+        label: 'Overlay opacity',
+        value: '60',
+        max: '100',
+        step: '5',
+        suffix: '%',
+      },
+    },
+    {
+      id: 'dual',
+      label: 'Price range',
+      about: 'Two thumbs pick a range; each has its own number input.',
+      values: {
+        dual: !0,
+        label: 'Price',
+        range: '20,80',
+        max: '200',
+        prefix: '$',
+        suffix: '',
+        output: !0,
+      },
+    },
+    {
+      id: 'marks',
+      label: 'Marks, no number input',
+      about: 'A mark at every step and the number input hidden, for a small whole-number setting.',
+      values: {
+        label: 'Columns',
+        value: '3',
+        min: '1',
+        max: '6',
+        suffix: '',
+        marks: 'steps',
+        numberInput: 'hidden',
+      },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'Shared behavior: the error shows under the field the same way.',
+      values: { error: 'Too small a radius for this layout' },
+    },
+  ],
+  'time-field': [
+    {
+      id: 'default',
+      label: 'Polaris parity',
+      about:
+        'Polaris has no time field: the left side is a text field. Molaris opens a grid of times, like the date picker, and reads 930 or 9pm.',
+      values: {},
+    },
+    {
+      id: 'magic',
+      label: 'Filled by AI',
+      about: 'The magic tone with the indicator.',
+      values: { tone: 'magic', indicator: !0, label: 'Closes at', value: '18:00' },
+    },
+    {
+      id: 'loading',
+      label: 'AI is choosing',
+      about: 'Loading: the field waits for a time AI is picking.',
+      values: { tone: 'magic', loading: !0, label: 'Pickup from' },
+    },
+    {
+      id: 'suggested',
+      label: 'AI suggestion',
+      about: 'Accept and dismiss buttons for a time AI suggests.',
+      values: { tone: 'magic', suggested: !0, label: 'Pickup until', value: '17:30' },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'Shared behavior: the error shows under the field the same way.',
+      values: {
+        error: 'Pick a time',
+        label: 'Order cutoff',
+        value: '',
+        min: '08:00',
+        max: '20:00',
+        step: '15',
+      },
+    },
+  ],
+  field: [
+    {
+      id: 'default',
+      label: 'Border',
+      about:
+        'One field for a whole border: the swatch draws the border and opens the color, the input is the width, the end slot picks the line style.',
+      values: {},
+    },
+    {
+      id: 'text-style',
+      label: 'Text style',
+      about:
+        'Color, bold, italic, underline, strikethrough and letter case in one field; the text in it takes the style.',
+      values: { content: 'text-style', label: 'Heading style' },
+    },
+    {
+      id: 'magic',
+      label: 'Filled by AI',
+      about: 'The magic tone with the indicator, as on every Molaris field.',
+      values: { content: 'code', label: 'Discount code', tone: 'magic', indicator: !0 },
+    },
+    {
+      id: 'loading',
+      label: 'AI is writing',
+      about: 'Loading on the field box.',
+      values: { content: 'code', label: 'Discount code', tone: 'magic', loading: !0 },
+    },
+    {
+      id: 'error',
+      label: 'Validation error',
+      about: 'The error and its icon under the box, as on s-text-field.',
+      values: { content: 'code', label: 'Discount code', error: 'This code is already in use' },
+    },
+    {
+      id: 'editor',
+      label: 'Editor with a toolbar',
+      about:
+        'padding="none" and a toolbar slot over a contenteditable: the box, focus ring and error come from the field.',
+      values: { content: 'editor', label: 'Notes' },
+    },
+  ],
+  toolbar: [
+    {
+      id: 'default',
+      label: 'Formatting',
+      about:
+        'Buttons that format the text under them; toggle buttons follow the caret. One tab stop, arrow keys between buttons.',
+      values: {},
+    },
+    {
+      id: 'narrow',
+      label: 'More menu',
+      about: 'A narrow toolbar: buttons move into More (\u2026) one at a time from the end.',
+      values: { width: '240px' },
+    },
+    {
+      id: 'wrap',
+      label: 'Wraps',
+      about: 'overflow="wrap" wraps the row instead of a More menu.',
+      values: { overflow: 'wrap', width: '240px' },
+    },
+  ],
+});
+
+// A Face example (extras, last) on the text field and the color field.
+for (const [k, face, about] of [
+  [
+    'text-field',
+    'swatch',
+    'Molaris adds slot face: a small visual after the icon or prefix. First in the box, it sits as far from the start edge as from the top and bottom.',
+  ],
+  ['color-field', 'icon', 'The face sits after the color swatch, 8px before the value.'],
+])
+  (PRESETS[k] ??= []).push({ id: 'face', label: 'Face', about, values: { face } });

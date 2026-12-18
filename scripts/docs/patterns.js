@@ -41,15 +41,18 @@ const DEMOS = {
   <m-popover id="drp-popover" anchor="drp-button" placement="bottom-start" data-drp-panel>
     <s-grid gridTemplateColumns="180px auto" data-drp-layout>
       <s-box padding="small-300" borderWidth="none base none none" borderColor="base" data-drp-presets>
-        <m-choice-list variant="list" name="date-range" label="Date range" label-accessibility-visibility="exclusive">
+        <m-choice-list variant="list" check-placement="none" name="date-range" label="Date range" label-accessibility-visibility="exclusive">
           <m-choice value="today">Today</m-choice>
           <m-choice value="yesterday">Yesterday</m-choice>
+          <s-divider></s-divider>
           <m-choice value="last-7">Last 7 days</m-choice>
           <m-choice value="last-30">Last 30 days</m-choice>
           <m-choice value="last-90">Last 90 days</m-choice>
           <m-choice value="last-365">Last 365 days</m-choice>
+          <s-divider></s-divider>
           <m-choice value="month-to-date">Month to date</m-choice>
           <m-choice value="year-to-date">Year to date</m-choice>
+          <s-divider></s-divider>
           <m-choice value="custom">Custom</m-choice>
         </m-choice-list>
       </s-box>

@@ -75,6 +75,14 @@ const TRIGGER_CSS = css`
     outline: 0;
   }
   /* The face slot and the one-line row come from m-select's sheet. */
+  /* text-align (Molaris): "center" centers the text between the box's own edges, as if the face, the icon and the
+     arrow weren't there; the element pads the value on one side to make up for them. */
+  .align-center .value {
+    text-align: center;
+  }
+  .align-end .value {
+    text-align: end;
+  }
 `;
 const EMBEDDED_CSS = css`
   .field.embedded {
@@ -150,18 +158,51 @@ class MSelectTrigger extends MolarisElement {
     popup: { type: 'string', default: 'dialog' },
     expanded: 'boolean',
     suggested: 'boolean',
+    'text-align': { type: 'string', default: 'start' },
   };
   static colorProps = FIELD_COLOR_PROPS;
   static inheritsTone = true;
   static sheets = ['tones', 'field', 'select', 'select-trigger', 'suggestion'];
+  #centerObserver: ResizeObserver | null = null;
+
+  /** text-align="center": pads the value on one side so its text centers on the whole box. */
+  #centerText(on: boolean): void {
+    const valueEl = qs(this, '.value');
+    if (!on) {
+      this.#centerObserver?.disconnect();
+      this.#centerObserver = null;
+      valueEl.style.paddingLeft = valueEl.style.paddingRight = '';
+      return;
+    }
+    if (!this.#centerObserver && typeof ResizeObserver !== 'undefined') {
+      this.#centerObserver = new ResizeObserver(() => this.#measureCenter());
+      // Border boxes: the padding this sets doesn't change them, so it can't loop.
+      this.#centerObserver.observe(qs(this, '.select'), { box: 'border-box' });
+      this.#centerObserver.observe(valueEl, { box: 'border-box' });
+    }
+    this.#measureCenter();
+  }
+
+  #measureCenter(): void {
+    const valueEl = qs(this, '.value');
+    const v = valueEl.getBoundingClientRect();
+    const b = qs(this, '.select').getBoundingClientRect();
+    if (!v.width || !b.width) return;
+    // How far the value's box sits right of the box's center; pad the other side twice that.
+    const offset = (v.left + v.right) / 2 - (b.left + b.right) / 2;
+    const pad = Math.min(Math.abs(offset) * 2, v.width / 2);
+    valueEl.style.paddingRight = offset > 0 ? `${pad}px` : '';
+    valueEl.style.paddingLeft = offset < 0 ? `${pad}px` : '';
+  }
+
   static template = html` <div class="field">
     <label class="outside" id="label" part="label"></label>
     <div class="select m-box" part="field">
       <div class="inner">
         <label class="inside" aria-hidden="true"></label>
         <div class="row">
-          <span class="prefix" hidden></span>
           <span class="face" part="face" hidden><slot name="face"></slot></span>
+          <span class="prefix" hidden></span>
           <span class="value" id="value" part="value"></span>
         </div>
       </div>
@@ -384,6 +425,10 @@ class MSelectTrigger extends MolarisElement {
     const valueEl = qs(this, '.value');
     valueEl.textContent = text;
     valueEl.classList.toggle('placeholder', placeholder);
+    const align = this.str('text-align');
+    box.classList.toggle('align-center', align === 'center');
+    box.classList.toggle('align-end', align === 'end');
+    this.#centerText(align === 'center');
 
     const button = this.#button();
     button.disabled = disabled;

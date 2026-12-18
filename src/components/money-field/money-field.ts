@@ -5,6 +5,7 @@ import { defineSheet } from '../../internal/core.js';
 import { css } from '../../internal/literals.js';
 import type { PropDef } from '../../internal/props.js';
 import { MolarisInputField, type ControlElement } from '../../internal/input.js';
+import { localeOf } from '../../internal/i18n.js';
 
 defineSheet(
   'money-field',
@@ -79,7 +80,7 @@ class MMoneyField extends MolarisInputField {
     const attr = this.str('currency-code');
     const code = !attr || attr === 'auto' ? autoCurrency() : attr.toUpperCase();
     if (!code || code === 'XXX') return '';
-    const locale = (this.closest('[lang]') as HTMLElement | null)?.lang || undefined;
+    const locale = localeOf(this);
     return currencySymbol(code, locale);
   }
 

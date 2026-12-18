@@ -59,10 +59,10 @@ Only if you re-enter pre mode (`npx changeset pre enter rc`):
 
 ## Dist-tags
 
-| Tag | Use |
-|---|---|
+| Tag      | Use                                         |
+| -------- | ------------------------------------------- |
 | `latest` | Stable installs (`npm i @matitmui/molaris`) |
-| `rc` | Prereleases only |
+| `rc`     | Prereleases only                            |
 
 npm **About / repository link** follows the version on **`latest`**.
 

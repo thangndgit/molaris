@@ -164,6 +164,20 @@ const LIST_CSS = css`
     block-size: ${p('font-line-height-body-medium', '1.25rem')};
     align-items: center;
   }
+  /* Groups (an s-divider between choices): space above the group's first row, a hairline across the middle of it,
+     as between the preset groups of the admin's date picker. */
+  .row.group-start {
+    position: relative;
+    margin-block-start: ${p('space-200', '.5rem')};
+  }
+  .row.group-start::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc((${p('space-200', '.5rem')} + ${p('space-050', '.125rem')}) / -2);
+    border-block-start: ${p('border-width-025', '.0625rem')} solid ${p('color-border', '#e3e3e3')};
+    pointer-events: none;
+  }
   .row.disabled {
     --s-icon-color§: ${p('color-icon-disabled', '#cccccc')};
     color: ${p('color-text-disabled', '#b5b5b5')};
@@ -178,6 +192,12 @@ const LIST_CSS = css`
   }
   .lead[hidden] {
     display: none;
+  }
+  .row.check-end .lead {
+    order: 1;
+  }
+  .row.check-end .hint {
+    order: 2;
   }
   .check {
     visibility: hidden;
@@ -290,6 +310,13 @@ defineSheet('choice-list', () => LIST_CSS);
 
 let uid = 0;
 const CHOICES = ':scope > :is(s-choice, m-choice)';
+
+/** variant="list": an s-divider (or hr) before a choice starts a new group of rows, drawn as a line between them. */
+function startsGroup(choice: Element): boolean {
+  let prev = choice.previousElementSibling;
+  while (prev && (prev as HTMLElement).hidden) prev = prev.previousElementSibling;
+  return !!prev && prev.matches('s-divider, hr');
+}
 const isPicked = (choice: Element): boolean =>
   choice.hasAttribute('selected') || choice.hasAttribute('checked');
 const choiceValue = (choice: Element): string =>
@@ -346,6 +373,7 @@ class MChoiceList extends MolarisElement {
     error: 'string',
     variant: { type: 'string', default: 'auto' },
     'enter-hint': 'string',
+    'check-placement': { type: 'string', default: 'start' },
   };
   // Seed has no static events (events still dispatch; no on* props).
   static sheets = ['choice-list'];
@@ -533,7 +561,7 @@ class MChoiceList extends MolarisElement {
   }
 
   #emit(): void {
-    this.dispatchEvent(new Event('input', { bubbles: true }));
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
@@ -729,6 +757,7 @@ class MChoiceList extends MolarisElement {
       row.classList.toggle('disabled', disabled);
       row.classList.toggle('multiple', multiple);
       row.classList.toggle('active', index === this.#activeIndex);
+      row.classList.toggle('group-start', index > 0 && startsGroup(choice));
       row.setAttribute('aria-selected', String(selected));
       row.setAttribute('aria-disabled', String(disabled));
       const lead = row.querySelector<HTMLElement>('.lead')!;
@@ -739,8 +768,12 @@ class MChoiceList extends MolarisElement {
           ? '<span class="box"><s-icon type="check" size="small"></s-icon></span>'
           : '<span class="check"><s-icon type="check"></s-icon></span>';
       }
-      // A single list reserves the check column only once something is picked (as the admin does).
-      lead.hidden = !multiple && !anySelected;
+      // A single list reserves the check column only once something is picked (as the admin does). Molaris:
+      // check-placement="end" puts the check after the text, its column always kept so nothing shifts, and "none"
+      // leaves it out, the picked row showing by its fill and weight.
+      const placement = multiple ? 'start' : this.str('check-placement');
+      row.classList.toggle('check-end', placement === 'end');
+      lead.hidden = !multiple && (placement === 'none' || (placement !== 'end' && !anySelected));
       const hintEl = row.querySelector<HTMLElement>('.hint')!;
       hintEl.classList.toggle('on', Boolean(hint));
       hintEl.querySelector('.hint-text')!.textContent = hint;

@@ -29,6 +29,7 @@ import { MolarisInputField, type ControlElement } from '../../internal/input.js'
 import { AnchoredPanel } from '../../internal/overlay.js';
 import { qs } from '../../internal/dom.js';
 import { html } from '../../internal/literals.js';
+import { localeOf, t } from '../../internal/i18n.js';
 
 defineSheet(
   'date-field',
@@ -416,11 +417,19 @@ class MDateField extends MolarisInputField {
     return '';
   }
 
+  renderTrailing(trailing: HTMLElement): void {
+    super.renderTrailing(trailing);
+    this.$('.date-panel')?.setAttribute(
+      'aria-label',
+      t('molaris.dateField.picker', 'Choose a date'),
+    );
+  }
+
   /** Closed: the long date in the user's locale. Open (editing) or not a full date: the value as typed. */
   displayValue(value: string): string {
     // Runs from the base constructor too, before this class's fields exist.
     const open = #panel in this && this.#panel.open;
-    return open ? value : formatDate(value, this.getAttribute('lang') || undefined);
+    return open ? value : formatDate(value, localeOf(this));
   }
 
   acceptsInput(data: string): boolean {

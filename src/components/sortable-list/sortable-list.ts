@@ -23,6 +23,7 @@ import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { css, html } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 const EASE = p('motion-ease', 'cubic-bezier(.25,.1,.25,1)');
 const SLIDE = `transform ${p('motion-duration-150', '150ms')} ${EASE}`;
@@ -344,7 +345,12 @@ export class MSortableItem extends MolarisElement {
     const list = this.parentElement;
     const off = list instanceof MSortableList && list.flag('disabled');
     const handle = this.handle;
-    handle.setAttribute('aria-label', locked ? `${this.label}, locked` : `Move ${this.label}`);
+    handle.setAttribute(
+      'aria-label',
+      locked
+        ? t('molaris.sortableList.locked', '{label}, locked', { label: this.label })
+        : t('molaris.sortableList.move', 'Move {label}', { label: this.label }),
+    );
     handle.tabIndex = locked || off ? -1 : 0;
     if (locked || off) {
       handle.setAttribute('aria-disabled', 'true');

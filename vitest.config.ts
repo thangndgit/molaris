@@ -13,9 +13,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     browser: {
       enabled: true,
-      provider: playwright(
-        channel ? { launchOptions: { channel } } : undefined,
-      ),
+      provider: playwright(channel ? { launchOptions: { channel } } : undefined),
       headless: true,
       instances: [{ browser: 'chromium' }],
     },

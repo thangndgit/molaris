@@ -69,6 +69,21 @@ const PANEL_CSS = css`
   :host([hidden]) {
     display: none !important;
   }
+  /* The panel a tab shows comes in with a short fade and rise. */
+  :host(:not([hidden])) {
+    animation: m-tab-panel-in ${p('motion-duration-200', '200ms')} ${EASE};
+  }
+  @keyframes m-tab-panel-in {
+    from {
+      opacity: 0;
+      translate: 0 ${p('space-100', '.25rem')};
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :host(:not([hidden])) {
+      animation: none;
+    }
+  }
   :host(:focus-visible) {
     outline: ${p('border-width-050', '.125rem')} solid
       ${p('color-border-focus', 'rgba(0,91,211,1)')};
@@ -131,10 +146,11 @@ const TABS_CSS = css`
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    z-index: 2;
     transition:
-      background-color ${p('motion-duration-100', '100ms')} ${EASE},
-      color ${p('motion-duration-100', '100ms')} ${EASE},
-      box-shadow ${p('motion-duration-100', '100ms')} ${EASE};
+      background-color ${p('motion-duration-150', '150ms')} ${EASE},
+      color ${p('motion-duration-150', '150ms')} ${EASE},
+      box-shadow ${p('motion-duration-150', '150ms')} ${EASE};
   }
   @media ${DESKTOP_QUERY} {
     ::slotted(m-tab),
@@ -286,10 +302,93 @@ const TABS_CSS = css`
   .underline .indicator.on {
     visibility: visible;
   }
+  /* pill and segmented: the indicator is the selected tab's fill, a thumb under the tabs that slides to the next
+     one; the selected tab itself stays clear while it shows. */
+  :is(.pill, .segmented) .indicator {
+    inset-block-end: auto;
+    top: 0;
+    z-index: 0;
+    border-radius: ${p('border-radius-full', '624.9375rem')};
+  }
+  :is(.pill, .segmented) .indicator.on {
+    visibility: visible;
+  }
+  .pill .indicator {
+    background: ${p('color-bg-fill-transparent-selected', 'rgba(0,0,0,.08)')};
+  }
+  .segmented .indicator {
+    background: ${p('color-bg-surface', 'rgba(255,255,255,1)')};
+    box-shadow:
+      0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', 'rgba(227,227,227,1)')},
+      ${p('shadow-100', '0rem .0625rem 0rem 0rem rgba(26,26,26,.07)')};
+  }
+  :is(.pill, .segmented).thumb ::slotted(m-tab[aria-selected='true']) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  /* outline: the dark fill slides too. The tabs' white chips and borders move to a layer under it (.chips, one
+     box per tab), so the fill passing a tab isn't hidden by that tab's own white background. */
+  .chips {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .outline.thumb .chips {
+    display: block;
+  }
+  .chip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: ${p('border-radius-full', '624.9375rem')};
+    background: ${p('color-bg-surface', 'rgba(255,255,255,1)')};
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')}
+      ${p('color-border', 'rgba(227,227,227,1)')};
+  }
+  .chip.disabled {
+    box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')}
+      ${p('color-border-disabled', 'rgba(235,235,235,1)')};
+  }
+  .outline .indicator {
+    inset-block-end: auto;
+    top: 0;
+    z-index: 1;
+    border-radius: ${p('border-radius-full', '624.9375rem')};
+    background: ${p('color-bg-fill-inverse', 'rgba(48,48,48,1)')};
+  }
+  .outline .indicator.on {
+    visibility: visible;
+  }
+  .outline.thumb ::slotted(m-tab) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .outline.thumb ::slotted(m-tab:not([aria-selected='true']):not([aria-disabled='true']):hover) {
+      background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0,0,0,.05)')};
+      box-shadow: inset 0 0 0 ${p('border-width-025', '.0625rem')}
+        ${p('color-border-hover', 'rgba(204,204,204,1)')};
+    }
+  }
+  .outline.thumb ::slotted(m-tab:not([aria-selected='true']):not([aria-disabled='true']):active) {
+    background-color: ${p('color-bg-fill-transparent-active', 'rgba(0,0,0,.08)')};
+  }
+  .outline.thumb ::slotted(m-tab[aria-selected='true']) {
+    background-color: transparent;
+    box-shadow: none;
+  }
   .indicator.ready {
     transition:
-      transform ${p('motion-duration-200', '200ms')} ${EASE},
-      inline-size ${p('motion-duration-200', '200ms')} ${EASE};
+      transform ${p('motion-duration-250', '250ms')} ${EASE},
+      inline-size ${p('motion-duration-250', '250ms')} ${EASE},
+      block-size ${p('motion-duration-250', '250ms')} ${EASE};
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .indicator.ready {
+      transition: none;
+    }
   }
 
   .panels {
@@ -441,7 +540,8 @@ class MTabs extends MolarisElement {
   static template = html`<div class="root pill" part="root">
     <div class="bar" part="bar">
       <div class="list" role="tablist" part="list">
-        <slot name="tab"></slot><span class="indicator" aria-hidden="true"></span>
+        <span class="chips" aria-hidden="true"></span><slot name="tab"></slot
+        ><span class="indicator" aria-hidden="true"></span>
       </div>
       <button
         class="more"
@@ -722,19 +822,48 @@ class MTabs extends MolarisElement {
     if (hidden.length === 0) qs(this, '.menu').removeAttribute('open');
   }
 
+  /** outline: a white, bordered box under each shown tab, below the sliding fill. */
+  #placeChips(list: DOMRect): void {
+    const layer = qs(this, '.chips');
+    const tabs = this.#tabs().filter((t) => t.style.display !== 'none');
+    while (layer.children.length > tabs.length) layer.lastElementChild!.remove();
+    while (layer.children.length < tabs.length)
+      layer.append(Object.assign(document.createElement('span'), { className: 'chip' }));
+    tabs.forEach((tab, i) => {
+      const chip = layer.children[i] as HTMLElement;
+      const r = tab.getBoundingClientRect();
+      chip.style.transform = `translate(${r.left - list.left}px, ${r.top - list.top}px)`;
+      chip.style.inlineSize = `${r.width}px`;
+      chip.style.blockSize = `${r.height}px`;
+      chip.classList.toggle('disabled', tab.getAttribute('aria-disabled') === 'true');
+    });
+  }
+
   #place(): void {
     const indicator = qs(this, '.indicator');
+    const root = qs(this, '.root');
     const selected = this.#selected;
-    if (!selected || selected.style.display === 'none' || this.variant !== 'underline') {
+    const variant = VARIANTS.includes(this.variant) ? this.variant : 'pill';
+    if (!selected || selected.style.display === 'none') {
       indicator.classList.remove('on');
+      root.classList.remove('thumb');
       return;
     }
     const list = qs(this, '.list').getBoundingClientRect();
     const box = selected.getBoundingClientRect();
     if (box.width === 0) return;
-    indicator.style.transform = `translateX(${box.left - list.left}px)`;
+    if (variant === 'outline') this.#placeChips(list);
+    const x = box.left - list.left;
+    if (variant === 'underline') {
+      indicator.style.transform = `translateX(${x}px)`;
+      indicator.style.blockSize = '';
+    } else {
+      indicator.style.transform = `translate(${x}px, ${box.top - list.top}px)`;
+      indicator.style.blockSize = `${box.height}px`;
+    }
     indicator.style.inlineSize = `${box.width}px`;
     indicator.classList.add('on');
+    root.classList.add('thumb');
     // Slide only from the second placement on, so the first one doesn't animate in from the start.
     if (!indicator.classList.contains('ready'))
       requestAnimationFrame(() => indicator.classList.add('ready'));

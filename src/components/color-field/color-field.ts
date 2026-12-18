@@ -22,6 +22,7 @@ import { MolarisInputField, type ControlElement } from '../../internal/input.js'
 import { AnchoredPanel } from '../../internal/overlay.js';
 import { qs } from '../../internal/dom.js';
 import { css, html } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 defineSheet(
   'color-field',
@@ -165,37 +166,41 @@ class MColorField extends MolarisInputField {
     control.setAttribute('aria-haspopup', 'dialog');
     control.setAttribute('aria-expanded', 'false');
     // Pressing in the picker keeps focus in the input, so leaving the field (Tab, a press elsewhere) closes it.
-    panelEl.addEventListener('mousedown', (event) => event.preventDefault(), { capture: true });
+    // The hue and alpha sliders are native range inputs, which a prevented mousedown can't drag: they take focus
+    // instead, which stays inside the panel.
+    panelEl.addEventListener(
+      'mousedown',
+      (event) => {
+        const onSlider = event
+          .composedPath()
+          .some((node) => node instanceof HTMLInputElement && node.type === 'range');
+        if (!onSlider) event.preventDefault();
+      },
+      { capture: true },
+    );
     const inside = (next: EventTarget | null): boolean =>
       next instanceof Node && (panelEl.contains(next) || this.root.contains(next));
     const leave = (event: FocusEvent): void => {
       if (!inside(event.relatedTarget)) this.#panel.hide();
     };
-    control.addEventListener('blur', leave as EventListener);
-    panelEl.addEventListener('focusout', leave as EventListener);
+    control.addEventListener('blur', (event) => leave(event as FocusEvent));
+    panelEl.addEventListener('focusout', (event) => leave(event as FocusEvent));
     control.addEventListener('click', () => {
       if (!this.#locked() && !this.#panel.open) this.#panel.show();
     });
     control.addEventListener('keydown', (event) => {
-      const keyEvent = event as KeyboardEvent;
-      if (
-        keyEvent.isComposing ||
-        keyEvent.metaKey ||
-        keyEvent.ctrlKey ||
-        keyEvent.altKey ||
-        this.#locked()
-      )
-        return;
+      const key = event as KeyboardEvent;
+      if (key.isComposing || key.metaKey || key.ctrlKey || key.altKey || this.#locked()) return;
       const open = this.#panel.open;
-      if (!open && keyEvent.key === 'ArrowDown') {
-        keyEvent.preventDefault();
+      if (!open && key.key === 'ArrowDown') {
+        key.preventDefault();
         this.#panel.show();
-      } else if (open && keyEvent.key === 'Escape') {
-        keyEvent.preventDefault();
-        keyEvent.stopPropagation();
+      } else if (open && key.key === 'Escape') {
+        key.preventDefault();
+        key.stopPropagation();
         this.#panel.hide();
-      } else if (open && keyEvent.key === 'Enter') {
-        keyEvent.preventDefault();
+      } else if (open && key.key === 'Enter') {
+        key.preventDefault();
         const next = normalizeColor(control.value, this.flag('alpha'));
         if (next && next !== this.#settled)
           this.commitValue(next, { input: next !== this.value, change: true });
@@ -309,7 +314,9 @@ class MColorField extends MolarisInputField {
     this.#swatch.disabled = inactive;
     this.#swatch.setAttribute(
       'aria-label',
-      color ? `Color ${color}. Open color picker` : 'Open color picker',
+      color
+        ? t('molaris.colorField.openWithColor', 'Color {color}. Open color picker', { color })
+        : t('molaris.colorField.open', 'Open color picker'),
     );
     if (inactive) this.#panel.hide();
     if (this.#panel.open) this.#syncPicker();
@@ -341,6 +348,14 @@ class MColorField extends MolarisInputField {
     if (!this.#dropper.isConnected) trailing.append(this.#dropper);
     this.#dropper.hidden = !this.flag('eyedropper') || !eyeDropper() || this.flag('read-only');
     this.#dropper.disabled = this.flag('disabled');
+    this.#dropper.setAttribute(
+      'aria-label',
+      t('molaris.colorField.eyeDropper', 'Pick a color from the screen'),
+    );
+    this.$('.color-panel')?.setAttribute(
+      'aria-label',
+      t('molaris.colorField.picker', 'Color picker'),
+    );
   }
 }
 

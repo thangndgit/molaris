@@ -6,11 +6,11 @@ Tokens, tones, and shared primitives that every `m-*` element relies on. Compani
 
 Text inputs, selects, `m-color-field`, `m-date-field` and `m-checkbox` share the same Molaris additions on top of Polaris field behavior:
 
-| State | Attribute | Where |
-|---|---|---|
-| AI or semantic emphasis | `tone` (incl. `magic`) | Fields, banner, badge, chip, progress |
-| Value changed | `indicator`, `indicator-label` | Text-like fields, color and date pickers |
-| Waiting on work | `loading` | Fields, badge, chip, checkbox |
+| State                   | Attribute                      | Where                                    |
+| ----------------------- | ------------------------------ | ---------------------------------------- |
+| AI or semantic emphasis | `tone` (incl. `magic`)         | Fields, banner, badge, chip, progress    |
+| Value changed           | `indicator`, `indicator-label` | Text-like fields, color and date pickers |
+| Waiting on work         | `loading`                      | Fields, badge, chip, checkbox            |
 
 Polaris `error` and `details` still win visually over tone and indicator. `m-tone-context` sets tone for every field inside it without adding layout.
 
@@ -45,18 +45,21 @@ Molaris matches Polaris’s internal scroll box with **native** scrollbars style
 import { defineSheet, scrollbarCss } from '@matitmui/molaris';
 // or from the core module when extending the package
 
-defineSheet('my-scroll', () => `
+defineSheet(
+  'my-scroll',
+  () => `
   .panel { overflow: auto; }
   ${scrollbarCss('.panel')}
-`);
+`,
+);
 ```
 
 ### Browser behavior
 
-| Engine | Mechanism |
-|---|---|
-| Chrome, Edge, Safari | `::-webkit-scrollbar`, `-thumb`, `-corner` |
-| Firefox | `scrollbar-width: thin` and `scrollbar-color` |
+| Engine               | Mechanism                                     |
+| -------------------- | --------------------------------------------- |
+| Chrome, Edge, Safari | `::-webkit-scrollbar`, `-thumb`, `-corner`    |
+| Firefox              | `scrollbar-width: thin` and `scrollbar-color` |
 
 The thumb is rounded and inset in a transparent track. The scroll area keeps `scrollbar-color: initial` so Chrome still honors `::-webkit-scrollbar` (Chrome ignores those pseudo-elements once `scrollbar-color` is set to a color). Smooth scrolling applies unless the user prefers reduced motion. Custom styling only applies when `(pointer: fine)` matches; touch devices keep native overlay scrollbars.
 
@@ -64,19 +67,19 @@ The thumb is rounded and inset in a transparent track. The scroll area keeps `sc
 
 Thumb colors come from `color-scrollbar-thumb-*` tokens (via `p()` with literal fallbacks). The active color lives on the registered custom property `--m-scroll-thumb` and fades over 150ms:
 
-| State | Token |
-|---|---|
-| Default | `color-scrollbar-thumb-bg` |
+| State                          | Token                            |
+| ------------------------------ | -------------------------------- |
+| Default                        | `color-scrollbar-thumb-bg`       |
 | Scroll area hovered or focused | `color-scrollbar-thumb-bg-hover` |
-| Thumb hovered | `color-scrollbar-thumb-hover` |
-| Thumb pressed | `color-scrollbar-thumb-active` |
+| Thumb hovered                  | `color-scrollbar-thumb-hover`    |
+| Thumb pressed                  | `color-scrollbar-thumb-active`   |
 
 ### Sizes
 
-| Size | Track | Inset | Used by |
-|---|---|---|---|
-| Base (default) | 10px | 3px | `m-text-area` `<textarea>` (track also inset by `space-050` top/bottom) |
-| Spacious | 16px | 6px | `m-popover` `.scroll` (matches `s-popover`) |
+| Size           | Track | Inset | Used by                                                                 |
+| -------------- | ----- | ----- | ----------------------------------------------------------------------- |
+| Base (default) | 10px  | 3px   | `m-text-area` `<textarea>` (track also inset by `space-050` top/bottom) |
+| Spacious       | 16px  | 6px   | `m-popover` `.scroll` (matches `s-popover`)                             |
 
 Forced-colors mode uses a 5px inset on the thumb border.
 
@@ -89,9 +92,9 @@ Forced-colors mode uses a 5px inset on the thumb border.
 
 `m-search-field` can host Index-style filter chips (`slot="chips"` / `slot="pending"`) with:
 
-| Attribute | Values | Default | Notes |
-|---|---|---|---|
-| `filterOverflow` | `scroll` or `wrap` | `scroll` | Scroll: one line, sideways scroll, faded edges, `contain: inline-size`. Wrap: field grows. |
-| `clearButton` | `auto`, `focus`, or `none` | `auto` | Auto matches `s-search-field` for the query, and with filters also while focused / popover open. |
+| Attribute        | Values                     | Default  | Notes                                                                                            |
+| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `filterOverflow` | `scroll` or `wrap`         | `scroll` | Scroll: one line, sideways scroll, faded edges, `contain: inline-size`. Wrap: field grows.       |
+| `clearButton`    | `auto`, `focus`, or `none` | `auto`   | Auto matches `s-search-field` for the query, and with filters also while focused / popover open. |
 
 Clearing fires cancelable `clear`; unless prevented, pending is canceled and each removable chip gets `remove`. Apps that re-render filters should handle `clear` and drop them together.

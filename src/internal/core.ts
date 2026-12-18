@@ -61,36 +61,85 @@ const CAN_ADOPT =
 
 type SheetEntry = {
   source: () => string;
+  /** The sheet for the main document. */
   sheet: CSSStyleSheet | null;
+  /** Sheets built for other documents (an iframe an element moved into), one per document. */
+  foreign: WeakMap<Document, CSSStyleSheet>;
 };
 
 const sheets = new Map<string, SheetEntry>();
+/** Documents that got their own sheets, so a rebuild reaches them too. */
+const foreignDocs = new Set<WeakRef<Document>>();
+/** Shadow roots that fell back to <style> elements, by the ids they hold. */
+const MARK = 'data-molaris-sheet';
 
 function resolveCss(css: string): string {
   return css.replaceAll('§', tokens.suffix);
 }
 
 export function defineSheet(id: string, source: () => string): SheetEntry {
-  const entry: SheetEntry = { source, sheet: CAN_ADOPT ? new CSSStyleSheet() : null };
+  const entry: SheetEntry = {
+    source,
+    sheet: CAN_ADOPT ? new CSSStyleSheet() : null,
+    foreign: new WeakMap(),
+  };
   sheets.set(id, entry);
   entry.sheet?.replaceSync(resolveCss(source()));
   return entry;
 }
 
 function rebuildSheets(): void {
-  for (const entry of sheets.values()) entry.sheet?.replaceSync(resolveCss(entry.source()));
+  for (const entry of sheets.values()) {
+    const text = resolveCss(entry.source());
+    entry.sheet?.replaceSync(text);
+    for (const ref of foreignDocs) {
+      const doc = ref.deref();
+      if (!doc) foreignDocs.delete(ref);
+      else entry.foreign.get(doc)?.replaceSync(text);
+    }
+  }
+}
+
+/**
+ * The constructed sheet for this document: a constructed sheet can only be adopted in the document
+ * whose window built it, so another document (an iframe, a modal's document) gets its own copy.
+ * Null when that document can't build one (no window), so the root falls back to <style>.
+ */
+function sheetFor(id: string, doc: Document): CSSStyleSheet | null {
+  const entry = sheets.get(id)!;
+  if (!CAN_ADOPT) return null;
+  if (doc === document) return entry.sheet;
+  let sheet = entry.foreign.get(doc);
+  if (sheet) return sheet;
+  const Sheet = (doc.defaultView as (Window & typeof globalThis) | null)?.CSSStyleSheet;
+  if (!Sheet || !('replaceSync' in Sheet.prototype)) return null;
+  try {
+    sheet = new Sheet();
+    sheet.replaceSync(resolveCss(entry.source()));
+  } catch {
+    return null;
+  }
+  entry.foreign.set(doc, sheet);
+  foreignDocs.add(new WeakRef(doc));
+  return sheet;
 }
 
 export function adoptSheets(root: ShadowRoot, ids: string[]): void {
-  if (CAN_ADOPT) {
-    root.adoptedStyleSheets = ids.map((id) => sheets.get(id)!.sheet!);
+  const doc = root.ownerDocument ?? document;
+  root.querySelectorAll(`style[${MARK}]`).forEach((el) => el.remove());
+  const adopted = ids.map((id) => sheetFor(id, doc));
+  if (adopted.every((sheet): sheet is CSSStyleSheet => sheet !== null)) {
+    root.adoptedStyleSheets = adopted;
     return;
   }
-  for (const id of ids) {
-    const style = document.createElement('style');
+  if (CAN_ADOPT) root.adoptedStyleSheets = [];
+  const styles = ids.map((id) => {
+    const style = doc.createElement('style');
+    style.setAttribute(MARK, id);
     style.textContent = resolveCss(sheets.get(id)!.source());
-    root.append(style);
-  }
+    return style;
+  });
+  root.prepend(...styles);
 }
 
 export const ready: Promise<boolean> = !HAS_DOM

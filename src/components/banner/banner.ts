@@ -13,6 +13,7 @@ import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { css, html } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 // =========================================================================================================
 // <m-banner> ~ <s-banner> (admin-next): same structure (.lead = icon + s-heading, s-paragraph, actions,
@@ -367,7 +368,10 @@ class MBanner extends MolarisElement {
     qs(this, 's-heading').textContent = heading;
     qs(this, '.title').hidden = !heading;
     qs(this, '.dismiss').hidden = !this.flag('dismissible');
-    qs(this, '.dismiss s-button').setAttribute('accessibilityLabel', 'Dismiss');
+    qs(this, '.dismiss s-button').setAttribute(
+      'accessibilityLabel',
+      t('actions.dismiss', 'Dismiss'),
+    );
     this.#syncContent();
   }
 

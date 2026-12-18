@@ -3,7 +3,7 @@
 // Polaris builds all of its text-like fields on one field core.
 //
 // The core renders: label (outside on desktop, inside and floating on touch screens), prefix (icon + text),
-// slot "face" (a small visual after the prefix), the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
+// slot "face" (a small visual before the prefix), the control (<input> or <textarea>), suffix, trailing controls, accessory slot, counter, details/error, and
 // through FieldController the tone highlight, corner badge, loading freeze and suggestion actions
 // (`suggested`, suggest(): accept and dismiss buttons before the trailing controls; see molaris-suggestion).
 //
@@ -169,8 +169,8 @@ const INPUT_FIELD_CSS = css`
   .disabled .connected-right {
     color: ${p('color-text-disabled', '#b5b5b5')};
   }
-  /* Slot "face" (Molaris): a swatch, icon or thumbnail up to 20px tall, after the prefix, 8px before the value
-     with the row gap, as in m-select. In a text area it sits on the first line. */
+  /* Slot "face" (Molaris): a swatch, icon or thumbnail up to 20px tall, first in the box, before the prefix,
+     8px before what follows with the row gap, as in m-select. In a text area it sits on the first line. */
   .face {
     display: inline-flex;
     flex: none;
@@ -190,10 +190,10 @@ const INPUT_FIELD_CSS = css`
   @media ${DESKTOP_QUERY} {
     /* First in the box, the face sits as far from the start edge as from the top and bottom, like the swatch
        of m-color-field. */
-    .prefix-wrapper[hidden] + .face {
+    .face {
       margin-inline-start: calc(${p('space-300', '.75rem')} / -2);
     }
-    .prefix-wrapper .icon-wrapper:first-child {
+    .face[hidden] + .prefix-wrapper .icon-wrapper:first-child {
       margin-inline-start: calc(${p('space-100', '.25rem')} * -1);
     }
     .connected-right > .accessory:not(:has(~ :not([hidden]))) {
@@ -289,19 +289,33 @@ const INPUT_FIELD_CSS = css`
   .trailing:empty {
     display: none;
   }
+  /* In-field buttons (reveal, clear, eyedropper) are built like the AI suggestion buttons and m-number-field's
+     +/- buttons, so every button inside a box looks the same: on touch screens 40px squares on a gray fill, the
+     last one reaching 4px into the box's end padding; with a fine pointer round 20px buttons that fill on hover. */
   .icon-button {
     all: unset;
+    box-sizing: border-box;
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: ${p('space-500', '1.25rem')};
-    block-size: ${p('space-500', '1.25rem')};
+    inline-size: ${p('width-1000', '2.5rem')};
+    block-size: ${p('height-1000', '2.5rem')};
     border-radius: ${p('border-radius-control-inner', '.25rem')};
     corner-shape: ${p('border-radius-corner-shape', 'normal')};
+    background-color: ${p('color-bg-fill-transparent-secondary', 'rgba(0,0,0,.06)')};
+    overflow: hidden;
     cursor: pointer;
+    --s-icon-color§: ${p('color-icon', '#4a4a4a')};
   }
-  .icon-button:active {
-    --s-icon-color§: ${p('color-icon-secondary-active', '#4a4a4a')};
+  .icon-button:last-child {
+    margin-inline-end: calc(${p('space-100', '.25rem')}*-1);
+  }
+  .icon-button:not(:disabled):hover {
+    background-color: ${p('color-bg-fill-tertiary-hover', '#d4d4d4')};
+  }
+  .icon-button:not(:disabled):active {
+    background-color: ${p('color-bg-fill-tertiary-active', '#ccc')};
   }
   .icon-button:focus-visible {
     outline: ${p('border-width-050', '.125rem')} solid ${p('color-border-focus', '#005bd3')};
@@ -309,11 +323,25 @@ const INPUT_FIELD_CSS = css`
   }
   .icon-button:disabled {
     --s-icon-color§: ${p('color-icon-disabled', '#ccc')};
+    background-color: ${p('color-bg-fill-disabled', 'rgba(0,0,0,.05)')};
     cursor: default;
   }
   @media ${DESKTOP_QUERY} {
     .icon-button {
-      margin-inline-end: calc(${p('space-150', '.375rem')} * -1);
+      inline-size: ${p('space-500', '1.25rem')};
+      block-size: ${p('space-500', '1.25rem')};
+      border-radius: ${p('border-radius-full', '9999px')};
+      background-color: transparent;
+    }
+    .icon-button:not(:disabled):hover {
+      --s-icon-color§: ${p('color-icon-hover', '#303030')};
+      background-color: ${p('color-bg-fill-transparent-hover', 'rgba(0, 0, 0, .05)')};
+    }
+    .icon-button:not(:disabled):active {
+      background-color: ${p('color-bg-fill-transparent-active', 'rgba(0, 0, 0, .08)')};
+    }
+    .icon-button:disabled {
+      background-color: transparent;
     }
   }
   input[type='search']::-webkit-search-cancel-button,
@@ -410,6 +438,17 @@ const INPUT_FIELD_CSS = css`
   .disabled .counter-bottom {
     color: ${p('color-text-disabled', '#b5b5b5')};
   }
+  /* Windows high contrast: box-shadow borders vanish there, so the box gets a transparent border the system paints,
+     and focus a Highlight outline, as in s-text-field. */
+  @media (forced-colors: active) {
+    .input-wrapper,
+    .input-wrapper.error {
+      border: ${p('border-width-050', '.125rem')} solid transparent;
+    }
+    .input-wrapper:has(input:focus, textarea:focus) {
+      outline: ${p('border-width-050', '.125rem')} solid Highlight;
+    }
+  }
 `;
 defineSheet('input-field', () => INPUT_FIELD_CSS);
 
@@ -427,8 +466,8 @@ const template = (control: ControlKind): string =>
         <div class="content">
           <label class="label inside" for="control"><span class="label-content"></span></label>
           <div class="prefix-suffix-wrapper">
-            <div class="prefix-wrapper" hidden></div>
             <span class="face" part="face" hidden><slot name="face"></slot></span>
+            <div class="prefix-wrapper" hidden></div>
             ${
               control === 'textarea'
                 ? '<textarea id="control" aria-describedby="details"></textarea>'
@@ -543,9 +582,10 @@ class MolarisInputField extends MolarisElement {
       const data = (event as InputEvent).data;
       if (data && !this.acceptsInput(data)) event.preventDefault();
     });
-    control.addEventListener('input', (event) => {
-      event.stopPropagation();
-      this.commitValue(control.value, { fromControl: true });
+    // The native input event is composed: let it cross to the host (as Polaris does), so listeners get the
+    // real InputEvent (inputType, data, isTrusted). The host value is updated first, at the target.
+    control.addEventListener('input', () => {
+      this.commitValue(control.value, { fromControl: true, input: false });
     });
     control.addEventListener('change', (event) => {
       event.stopPropagation();
@@ -767,7 +807,7 @@ class MolarisInputField extends MolarisElement {
     }
     if (text) prefix.append(Object.assign(document.createElement('span'), { textContent: text }));
     prefix.hidden = !icon && !text && !node;
-    // Slot "face" (Molaris): a small visual after the prefix (icon, prefix text, a color field's swatch).
+    // Slot "face" (Molaris): a small visual first in the box, before the prefix (icon, prefix text, a color field's swatch).
     qs(this, '.face').hidden = !(qs(this, 'slot[name="face"]') as HTMLSlotElement)
       .assignedNodes({ flatten: true })
       .some((n) => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? '').trim() !== '');

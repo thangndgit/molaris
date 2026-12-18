@@ -15,8 +15,9 @@ Choice list twin; variant=list is the Index filter menu.
 | `name` | `name` | `string` | — | The name the value is submitted under in a form. |
 | `details` | `details` | `string` | — | Help text below the field, linked with `aria-describedby`. |
 | `error` | `error` | `string` | — | An error message below the field. It also marks the field invalid and replaces `details`. |
-| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list. Accepts: `auto`, `list`. |
+| `variant` | `variant` | `string` | `auto` | `list` is the admin filter list. An `s-divider` between choices starts a new group, with a line above it. Accepts: `auto`, `list`. |
 | `enter-hint` | `enterHint` | `string` | — | The key hint shown on the active row in the list variant. |
+| `check-placement` | `checkPlacement` | `string` | `start` | Single lists in the `list` variant: where the check of the picked row goes. `end` puts it after the text, `none` hides it and the picked row keeps its fill, as in the date picker presets. Multiple lists always show checkboxes at the start. Accepts: `start`, `end`, `none`. |
 
 ## Events
 

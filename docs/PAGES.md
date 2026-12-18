@@ -2,15 +2,15 @@
 
 The docs site builds to `docs-dist/` (`npm run build:docs`) and deploys on every push to `main` via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
 
-| Path | Page |
-|---|---|
-| `/` | Landing |
-| `/getting-started.html` | Install (CDN, npm, React, theme) |
-| `/concepts.html` | Tokens, tones, scrollbars, Index filters |
-| `/playground/` | Side-by-side Polaris / Molaris playground |
-| `/components.html` | Every Molaris element (generated) |
-| `/api/` | Component API markdown (generated types) |
-| `/changelog.html` | Changelog |
+| Path                    | Page                                      |
+| ----------------------- | ----------------------------------------- |
+| `/`                     | Landing                                   |
+| `/getting-started.html` | Install (CDN, npm, React, theme)          |
+| `/concepts.html`        | Tokens, tones, scrollbars, Index filters  |
+| `/playground/`          | Side-by-side Polaris / Molaris playground |
+| `/components.html`      | Every Molaris element (generated)         |
+| `/api/`                 | Component API markdown (generated types)  |
+| `/changelog.html`       | Changelog                                 |
 
 ## One-time enable
 

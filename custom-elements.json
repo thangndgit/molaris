@@ -845,6 +845,15 @@
               "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone=\"magic\"`."
             },
             {
+              "name": "text-align",
+              "type": {
+                "text": "string"
+              },
+              "default": "start",
+              "fieldName": "textAlign",
+              "description": "How the value text lines up. `center` centers it on the whole box, not on the space left by the face, the icon, the prefix and the arrow. Accepts: `start`, `center`, `end`."
+            },
+            {
               "name": "background",
               "type": {
                 "text": "string"
@@ -1049,6 +1058,15 @@
               },
               "attribute": "suggested",
               "description": "Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone=\"magic\"`."
+            },
+            {
+              "kind": "field",
+              "name": "textAlign",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "text-align",
+              "description": "How the value text lines up. `center` centers it on the whole box, not on the space left by the face, the icon, the prefix and the arrow. Accepts: `start`, `center`, `end`."
             },
             {
               "kind": "field",
@@ -9370,7 +9388,7 @@
               },
               "default": "auto",
               "fieldName": "variant",
-              "description": "`list` is the admin filter list. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. An `s-divider` between choices starts a new group, with a line above it. Accepts: `auto`, `list`."
             },
             {
               "name": "enter-hint",
@@ -9379,6 +9397,15 @@
               },
               "fieldName": "enterHint",
               "description": "The key hint shown on the active row in the list variant."
+            },
+            {
+              "name": "check-placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "start",
+              "fieldName": "checkPlacement",
+              "description": "Single lists in the `list` variant: where the check of the picked row goes. `end` puts it after the text, `none` hides it and the picked row keeps its fill, as in the date picker presets. Multiple lists always show checkboxes at the start. Accepts: `start`, `end`, `none`."
             }
           ],
           "members": [
@@ -9452,7 +9479,7 @@
                 "text": "string"
               },
               "attribute": "variant",
-              "description": "`list` is the admin filter list. Accepts: `auto`, `list`."
+              "description": "`list` is the admin filter list. An `s-divider` between choices starts a new group, with a line above it. Accepts: `auto`, `list`."
             },
             {
               "kind": "field",
@@ -9462,6 +9489,15 @@
               },
               "attribute": "enter-hint",
               "description": "The key hint shown on the active row in the list variant."
+            },
+            {
+              "kind": "field",
+              "name": "checkPlacement",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "check-placement",
+              "description": "Single lists in the `list` variant: where the check of the picked row goes. `end` puts it after the text, `none` hides it and the picked row keeps its fill, as in the date picker presets. Multiple lists always show checkboxes at the start. Accepts: `start`, `end`, `none`."
             },
             {
               "kind": "method",

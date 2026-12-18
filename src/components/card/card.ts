@@ -27,6 +27,7 @@ import { MolarisElement } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { qs } from '../../internal/dom.js';
 import { css, html } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 const SHADOW_CONTAINER =
   '0 .3125rem .3125rem -.15625rem rgba(0,0,0,.03),0 .1875rem .1875rem -.09375rem #00000005,0 .125rem .125rem -.0625rem #00000005,0 .0625rem .0625rem -.03125rem #00000008,0 .03125rem .03125rem 0 #0000000a,0 0 0 .0625rem #0000000f';
@@ -412,6 +413,10 @@ class MCard extends MolarisElement {
 
     const dismissible = this.flag('dismissible');
     qs(this, '.dismiss').hidden = !dismissible;
+    qs(this, '.dismiss s-button').setAttribute(
+      'accessibilityLabel',
+      t('actions.dismiss', 'Dismiss'),
+    );
     section.classList.toggle('dismissible', dismissible);
     qs(this, '.actions').hidden = !hasActions;
     qs(this, '.footer').hidden = !hasFooter;

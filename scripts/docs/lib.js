@@ -38,6 +38,8 @@ const ICONS = {
   github:
     '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/>',
   arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.5v.5"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
@@ -150,6 +152,8 @@ Docs for agents: ${SITE}llms.txt. All docs in one file: ${SITE}llms-full.txt. AP
 - Handle suggestionaccept and suggestiondismiss. They don't fire input or change. Editing a suggested value accepts it.
 - loading makes an element inert while work runs. Remove it when the work ends, also when it fails.
 - React: use the elements in JSX with no wrappers, read values from event.currentTarget.value, and add "types": ["@matitmui/molaris/jsx"] to tsconfig.json.
+- React 17/18 and 19: onChange={fn} and Molaris events (onRemove, onAfterHide…) work in JSX with no ref; arrays and booleans can be passed as props (values={[...]}, disabled={false}).
+- Labels follow Polaris' translations (globalThis.polaris). Override them with MolarisConfig.translations, not by setting aria-label inside the element.
 - Await Molaris.ready before measuring elements.
 - Don't subclass, restyle or patch Polaris or Molaris internals. Use attributes and slots.
 - Pin the Molaris version in production URLs.
@@ -177,7 +181,7 @@ export function head({ title, description, live }, C, assets) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');try{var mt=JSON.parse(localStorage.getItem('molaris-playground:v5')||'null');document.documentElement.dataset.mpgTheme=mt&&mt.theme==='dark'?'dark':'light'}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
@@ -227,6 +231,7 @@ export function header(current, C) {
     </nav>
     <div class="hd-end">
       <button type="button" class="search-btn" aria-label="Search the docs">${icon('search', 16)}<span>Search docs</span><kbd>⌘K</kbd></button>
+      <button type="button" class="icon-btn theme-btn" aria-label="Dark mode" aria-pressed="false" data-theme-toggle><span class="theme-moon">${icon('moon', 18)}</span><span class="theme-sun">${icon('sun', 18)}</span></button>
       <a class="icon-btn" href="${C.REPO}" aria-label="GitHub">${icon('github', 19)}</a>
       <button type="button" class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false">${icon('menu', 20)}</button>
     </div>

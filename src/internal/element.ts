@@ -16,6 +16,7 @@ import {
 import { css } from './literals.js';
 import { ContextConsumer, toneContext, type ReactiveController } from './context.js';
 import { parseNumber, propSpec, toCamel, type PropDef } from './props.js';
+import { wireReact } from './react.js';
 
 defineSheet(
   'base',
@@ -85,6 +86,11 @@ function definedByMolaris(ctor: MolarisElementConstructor, key: string): boolean
     if (Object.getOwnPropertyDescriptor(proto, key)) return true;
   }
   return false;
+}
+
+/** The sheets a class adopts: base first, then its own. */
+function sheetIds(ctor: MolarisElementConstructor): string[] {
+  return ['base', ...ctor.sheets.filter((id) => id !== 'base')];
 }
 
 const aliasCache = new WeakMap<object, Map<string, string>>();
@@ -186,19 +192,31 @@ export class MolarisElement extends BaseElement {
     const ctor = this.constructor as MolarisElementConstructor;
     internalsMap.set(this, this.attachInternals?.() ?? null);
     this.root = this.attachShadow({ mode: 'open', delegatesFocus: ctor.delegatesFocus });
-    adoptSheets(this.root, ['base', ...ctor.sheets.filter((id) => id !== 'base')]);
+    adoptSheets(this.root, sheetIds(ctor));
     const tpl = document.createElement('template');
     tpl.innerHTML = ctor.template;
     this.root.append(tpl.content.cloneNode(true));
     if (ctor.inheritsTone) this.#toneContext = new ContextConsumer(this, toneContext);
+    // React 17/18 sets its props key right after creating the node, so look once that task ends.
+    queueMicrotask(() => wireReact(this));
   }
 
   connectedCallback(): void {
+    wireReact(this);
     this.#connected = true;
     trackInstance(this);
     ensureTokens();
     for (const c of this.#controllers) c.hostConnected?.();
     this.performUpdate();
+  }
+
+  /**
+   * Moved into another document (an iframe, a modal's document): a constructed sheet only works in the
+   * document whose window built it, so adopt that document's copy of every sheet again.
+   */
+  adoptedCallback(): void {
+    adoptSheets(this.root, sheetIds(this.constructor as MolarisElementConstructor));
+    this.requestRender();
   }
 
   disconnectedCallback(): void {

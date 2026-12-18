@@ -1799,3 +1799,36 @@ document.addEventListener('change', (event) => {
     if (other !== tabs && !other.querySelector('m-tab-panel') && value)
       other.setAttribute('value', value);
 });
+
+/* Light and dark: one setting for the docs and the playground, kept in the playground's saved preferences, so a
+   page opens in the mode last picked on either. Open docs tabs follow a change made in another tab. */
+(() => {
+  const KEY = 'molaris-playground:v5';
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || 'null') || {};
+    } catch {
+      return {};
+    }
+  };
+  const button = document.querySelector('[data-theme-toggle]');
+  // The playground has its own toggle and state; only the docs pages are driven from here.
+  if (!button || document.querySelector('molaris-playground')) return;
+  const apply = (dark) => {
+    document.documentElement.dataset.mpgTheme = dark ? 'dark' : 'light';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+    button.title = dark ? 'Light mode' : 'Dark mode';
+  };
+  apply(read().theme === 'dark');
+  button.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.mpgTheme !== 'dark';
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ ...read(), theme: dark ? 'dark' : 'light' }));
+    } catch {}
+    apply(dark);
+  });
+  addEventListener('storage', (event) => {
+    if (event.key === KEY) apply(read().theme === 'dark');
+  });
+})();

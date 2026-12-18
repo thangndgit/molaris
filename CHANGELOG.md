@@ -1,5 +1,36 @@
 # @matitmui/molaris
 
+## 1.0.7
+
+### Added
+
+- Translations: m-* labels follow the admin's language next to s-* ones. They come from Polaris' config (`globalThis.polaris.translations`, which App Bridge fills in the admin) under Polaris' own keys, such as `actions.clear`, `actions.dismiss`, `actions.removeChip`, `passwordField.showPassword` and `actions.acceptSuggestion`; labels only Molaris has use `molaris.*` keys (`molaris.searchField.appliedFilters`, `molaris.timeField.earlier`, `molaris.sortableList.move`…). `MolarisConfig.translations` overrides either, nested or as flat dotted keys; without either, labels stay in English.
+- `MolarisConfig.locale`: the locale for dates, times and currency symbols, when the page should use one other than Polaris' or the browser's.
+- `m-select-trigger`: `text-align` (`start`, `center`, `end`) lines up the value text. `center` centers it on the whole box, not on the space the face, the icon, the prefix and the arrow leave.
+- `m-choice-list` with `variant="list"`: `check-placement` puts the check of a single list's picked row before the text (`start`), after it (`end`, its column kept so rows don't shift) or nowhere (`none`, the row keeps its fill).
+- `m-choice-list` with `variant="list"`: an `s-divider` between choices starts a new group, with space and a line above it.
+- Docs: light and dark mode on every page, one setting shared with the playground.
+- Playground: a Text align control for `m-select-trigger`; a Check placement control with Check at the end and No check examples for `m-choice-list`.
+
+### Changed
+
+- `m-date-field`, `m-time-field` and the `m-money-field` symbol format in the element's `lang`, then `MolarisConfig.locale`, then the locale the host gave Polaris, then the browser's, as s-* elements do. Before, they used `lang` or the browser's language (`m-money-field`: the nearest `lang` on the page).
+- The `input` event of a text-like field, `m-select` and `m-checkbox` is the browser's own event, which reaches the host as it does from an s-* element, so listeners get its `inputType`, `data` and `isTrusted`. The host's value is already updated when it arrives. `change`, which doesn't leave the shadow root by itself, is still dispatched from the host, once.
+- AI suggestion buttons are named for the field, "Accept suggested Title" and "Dismiss suggested Title", as in Polaris; a field without a label keeps "Accept suggestion" and "Dismiss suggestion".
+- The `face` slot comes first in the box, before the icon, the prefix and the color swatch. In 1.0.6 it came after them.
+- The buttons inside a field (password reveal, search clear, eyedropper) share the look of the number steppers and AI suggestion buttons: 40px targets with a fill on touch screens, round 20px buttons on desktop. The eyedropper now looks like a button.
+- `m-tabs`: in `pill`, `segmented` and `outline` tabs the selected fill slides to the new tab, the `underline` slides a little slower, and the panel fades in. With reduced motion, nothing moves.
+- `m-button-select`: the white raise slides to the picked option, as in `m-tabs`.
+- Patterns: the Date range picker's presets show no checks and have lines between groups, as in the admin.
+
+### Fixed
+
+- React 17 and 18: `onChange` on an m-* element never fired, and props arrived as strings, so `values={[...]}` on `m-choice-list` or `m-sortable-list` didn't apply. m-* elements now take JSX props the way Polaris elements do, with no `ref`: `onChange` and every Molaris event (`onRemove`, `onAfterHide`, `onToggle`, `onSuggestionAccept`…) are called from the host, and other props the element has are set as properties, so arrays, numbers and booleans keep their type. Events React delivers itself (`onInput`, `onClick`, `onFocus`…) stay with React, and React 19, which handles custom elements on its own, is left alone.
+- An m-* element moved into another document, such as an iframe or a modal's document, lost its styles. It now takes that document's own copy of its stylesheets, and the page's shared ones again when it comes back.
+- `m-choice-list`: its `input` event is composed like every other field's, so it reaches listeners outside a shadow root it sits in.
+- `m-color-field`: the picker's sliders, such as hue, couldn't be dragged with a mouse on desktop.
+- Windows high contrast: text-like fields, `m-select` and `m-select-trigger` keep a visible border and a Highlight ring on focus, as s-* fields do. Their borders were drawn as shadows, which that mode hides.
+
 ## 1.0.6
 
 ### Added

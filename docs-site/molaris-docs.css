@@ -4134,3 +4134,77 @@ a:hover .ext {
 .page-nav-prev:hover .page-nav-arrow {
   transform: translateX(-3px);
 }
+
+/* ---- Dark mode (shared with the playground: html[data-mpg-theme="dark"]) ------------------------------------ */
+.theme-btn .theme-sun,
+html[data-mpg-theme='dark'] .theme-btn .theme-moon {
+  display: none;
+}
+html[data-mpg-theme='dark'] .theme-btn .theme-sun {
+  display: contents;
+}
+html[data-mpg-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111110;
+  --surface: #191918;
+  --surface-2: #232322;
+  --line: #2b2b2a;
+  --line-strong: #3b3b39;
+  --ink: #ededea;
+  --ink-2: #c2c2bd;
+  --ink-3: #91918c;
+  --polaris: #91918c;
+  --polaris-soft: #232322;
+  --molaris: #ededea;
+  --molaris-soft: #232322;
+  --code-bg: #0b0b0b;
+  --code-ink: #ececea;
+  --focus: #5a9cff;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+html[data-mpg-theme='dark'] .hd {
+  background: rgba(17, 17, 16, 0.86);
+}
+html[data-mpg-theme='dark'] .attr-set {
+  background: var(--bg);
+}
+html[data-mpg-theme='dark'] :is(.code, .compare-code, .ai-run) {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* Ink-filled buttons and tags: their white text turns to the page's dark, as ink turns light. */
+html[data-mpg-theme='dark']
+  :is(
+    .btn-primary,
+    .tag-molaris,
+    .g-filter button[aria-pressed='true'],
+    .g-own,
+    .ai-opt-list .ai-tab[aria-selected='true'] .ai-opt-icon,
+    .ai-msg-bar .ai-copy,
+    .release-meta .tag,
+    .swap-letter b:last-child,
+    .steps-mini span,
+    .ladder-code mark,
+    .attr-set-molaris .attr-set-head
+  ),
+html[data-mpg-theme='dark'] .steps > li::before {
+  color: var(--bg);
+}
+html[data-mpg-theme='dark'] .btn-primary:hover,
+html[data-mpg-theme='dark'] .ai-msg-bar .ai-copy:hover {
+  background: #d4d4d0;
+}
+/* Live components stay on the admin's light canvas, as in the playground: the stages keep the light palette. */
+html[data-mpg-theme='dark']
+  :is(.demo-stage, .compare-stage, .compare-card, .feature-demo, .g-preview, .g-stage) {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-2: #efefec;
+  --line: #e4e4e0;
+  --line-strong: #d3d3ce;
+  --ink: #161616;
+  --ink-2: #444441;
+  --ink-3: #6e6e69;
+  color: var(--ink);
+}

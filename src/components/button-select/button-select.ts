@@ -171,6 +171,57 @@ defineSheet(
       box-shadow: none;
       background-color: ${p('color-bg-fill-transparent-selected', 'rgba(0,0,0,.08)')};
     }
+    /* The white raise is a thumb (the track's ::before) that slides to the picked segment, as in m-tabs; the
+       picked segment itself stays clear while it shows. */
+    .track {
+      position: relative;
+    }
+    .track::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      inline-size: var(--m-thumb-w, 0);
+      block-size: var(--m-thumb-h, 0);
+      transform: translate(var(--m-thumb-x, 0), var(--m-thumb-y, 0));
+      border-radius: calc(${p('border-radius-control', '.5rem')} - ${p('space-050', '.125rem')});
+      corner-shape: ${p('border-radius-corner-shape', 'normal')};
+      background-color: ${p('color-bg-surface', '#fff')};
+      box-shadow:
+        0 0 0 ${p('border-width-025', '.0625rem')} ${p('color-border', '#e3e3e3')},
+        ${p('shadow-100', '0 .0625rem 0 0 rgba(26,26,26,.07)')};
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .track.thumb:not(.measure)::before {
+      visibility: visible;
+    }
+    .track.ready::before {
+      transition:
+        transform ${p('motion-duration-250', '250ms')}
+          ${p('motion-ease', 'cubic-bezier(.25,.1,.25,1)')},
+        inline-size ${p('motion-duration-250', '250ms')}
+          ${p('motion-ease', 'cubic-bezier(.25,.1,.25,1)')},
+        block-size ${p('motion-duration-250', '250ms')}
+          ${p('motion-ease', 'cubic-bezier(.25,.1,.25,1)')};
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .track.ready::before {
+        transition: none;
+      }
+    }
+    .track.disabled::before {
+      box-shadow: none;
+      background-color: ${p('color-bg-fill-transparent-selected', 'rgba(0,0,0,.08)')};
+    }
+    .seg {
+      position: relative;
+      z-index: 1;
+    }
+    .track.thumb:not(.measure) .seg[aria-checked='true'] {
+      background-color: transparent;
+      box-shadow: none;
+    }
   `,
 );
 
@@ -264,7 +315,10 @@ class MButtonSelect extends MolarisElement {
       attributes: true,
       attributeFilter: ['value', 'selected', 'disabled', 'label', 'icon'],
     });
-    this.#resize ??= new ResizeObserver(() => this.#fit());
+    this.#resize ??= new ResizeObserver(() => {
+      this.#fit();
+      this.#placeThumb();
+    });
     this.#resize.observe(this);
     void document.fonts?.ready.then(() => this.#fit());
   }
@@ -479,7 +533,31 @@ class MButtonSelect extends MolarisElement {
     if (label) select.removeAttribute('aria-label');
 
     this.#internals?.setFormValue(this.str('name') && !disabled ? current : null);
-    queueMicrotask(() => this.#fit());
+    queueMicrotask(() => {
+      this.#fit();
+      this.#placeThumb();
+    });
+  }
+
+  /** Moves the sliding thumb under the picked segment; hides it in the select look or with no pick. */
+  #placeThumb(): void {
+    const track = qs(this, '.track');
+    const seg = (Array.from(track.children) as HTMLElement[]).find(
+      (s) => s.getAttribute('aria-checked') === 'true',
+    );
+    const t = track.getBoundingClientRect();
+    const r = seg?.getBoundingClientRect();
+    if (!this.#fits || !seg || !r || !r.width || track.classList.contains('measure')) {
+      track.classList.remove('thumb');
+      return;
+    }
+    track.style.setProperty('--m-thumb-x', `${r.left - t.left}px`);
+    track.style.setProperty('--m-thumb-y', `${r.top - t.top}px`);
+    track.style.setProperty('--m-thumb-w', `${r.width}px`);
+    track.style.setProperty('--m-thumb-h', `${r.height}px`);
+    track.classList.add('thumb');
+    if (!track.classList.contains('ready'))
+      requestAnimationFrame(() => track.classList.add('ready'));
   }
 }
 

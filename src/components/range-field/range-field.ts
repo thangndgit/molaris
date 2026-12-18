@@ -28,6 +28,7 @@ import { qs } from '../../internal/dom.js';
 import { css, html } from '../../internal/literals.js';
 import { SR_CSS } from '../button-select/button-select.js';
 import { MTextField } from '../text-field/text-field.js';
+import { t } from '../../internal/i18n.js';
 
 defineSheet(
   'range-field',
@@ -695,11 +696,12 @@ class MRangeField extends MolarisElement {
       const n = dual ? nums[k]! : nums[0]!;
       const typed = Number(String(box.value).replace(',', '.'));
       if (this.root.activeElement !== box || box.value === '' || typed !== n) box.value = String(n);
-      setAttr(
-        box,
-        'label',
-        `${name}${dual ? ` ${k === 0 ? 'minimum' : 'maximum'}` : ''}`.trim() || 'Value',
-      );
+      const part = !dual
+        ? name
+        : k === 0
+          ? t('molaris.rangeField.minimum', '{label} minimum', { label: name })
+          : t('molaris.rangeField.maximum', '{label} maximum', { label: name });
+      setAttr(box, 'label', part.trim() || t('molaris.rangeField.value', 'Value'));
       setAttr(box, 'prefix', prefix || null);
       setAttr(box, 'suffix', suffix || null);
       setAttr(box, 'disabled', disabled);

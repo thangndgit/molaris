@@ -115,9 +115,9 @@ const SELECT_CSS = css`
     .select.has-icon {
       padding-inline-start: ${p('space-200', '.5rem')};
     }
-    /* As m-color-field's swatch: a 20px face (with no icon before it) sits as far from the start edge as
-       from the top and bottom of the 32px row. */
-    .prefix[hidden] + .face {
+    /* As m-color-field's swatch: a 20px face, first in the row before any icon, sits as far from the start
+       edge as from the top and bottom of the 32px row. */
+    .select:not(.has-icon) .face {
       margin-inline-start: calc(${p('space-300', '.75rem')} / -2);
     }
   }
@@ -226,6 +226,17 @@ const SELECT_CSS = css`
   .field-details {
     margin-block: ${p('space-150', '.375rem')};
   }
+  /* Windows high contrast: a transparent border the system paints, and a Highlight ring on focus, as in s-select. */
+  @media (forced-colors: active) {
+    .select,
+    .select.error {
+      border: ${p('border-width-050', '.125rem')} solid transparent;
+    }
+    .select:focus-within {
+      border-color: Highlight;
+      outline: ${p('border-width-050', '.125rem')} solid Highlight;
+    }
+  }
 `;
 defineSheet('select', () => SELECT_CSS);
 
@@ -272,9 +283,8 @@ class MSelect extends MolarisElement {
       <div class="inner">
         <label class="inside" for="select"></label>
         <div class="row">
-          <span class="prefix" hidden></span
-          ><span class="face" part="face" hidden><slot name="face"></slot></span
-          ><span class="value" part="value"></span>
+          <span class="face" part="face" hidden><slot name="face"></slot></span
+          ><span class="prefix" hidden></span><span class="value" part="value"></span>
         </div>
       </div>
       <span class="m-suggestion" hidden></span>
@@ -303,11 +313,9 @@ class MSelect extends MolarisElement {
       // Picking another option makes a suggested value the user's own.
       if (this.flag('suggested')) this.#field.suggestion.accept(true);
     });
-    // The native input event is composed; re-dispatch it once from the host.
-    select.addEventListener('input', (e) => {
-      e.stopPropagation();
+    // The native input event is composed: it reaches the host by itself (as in Polaris), value already set.
+    select.addEventListener('input', () => {
       this.#value = select.value;
-      this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     });
     qs<HTMLSlotElement>(this, 'slot[name="face"]').addEventListener('slotchange', () =>
       this.requestRender(),

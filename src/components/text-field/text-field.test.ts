@@ -6,7 +6,7 @@ beforeAll(() => {
 });
 
 describe('m-text-field', () => {
-  it('shows slot face after the prefix and keeps the accessory slot live', async () => {
+  it('shows slot face before the prefix and keeps the accessory slot live', async () => {
     const el = document.createElement('m-text-field') as HTMLElement & {
       updateComplete: Promise<boolean>;
     };
@@ -22,8 +22,9 @@ describe('m-text-field', () => {
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     expect(face.hidden).toBe(false);
-    // prefix first, then face, then the value
-    expect(face.previousElementSibling?.classList.contains('prefix-wrapper')).toBe(true);
+    // face first, then the prefix, then the value
+    expect(face.nextElementSibling?.classList.contains('prefix-wrapper')).toBe(true);
+    expect(face.previousElementSibling).toBe(null);
     const button = document.createElement('button');
     button.slot = 'accessory';
     el.append(button);
@@ -69,7 +70,8 @@ describe('m-text-field', () => {
     const input = el.shadowRoot?.querySelector('input');
     if (input) {
       input.value = 'hi';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      // Browsers fire input as a composed event.
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     }
     expect(saw).toBe(true);
     expect(el.value).toBe('hi');

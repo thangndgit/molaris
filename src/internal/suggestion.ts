@@ -18,6 +18,7 @@
 import { p, defineSheet, DESKTOP_QUERY } from './core.js';
 import type { MolarisElement } from './element.js';
 import { css } from './literals.js';
+import { t } from './i18n.js';
 
 const SUGGESTION_CSS = css`
   /* Touch screens: the buttons are built like m-number-field's +/- buttons there, 40px squares on a gray fill,
@@ -168,10 +169,11 @@ export class SuggestionController {
     if (container) {
       if (!container.firstChild) {
         container.append(
-          this.#button('check', 'Accept suggestion', () => this.accept()),
-          this.#button('x', 'Dismiss suggestion', () => this.dismiss()),
+          this.#button('check', '', () => this.accept()),
+          this.#button('x', '', () => this.dismiss()),
         );
       }
+      if (shown) this.#label(container);
       container.hidden = !shown;
     }
     box?.classList.toggle('suggested', shown);
@@ -209,6 +211,29 @@ export class SuggestionController {
   // The buttons vanish once the suggestion is settled, so focus goes back to the field instead of the page.
   #focusInside(): boolean {
     return Boolean(this.host.shadowRoot?.activeElement?.closest?.('.m-suggestion'));
+  }
+
+  /** Accept / dismiss labels in the admin's language: "Accept suggested {label}" as in Polaris. */
+  #label(container: HTMLElement): void {
+    const label = this.host.getAttribute('label')?.trim() ?? '';
+    const [accept, dismiss] = Array.from(container.children) as HTMLElement[];
+    const set = (button: HTMLElement | undefined, text: string): void => {
+      if (!button) return;
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    };
+    set(
+      accept,
+      label
+        ? t('actions.acceptSuggestion', 'Accept suggested {label}', { label })
+        : t('molaris.suggestion.accept', 'Accept suggestion'),
+    );
+    set(
+      dismiss,
+      label
+        ? t('actions.dismissSuggestion', 'Dismiss suggested {label}', { label })
+        : t('molaris.suggestion.dismiss', 'Dismiss suggestion'),
+    );
   }
 
   #button(icon: string, label: string, onClick: () => void): HTMLButtonElement {

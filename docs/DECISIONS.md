@@ -1,13 +1,13 @@
 # Locked decisions
 
-| Decision | Choice |
-|---|---|
-| Package name | `@matitmui/molaris` |
-| License | MIT |
-| Author language | TypeScript |
-| Bundler | Vite (IIFE CDN + preserve-modules ESM) |
-| Docs | Vite static site (`docs-site/`); Storybook deferred |
-| Peer | Polaris on the page; zero npm runtime deps |
+| Decision        | Choice                                              |
+| --------------- | --------------------------------------------------- |
+| Package name    | `@matitmui/molaris`                                 |
+| License         | MIT                                                 |
+| Author language | TypeScript                                          |
+| Bundler         | Vite (IIFE CDN + preserve-modules ESM)              |
+| Docs            | Vite static site (`docs-site/`); Storybook deferred |
+| Peer            | Polaris on the page; zero npm runtime deps          |
 
 ## Approved API fixes for Phase 3 (option C)
 

@@ -15,6 +15,8 @@
  *   Molaris.ready            Promise<boolean>: resolves when Polaris elements are available
  *   Molaris.define(prefix?)  registers the elements (done automatically as m-*; set
  *                            `globalThis.MolarisConfig = { autoDefine: false }` before loading to opt out)
+ *   MolarisConfig            { autoDefine?, prefix?, currencyCode?, locale?, translations? } — locale and
+ *                            labels default to Polaris' config (globalThis.polaris), then the browser / English
  *
  * Named helpers from molaris-core (also re-exported):
  *   scrollbarCss(selector, { spacious? }) — Polaris scroll-box CSS for shadow sheets via defineSheet
@@ -80,6 +82,13 @@ declare global {
         autoDefine?: boolean;
         prefix?: string;
         currencyCode?: string;
+        /** Locale for dates, times and currency symbols; defaults to Polaris' locale, then the browser's. */
+        locale?: string;
+        /**
+         * Labels by dotted key, nested or flat: Polaris keys (actions.dismiss, passwordField.showPassword…)
+         * or Molaris-only ones under molaris.*. Unset keys use Polaris' translations, then English.
+         */
+        translations?: Record<string, unknown>;
       }
     | undefined;
 }

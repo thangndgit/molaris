@@ -28,6 +28,7 @@ import { MolarisInputField } from '../../internal/input.js';
 import { AnchoredPanel } from '../../internal/overlay.js';
 import { qs } from '../../internal/dom.js';
 import { css } from '../../internal/literals.js';
+import { localeOf, t } from '../../internal/i18n.js';
 
 const FINE = '(min-width: 48rem), (pointer: fine)';
 const EASE = `${p('motion-duration-100', '100ms')} ${p('motion-ease-out', 'cubic-bezier(.19,.91,.38,1)')}`;
@@ -179,7 +180,7 @@ const nowMinutes = (): number => {
   return d.getHours() * 60 + d.getMinutes();
 };
 /** The element's own lang, else the browser's language (as s-date-field formats dates). */
-const langOf = (el: Element): string | undefined => el.getAttribute('lang') || undefined;
+const langOf = (el: Element): string | undefined => localeOf(el);
 
 class MTimeField extends MolarisInputField {
   static props: Record<string, PropDef> = {
@@ -308,8 +309,8 @@ class MTimeField extends MolarisInputField {
       this.#commitTyped();
       this.#panel.hide();
     };
-    control.addEventListener('blur', leave as EventListener);
-    this.#panel.el.addEventListener('focusout', leave as EventListener);
+    control.addEventListener('blur', (event) => leave(event as FocusEvent));
+    this.#panel.el.addEventListener('focusout', (event) => leave(event as FocusEvent));
   }
 
   #locked(): boolean {
@@ -333,6 +334,19 @@ class MTimeField extends MolarisInputField {
   render(): void {
     super.render();
     if (!this.str('placeholder')) this.control.placeholder = 'HH:MM';
+    this.$('.time-panel')?.setAttribute(
+      'aria-label',
+      t('molaris.timeField.picker', 'Choose a time'),
+    );
+    this.$('.time-head .prev')?.setAttribute(
+      'accessibilityLabel',
+      t('molaris.timeField.earlier', 'Earlier times'),
+    );
+    this.$('.time-head .next')?.setAttribute(
+      'accessibilityLabel',
+      t('molaris.timeField.later', 'Later times'),
+    );
+    this.$('.time-grid')?.setAttribute('aria-label', t('molaris.timeField.times', 'Times'));
   }
 
   #step(): number {

@@ -25,12 +25,12 @@ sidebar and search all pick a new component up without layout changes.
 
 All copy and examples live here. Add the component's key (its tag without `m-`) to each of these:
 
-| Entry | What it is | Rules |
-|---|---|---|
-| `ABOUT` | One or two sentences | First sentence says what it is (the gallery shows only that one). The second starts "Molaris adds …". Molaris-only components end with "Molaris only." |
-| `GROUPS` | Which group it belongs to | Pick an existing group. Add a group only when four or more components need it; the gallery filter shows one pill per group. |
-| `PREVIEW` | The gallery card's preview | Static and small: about 250px wide, under 140px tall. Show what Molaris adds (a tone, an indicator, loading, chips). Real attributes only, no scripts or ids. It renders inert, so nothing in it is clickable. |
-| `EXAMPLES` | The live example on the Components page | Shown with its code. Can be larger and interactive. Wire behaviour in `assets/docs.js` with a `data-demo-*` attribute, never inline scripts. |
+| Entry      | What it is                              | Rules                                                                                                                                                                                                          |
+| ---------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ABOUT`    | One or two sentences                    | First sentence says what it is (the gallery shows only that one). The second starts "Molaris adds …". Molaris-only components end with "Molaris only."                                                         |
+| `GROUPS`   | Which group it belongs to               | Pick an existing group. Add a group only when four or more components need it; the gallery filter shows one pill per group.                                                                                    |
+| `PREVIEW`  | The gallery card's preview              | Static and small: about 250px wide, under 140px tall. Show what Molaris adds (a tone, an indicator, loading, chips). Real attributes only, no scripts or ids. It renders inert, so nothing in it is clickable. |
+| `EXAMPLES` | The live example on the Components page | Shown with its code. Can be larger and interactive. Wire behaviour in `assets/docs.js` with a `data-demo-*` attribute, never inline scripts.                                                                   |
 
 Then add a line to `CHANGELOG` (and `CHANGELOG.md`) under the next version.
 

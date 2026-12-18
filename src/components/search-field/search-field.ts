@@ -42,6 +42,7 @@ import type { AnchorTarget } from '../../internal/symbols.js';
 import { qs } from '../../internal/dom.js';
 import { findById } from '../popover/popover.js';
 import { css } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 const FILTERS_CSS = css`
   /* the query and, with filters, the filters before it */
@@ -204,7 +205,7 @@ class MSearchField extends MolarisInputField {
       hidden: true,
     });
     chips.setAttribute('role', 'group');
-    chips.setAttribute('aria-label', 'Applied filters');
+    chips.setAttribute('aria-label', t('molaris.searchField.appliedFilters', 'Applied filters'));
     chips.append(Object.assign(document.createElement('slot'), { name: 'chips' }));
     const pending = Object.assign(document.createElement('span'), {
       className: 'pending',
@@ -294,6 +295,7 @@ class MSearchField extends MolarisInputField {
   renderTrailing(trailing: HTMLElement): void {
     if (!this.#clear.isConnected) trailing.append(this.#clear);
     this.#clear.hidden = !this.#showsClear();
+    this.#clear.setAttribute('aria-label', t('actions.clear', 'Clear'));
   }
 
   // ---- clear and scroll ------------------------------------------------------------------------------------

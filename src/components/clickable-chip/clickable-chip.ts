@@ -17,6 +17,7 @@ import { CommandEventClass, findCommandTarget } from '../../internal/command.js'
 import { setLoading } from '../../internal/loading.js';
 import { EXPANDED, OWNER_DISABLED, SEGMENT } from '../../internal/symbols.js';
 import { css, html } from '../../internal/literals.js';
+import { t } from '../../internal/i18n.js';
 
 /** Set by <m-clickable-chip-group>: where the chip sits in a segmented group, or null. */
 export type SegmentPosition = 'only' | 'first' | 'middle' | 'last' | null;
@@ -516,7 +517,10 @@ class MClickableChip extends MolarisElement {
     const remove = qs<HTMLButtonElement>(this, '.remove-button');
     remove.hidden = !removable;
     remove.disabled = disabled;
-    remove.setAttribute('aria-label', this.str('remove-label') || 'Remove');
+    remove.setAttribute(
+      'aria-label',
+      this.str('remove-label') || t('actions.removeChip', 'Remove'),
+    );
 
     setLoading(chip, this.flag('loading'));
   }

@@ -102,6 +102,7 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   "popup"?: string;
   "expanded"?: MolarisBooleanish;
   "suggested"?: MolarisBooleanish;
+  "text-align"?: string;
   "background"?: string;
   "border-color"?: string;
   "indicator-color"?: string;
@@ -125,6 +126,7 @@ export type MSelectTriggerJSXProps = MolarisDOMAttributes & {
   popup?: string;
   expanded?: boolean;
   suggested?: boolean;
+  textAlign?: string;
   background?: string;
   borderColor?: string;
   indicatorColor?: string;
@@ -932,6 +934,7 @@ export type MChoiceListJSXProps = MolarisDOMAttributes & {
   "error"?: string;
   "variant"?: string;
   "enter-hint"?: string;
+  "check-placement"?: string;
   label?: string;
   labelAccessibilityVisibility?: string;
   multiple?: boolean;
@@ -941,6 +944,7 @@ export type MChoiceListJSXProps = MolarisDOMAttributes & {
   error?: string;
   variant?: string;
   enterHint?: string;
+  checkPlacement?: string;
   oninput?: (event: Event) => void;
   onchange?: (event: Event) => void;
   onactivechange?: (event: Event) => void;

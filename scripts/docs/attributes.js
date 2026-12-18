@@ -277,7 +277,17 @@ export const OVERRIDES = {
   'm-choice-list:variant': {
     values: '<code>auto</code>, <code>list</code>',
     def: 'auto',
-    desc: '<code>list</code> is the admin filter list.',
+    desc: '<code>list</code> is the admin filter list. An <code>s-divider</code> between choices starts a new group, with a line above it.',
+  },
+  'm-choice-list:check-placement': {
+    values: '<code>start</code>, <code>end</code>, <code>none</code>',
+    def: 'start',
+    desc: 'Single lists in the <code>list</code> variant: where the check of the picked row goes. <code>end</code> puts it after the text, <code>none</code> hides it and the picked row keeps its fill, as in the date picker presets. Multiple lists always show checkboxes at the start.',
+  },
+  'm-select-trigger:text-align': {
+    values: '<code>start</code>, <code>center</code>, <code>end</code>',
+    def: 'start',
+    desc: 'How the value text lines up. <code>center</code> centers it on the whole box, not on the space left by the face, the icon, the prefix and the arrow.',
   },
   'm-select-trigger:value': {
     desc: 'The chosen value, submitted with the form. Setting it fires no events; call <code>commit()</code> when the user confirms a choice.',

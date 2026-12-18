@@ -27,6 +27,7 @@ import { internalsOf } from '../../internal/element.js';
 import type { PropDef } from '../../internal/props.js';
 import { css, html } from '../../internal/literals.js';
 import { MCheckbox } from '../checkbox/checkbox.js';
+import { t } from '../../internal/i18n.js';
 
 const CHOICE_CSS = css`
   /* Polaris' radio: 14px with a 1px margin at rest, 16px once checked, and a white center that shrinks from
@@ -252,7 +253,11 @@ class MChoice extends MCheckbox {
     if (required) input.setAttribute('aria-required', 'true');
     else input.removeAttribute('aria-required');
     if (required && !checked) {
-      this.#internals?.setValidity({ valueMissing: true }, 'Select one of these options.', input);
+      this.#internals?.setValidity(
+        { valueMissing: true },
+        t('molaris.choice.valueMissing', 'Select one of these options.'),
+        input,
+      );
     } else {
       this.#internals?.setValidity({});
     }

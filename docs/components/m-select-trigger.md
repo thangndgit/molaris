@@ -28,6 +28,7 @@ A field that looks like m-select but opens a surface you build (s-modal, m-popov
 | `popup` | `popup` | `string` | `dialog` | What the surface is, for `aria-haspopup`. Use `listbox` for a list of options in a popover. Accepts: `dialog`, `listbox`, `menu`, `grid`, `tree`. |
 | `expanded` | `expanded` | `boolean` | `false` | Set while the surface is open. It follows the surface's show and hide events; set it yourself for a surface you open from `click`. |
 | `suggested` | `suggested` | `boolean` | `false` | Marks the value as a suggestion the user has not taken yet, such as an AI fill. The border turns dashed and two buttons replace the end of the box: a check accepts it (keeps the value, fires `suggestionaccept`) and an × dismisses it (fires `suggestiondismiss`, then puts back the earlier value if you used `suggest()`). Editing the value also accepts it. Both clear the attribute. Hidden while the field is disabled, read-only or loading. Pair it with `tone="magic"`. |
+| `text-align` | `textAlign` | `string` | `start` | How the value text lines up. `center` centers it on the whole box, not on the space left by the face, the icon, the prefix and the arrow. Accepts: `start`, `center`, `end`. |
 | `background` | `background` | `string` | — | Sets host CSS custom property --m-tone-field-bg. |
 | `border-color` | `borderColor` | `string` | — | Sets host CSS custom property --m-tone-border. |
 | `indicator-color` | `indicatorColor` | `string` | — | Sets host CSS custom property --m-tone-badge-fg. |

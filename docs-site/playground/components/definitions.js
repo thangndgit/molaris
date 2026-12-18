@@ -341,6 +341,15 @@ export const COMPONENTS = {
         note: 'a swatch before the value, in the face slot',
       },
       {
+        key: 'textAlign',
+        label: 'Text align',
+        type: 'select',
+        options: ['start', 'center', 'end'],
+        value: 'start',
+        mOnly: true,
+        note: 'center: on the whole box, whatever sits at its start and end',
+      },
+      {
         key: 'tone',
         label: 'Tone',
         type: 'select',
@@ -393,6 +402,7 @@ export const COMPONENTS = {
       const extras =
         attr('display-value', picked?.[1] ?? '') +
         common +
+        attr('text-align', v.textAlign === 'start' ? '' : v.textAlign) +
         attr('popup', 'listbox') +
         attr('command-for', id) +
         attr('tone', v.tone === 'auto' ? '' : v.tone) +
@@ -1860,13 +1870,28 @@ Object.assign(COMPONENTS, {
         when: (v) => v.variant === 'list',
         note: 'shown on the active row',
       },
+      {
+        key: 'checkPlacement',
+        label: 'Check placement',
+        type: 'select',
+        options: ['start', 'end', 'none'],
+        value: 'start',
+        mOnly: true,
+        when: (v) => v.variant === 'list' && !v.multiple,
+        note: 'single lists: the check before or after the text, or none',
+      },
     ],
     markup(side, v) {
       const tag = side + '-choice-list';
       const list = v.variant === 'list';
       const extras =
         side === 'm'
-          ? attr('variant', list ? v.variant : '') + attr('enter-hint', list ? v.enterHint : '')
+          ? attr('variant', list ? v.variant : '') +
+            attr(
+              'check-placement',
+              list && !v.multiple && v.checkPlacement !== 'start' ? v.checkPlacement : '',
+            ) +
+            attr('enter-hint', list ? v.enterHint : '')
           : '';
       // A single choice list holds one pick at most.
       const picked =
@@ -3492,6 +3517,20 @@ export const PRESETS = {
       about:
         'Click a row or Tab to the list, then ↑ ↓ move the active row, Home and End jump, Enter or Space picks. The Enter hint marks the row Enter picks; a search field drives the same keys while focus stays in it.',
       values: { variant: 'list', enterHint: 'Enter' },
+    },
+    {
+      id: 'check-end',
+      label: 'Check at the end',
+      about:
+        "Molaris adds check-placement: on a single list, the check after the text, its column kept so rows don't shift.",
+      values: { variant: 'list', checkPlacement: 'end' },
+    },
+    {
+      id: 'no-check',
+      label: 'No check',
+      about:
+        'check-placement="none": the picked row keeps only its fill, as the presets of the admin\'s date picker.',
+      values: { variant: 'list', checkPlacement: 'none' },
     },
     {
       id: 'multi',

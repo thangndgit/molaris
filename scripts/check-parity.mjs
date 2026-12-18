@@ -70,7 +70,13 @@ const MOLARIS_ONLY = {
     'hideDelay',
     'hide-delay',
   ]),
-  'm-choice-list': new Set(['variant', 'enterHint', 'enter-hint']),
+  'm-choice-list': new Set([
+    'variant',
+    'enterHint',
+    'enter-hint',
+    'checkPlacement',
+    'check-placement',
+  ]),
   'm-search-field': new Set([
     ...FIELD_MOLARIS,
     'controls',

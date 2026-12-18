@@ -363,12 +363,11 @@ class MCheckbox extends MolarisElement {
     super();
     new FieldController(this);
     const input = this.#input;
-    input.addEventListener('input', (event) => {
-      event.stopPropagation();
+    // The native input event is composed: it reaches the host by itself (as in Polaris), state already synced.
+    input.addEventListener('input', () => {
       this.#checked = input.checked;
       this.#indeterminate = false;
       this.#sync();
-      this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     });
     input.addEventListener('change', (event) => {
       event.stopPropagation();

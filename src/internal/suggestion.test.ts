@@ -41,7 +41,7 @@ describe('suggestions', () => {
     expect(el.shadowRoot!.querySelector('.m-box')!.classList.contains('suggested')).toBe(true);
     let dismissed = 0;
     el.addEventListener('suggestiondismiss', () => dismissed++);
-    press(el, 'Dismiss suggestion');
+    press(el, 'Dismiss suggested Color');
     await el.updateComplete;
     expect(dismissed).toBe(1);
     expect(el.value).toBe('Red');
@@ -59,11 +59,11 @@ describe('suggestions', () => {
     el.suggest('m');
     await el.updateComplete;
     el.addEventListener('suggestiondismiss', (e) => e.preventDefault(), { once: true });
-    press(el, 'Dismiss suggestion');
+    press(el, 'Dismiss suggested Size');
     expect(el.hasAttribute('suggested')).toBe(true);
     const accepted: boolean[] = [];
     el.addEventListener('suggestionaccept', (e) => accepted.push((e as CustomEvent).detail.edited));
-    press(el, 'Accept suggestion');
+    press(el, 'Accept suggested Size');
     await el.updateComplete;
     expect(el.value).toBe('m');
     expect(el.hasAttribute('suggested')).toBe(false);
